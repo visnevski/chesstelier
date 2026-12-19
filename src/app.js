@@ -390,7 +390,7 @@ html('#settings','<h3>Stockfish 19.0.2'+(full?'':' Lite')+'</h3>'+sel('reviewDep
 $('#reviewDepth').parentNode.insertAdjacentHTML('afterend','<label><span>'+t('Modo reproduzível|Modo reproducible|Reproducible mode')+'</span><input type="checkbox" id="repro" aria-describedby="reproHint" '+(reproducible?'checked':'')+'></label><small id="reproHint">'+t('Limpa o Hash a cada posição para repetir os resultados. A conferência completa pode levar cerca de 24% a mais.|Borra el Hash en cada posición para repetir los resultados. La verificación completa puede tardar alrededor de un 24% más.|Clears the hash before each position for repeatable results. The full check may take about 24% longer.')+'</small>')
 $('#settings .row').insertAdjacentHTML('beforebegin','<button id="previewPibble">'+t('Pré-visualizar reações do Pibble|Explorar reacciones de Pibble|Preview Pibble reactions')+'</button>'+soundSettings());Array.from($('#reviewDepth').options).forEach((o,i)=>o.textContent=t('Rápido,Padrão,Profundo|Rápido,Estándar,Profundo|Quick,Standard,Deep').split(',')[i]+' · '+o.value)
 $('#settings').insertAdjacentHTML('afterbegin','<section id="accounts">'+accountPanel()+'</section>')
-$('#apply').parentElement.insertAdjacentHTML('beforebegin','<p><button id="eraseData">'+eraseTitle()+'</button></p>')
+$('#accounts').insertAdjacentHTML('afterend',dataPanel())
 $('#method').options[0].textContent=t('Chess.com estimado|Chess.com estimado|Chess.com estimate');$('#method').options[1].textContent='Lichess';$('#settings').showModal()}
 function apply(){saveSounds();
 let values=['reviewDepth','depth','multi','threads','hash'].map(id=>+$('#'+id).value)

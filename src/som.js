@@ -37,7 +37,7 @@ default:return false}
 return true}
 function playOwn(key){let file=ownSounds[key];if(!file)return false;let s=ctx.createBufferSource();s.buffer=file;source(s,output,ctx.currentTime,Math.min(file.duration,4));return true}
 const metaStore=async(mode,run)=>{let d=await db;if(!d)throw Error('db');return new Promise((ok,no)=>{let r=run(d.transaction('meta',mode).objectStore('meta'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-async function loadOwn(){for(let key of soundKinds)try{let x=await metaStore('readonly',s=>s.get('sound:'+key));if(x){ownSounds[key]=await ctx.decodeAudioData(x.data.slice(0));ownNames[key]=x.name}}catch{}}
+async function loadOwn(){for(let key of soundKinds)try{let x=await metaStore('readonly',s=>s.get('sound:'+key));if(x){ownSounds[key]=await ctx.decodeAudioData(x.data.slice(0));ownNames[key]=x.name}}catch{}if(Object.keys(ownNames).length)drawSounds()}
 async function chooseOwn(key,file){
 if(!file)return
 if(file.size>3e6)return toast(t('Use um arquivo de até 3 MB.|Usa un archivo de hasta 3 MB.|Use a file of up to 3 MB.'))

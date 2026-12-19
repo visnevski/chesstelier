@@ -1,6 +1,6 @@
 {
   "name": "pawchess",
-  "version": "7.9.3-beta",
+  "version": "7.9.4-beta",
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {

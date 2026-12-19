@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.9.4-beta (19/12/2026) — Fase 4D — Backup, apagar dados e instalação
+
+[Publicada e verificada](https://7e5e6359.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Meus dados**, em Configurações: exporta partidas, análises, contas, Caderno, Quintal, sons próprios e preferências em um arquivo JSON e restaura depois. O arquivo é conferido antes de qualquer gravação. Se a gravação falhar, os dados anteriores continuam. Restaurar substitui tudo, não mistura. Nada é enviado.
+- **Apagar meus dados** pede confirmação, remove as quatro tabelas, as preferências e o motor guardado. Aviso de que tudo fica só neste aparelho.
+- **Adicionar à tela inicial:** manifesto e ícones próprios, com instrução para iPhone e Android e botão Instalar quando o navegador oferece. Em aba e em janela de app no mesmo perfil do Chrome, o motor é baixado uma vez e guardado uma vez. Não há modo offline: ele exigiria um service worker.
+- Correção: o som próprio não aparecia em Configurações quando o painel era o primeiro toque da sessão.
+- Item 4.11 encerrado. Na partida GothamChess x Lion-993 os dois lados somam exatamente 3.535 pontos (86,21951%). É empate real, sem efeito de arredondamento nem teto.
+
+Testes: exportar, recusar arquivo alterado, cancelar, apagar e restaurar com conteúdo idêntico no PC e nas emulações de iPhone e Android; três contas em PT, ES e EN; 56 telas em 5 temas. Classificação, limiares, precisão e calibração preservados.
+
+**Não testado:** instalação em iPhone e Android reais. No iPhone, o app da tela inicial tem armazenamento separado do Safari: baixa o motor outra vez e começa sem histórico, por isso a orientação de restaurar o backup. Backup com centenas de partidas em aparelho de 4 GB.
+
 ## 7.9.3-beta (19/12/2026) — Fase 4C — Rodadas, material e histórico
 
 [Publicada e verificada](https://322c099d.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
@@ -7,7 +21,7 @@
 - O total da rodada permanece fixo e as repetições têm numeração separada. A sequência exige jogar em três posições diferentes no dia. Só revelar respostas ou abrir a última derrota não conta.
 - Em linhas com promoção os ícones seguem as capturas registradas desde a posição inicial. O saldo continua vindo do tabuleiro. Filtros empilhados em tela estreita, resultado, lado, duas precisões e ritmo em todas as análises.
 - “Testar som” na tela inicial e em Configurações. Há aviso de bloqueio, volume zero e orientação para verificar a chave de silêncio, cujo estado não é detectável no app.
-- A consulta “Precisão” mostra as duas métricas com cinco casas sem recalcular. A estimada faz média por categoria, incluindo o bônus de erros seguidos. A Lichess pondera oscilações nas chances. Nenhum teto em 86,2%. O histórico confirmou as duas notas exibidas. Sem valores brutos não é possível separar coincidência exata de arredondamento.
+- A consulta “Precisão” mostra as duas métricas com cinco casas sem recalcular. A estimada faz média por categoria, incluindo o bônus de erros seguidos. A Lichess pondera oscilações nas chances. Nenhum teto em 86,2%. O histórico confirmou as duas notas exibidas. O diagnóstico foi fechado durante o 4D com a contagem pública de lances.
 - O teste antigo exigia captura já no primeiro erro. Conferir as peças do tabuleiro mostrou 0, 9 e 10 capturas nas três posições, todas corretas. Passaram ainda roque, en passant, dama capturada antes de promoção e promoção a cavalo.
 - Chrome no PC e emulações de 390 e 360 px com 2 núcleos informados, PT/ES/EN. Verificados filtros, histórico, contador ao revelar, sequência em zero após revelar e explicação do treino.
 

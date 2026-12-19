@@ -17,8 +17,10 @@ for(let i=0;i<wasm.length;i+=partSize){let file=base+'-'+release.parts.length+'.
 files.set(release.engine,js)
 let icon=html.match(/<header>(<svg.*?<\/svg>)/)[1].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
 files.set('favicon.svg',icon)
+let sizes=[192,512],icons=sizes.map(px=>({src:'/paw-'+px+'.png',sizes:px+'x'+px,type:'image/png'}))
+files.set('manifest.webmanifest',JSON.stringify({id:'/',name,short_name:name,start_url:'/',scope:'/',display:'standalone',background_color:'#101318',theme_color:'#161a20',icons}))
 let image='share-'+version+'.png',title=escape(name)+' · Beta',desc='Revise partidas de xadrez com Stockfish e treine seus erros com o Pibble. Grátis, direto no navegador.'
-let meta='<title>'+title+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+url+'/'+image+'"><meta property="og:url" content="'+url+'/"><meta name="twitter:card" content="summary_large_image">'
+let meta='<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/paw-180.png"><meta name="theme-color" content="#161a20"><meta name="apple-mobile-web-app-capable" content="yes"><title>'+title+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+url+'/'+image+'"><meta property="og:url" content="'+url+'/"><meta name="twitter:card" content="summary_large_image">'
 let pub=html.replace(/<link rel="icon".*?<\/title>/,()=>meta).replace('const WEB_RELEASE = null;',()=> 'const WEB_RELEASE = '+JSON.stringify(release)+';')
 if(!pub.includes(release.engine)||!pub.includes('noindex')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
 files.set('index.html',pub)
@@ -42,7 +44,11 @@ try{let p=await b.newPage({viewport:{width:1200,height:630}})
 await p.goto(require('node:url').pathToFileURL(path.join(root,'index.html')).href)
 let dog=await p.evaluate(()=>{document.querySelector('#settings')?.close();return null})
 await p.setContent('<style>body{margin:0;background:#121215;color:#fafafa;font:600 38px Segoe UI;overflow:hidden}main{padding:84px 80px;position:relative}h1{font-size:88px;letter-spacing:-5px;margin:45px 0 20px}span{color:#72dfbc}svg{vertical-align:middle;width:76px;height:76px}aside{position:absolute;right:-30px;top:0;display:grid;grid-template-columns:repeat(5,112px);transform:rotate(-14deg);opacity:.21}i{height:112px}</style><aside>'+Array.from({length:40},(_,i)=>'<i style="background:'+(i%2?'#72dfbc':'transparent')+'"></i>').join('')+'</aside><main>'+icon+' '+escape(name)+' &nbsp; <span style="font-size:23px">BETA</span><h1>Reveja a partida.<br><span>Treine seus erros.</span></h1>Stockfish 19 &nbsp; · &nbsp; PT &nbsp; ES &nbsp; EN</main>')
-files.set(image,await p.screenshot())}finally{await b.close()}
+files.set(image,await p.screenshot())
+await p.setContent('<style>body{margin:0;background:#101318;display:grid;place-items:center;height:100vh}svg{width:72vw;height:72vw}</style>'+icon)
+for(let px of [180,...sizes]){
+await p.setViewportSize({width:px,height:px})
+files.set('paw-'+px+'.png',await p.screenshot())}}finally{await b.close()}
 fs.mkdirSync(dist,{recursive:true})
 if(fs.lstatSync(dist).isSymbolicLink())throw Error('dist inválida')
 for(let f of fs.readdirSync(dist))if(/^share-[\w.-]+\.png$/.test(f)&&!files.has(f))fs.unlinkSync(path.join(dist,f))

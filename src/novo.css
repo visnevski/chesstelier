@@ -253,3 +253,9 @@ body.drilling :is(nav,#keys,#opening,#progress,[role=status],.list,#branch,#quit
 #home #historyList .history-entry span:nth-last-child(2){grid-column:1/-1}
 #home #historyList .history-entry span:last-child{grid-column:1/-1}
 }
+
+.localData{border-bottom:1px solid var(--line);padding-bottom:14px}
+.localData .row{flex-wrap:wrap}
+.localData p,#accounts small{line-height:1.5;color:var(--mut)}
+.localData [hidden]{display:none!important}
+#eraseData{border:1px solid currentColor}

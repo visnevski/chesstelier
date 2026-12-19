@@ -85,23 +85,18 @@ const eraseTitle=()=>t('Apagar meus dados|Borrar mis datos|Delete my data')
 async function eraseData(){
 if(!confirm(t('Apagar todas as partidas, contas, treinos, sons e preferências deste navegador? Não dá para desfazer.|¿Borrar todas las partidas, cuentas, entrenamientos, sonidos y preferencias de este navegador? Es irreversible.|Erase all games, accounts, practice, sounds and preferences from this browser? This cannot be undone.')))return
 entrance()
-let d=await db
-await new Promise((ok,no)=>{let tx=d.transaction([...d.objectStoreNames],'readwrite')
-for(let name of d.objectStoreNames)tx.objectStore(name).clear()
-tx.oncomplete=ok;tx.onabort=()=>no(tx.error)})
-for(let k of localKeys())localStorage.removeItem(k)
-if(window.caches)await caches.delete('paw-engine')
+await replaceData({local:{},stores:Object.fromEntries(backupStores.map(name=>[name,[]]))})
+if(window.caches)await caches.delete('paw-engine').catch(()=>{})
 location.replace(location.pathname)}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
-if(b.id==='manageUsers'||b.id==='homeSettings'){$('#details').close();settings();$('#accountNick').focus()}
+if(b.id==='manageUsers'||b.id==='homeSettings'){$('#details').close();settings();$('#accounts').scrollIntoView({block:'start'})}
 if(b.id==='addAccount'){
 let u=$('#accountNick').value.trim()
 if(!/^[\w-]{1,40}$/.test(u))return $('#accountNick').focus()
 changeAccount(accountKey($('#accountSite').value,u),'yes')}
 if(d.forget)changeAccount(d.forget,null)
-if(b.id==='eraseData')eraseData().catch(dataError)
 if(d.precision!=null)precisionInfo(historyRows[+d.precision])
 if(d.editOwner!=null)chooseOwner({...historyRows[+d.editOwner],edit:true})
 if(d.removeGame!=null&&confirm(t('Apagar esta análise e o treino associado?|¿Borrar este análisis y su entrenamiento?|Delete this analysis and its practice data?')))updateHistory(historyRows[+d.removeGame]).catch(dataError)

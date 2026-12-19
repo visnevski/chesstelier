@@ -1,7 +1,7 @@
 // ---------- Sons novos, voz do Pibble e sons do usuário. Nada é baixado: tudo é sintetizado aqui ou vem do aparelho.
 const soundKinds=['move','capture','check','castle','promotion','end','brilliant','blunder','bark']
 const soundTitles=()=>t('Lance,Captura,Xeque,Roque,Promoção,Fim da partida,Brilhante,Capivarada,Latido de vitória|Jugada,Captura,Jaque,Enroque,Coronación,Fin de la partida,Brillante,Error grave,Ladrido de victoria|Move,Capture,Check,Castling,Promotion,Game over,Brilliant,Blunder,Victory bark').split(',')
-let ownSounds={},ownNames={},blocked=false,blockedTold=false,voiceReady=false,said=new Set(),celebrated=''
+let ownSounds={},ownNames={},blocked=false,blockedTold=false,voiceReady=false,voiceGesture=false,speechPlace='',utterance=null,celebrated=''
 // batida curta de madeira: modos de vibração fixos, sem deslizar a frequência
 function knock(delay=0,weight=1,pitch=1){
 let size=ctx.sampleRate,buf=ctx.createBuffer(1,Math.ceil(size*.12),size),x=buf.getChannelData(0),shift=pitch*(.94+.12*Math.random()),soft=0
@@ -44,10 +44,11 @@ if(file.size>3e6)return toast(t('Use um arquivo de até 3 MB.|Usa un archivo de 
 try{let data=await file.arrayBuffer(),sound=await ctx.decodeAudioData(data.slice(0));await metaStore('readwrite',s=>s.put({name:file.name.slice(0,60),data},'sound:'+key));ownSounds[key]=sound;ownNames[key]=file.name.slice(0,60);drawSounds();playSound(key,true)}
 catch{toast(t('Este navegador não conseguiu abrir o arquivo. Tente MP3 ou WAV.|Este navegador no pudo abrir el archivo. Prueba con MP3 o WAV.|This browser could not open that file. Try MP3 or WAV.'))}}
 async function resetOwn(key){try{await metaStore('readwrite',s=>s.delete('sound:'+key))}catch{}delete ownSounds[key];delete ownNames[key];drawSounds()}
+const voiceNotice=()=>t('Voz opcional. Se a voz for online, o navegador poderá enviar o comentário ao serviço de voz.|Voz opcional. Si la voz es en línea, el navegador puede enviar el comentario al servicio de voz.|Optional voice. With an online voice the browser may send the comment to the speech service.')
 function soundRows(){
 let toggle=(key,title)=>'<label class="switch"><input type="checkbox" role="switch" id="audio-'+key+'" '+(prefs[key]?'checked':'')+'><span>'+title+'</span></label>',test=key=>'<button type="button" data-sound="'+key+'">'+t('Testar|Probar|Test')+'</button>'
 return soundKinds.map((key,i)=>'<div class="soundRow">'+toggle(key,soundTitles()[i])+test(key)+'<label class="own">'+t('Meu som|Mi sonido|My sound')+'<input type="file" accept="audio/*,.mp3,.wav,.ogg" data-own="'+key+'"></label>'+(ownNames[key]?'<small>'+esc(ownNames[key])+' <button type="button" data-default="'+key+'">'+t('Voltar ao padrão|Volver al original|Back to default')+'</button></small>':'')+'</div>').join('')+
-'<div class="soundRow">'+toggle('voice',t('Voz do Pibble|Voz de Pibble|Pibble’s voice'))+test('voice')+(bestVoice()?'':'<small>'+noVoice()+'</small>')+'</div>'}
+'<div class="soundRow">'+toggle('voice',t('Voz do Pibble|Voz de Pibble|Pibble’s voice'))+test('voice')+'<small>'+voiceNotice()+'</small>'+(bestVoice()?'':'<small>'+noVoice()+'</small>')+'</div>'}
 function drawSounds(){if($('#soundRows'))html('#soundRows',soundRows())}
 function soundSettings(){
 return '<fieldset id="soundPrefs"><legend>'+t('Sons e voz|Sonidos y voz|Sounds and voice')+'</legend><label>'+t('Pacote de sons|Paquete de sonidos|Sound pack')+'<select id="soundPack">'+t('Madeira (novo),Clássico|Madera (nuevo),Clásico|Wood (new),Classic').split(',').map((x,i)=>'<option value="'+['wood','classic'][i]+'" '+(prefs.pack===['wood','classic'][i]?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>'+t('Volume geral|Volumen general|Master volume')+'<input id="volume" type="range" min="0" max="100" value="'+prefs.volume+'"></label><p class="mut">'+t('Troque o pacote e toque em Testar para comparar. Seus arquivos ficam só neste navegador.|Cambia el paquete y pulsa Probar para comparar. Tus archivos quedan solo en este navegador.|Switch packs and press Test to compare. Your files stay in this browser only.')+(ios?' '+t('Sem som no iPhone? Aumente o volume e confira a chave de silêncio na lateral.|¿Sin sonido en el iPhone? Sube el volumen y revisa el interruptor de silencio lateral.|No sound on your iPhone? Turn the volume up and check the silent switch on the side.'):'')+'</p><div id="soundRows">'+soundRows()+'</div></fieldset>'}
@@ -55,7 +56,7 @@ function saveSounds(){
 if(!$('#soundPack'))return
 for(let key of [...soundKinds,'voice'])prefs[key]=$('#audio-'+key).checked
 prefs.pack=$('#soundPack').value;prefs.volume=+$('#volume').value;keepSounds()}
-function keepSounds(){if(output)output.gain.setTargetAtTime(prefs.volume/100,ctx.currentTime,.01);if(!prefs.voice)hush();keep('paw.sound6',JSON.stringify(prefs));soundButtons()}
+function keepSounds(){prefs.voiceOptIn=prefs.voice;if(output)output.gain.setTargetAtTime(prefs.volume/100,ctx.currentTime,.01);if(!prefs.voice)hush();keep('paw.sound6',JSON.stringify(prefs));soundButtons()}
 $('#settings').addEventListener('change',e=>{if(e.target.dataset.own)chooseOwn(e.target.dataset.own,e.target.files[0]);else if(e.target.closest('#soundPrefs'))saveSounds()})
 // No iPhone o Web Audio obedece à chave de silêncio. Como sessão de mídia ele segue o volume, como um vídeo.
 let mediaLoop=null
@@ -80,14 +81,16 @@ let speak=prefs.voice&&prefs.volume,vlabel=!bestVoice()?noVoice():speak?t('Silen
 let icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
 $('#topP').insertAdjacentHTML('beforeend',(custom.pibble===false?'':'<button id="voiceButton" aria-pressed="'+!!speak+'" title="'+vlabel+'" aria-label="'+vlabel+'">'+icon('<path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="'+(speak?'M8 10h.01M12 10h.01M16 10h.01':'M9 7.500l6 5M15 7.500l-6 5')+'"/>')+'</button>')+'<button id="soundButton" title="'+label+'" aria-label="'+label+'">'+icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="'+(on?'M16 9q3 3 0 6M19 6q6 6 0 12':'M16 10l5 5m0-5-5 5')+'"/>')+'</button>')}
 
-// ---------- Voz: síntese do próprio aparelho. Vozes que dependem de servidor ficam de fora.
-const speech=()=>window.speechSynthesis,noVoice=()=>t('Este aparelho não tem uma voz instalada em português.|Este dispositivo no tiene una voz instalada en español.|This device has no installed English voice.')
+// Voz opcional. O catálogo do navegador pode incluir síntese remota.
+const speech=()=>window.speechSynthesis,noVoice=()=>t('Este aparelho não tem uma voz disponível em português.|Este dispositivo no tiene una voz disponible en español.|This device has no available English voice.')
 function bestVoice(){
 let code=['pt','es','en'][lang],region=['pt-BR','es-ES','en-US'][lang],list=[];try{list=speech()?.getVoices()||[]}catch{}
-let score=v=>(v.lang.replace('_','-')===region?4:0)+(/premium|enhanced|natural|neural/i.test(v.name)?3:0)+(/daniel|antonio|felipe|luciano|jorge|diego|pablo|raul|david|mark|guy|aaron|reed|rocko|eddy/i.test(v.name)?1:0)-(/compact|eloquence|whisper|novelty/i.test(v.voiceURI+v.name)?1:0)
-return list.filter(v=>v.localService&&v.lang.toLowerCase().startsWith(code)).sort((a,b)=>score(b)-score(a))[0]}
-function hush(){try{speech()?.cancel()}catch{}}
-try{speech()?.addEventListener?.('voiceschanged',()=>{if(!home)soundButtons();drawSounds()})}catch{}
+let score=v=>(v.localService===false?2:0)+(v.lang.replace('_','-')===region?4:0)+(/premium|enhanced|natural|neural|online/i.test(v.name)?8:0)+(/daniel|antonio|felipe|luciano|jorge|diego|pablo|raul|david|mark|guy|aaron|reed|rocko|eddy/i.test(v.name)?1:0)-(/compact|eloquence|whisper|novelty/i.test(v.voiceURI+v.name)?1:0)
+return list.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===code).sort((a,b)=>score(b)-score(a))[0]}
+function hush(){
+clearTimeout(barkTimer);speechPlace=''
+if(utterance){utterance=null;try{speech()?.cancel()}catch{}}}
+try{speech()?.addEventListener?.('voiceschanged',()=>{if(!home){soundButtons();talk()}drawSounds()})}catch{}
 // troca a notação por palavras, para a voz não soletrar “Cf3”
 function spoken(text){
 let alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang],word=l=>noun('rnbqk'[alphabet.indexOf(l)]).replace(/^(o|a|el|la|the) /,'')
@@ -96,17 +99,21 @@ return text.replace(new RegExp('(?:\\d+\\.(?:\\.\\.)?)?\\b(?:(O-O-O|O-O)|(['+alp
 function coachText(){
 let box=$('#coach>div');if(!box)return ''
 let copy=box.cloneNode(true),alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang]
-for(let e of copy.querySelectorAll('small,button,svg,.provTag'))e.remove()
+for(let e of copy.querySelectorAll('small:not(.drillStory),button,svg,.provTag,.mark'))e.remove()
 for(let e of copy.querySelectorAll('piece'))e.replaceWith(alphabet[['rook','knight','bishop','queen','king'].findIndex(x=>e.classList.contains(x))]||'')
-return [...copy.querySelectorAll('strong,p')].map(e=>e.textContent.trim()).filter(Boolean).join('. ').replace(/([.!?…])\. /g,'$1 ')}
+return [...copy.querySelectorAll('strong,p,.drillStory')].map(e=>e.textContent.trim()).filter(Boolean).join('. ').replace(/([.!?…])\. /g,'$1 ')}
 function say(text,test=false){
-let voice=bestVoice();if(!voice||!text||!test&&(!prefs.voice||!prefs.volume))return
-hush();let u=new SpeechSynthesisUtterance(spoken(text));u.voice=voice;u.lang=voice.lang;u.pitch=.6;u.rate=1.02;u.volume=(test?+($('#volume')?.value||55):prefs.volume)/100;speech().speak(u)}
-function primeVoice(){if(voiceReady||!prefs.voice||!speech())return;voiceReady=true;try{let u=new SpeechSynthesisUtterance(' ');u.volume=0;speech().speak(u)}catch{}}
-function speakCoach(){
-let place=cur().fen+(training?shown?'s':'t':'')+(attempt?'a':''),text=coachText()
-if(!text||said.has(place)||said.has(text))return
-said.add(place);said.add(text);say(text)}
+let voice=bestVoice()
+if(!voiceGesture||!voice||!text||!test&&(!prefs.voice||!prefs.volume)){speechPlace='';return}
+if(test)hush()
+try{
+let u=utterance=new SpeechSynthesisUtterance(spoken(text))
+u.voice=voice;u.lang=voice.lang;u.pitch=.9;u.rate=1;u.volume=(test?+($('#volume')?.value||55):prefs.volume)/100
+u.onend=u.onerror=()=>{if(utterance===u)utterance=null}
+speech().speak(u)
+}catch{hush()}}
+function primeVoice(){if(voiceReady||!voiceGesture||!prefs.voice||!speech())return;voiceReady=true;try{let u=new SpeechSynthesisUtterance(' ');u.volume=0;speech().speak(u)}catch{}}
+function speakCoach(){say(coachText())}
 // latido só na vitória de quem usa o app, quando a análise termina
 function celebrate(){
 let won=h.Result==='1-0'?'w':h.Result==='0-1'?'b':null

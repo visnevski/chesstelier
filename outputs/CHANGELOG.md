@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.9.2-beta (19/12/2026) — Fase 4B — Voz e comentários
+
+[Publicada e verificada](https://5c0ea576.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Voz desligada até a primeira ativação nesta versão. O controle continua ao lado do som. A leitura acompanha a posição visível após um gesto e cancela a anterior ao mudar de lance. Antes, saltos e cliques próximos suprimiam a leitura e a lista de frases já faladas durava a partida inteira.
+- Prioridade a vozes naturais, inclusive as online oferecidas pelo navegador. Nesse caso o serviço de voz pode receber o comentário. Não há integração nova no servidor do PawChess.
+- O Pibble explica controle de casas, defesa, simplificação e continuação. A resposta do treino ganhou o motivo do lance. “Por quê?” mostra a explicação antes dos detalhes técnicos. Planos longos, compensação por sacrifícios e fraquezas duradouras de peões ainda podem ficar sem explicação.
+- 684 lances por idioma. Voz simulada em PT, ES e EN, cancelamento, revisita, silêncio, explicação e detalhes. Sinal digital nos nove efeitos dos dois pacotes, arquivo próprio e restauração do padrão.
+
+Classificação, limiares, precisão e calibração preservados. Sem teste em aparelhos físicos nem avaliação auditiva.
+
 ## 7.9.1-beta (19/12/2026) — Fase 4A — Minhas contas
 
 [Publicada e verificada](https://d439e582.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

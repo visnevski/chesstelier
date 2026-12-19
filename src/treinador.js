@@ -77,14 +77,29 @@ if(m.piece==='r'&&!castled(m)&&![1,2,3,4,5,6,7,8].some(r=>{let p=c.get(m.to[0]+r
 if(m.piece==='p'&&!m.promotion&&endgame(m.before)&&passed(c,m))add('passed',t('avança o peão passado|avanza el peón pasado|pushes the passed pawn'))
 if(m.piece==='k'&&!castled(m)&&endgame(m.before)&&!new Chess(m.before).inCheck()&&Math.abs(+m.to[1]-4.5)<Math.abs(+m.from[1]-4.5))add('king',t('aproxima o rei do jogo|acerca el rey al juego|brings the king into play'))
 if(new Chess(m.before).inCheck()&&!m.captured)add('escape',t('sai do xeque|sale del jaque|gets out of check'))
+// Procure uma consequência além do nome da troca ou da casa de destino.
+if(out.length<2){
+let before=new Chess(m.before),controls=sq=>c.attackers(sq,m.color).includes(m.to)&&!before.attackers(sq,m.color).includes(m.from)
+let protects=c.board().flat().find(p=>p&&p.color===m.color&&p.type!=='k'&&controls(p.square)&&c.isAttacked(p.square,enemy))
+let center=['d4','e4','d5','e5'].filter(controls)
+if(protects&&!guard)add('support',t('reforça a defesa |refuerza la defensa |adds protection to ')+noun(protects.type,lang===2?'':'de')+onSq(protects.square))
+else if(center.length)add('control',t('controla o centro em |controla el centro en |controls the center on ')+center.join(t(' e | y | and ')))
+else if(m.captured&&next[0]?.captured&&next[0].to===m.to)add('simplify',t('simplifica a posição após |simplifica la posición tras |simplifies the position after ')+formatMove(next[0]))
+else if(m.captured&&m.piece==='p'&&m.from[0]!==m.to[0]&&![1,2,3,4,5,6,7,8].some(r=>{let p=c.get(m.from[0]+r);return p?.color===m.color&&p.type==='p'}))add('file',t('libera a coluna |despeja la columna |clears the file ')+m.from[0]+t(' para as torres| para las torres| for the rooks'))
+else if((!out.length||out[0].k==='exchange')&&next[1])add('plan',t('permite responder a |permite responder a |allows a reply to ')+formatMove(next[0])+t(' com | con | with ')+formatMove(next[1]))
+}
 if(out.length)return out
 let swap=next.slice(0,3).findIndex((x,i)=>x.captured&&next[i+1]?.captured&&next[i+1].to===x.to&&worth(x.captured)===worth(next[i+1].captured))
 if(swap>=0)add('swap',t('prepara a troca de |prepara el cambio de |prepares a trade of ')+many(next[swap].captured)+onSq(next[swap].to))
 else if(next[1]?.color===m.color)add('plan',t('prepara |prepara |prepares ')+formatMove(next[1]))
-else{let reach=f=>f.moves({square:m.to}).length;add('active',t('melhora a posição |mejora la posición |improves the position ')+noun(m.piece,'de'))}
+else{let sq=c.board().flatMap((row,i)=>row.map((_,j)=>String.fromCharCode(97+j)+(8-i))).find(s=>c.attackers(s,m.color).includes(m.to))
+add('active',sq?t('controla |controla |controls ')+sq+t(' a partir de | desde | from ')+m.to:t('leva |lleva |moves ')+noun(m.piece)+t(' para | a | to ')+m.to)}
 return out}
 const joined=list=>list.slice(0,2).map(x=>x.s).join(t(' e | y | and '))
-const glossary={fork:'Garfo é um lance que ataca duas peças ao mesmo tempo.|Un doble ataque es una jugada que ataca dos piezas a la vez.|A fork is one move that attacks two pieces at once.',pin:'Cravada é quando a peça não pode sair porque o rei ficaria em xeque.|Una clavada es cuando la pieza no puede moverse porque el rey quedaría en jaque.|A pin means the piece cannot move because its king would be in check.',passed:'Peão passado é o que não tem peão inimigo pela frente nem nas colunas vizinhas.|Un peón pasado no tiene peones rivales delante ni en las columnas vecinas.|A passed pawn has no enemy pawns ahead of it or on the files beside it.',develop:'Desenvolver é tirar a peça da casa inicial para ela entrar no jogo.|Desarrollar es sacar la pieza de su casilla inicial para que entre en juego.|Developing means moving a piece off its starting square so it joins the game.'}
+function trainingPurpose(m,line){
+let list=purposes(m,line,game[idx]?.m)
+return capital(joined(list))+'.'+explained(list.slice(0,2).find(x=>glossary[x.k])?.k,(rating(m.color)||C.ratingBase)<C.beginner)}
+const glossary={simplify:'Simplificar é deixar menos peças no tabuleiro.|Simplificar es dejar menos piezas en el tablero.|Simplifying leaves fewer pieces on the board.',control:'Controlar uma casa dificulta a entrada do adversário.|Controlar una casilla dificulta la entrada del rival.|Controlling a square makes it harder for the opponent to enter.',fork:'Garfo é um lance que ataca duas peças ao mesmo tempo.|Un doble ataque es una jugada que ataca dos piezas a la vez.|A fork is one move that attacks two pieces at once.',pin:'Cravada é quando a peça não pode sair porque o rei ficaria em xeque.|Una clavada es cuando la pieza no puede moverse porque el rey quedaría en jaque.|A pin means the piece cannot move because its king would be in check.',passed:'Peão passado é o que não tem peão inimigo pela frente nem nas colunas vizinhas.|Un peón pasado no tiene peones rivales delante ni en las columnas vecinas.|A passed pawn has no enemy pawns ahead of it or on the files beside it.',develop:'Desenvolver é tirar a peça da casa inicial para ela entrar no jogo.|Desarrollar es sacar la pieza de su casilla inicial para que entre en juego.|Developing means moving a piece off its starting square so it joins the game.'}
 const explained=(k,simple)=>simple&&glossary[k]?' '+t(glossary[k]):''
 const shield=m=>m.piece==='p'&&'fgh'.includes(m.from[0])&&['g','h'].includes(new Chess(m.before).findPiece({type:'k',color:m.color})[0]?.[0])&&(new Chess(m.before).findPiece({type:'k',color:m.color})[0][1]===(m.color==='w'?'1':'8'))
 // a causa principal de um lance ruim
@@ -132,7 +147,7 @@ return p===q?p>0?(pt?'A vantagem ':'La ventaja ')+me1+(pt?' diminuiu.':' se redu
 const goodLeads={2:['Melhor lance: |La mejor jugada: |Best move: ','O motor faria o mesmo: |El motor haría lo mismo: |The engine agrees: ','Escolha certa: |Elección correcta: |Right choice: '],3:['Ótima escolha: |Gran elección: |Great choice: ','Quase igual ao melhor: |Casi igual a la mejor: |Nearly as good as the best: ','Muito bem: |Muy bien: |Very good: '],4:['Lance sólido: |Jugada sólida: |Solid move: ','Dá conta do recado: |Cumple su función: |It does the job: ','Boa ideia: |Buena idea: |Good idea: ']}
 const coachCache=new Map()
 function teach(g,m,a,b,secret=false,previous=null){
-let key=[lang,notation,style,g.k,g.peLoss.toFixed(4),m.before,m.lan,a?.lines[0]?.seq.join(' '),b?.lines[0]?.seq.join(' '),secret].join('|')
+let key=[lang,notation,style,rating(me||m.color),previous?.lan,g.k,g.peLoss.toFixed(4),m.before,m.lan,a?.lines[0]?.seq.join(' '),b?.lines[0]?.seq.join(' '),secret].join('|')
 if(coachCache.has(key))return coachCache.get(key)
 let text;try{text=compose(g,m,a,b,secret,previous)}catch(e){text=''}
 if(coachCache.size>400)coachCache.clear();coachCache.set(key,text);return text}

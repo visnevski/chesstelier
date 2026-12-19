@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.9.1-beta (19/12/2026) — Fase 4A — Minhas contas
+
+[Publicada e verificada](https://d439e582.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Cada conta é identificada por plataforma e nick. A escolha por partida prevalece. É possível analisar como visitante, indicar o lado do PGN, trocar a escolha, apagar uma análise ou apagar os dados locais com confirmação.
+- O histórico antigo é reclassificado quando uma conta é confirmada. Havendo dúvida, a lista pergunta o lado. Nenhuma análise é descartada na migração. O diário antigo sem identificação de posição fica salvo, fora da sequência.
+- Caderno, atividade, plano, agenda e voltas usam só partidas próprias. Testados três nicks com respostas locais de API e Stockfish real, edição, exclusão, cancelamento, 30 registros antigos e treino completo nos três idiomas. A partida inicial de teste não gerou fila. A repetição com perda de dama passou no PC e nas emulações de iPhone e Android.
+
+Classificação, limiares, precisão e calibração preservados. Sem teste em aparelhos físicos nem avaliação auditiva.
+
 ## 7.9.0-beta (19/12/2026) — Fase 3, Quintal de treino
 
 **Publicada.** [Deploy](https://41adc3cd.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.

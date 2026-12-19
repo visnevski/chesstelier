@@ -29,12 +29,13 @@ async function loadYard(){
 historyRows.length||await historyList();yardCards=harvest()
 if(!yard){let x=null;try{x=await metaStore('readonly',s=>s.get('treino'))}catch{}
 yard=x&&x.cards?x:{cards:{},lap:null}}
+if(yard.lap?.ids.some(id=>!yardCards.has(id)))yard.lap=null
 return yard}
 const saveYard=()=>metaStore('readwrite',s=>s.put(yard,'treino')).catch(()=>{})
 const serious=()=>[...yardCards.values()].filter(c=>c.k>=7)
 function roundCards(today=dayKey()){
 let all=serious(),due=all.filter(c=>yard.cards[c.id]?.due<=today).sort((a,b)=>yard.cards[a.id].due<yard.cards[b.id].due?-1:1)
-let quota=Math.max(0,YARD.fresh-Object.values(yard.cards).filter(x=>x.first===today).length),fresh=all.filter(c=>!yard.cards[c.id]).sort((a,b)=>b.when-a.when||b.loss-a.loss).slice(0,quota)
+let quota=Math.max(0,YARD.fresh-all.filter(c=>yard.cards[c.id]?.first===today).length),fresh=all.filter(c=>!yard.cards[c.id]).sort((a,b)=>b.when-a.when||b.loss-a.loss).slice(0,quota)
 return {due:due.length,fresh:fresh.length,list:[...due,...fresh].slice(0,YARD.round)}}
 // acerto afasta a próxima revisão; erro traz a posição de volta no dia seguinte
 function schedule1(id,ok,today=dayKey()){
@@ -42,7 +43,8 @@ let x=yard.cards[id]??={box:0,first:today,seen:0,ok:0};x.seen++;if(ok)x.ok++
 x.box=ok?Math.min(YARD.steps.length,x.box+1):0;x.last=today;x.due=addDays(today,ok?YARD.steps[x.box-1]:1);return x}
 function walk(){
 let today=dayKey(),saved=diary()[today]?.plan
-if(saved)return saved
+if(saved&&saved.every(x=>x.k!=='round'||Array.isArray(x.scope))&&saved.every(x=>x.ids?x.ids.every(id=>yardCards.has(id)):x.k==='loss'?myGames().some(g=>g.key===x.key&&g.res==='l'):x.scope?.every(id=>yardCards.has(id))))return saved
+if(saved)logDay(d=>{delete d.plan;delete d.done})
 let plan=[],games=notebook=myGames(),near=games.slice(-YARD.recent),keys=new Set(near.map(g=>g.key)),pool=serious().filter(c=>keys.has(c.id.slice(0,c.id.lastIndexOf(':')))),names=themes(),by={}
 for(let c of pool)if(names[whyOf(c)])(by[c.why]??=[]).push(c)
 let [why,list]=Object.entries(by).sort((a,b)=>b[1].length-a[1].length)[0]||[]
@@ -51,16 +53,17 @@ let ops=new Map();for(let g of near)if(g.op){let x=ops.get(g.op)||{n:0,ids:[]};x
 let bad=[...ops].filter(([,x])=>x.n>1&&x.ids.length).sort((a,b)=>b[1].ids.length/b[1].n-a[1].ids.length/a[1].n)[0]
 if(bad)plan.push({k:'opening',op:bad[0],n:bad[1].n,ids:bad[1].ids.slice(-3)})
 let lost=games.filter(g=>g.res==='l').at(-1);if(lost)plan.push({k:'loss',key:lost.key,foe:lost.foe})
-let r=roundCards();if(r.list.length)plan.unshift({k:'round',n:r.list.length})
+let r=roundCards();if(r.list.length)plan.unshift({k:'round',scope:r.list.map(c=>c.id),n:r.list.length})
 if(plan.length)logDay(d=>{d.plan=plan});return plan}
 const finishStep=k=>logDay(d=>{d.done=[...new Set([...d.done||[],k])]})
+const activeDay=d=>!!d?.answers?.some(a=>yardCards.get(a.id)?.color===a.side)
 function streak(){
-let log=diary(),on=k=>!!(log[k]?.drills||log[k]?.done?.length),day=dayKey(),n=0
+let log=diary(),on=k=>activeDay(log[k]),day=dayKey(),n=0
 if(!on(day))day=addDays(day,-1);while(on(day)){n++;day=addDays(day,-1)}
 return n}
 function week(){
 let log=diary(),now=new Date(),first=addDays(dayKey(),-(now.getDay()+6)%7)
-return '<div class="week">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i),x=log[k]||{},on=!!(x.drills||x.done?.length),d=new Date(k+'T12:00:00'),text=d.toLocaleDateString(locale(),{weekday:'long'})+': '+(on?t('treinou|entrenaste|trained'):k>dayKey()?'—':t('sem treino|sin entreno|no training'))
+return '<div class="week">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i),x=log[k]||{},on=activeDay(x),d=new Date(k+'T12:00:00'),text=d.toLocaleDateString(locale(),{weekday:'long'})+': '+(on?t('treinou|entrenaste|trained'):k>dayKey()?'—':t('sem treino|sin entreno|no training'))
 return '<span class="'+(on?'hit':'')+(k===dayKey()?' now':'')+'" title="'+text+'" aria-label="'+text+'"><small>'+d.toLocaleDateString(locale(),{weekday:'narrow'})+'</small><b>'+(on?'✓':d.getDate())+'</b></span>'}).join('')+'</div>'}
 const plural=(n,s)=>n+' '+t(s).split('/')[n===1?0:1]
 function lapTable(){
@@ -70,8 +73,8 @@ async function openYard(){
 detail(yardName(),'<p>…</p>');await new Promise(r=>setTimeout(r,20));await loadYard()
 if(!$('#details').open)return
 let all=serious(),head='<p class="mut">'+t('Posições dos seus próprios erros, guardadas só neste navegador.|Posiciones de tus propios errores, guardadas solo en este navegador.|Positions from your own mistakes, kept in this browser only.')+'</p>'
-if(!all.length)return detail(yardName(),head+'<p>'+t('Ainda não há erros seus para treinar. Analise partidas com o seu nick preenchido na tela inicial.|Aún no hay errores tuyos para entrenar. Analiza partidas con tu usuario en la pantalla inicial.|No mistakes of yours to practice yet. Analyze games with your username set on the home screen.')+'</p>')
-let day=diary()[dayKey()]||{},plan=walk(),done=new Set(day.done||[]),r=roundCards(),names=themes(),n=streak(),boxes=all.map(c=>yard.cards[c.id]?.box??-1),firm=boxes.filter(b=>b>=4).length,fresh=boxes.filter(b=>b<0).length
+if(!all.length)return detail(yardName(),head+'<p>'+t('Ainda não há erros seus para treinar.|Todavía no hay errores tuyos para entrenar.|No mistakes of yours to practice yet.')+'</p>'+accountHelp())
+let plan=walk(),day=diary()[dayKey()]||{},done=new Set(day.done||[]),r=roundCards(),names=themes(),n=streak(),boxes=all.map(c=>yard.cards[c.id]?.box??-1),firm=boxes.filter(b=>b>=4).length,fresh=boxes.filter(b=>b<0).length
 let say=x=>x.k==='round'?[roundName(),t('Treinar |Entrenar |Practice ')+plural(x.n,'posição/posições|posición/posiciones|position/positions')]:x.k==='theme'?[plural(x.ids.length,'posição/posições|posición/posiciones|position/positions')+': '+names[x.why],t('É o seu erro mais comum nas últimas partidas|Es tu error más común en las últimas partidas|Your most common mistake in recent games')]:x.k==='opening'?[esc(openingFamily(x.op)),t('A abertura em que você mais erra no começo|La apertura en la que más fallas al inicio|The opening where you slip most early on')]:[t('Rever a última derrota|Revisar la última derrota|Review your last loss'),t('Contra |Contra |Against ')+esc(x.foe||'—')]
 detail(yardName(),head+'<div class="yardTop"><div><b>'+n+'</b><small>'+(n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row'))+'</small></div>'+week()+'</div>'+
 '<h4>'+walkName()+' · '+plan.filter(x=>done.has(x.k)).length+' / '+plan.length+'</h4>'+plan.map((x,i)=>{let [a,b]=say(x);return '<div class="step'+(done.has(x.k)?' ok':'')+'"><i aria-hidden="true">'+(done.has(x.k)?'✓':i+1)+'</i><span><b>'+a+'</b><small>'+b+'</small></span><button data-walk="'+i+'">'+(done.has(x.k)?t('Repetir|Repetir|Again'):t('Começar|Empezar|Start'))+'</button></div>'}).join('')+
@@ -109,7 +112,7 @@ function drillAnswer(ok){
 if(!drill||drill.answered)return
 let card=drill.list[drill.at],repeat=drill.again.has(drill.at);drill.spent=drillMs();drill.answered=true;drill.last=ok
 if(!repeat){drill.done++;drill.ms+=drill.spent;if(ok)drill.ok++
-logDay(d=>{d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
+logDay(d=>{(d.answers??=[]).push({id:card.id,key:card.id.slice(0,card.id.lastIndexOf(':')),side:card.color});d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
 if(drill.kind!=='lap'){schedule1(card.id,ok);saveYard()
 if(!ok){drill.again.add(drill.list.length);drill.list.push(card)}}}}
 function nextDrill(){if(!drill.answered)return;drill.at++;if(drill.at<drill.list.length)seat();else endDrill()}

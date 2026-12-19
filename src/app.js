@@ -102,8 +102,6 @@ let remote=[],request,historyRows=[],lastAttempt=null
 function cancelLookup(){let controller=request;request=null;if(controller&&!controller.signal.aborted)controller.abort()}
 function toast(msg){let old=$('.toast');if(old)old.remove();let el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),2600)}
 function nick(site){try{return (localStorage.getItem('paw.'+site)??(site=='cc'?C.defaultNick:'')).trim().toLowerCase()}catch{return ''}}
-function mySide(headers){let users=[nick('cc'),nick('li')].filter(Boolean)
-return users.includes(headers.White?.trim().toLowerCase())===users.includes(headers.Black?.trim().toLowerCase())?null:users.includes(headers.White?.trim().toLowerCase())?'w':'b'}
 let home=true,expanded=false,focusSide=2,rawAcc=null,recordMeta=new Map(),lastURL='',activeSite='cc'
 function nickField(site){let label=site==='cc'?'Chess.com':'Lichess'
 return '<label>'+t('Nick do |Usuario de |Username on ')+label+'<input type="text" data-site="'+site+'" id="nick'+site+'" placeholder="'+label+'" value="'+esc(nick(site))+'" autocomplete="off" spellcheck="false"></label>'}
@@ -147,8 +145,8 @@ result[side(c)]={counts:Object.fromEntries(classKeys.map((k,i)=>[k,z.filter(s=>s
 }
 return result}
 function saveReview(partial=false){
-let record={rawAcc,gameKey,review,pgn:original,time:Date.now(),date:h.UTCDate||h.Date,players:[h.White,h.Black],me,acc:['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c)))}
-let key=histID(original),data=calibrationData();logDay(d=>{d.games=[...new Set([...d.games||[],key])]})
+let record={...identity,rawAcc,gameKey,review,pgn:original,time:Date.now(),date:h.UTCDate||h.Date,players:[h.White,h.Black],me,acc:['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c)))}
+let key=histID(original),data=calibrationData();if(me)logDay(d=>{d.games=[...new Set([...d.games||[],key])]})
 if(partial)data.partial=true;else exported=data
 db.then(d=>{if(!d)return
 let tx=d.transaction('history','readwrite'),os=tx.objectStore('history'),get=os.get(key)
@@ -162,13 +160,6 @@ if(scanning||verifying||legacy||!stats.length||stats.filter(Boolean).length!==mo
 let data=calibrationData()
 if(!data.moves.length)return
 download(JSON.stringify(data,null,2),APP_NAME+'-'+review+'.json')}
-function importChoice(pgn,historyEntry=null){
-let tags=tagsOf(pgn),users=[nick('cc'),nick('li')].filter(Boolean)
-if(historyEntry&&/^[wb]$/.test(historyEntry.me))return load(pgn,false,historyEntry,historyEntry.me)
-if([tags.White,tags.Black].every(n=>users.includes(n?.trim().toLowerCase()))){
-sidePending={pgn,historyEntry};detail(t('Você jogou de brancas ou pretas?|¿Jugaste con blancas o negras?|Did you play White or Black?'),'<p class="row">'+['w','b'].map(c=>'<button data-side="'+c+'">'+colorWord(c)+'</button>').join('')+'</p>');return}
-load(pgn,false,historyEntry)}
-
 function calibrationData(){
 let score=x=>Math.abs(x)>=C.mateThreshold?{mate:Math.sign(x)*(C.mateBase-Math.abs(x))}:{cp:x}
 let rows=stats.slice(1).map(s=>{let [a,b]=pair(s.i),m=b.m
@@ -195,7 +186,7 @@ let m=s.match(/^(?:https?:\/\/)?(?:www\.)?chess\.com\/(?:analysis\/)?game\/live\
 m=s.match(/^(?:https?:\/\/)?(?:www\.)?lichess\.org\/(?:game\/(?:export\/)?)?([a-z0-9]{8})/i);if(m)return ['li',m[1]]
 if(/^\d+$/.test(s)&&!(s.length===8&&$('#site').value=='li'))return ['cc',s]
 if(/^[a-z0-9]{8}$/i.test(s))return ['li',s]}
-function importNow(pgn,item=null){try{importChoice(pgn,item)}catch{$('#err').textContent=friendly('pgn')}}
+function importNow(pgn,item=null,source=null){try{importChoice(pgn,item,source)}catch{$('#err').textContent=friendly('pgn')}}
 async function search(last=false,link=null,recent=false){
 cancelLookup();request=new AbortController()
 let signal=request.signal,site=link?.[0]||$('#site').value,u=site==$('#site').value?remember():nick(site),cc=site=='cc',box=$('#results'),id=link?.[1]
@@ -224,9 +215,9 @@ if(!pgn?.trim())continue
 let h=Object.fromEntries([...pgn.matchAll(/^\[(\w+) "(.+)"\]/gm)].map(a=>[a[1],a[2]]))
 if(!h.White||!h.Black||h.Variant&&!/standard|normal/i.test(h.Variant))continue
 let white=h.White.toLowerCase()==u
-remote.push(remoteRow(pgn,h,white))}
+remote.push({...remoteRow(pgn,h,white),site,user:id?null:u})}
 if(recent&&cc&&remote.length<10&&date!==dates.at(-1)){found=remote;continue}
-if(last||id){if(remote.length){request=null;box.textContent='';return importNow(remote[0].pgn)}if(!cc)break;continue}
+if(last||id){if(remote.length){request=null;box.textContent='';return importNow(remote[0].pgn,null,remote[0])}if(!cc)break;continue}
 request=null;if(recent)keepRecent(site,u);listHeader();showList();if(remote.length)warmEngine();return}
 box.textContent=friendly('private')
 }catch(e){if(!signal.aborted&&e.name!='AbortError'&&home)box.textContent=friendly(!navigator.onLine||e.message=='offline'?'offline':e.message=='429'?'limit':['404','403','401'].includes(e.message)?id?'private':'nick':'service')}}
@@ -395,6 +386,8 @@ const sel=(id,title,options,value)=>'<label>'+title+'<select id="'+id+'">'+optio
 html('#settings','<h3>Stockfish 19.0.2'+(full?'':' Lite')+'</h3>'+sel('reviewDepth',t('Revisão|Revisión|Review'),C.reviewOptions,review)+sel('depth',t('Exploração|Exploración|Exploration'),exploreDepths,depth)+sel('multi',t('Linhas|Líneas|Lines'),[0,1,2,3,4,5],lines)+sel('threads',t('Threads|Hilos|Threads'),Array.from({length:fallback?1:maxThreads},(_,i)=>i+1),full?threads:1)+sel('hash',t('Memória|Memoria|Hash')+' (MB)',[16,32,64,128,256,512].filter(m=>m<=(fallback?16:maxHash)),hash)+sel('method',t('Precisão|Precisión|Accuracy'),['chesscom','lichess'],method)+options('notationStyle','Estilo|Estilo|Style','Letras,Figurinas|Letras,Figuritas|Letters,Figurines',style)+options('notationLang','Notação|Notación|Notation','Automático,Português,Español,English|Automático,Português,Español,English|Automatic,Português,Español,English',notation)+options('coords','Coordenadas|Coordenadas|Coordinates','Dentro das casas,Fora do tabuleiro,Ocultas|Dentro,Fuera,Ocultas|Inside,Outside,Hidden',coords)+'<p class="mut">'+t('A revisão usa no mínimo 2 linhas. ∞ continua após a revisão.|La revisión usa al menos 2 líneas. ∞ continúa después de la revisión.|Review uses at least 2 lines. ∞ continues after review.')+(!isolated&&!liteOnly?' '+t('Abra Iniciar.cmd para usar mais threads.|Abre Iniciar.cmd para usar más hilos.|Open Iniciar.cmd for more threads.'):'')+'</p><div class="row"><button id="cancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button id="apply" class="main sp">'+t('Aplicar|Aplicar|Apply')+'</button></div>')
 $('#reviewDepth').parentNode.insertAdjacentHTML('afterend','<label><span>'+t('Modo reproduzível|Modo reproducible|Reproducible mode')+'</span><input type="checkbox" id="repro" aria-describedby="reproHint" '+(reproducible?'checked':'')+'></label><small id="reproHint">'+t('Limpa o Hash a cada posição para repetir os resultados. A conferência completa pode levar cerca de 24% a mais.|Borra el Hash en cada posición para repetir los resultados. La verificación completa puede tardar alrededor de un 24% más.|Clears the hash before each position for repeatable results. The full check may take about 24% longer.')+'</small>')
 $('#settings .row').insertAdjacentHTML('beforebegin','<button id="previewPibble">'+t('Pré-visualizar reações do Pibble|Explorar reacciones de Pibble|Preview Pibble reactions')+'</button>'+soundSettings());Array.from($('#reviewDepth').options).forEach((o,i)=>o.textContent=t('Rápido,Padrão,Profundo|Rápido,Estándar,Profundo|Quick,Standard,Deep').split(',')[i]+' · '+o.value)
+$('#settings').insertAdjacentHTML('afterbegin','<section id="accounts">'+accountPanel()+'</section>')
+$('#apply').parentElement.insertAdjacentHTML('beforebegin','<p><button id="eraseData">'+eraseTitle()+'</button></p>')
 $('#method').options[0].textContent=t('Chess.com estimado|Chess.com estimado|Chess.com estimate');$('#method').options[1].textContent='Lichess';$('#settings').showModal()}
 function apply(){saveSounds();
 let values=['reviewDepth','depth','multi','threads','hash'].map(id=>+$('#'+id).value)
@@ -553,7 +546,7 @@ m.low=now!=null&&base!=null&&now<base*C.lowClockFraction;prev[a]=now;m.times={..
 if(standardStart&&i<C.bookPlies){seq+=(i?' ':'')+m.san;if(prefixes.has(seq))limit=i+1;if(eco[seq])op=eco[seq]}
 arr.push(point(c,m,i+1<hist.length))})
 extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo;game=arr;moves=hist;h=headers;book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
-cancelLookup();home=false;document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||mySide(h)||null;savedRecord=item;if(!item)review=preferredReview();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();autoGuide();go(0);cg.redrawAll();window.scrollTo(0,0)}
+cancelLookup();home=false;document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||null;savedRecord=item;if(!item)review=preferredReview();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();autoGuide();go(0);cg.redrawAll();window.scrollTo(0,0)}
 const cur=()=>branch.at(-1)||game[idx],v=p=>p?.lines[0]?.v,fmt=x=>x==null?'…':Math.abs(x)>=C.mateThreshold?(x<0?'−':'')+'M'+(C.mateBase-Math.abs(x)):(x>=0?'+':'')+(x/100).toFixed(2)
 function savedReview(){try{let n=+localStorage.getItem('paw.review');return C.reviewOptions.includes(n)?n:0}catch{return 0}}
 function preferredReview(){return savedReview()||(weak?C.reviewOptions[0]:C.reviewDepth)}
@@ -924,9 +917,9 @@ function tagsOf(pgn){return Object.fromEntries([...pgn.matchAll(/^\[(\w+) "(.+)"
 async function historyList(){
 let rows=(await storage('history')||[]).sort((a,b)=>b.time-a.time),seen=new Set()
 historyRows=rows.filter(x=>{let key=histID(x.pgn);if(seen.has(key))return false;seen.add(key);return true})
-return historyRows.map(({pgn,time,players,acc,review,me},i)=>{let tags=tagsOf(pgn),c=mySide(tags),w=c=='w'
+return historyRows.map(({pgn,time,players,acc,review,me},i)=>{let tags=tagsOf(pgn),c=ownedSide(historyRows[i]),w=c=='w'
 let score=Array.isArray(acc)?c?acc[w?0:1]:acc.join(' / '):acc
-return '<button class="history-entry" data-history="'+i+'"><span>'+esc(localDate(tags,time))+' · '+(c?colorWord(c):'—')+'</span><strong>'+esc(c?resultWord(tags.Result,c):(tags.Result==='1/2-1/2'?'½':tags.Result||'—'))+'</strong><b>'+esc((players||[tags.White,tags.Black]).join(' × '))+'</b><span>'+t('Precisão |Precisión |Accuracy ')+esc(score||'—')+'</span><span>'+t('Prof. |Prof. |Depth ')+esc(review||'—')+'</span></button>'}).join('')||t('Histórico vazio|Historial vacío|No history yet')}
+return '<button class="history-entry" data-history="'+i+'"><span>'+esc(localDate(tags,time))+' · '+(c?colorWord(c):'—')+'</span><strong>'+esc(c?resultWord(tags.Result,c):(tags.Result==='1/2-1/2'?'½':tags.Result||'—'))+'</strong><b>'+esc((players||[tags.White,tags.Black]).join(' × '))+'</b><span>'+t('Precisão |Precisión |Accuracy ')+esc(score||'—')+'</span><span>'+t('Prof. |Prof. |Depth ')+esc(review||'—')+'</span></button>'+historyActions(i,historyRows[i])}).join('')||t('Histórico vazio|Historial vacío|No history yet')}
 function bestMove(){return new Chess(game[idx].fen).move(pair(idx+1)[0].lines[0].seq[0])}
 function refute(action='play'){
 stop();let a=attempt,seq=a.p.lines[0].seq
@@ -1154,7 +1147,7 @@ if(b.id=='moreGames'){shownGames+=30;showList()}
 if(b.id=='report')showReport()
 if(d.note)pickNote(+d.note)
 if(b.id=='customizeOpen')openCustomize()
-if(d.game!=null)importNow(remote[+d.game].pgn)
+if(d.game!=null)importNow(remote[+d.game].pgn,null,remote[+d.game])
 if(b.id=='lastGame')search(true)
 if(b.id=='history')showHistory()
 if(d.history!=null){$('#details').close();let item=historyRows[+d.history];if(item.rawAcc)recordMeta.set(histID(item.pgn),item.rawAcc);review=C.reviewOptions.includes(item.review)?item.review:C.reviewDepth;importNow(item.pgn,item)}
@@ -1208,7 +1201,7 @@ if(b.id=='infoGame')detail(t('Informações da partida|Información de la partid
 if(b.id=='calibrate')calibration()
 if(d.preset){let n=+d.preset;keepReview(n);if(n===review)paint();else{review=n;begin();render()}}
 if(b.id=='reanalyze'){legacy=false;begin();render()}
-if(d.side&&sidePending){$('#details').close();let x=sidePending;sidePending=null;try{load(x.pgn,false,x.historyEntry,d.side)}catch{$('#err').textContent=friendly('pgn')}}
+
 if(b.id=='nextKey')nextKey()
 if(b.id=='startReview'){tab=0;go(0);talk()}
 if(b.id=='expand'){expanded=!expanded;paint()}

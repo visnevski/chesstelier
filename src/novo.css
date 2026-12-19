@@ -237,3 +237,10 @@ dialog:has(.notes){width:min(94%,620px)}
 dialog:has(.yardTop),dialog:has(.drillEnd){width:min(94%,620px)}.drillEnd{display:grid;gap:12px;justify-items:center;text-align:center}.drillEnd .week{width:100%;justify-content:center}.drillEnd #dog,.drillEnd svg{max-width:130px}
 .drillTop{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px}.drillTop span.cut{flex:1;min-width:0;color:var(--mut)}.drillTop button{flex:none!important}#drillClock{font-variant-numeric:tabular-nums;font-weight:650}.drillStory{display:block;margin-top:8px;color:var(--mut)}
 body.drilling :is(nav,#keys,#opening,#progress,[role=status],.list,#branch,#quitQuiz,.player .clock,#open,.notice){display:none!important}body.drilling main section .card:has(#graph),body.drilling .card:has(>#graph){display:none!important}
+
+#accounts{border-bottom:1px solid var(--line);padding-bottom:14px;overflow-wrap:anywhere}
+#accounts .row,.ownership{flex-wrap:wrap;gap:6px;margin-block:8px}
+#accountNick{min-width:7em;width:8em;max-width:100%}
+#historyList .ownership{margin:0 0 16px}
+#historyList .ownership button{font-size:.8em;padding:7px 10px;white-space:normal;max-width:100%}
+#historyList .history-entry{overflow-wrap:anywhere}

@@ -16,7 +16,7 @@ function keepRecent(site,u){recentAt=Date.now()
 try{localStorage.setItem('paw.recent.'+site,JSON.stringify({u,at:recentAt,rows:remote.slice(0,60)}))}catch{}}
 function storedRecent(){
 remote=[];recentAt=0
-try{let x=JSON.parse(localStorage.getItem('paw.recent.'+activeSite));if(x&&x.u===nick(activeSite)&&Array.isArray(x.rows)){remote=x.rows.filter(r=>r&&typeof r.pgn==='string');recentAt=+x.at||0}}catch{}}
+try{let x=JSON.parse(localStorage.getItem('paw.recent.'+activeSite));if(x&&x.u===nick(activeSite)&&Array.isArray(x.rows)){remote=x.rows.filter(r=>r&&typeof r.pgn==='string').map(r=>({...r,site:activeSite,user:x.u}));recentAt=+x.at||0}}catch{}}
 function listHeader(){
 shownGames=30
 let pick=(id,title,field,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+[...new Set(remote.map(g=>g[field]))].map(k=>'<option value="'+esc(k)+'">'+esc(label(k))+'</option>').join('')+'</select>'
@@ -55,10 +55,9 @@ setSource(fonte)
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
 html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))
-html('#report',ico('user')+bookName());html('#yard',ico('retry')+yardName())
+html('#homeSettings',accountTitle());html('#report',ico('user')+bookName());html('#yard',ico('retry')+yardName())
 html('#historyList','…');html('#continue','')
-html('#historyList',await historyList());$('#report').hidden=$('#yard').hidden=!historyRows.length
-if(historyRows.length)html('#continue','<button data-history="0">'+t('Continuar a última partida|Continuar la última partida|Continue last game')+' →</button>')}
+await refreshHistory()}
 
 // ---------- Insights da partida
 const phaseNames=()=>t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',')

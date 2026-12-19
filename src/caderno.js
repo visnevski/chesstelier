@@ -15,12 +15,13 @@ function logDay(change,key=dayKey()){let all=diary(),d=all[key]??={};change(d);f
 const scoreOf=x=>!x?null:x.mate!=null?Math.sign(x.mate)*(C.mateBase-Math.abs(x.mate)):x.cp
 function chance(x,elo){return Math.abs(x)>=C.mateThreshold?Number(x>0):1/(1+Math.exp(-C.winSlope*clamp((elo||C.ratingBase)/C.ratingBase,C.minRatingFactor,1)*x))}
 function digest(r){
-let depths=Object.keys(r.analyses||{}).map(Number).sort((a,b)=>b-a),data=r.analyses?.[depths[0]],tags=tagsOf(r.pgn),c=mySide(tags)||r.me
+let depths=Object.keys(r.analyses||{}).map(Number).sort((a,b)=>b-a),data=r.analyses?.[depths[0]],tags=tagsOf(r.pgn),c=ownedSide(r)
 if(!data?.moves?.length||!c)return null
 let key=histID(r.pgn),id=key+depths[0]+c+data.moves.length+data.appSummary?.[c==='w'?'white':'black']?.accuracy
 if(reportCache.has(id))return Object.assign(reportCache.get(id),{at:r.time})
 let hits=labelSets.map(x=>data.moves.filter(m=>x.includes(m.classification)).length),names=labelSets[hits.indexOf(Math.max(...hits))]
-let g=new Chess(),seq='',op='',theory=0,errs=[[0,0,0,0],[0,0,0,0],[0,0,0,0]],count=[0,0,0],mine=[],elo=+(c==='w'?tags.WhiteElo:tags.BlackElo)||0,sign=c==='w'?1:-1,last=null,top=0
+let g;try{g=new Chess(tags.FEN||undefined)}catch{return null}
+let seq='',op='',theory=0,errs=[[0,0,0,0],[0,0,0,0],[0,0,0,0]],count=[0,0,0],mine=[],elo=+(c==='w'?tags.WhiteElo:tags.BlackElo)||0,sign=c==='w'?1:-1,last=null,top=0
 let base=+(tags.TimeControl?.match(/^(\d+)(?:\+|$)/)?.[1]||0)
 data.moves.forEach((m,i)=>{if(m.classification===names[5])theory=i+1})
 for(let [i,m] of data.moves.entries()){
@@ -40,7 +41,7 @@ let grave=x=>x.k===7||x.k===8,timedBlocks=blocks.filter(b=>b.every(x=>x.low!=nul
 let notes=[share(mine.filter(x=>x.k!==5&&x.ph<2&&x.ply<=NOTES.opening*2),x=>x.k<6),share(blocks,b=>!b.some(grave)),share(mine.filter(x=>x.only),x=>x.found),top>=NOTES.clear&&res!=='*'?[Number(res==='w'),1]:[0,0],share(timedBlocks,b=>!b.some(x=>x.low||grave(x)&&x.spent!=null&&x.spent<NOTES.hurry))]
 let out={key,side:c,elo,acc:data.appSummary?.[c==='w'?'white':'black']?.accuracy,errs,count,op:family(op||tags.Opening||''),res,notes,mine,foe:c==='w'?tags.Black:tags.White,at:r.time,when:Date.parse((tags.UTCDate||tags.Date||'').replaceAll('.','-')+'T'+(tags.UTCTime||'12:00:00')+'Z')||r.time}
 reportCache.set(id,out);return out}
-function myGames(limit=150){return historyRows.slice(0,limit).map((r,i)=>{let x=digest(r);return x&&x.acc!=null?Object.assign(x,{row:i}):null}).filter(Boolean).sort((a,b)=>a.when-b.when)}
+function myGames(limit=150){return historyRows.map((r,i)=>({r,i})).filter(({r})=>ownedSide(r)).slice(0,limit).map(({r,i})=>{let x=digest(r);return x&&x.acc!=null?Object.assign(x,{row:i}):null}).filter(Boolean).sort((a,b)=>a.when-b.when)}
 function noteOf(games,k){
 let used=games.filter(g=>g.notes[k][1]),ok=used.reduce((s,g)=>s+g.notes[k][0],0),n=used.reduce((s,g)=>s+g.notes[k][1],0)
 return {ok,n,games:used.length,value:used.length>=NOTES.minGames&&n>=NOTES.need[k]?Math.round(100*ok/n):null}}
@@ -56,11 +57,11 @@ if(points.length<2)return '<p class="mut">'+title+': '+t('ainda não há partida
 let all=points.flatMap(p=>p.dot!=null?[p.y,p.dot]:[p.y]),lo=Math.max(0,10*Math.floor((Math.min(...all)-3)/10)),hi=Math.min(100,10*Math.ceil((Math.max(...all)+3)/10)),X=i=>26+268*i/(points.length-1),Y=a=>74-64*(a-lo)/(hi-lo||1),day=p=>new Date(p.g.when).toLocaleDateString(locale(),{day:'2-digit',month:'2-digit'})
 return '<svg class="trend" viewBox="0 0 300 92" role="img" aria-label="'+title+': '+points[0].y.toFixed(0)+' → '+points.at(-1).y.toFixed(0)+'"><path class="grid" d="M26 74H294M26 10H294"/><text x="22" y="13" text-anchor="end">'+hi+'</text><text x="22" y="77" text-anchor="end">'+lo+'</text><text x="26" y="87">'+day(points[0])+'</text><text x="294" y="87" text-anchor="end">'+day(points.at(-1))+'</text>'+points.map((p,i)=>p.dot!=null?'<circle cx="'+X(i)+'" cy="'+Y(p.dot)+'" r="1.8"/>':'').join('')+'<path class="line" d="M'+points.map((p,i)=>X(i)+' '+Y(p.y)).join('L')+'"/></svg><small class="mut">'+title+'. '+note+'</small>'}
 function activity(){
-let log=diary(),per=new Map(),add=(k,id)=>{if(!per.has(k))per.set(k,new Set());per.get(k).add(id)},known=new Set(Object.values(log).flatMap(d=>d.games||[]))
-for(let [k,d] of Object.entries(log))for(let id of d.games||[])add(k,id)
-for(let r of historyRows){let id=histID(r.pgn);if(!known.has(id))add(dayKey(r.time),id)}
+let log=diary(),mine=new Map(historyRows.filter(ownedSide).map(r=>[histID(r.pgn),ownedSide(r)])),per=new Map(),add=(k,id)=>{if(!per.has(k))per.set(k,new Set());per.get(k).add(id)},known=new Set(Object.values(log).flatMap(d=>d.games||[]))
+for(let [k,d] of Object.entries(log))for(let id of d.games||[])if(mine.has(id))add(k,id)
+for(let r of historyRows){let id=histID(r.pgn);if(mine.has(id)&&!known.has(id))add(dayKey(r.time),id)}
 let now=new Date();now.setHours(12,0,0,0);let start=new Date(now);start.setDate(start.getDate()-(now.getDay()+6)%7-21)
-let cells='';for(let i=0;i<28;i++){let d=new Date(start);d.setDate(d.getDate()+i);let k=dayKey(+d),n=per.get(k)?.size||0,h=log[k]?.drills||0,text=d.toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'})+': '+n+t(' partidas| partidas| games')+(h?', '+h+t(' posições treinadas| posiciones entrenadas| positions trained'):'')
+let cells='';for(let i=0;i<28;i++){let d=new Date(start);d.setDate(d.getDate()+i);let k=dayKey(+d),n=per.get(k)?.size||0,h=(log[k]?.answers||[]).filter(a=>mine.get(a.key)===a.side).length,text=d.toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'})+': '+n+t(' partidas| partidas| games')+(h?', '+h+t(' posições treinadas| posiciones entrenadas| positions trained'):'')
 cells+='<span class="lv'+(d>now?' off':' l'+(n+h/5>=4?3:n+h/5>=2?2:n||h?1:0))+(k===dayKey()?' now':'')+'" title="'+text+'" aria-label="'+text+'">'+d.getDate()+'</span>'}
 let heads='';for(let i=0;i<7;i++){let d=new Date(start);d.setDate(d.getDate()+i);heads+='<b>'+d.toLocaleDateString(locale(),{weekday:'narrow'})+'</b>'}
 return '<div class="month">'+heads+cells+'</div>'}
@@ -72,7 +73,7 @@ detail(bookName(),'<p>…</p>');await new Promise(r=>setTimeout(r,30))
 let games=notebook=myGames();noteShown=-1
 if(!$('#details').open)return
 let local='<p class="mut">'+t('Calculado só com as suas partidas analisadas neste navegador. Nada é enviado.|Calculado solo con tus partidas analizadas en este navegador. No se envía nada.|Built only from your games analyzed in this browser. Nothing is sent.')+'</p>'
-if(!games.length)return detail(bookName(),local+'<p>'+t('Analise partidas suas, com seu nick preenchido na tela inicial, para montar o caderno.|Analiza partidas tuyas, con tu usuario en la pantalla inicial, para crear el cuaderno.|Analyze your own games, with your username set on the home screen, to fill the notebook.')+'</p>')
+if(!games.length)return detail(bookName(),local+accountHelp())
 let avg=a=>a.reduce((x,y)=>x+y,0)/a.length,score=l=>['w','d','l'].map((k,i)=>l.filter(g=>g.res===k).length+[winsLetter,drawsLetter,lossLetter][i]()).join(' ')
 let names=phaseNames(),sum=(p,k)=>games.reduce((s,g)=>s+g.errs[p][k],0),moves=p=>games.reduce((s,g)=>s+g.count[p],0)
 let rate=p=>moves(p)?100*(sum(p,1)+sum(p,2)+sum(p,3))/moves(p):0,worst=[0,1,2].sort((a,b)=>rate(b)-rate(a))[0]

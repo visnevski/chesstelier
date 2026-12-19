@@ -55,7 +55,7 @@ setSource(fonte)
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
 html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))
-html('#homeSettings',accountTitle());html('#report',ico('user')+bookName());html('#yard',ico('retry')+yardName())
+html('#homeSettings',accountTitle());html('#testAudio',t('Testar som|Probar sonido|Test sound'));html('#report',ico('user')+bookName());html('#yard',ico('retry')+yardName())
 html('#historyList','…');html('#continue','')
 await refreshHistory()}
 

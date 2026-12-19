@@ -53,7 +53,7 @@ html('#continue',historyRows.length?'<button data-history="0">'+t('Continuar a �
 $('#report').hidden=$('#yard').hidden=false}
 function historyActions(i,r){
 let title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
-return '<div class="row ownership"><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button><button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>'}
+return '<div class="row ownership"><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>'}
 function dataError(){alert(t('Não foi possível atualizar os dados locais.|No se pudieron actualizar los datos locales.|Could not update local data.'))}
 async function updateHistory(row,pick){
 let d=await db,key=histID(row.pgn)
@@ -102,6 +102,7 @@ if(!/^[\w-]{1,40}$/.test(u))return $('#accountNick').focus()
 changeAccount(accountKey($('#accountSite').value,u),'yes')}
 if(d.forget)changeAccount(d.forget,null)
 if(b.id==='eraseData')eraseData().catch(dataError)
+if(d.precision!=null)precisionInfo(historyRows[+d.precision])
 if(d.editOwner!=null)chooseOwner({...historyRows[+d.editOwner],edit:true})
 if(d.removeGame!=null&&confirm(t('Apagar esta análise e o treino associado?|¿Borrar este análisis y su entrenamiento?|Delete this analysis and its practice data?')))updateHistory(historyRows[+d.removeGame]).catch(dataError)
 if((d.owner||d.side)&&sidePending){

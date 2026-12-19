@@ -1,5 +1,18 @@
 # Mudanças
 
+## 7.9.3-beta (19/12/2026) — Fase 4C — Rodadas, material e histórico
+
+[Publicada e verificada](https://322c099d.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- O total da rodada permanece fixo e as repetições têm numeração separada. A sequência exige jogar em três posições diferentes no dia. Só revelar respostas ou abrir a última derrota não conta.
+- Em linhas com promoção os ícones seguem as capturas registradas desde a posição inicial. O saldo continua vindo do tabuleiro. Filtros empilhados em tela estreita, resultado, lado, duas precisões e ritmo em todas as análises.
+- “Testar som” na tela inicial e em Configurações. Há aviso de bloqueio, volume zero e orientação para verificar a chave de silêncio, cujo estado não é detectável no app.
+- A consulta “Precisão” mostra as duas métricas com cinco casas sem recalcular. A estimada faz média por categoria, incluindo o bônus de erros seguidos. A Lichess pondera oscilações nas chances. Nenhum teto em 86,2%. O histórico confirmou as duas notas exibidas. Sem valores brutos não é possível separar coincidência exata de arredondamento.
+- O teste antigo exigia captura já no primeiro erro. Conferir as peças do tabuleiro mostrou 0, 9 e 10 capturas nas três posições, todas corretas. Passaram ainda roque, en passant, dama capturada antes de promoção e promoção a cavalo.
+- Chrome no PC e emulações de 390 e 360 px com 2 núcleos informados, PT/ES/EN. Verificados filtros, histórico, contador ao revelar, sequência em zero após revelar e explicação do treino.
+
+Classificação, limiares, precisão e calibração preservados. Sem teste em aparelhos físicos nem avaliação auditiva.
+
 ## 7.9.2-beta (19/12/2026) — Fase 4B — Voz e comentários
 
 [Publicada e verificada](https://5c0ea576.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

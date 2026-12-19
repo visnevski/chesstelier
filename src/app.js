@@ -890,7 +890,7 @@ function gradeAttempt(){
 let b=attempt.p,a=pair(idx+1)[0],m=b.m,sign=m.color=='w'?1:-1
 let s=classify(idx+1,null,b),loss=a.lines[0].seq[0]==m.lan?0:s.loss/100
 solved=loss<=C.excellent;shown=true;wrong=!solved
-Object.assign(attempt,{ready:true,k:s.k,loss,sign});drillAnswer(solved)
+Object.assign(attempt,{ready:true,k:s.k,loss,sign});drillAnswer(solved,true)
 render();feedbackReady(b,s.k)}
 function explain(){
 if(!attempt.ready)return t('Analisando sua ideia…|Analizando tu idea…|Analyzing your idea…')
@@ -920,9 +920,16 @@ function tagsOf(pgn){return Object.fromEntries([...pgn.matchAll(/^\[(\w+) "(.+)"
 async function historyList(){
 let rows=(await storage('history')||[]).sort((a,b)=>b.time-a.time),seen=new Set()
 historyRows=rows.filter(x=>{let key=histID(x.pgn);if(seen.has(key))return false;seen.add(key);return true})
-return historyRows.map(({pgn,time,players,acc,review,me},i)=>{let tags=tagsOf(pgn),c=ownedSide(historyRows[i]),w=c=='w'
-let score=Array.isArray(acc)?c?acc[w?0:1]:acc.join(' / '):acc
-return '<button class="history-entry" data-history="'+i+'"><span>'+esc(localDate(tags,time))+' · '+(c?colorWord(c):'—')+'</span><strong>'+esc(c?resultWord(tags.Result,c):(tags.Result==='1/2-1/2'?'½':tags.Result||'—'))+'</strong><b>'+esc((players||[tags.White,tags.Black]).join(' × '))+'</b><span>'+t('Precisão |Precisión |Accuracy ')+esc(score||'—')+'</span><span>'+t('Prof. |Prof. |Depth ')+esc(review||'—')+'</span></button>'+historyActions(i,historyRows[i])}).join('')||t('Histórico vazio|Historial vacío|No history yet')}
+return historyRows.map((r,i)=>{
+let {pgn,time,acc,review}=r,tags=tagsOf(pgn),c=ownedSide(r),data=r.analyses?.[review]
+let score=['white','black'].map((k,j)=>{let x=data?.appSummary?.[k]?.accuracy;return Number.isFinite(x)?x.toFixed(1)+'%':Array.isArray(acc)?acc[j]||'—':'—'})
+return '<button class="history-entry" data-history="'+i+'"><span>'+esc(localDate(tags,time))+' · '+(c?colorWord(c):'—')+'</span><strong>'+esc(tags.Result||'—')+'</strong><b>'+esc([tags.White||colorWord('w'),tags.Black||colorWord('b')].join(' × '))+'</b><span>'+t('Precisão |Precisión |Accuracy ')+esc(score.join(' / '))+'</span><span>'+speedName(speedOf(tags.TimeControl))+' · '+esc(tcText(tags.TimeControl))+'</span></button>'+historyActions(i,r)}).join('')||t('Histórico vazio|Historial vacío|No history yet')}
+function precisionInfo(r){
+let data=r.analyses[r.review],tags=tagsOf(r.pgn),s=data.appSummary
+let rows=['white','black'].map((k,i)=>{
+let a=s[k],n=data.moves.filter(x=>x.color===k[0]).length
+return '<p><b>'+colorWord(k[0])+' · '+esc(i?tags.Black:tags.White)+'</b><br>'+n+t(' lances| jugadas| moves')+' · '+(s.accuracyMethod==='lichess'?'Lichess':t('Estimada|Estimada|Estimated'))+' '+(Number.isFinite(a?.accuracy)?a.accuracy.toFixed(5)+'%':'—')+' · Lichess '+(Number.isFinite(a?.lichess)?a.lichess.toFixed(5)+'%':'—')+'</p>'}).join('')
+detail(t('Precisão|Precisión|Accuracy')+' · '+esc(r.review),rows+'<p>'+t('A estimativa é a média dos pontos por categoria, com bônus para erros seguidos. A métrica Lichess usa as mudanças de chance de vitória. A lista arredonda para uma casa decimal.|La estimación es la media de puntos por categoría, con bonificación por errores seguidos. Lichess usa los cambios de probabilidad de victoria. La lista redondea a un decimal.|The estimate averages category scores with a bonus for consecutive mistakes. The Lichess metric uses changes in win probability. The list rounds to one decimal place.')+'</p>')}
 function bestMove(){return new Chess(game[idx].fen).move(pair(idx+1)[0].lines[0].seq[0])}
 function refute(action='play'){
 stop();let a=attempt,seq=a.p.lines[0].seq

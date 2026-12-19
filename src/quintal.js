@@ -56,7 +56,8 @@ let lost=games.filter(g=>g.res==='l').at(-1);if(lost)plan.push({k:'loss',key:los
 let r=roundCards();if(r.list.length)plan.unshift({k:'round',scope:r.list.map(c=>c.id),n:r.list.length})
 if(plan.length)logDay(d=>{d.plan=plan});return plan}
 const finishStep=k=>logDay(d=>{d.done=[...new Set([...d.done||[],k])]})
-const activeDay=d=>!!d?.answers?.some(a=>yardCards.get(a.id)?.color===a.side)
+const playedToday=d=>new Set((d?.answers||[]).filter(a=>a.played&&yardCards.get(a.id)?.color===a.side).map(a=>a.id)).size
+const activeDay=d=>playedToday(d)>=3
 function streak(){
 let log=diary(),on=k=>activeDay(log[k]),day=dayKey(),n=0
 if(!on(day))day=addDays(day,-1);while(on(day)){n++;day=addDays(day,-1)}
@@ -77,7 +78,7 @@ if(!all.length)return detail(yardName(),head+'<p>'+t('Ainda não há erros seus 
 let plan=walk(),day=diary()[dayKey()]||{},done=new Set(day.done||[]),r=roundCards(),names=themes(),n=streak(),boxes=all.map(c=>yard.cards[c.id]?.box??-1),firm=boxes.filter(b=>b>=4).length,fresh=boxes.filter(b=>b<0).length
 let say=x=>x.k==='round'?[roundName(),t('Treinar |Entrenar |Practice ')+plural(x.n,'posição/posições|posición/posiciones|position/positions')]:x.k==='theme'?[plural(x.ids.length,'posição/posições|posición/posiciones|position/positions')+': '+names[x.why],t('É o seu erro mais comum nas últimas partidas|Es tu error más común en las últimas partidas|Your most common mistake in recent games')]:x.k==='opening'?[esc(openingFamily(x.op)),t('A abertura em que você mais erra no começo|La apertura en la que más fallas al inicio|The opening where you slip most early on')]:[t('Rever a última derrota|Revisar la última derrota|Review your last loss'),t('Contra |Contra |Against ')+esc(x.foe||'—')]
 detail(yardName(),head+'<div class="yardTop"><div><b>'+n+'</b><small>'+(n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row'))+'</small></div>'+week()+'</div>'+
-'<h4>'+walkName()+' · '+plan.filter(x=>done.has(x.k)).length+' / '+plan.length+'</h4>'+plan.map((x,i)=>{let [a,b]=say(x);return '<div class="step'+(done.has(x.k)?' ok':'')+'"><i aria-hidden="true">'+(done.has(x.k)?'✓':i+1)+'</i><span><b>'+a+'</b><small>'+b+'</small></span><button data-walk="'+i+'">'+(done.has(x.k)?t('Repetir|Repetir|Again'):t('Começar|Empezar|Start'))+'</button></div>'}).join('')+
+'<p class="mut">'+Math.min(3,playedToday(day))+' / 3 · '+t('Para manter a sequência, jogue em três posições diferentes por dia. Só revelar a resposta não conta.|Para mantener la racha, juega tres posiciones distintas al día. Mostrar la respuesta no cuenta.|Play three different positions a day to keep your streak. Revealing the answer does not count.')+'</p><h4>'+walkName()+' · '+plan.filter(x=>done.has(x.k)).length+' / '+plan.length+'</h4>'+plan.map((x,i)=>{let [a,b]=say(x);return '<div class="step'+(done.has(x.k)?' ok':'')+'"><i aria-hidden="true">'+(done.has(x.k)?'✓':i+1)+'</i><span><b>'+a+'</b><small>'+b+'</small></span><button data-walk="'+i+'">'+(done.has(x.k)?t('Repetir|Repetir|Again'):t('Começar|Empezar|Start'))+'</button></div>'}).join('')+
 '<h4>'+roundName()+'</h4><div class="step plain"><span><b>'+(r.list.length?plural(r.due,'posição para rever/posições para rever|posición para repasar/posiciones para repasar|position to review/positions to review')+' · '+plural(r.fresh,'nova/novas|nueva/nuevas|new/new'):t('Tudo em dia. Volte amanhã.|Todo al día. Vuelve mañana.|All caught up. Come back tomorrow.'))+'</b><small>'+t('Acertou, a posição volta mais tarde (1, 3, 7, 16, 35 e 90 dias). Errou, volta amanhã.|Si aciertas, la posición vuelve más tarde (1, 3, 7, 16, 35 y 90 días). Si fallas, vuelve mañana.|Solve it and it returns later (1, 3, 7, 16, 35 and 90 days). Miss it and it returns tomorrow.')+'</small></span><button data-yard="round" class="main" '+(r.list.length?'':'disabled')+'>'+t('Começar|Empezar|Start')+'</button></div>'+
 '<div class="tiles">'+[[t('Novas|Nuevas|New'),fresh],[t('Em treino|En práctica|In practice'),all.length-fresh-firm],[t('Firmes|Firmes|Solid'),firm]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div>'+
 '<h4>'+lapName()+'</h4><div class="step plain"><span><b>'+(yard.lap?plural(yard.lap.ids.length,'posição/posições|posición/posiciones|position/positions')+t(' na turma| en el grupo| in the set'):t('Sempre as mesmas posições, volta após volta|Siempre las mismas posiciones, vuelta tras vuelta|The same positions, lap after lap'))+'</b><small>'+t('O objetivo é acertar mais e pensar menos tempo a cada volta. Não muda a agenda da ronda.|La meta es acertar más y tardar menos en cada vuelta. No cambia la agenda de la ronda.|Aim to solve more, faster, on every lap. It does not change your daily round.')+'</small></span>'+(yard.lap?'<button data-yard="lap" class="main">'+t('Nova volta|Nueva vuelta|New lap')+'</button>':YARD.lap.filter((x,i)=>!i||all.length>=x).map(x=>'<button data-yard="set'+x+'">'+Math.min(x,all.length)+'</button>').join(''))+'</div>'+lapTable()+(yard.lap?'<button data-yard="reset">'+t('Trocar de turma|Cambiar de grupo|Change the set')+'</button>':''))
@@ -93,7 +94,7 @@ if(a.startsWith('set')){let n=+a.slice(3);yard.lap={ids:serious().sort((a,b)=>b.
 startDrill('lap',yard.lap.ids.map(id=>yardCards.get(id)).filter(Boolean))}
 function startDrill(kind,list){
 if(!list.length)return toast(t('Nenhuma posição para treinar agora.|No hay posiciones para entrenar ahora.|No positions to practice right now.'))
-$('#details').close();drill={kind,list:[...list],at:0,ok:0,done:0,ms:0,again:new Set()};seat()}
+$('#details').close();drill={kind,total:list.length,list:[...list],at:0,ok:0,done:0,ms:0,again:new Set()};seat()}
 // coloca a posição no tabuleiro com a análise já guardada, sem refazer a partida
 function seat(){
 let card=drill.list[drill.at],c=new Chess(card.fen),a=point(c),m=c.move(card.san),b=point(c,m)
@@ -108,11 +109,11 @@ cg.redrawAll();render();if(!pool.length&&!needsEngine())createWorker();window.sc
 const drillMs=()=>drill.answered?drill.spent:window.performance.now()-drill.start
 function drillClock(){let el=$('#drillClock');if(!drill)clearInterval(drillTick);else if(el)el.textContent=clock(drillMs()/1000)}
 // só a primeira resposta de cada posição conta
-function drillAnswer(ok){
+function drillAnswer(ok,played=false){
 if(!drill||drill.answered)return
 let card=drill.list[drill.at],repeat=drill.again.has(drill.at);drill.spent=drillMs();drill.answered=true;drill.last=ok
 if(!repeat){drill.done++;drill.ms+=drill.spent;if(ok)drill.ok++
-logDay(d=>{(d.answers??=[]).push({id:card.id,key:card.id.slice(0,card.id.lastIndexOf(':')),side:card.color});d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
+logDay(d=>{(d.answers??=[]).push({played,id:card.id,key:card.id.slice(0,card.id.lastIndexOf(':')),side:card.color});d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
 if(drill.kind!=='lap'){schedule1(card.id,ok);saveYard()
 if(!ok){drill.again.add(drill.list.length);drill.list.push(card)}}}}
 function nextDrill(){if(!drill.answered)return;drill.at++;if(drill.at<drill.list.length)seat();else endDrill()}
@@ -125,7 +126,7 @@ detail(t('Treino concluído|Entrenamiento completado|Practice complete'),'<div c
 function quitDrill(){leaveDrill();entrance();openYard()}
 function drillTop(){
 let card=drill.list[drill.at],again=drill.again.has(drill.at)
-return '<div class="drillTop"><b>'+(drill.at+1)+' / '+drill.list.length+'</b><span class="cut">'+(drill.kind==='lap'?lapName():drill.kind==='round'?roundName():walkName())+(again?' · '+t('de novo|otra vez|again'):'')+'</span><span id="drillClock" role="timer">'+clock(drillMs()/1000)+'</span><button id="quitDrill">'+t('Sair|Salir|Exit')+'</button></div>'}
+return '<div class="drillTop"><b>'+Math.min(drill.at+1,drill.total)+' / '+drill.total+'</b><span class="cut">'+(drill.kind==='lap'?lapName():drill.kind==='round'?roundName():walkName())+(again?' · '+t('de novo|otra vez|again')+' '+(drill.at-drill.total+1):'')+'</span><span id="drillClock" role="timer">'+clock(drillMs()/1000)+'</span><button id="quitDrill">'+t('Sair|Salir|Exit')+'</button></div>'}
 function drillBar(){
 let wait=attempt&&!attempt.ready
 return (attempt||shown?quizButtons():'')+'<button class="main" id="'+(drill.answered?'nextDrill':'train')+'" '+(wait?'disabled':'')+'>'+(drill.answered?drill.at+1<drill.list.length?t('Próxima posição|Siguiente posición|Next position'):t('Concluir|Terminar|Finish'):t('Revelar resposta|Mostrar respuesta|Reveal answer'))+'</button>'}

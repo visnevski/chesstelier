@@ -61,7 +61,7 @@ let log=diary(),mine=new Map(historyRows.filter(ownedSide).map(r=>[histID(r.pgn)
 for(let [k,d] of Object.entries(log))for(let id of d.games||[])if(mine.has(id))add(k,id)
 for(let r of historyRows){let id=histID(r.pgn);if(mine.has(id)&&!known.has(id))add(dayKey(r.time),id)}
 let now=new Date();now.setHours(12,0,0,0);let start=new Date(now);start.setDate(start.getDate()-(now.getDay()+6)%7-21)
-let cells='';for(let i=0;i<28;i++){let d=new Date(start);d.setDate(d.getDate()+i);let k=dayKey(+d),n=per.get(k)?.size||0,h=(log[k]?.answers||[]).filter(a=>mine.get(a.key)===a.side).length,text=d.toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'})+': '+n+t(' partidas| partidas| games')+(h?', '+h+t(' posições treinadas| posiciones entrenadas| positions trained'):'')
+let cells='';for(let i=0;i<28;i++){let d=new Date(start);d.setDate(d.getDate()+i);let k=dayKey(+d),n=per.get(k)?.size||0,h=(log[k]?.answers||[]).filter(a=>a.played&&mine.get(a.key)===a.side).length,text=d.toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'})+': '+n+t(' partidas| partidas| games')+(h?', '+h+t(' posições treinadas| posiciones entrenadas| positions trained'):'')
 cells+='<span class="lv'+(d>now?' off':' l'+(n+h/5>=4?3:n+h/5>=2?2:n||h?1:0))+(k===dayKey()?' now':'')+'" title="'+text+'" aria-label="'+text+'">'+d.getDate()+'</span>'}
 let heads='';for(let i=0;i<7;i++){let d=new Date(start);d.setDate(d.getDate()+i);heads+='<b>'+d.toLocaleDateString(locale(),{weekday:'narrow'})+'</b>'}
 return '<div class="month">'+heads+cells+'</div>'}

@@ -10,6 +10,12 @@ sum[c]=Object.entries(now[c]).reduce((s,[k,n])=>s+n*C.material[k],0)}
 return {lost,lead:sum.w-sum.b}}
 function takenBy(c){
 let {lost,lead}=materialOf(cur().fen,game[0].fen),mine=lost[other(c)],up=c==='w'?lead:-lead,kinds=Object.entries(mine).filter(([,n])=>n)
+// Uma promoção não devolve a peça original. Use as capturas reais da linha exibida.
+let path=[...moves.slice(0,idx),...branch.map(p=>p.m)]
+if(path.some(m=>m?.promotion)){
+for(let k of Object.keys(mine))mine[k]=0
+for(let m of path)if(m?.color===c&&m.captured)mine[m.captured]++
+kinds=Object.entries(mine).filter(([,n])=>n)}
 if(!kinds.length&&up<=0)return '<span class="taken" hidden></span>'
 let one=t('peão,cavalo,bispo,torre,dama|peón,caballo,alfil,torre,dama|pawn,knight,bishop,rook,queen').split(','),say=kinds.map(([k,n])=>n+' '+(n>1?many(k):one['pnbrq'.indexOf(k)])).join(', ')
 let text=(say?t('Capturou: |Capturó: |Captured: ')+say+'. ':'')+(up>0?t('Vantagem de material: |Ventaja de material: |Material lead: ')+'+'+up+'.':'')

@@ -15,7 +15,7 @@ let release={sha,size:wasm.length,engine:base+'.js',parts:[],sounds:[]}
 const partSize=24*1024*1024
 for(let i=0;i<wasm.length;i+=partSize){let file=base+'-'+release.parts.length+'.bin';release.parts.push(file);files.set(file,wasm.subarray(i,i+partSize))}
 files.set(release.engine,js)
-let icon=html.match(/<header>(<svg.*?<\/svg>)/)[1].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
+let icon=html.match(/<header><a[^>]*>(<svg.*?<\/svg>)/)[1].replace('<svg class="mark" aria-hidden="true" ','<svg xmlns="http://www.w3.org/2000/svg" ')
 files.set('favicon.svg',icon)
 let sizes=[192,512],icons=sizes.map(px=>({src:'/paw-'+px+'.png',sizes:px+'x'+px,type:'image/png'}))
 files.set('manifest.webmanifest',JSON.stringify({id:'/',name,short_name:name,start_url:'/',scope:'/',display:'standalone',background_color:'#101318',theme_color:'#161a20',icons}))

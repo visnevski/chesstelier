@@ -98,7 +98,7 @@ $('#details').close();drill={kind,total:list.length,list:[...list],at:0,ok:0,don
 // coloca a posição no tabuleiro com a análise já guardada, sem refazer a partida
 function seat(){
 let card=drill.list[drill.at],c=new Chess(card.fen),a=point(c),m=c.move(card.san),b=point(c,m)
-silence();closeMatch();stop();version++;if(liveJob||pool.length!==1)clearPool()
+markPlace();silence();closeMatch();stop();version++;if(liveJob||pool.length!==1)clearPool()
 m.times={};put(a,{lines:card.lines,d:Math.min(card.d,YARD.depth),done:true});if(!b.end)put(b,{lines:[{v:card.after,seq:card.reply}],d:Math.min(card.d,YARD.depth),done:true})
 game=[a,b];moves=[m];h={White:card.white,Black:card.black,WhiteElo:card.we,BlackElo:card.be,Result:'*'};me=card.color;book=0;opening=card.op;original='';timed=example=legacy=false;rawAcc=savedRecord=null
 home=scanning=verifying=deepDone=failed=unverified=false;plan=new Map();pendingDeep.clear();deepBuffer.clear();verified={};chosen=new Set();known.clear();cycle=null;extra=null

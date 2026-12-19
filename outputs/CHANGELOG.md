@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.10.0-beta (19/12/2026) — Fase 5N — Navegação
+
+[Publicada e verificada](https://74d9ae07.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Logo volta ao início**, com mouse, toque ou Enter, sem recarregar. Com análise, conferência final, revisão de erros, treino ou partida contra o motor em andamento, pergunta antes de sair. Sem nada em andamento, volta direto. Na tela inicial só rola ao topo.
+- **Voltar do navegador** sai da partida para a tela inicial, com a mesma pergunta, em vez de fechar o site.
+- **Segurar anterior/próximo**, com mouse, dedo ou seta do teclado: um toque anda um lance; depois de 0,4 s a partida corre, de 8 até 15 lances por segundo. Para ao soltar, ao sair do botão, ao cancelar o toque e no começo ou fim. Botão e teclado usam o mesmo contador.
+- Na corrida só mudam tabuleiro, lista, gráfico, barra e relógios. Comentário, motor, voz e o som do lance final esperam 0,3 s de pausa.
+- Código novo em `navega.js`. Classificação, limiares, precisão e calibração preservados.
+
+Testes: partida de 130 lances no PC e de 81 nas emulações de iPhone e Android, ida e volta segurando, cerca de 10 lances por segundo em média, um único som por corrida e nenhuma tarefa acima de 50 ms. 56 telas em 5 temas, com a logo em todas.
+
+**Não testado:** iPhone e Android reais. Só o aparelho mostra se segurar o botão abre menu, dá zoom ou vibra. Em uma execução de teste a aba do iPhone emulado caiu ao reabrir uma partida; não se repetiu em 12 tentativas do mesmo caminho.
+
 ## 7.9.4-beta (19/12/2026) — Fase 4D — Backup, apagar dados e instalação
 
 [Publicada e verificada](https://7e5e6359.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

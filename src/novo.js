@@ -55,7 +55,7 @@ setSource(fonte)
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
 html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))
-html('#report',ico('user')+t('Meu relatório|Mi informe|My report'))
+html('#report',ico('user')+bookName())
 html('#historyList','…');html('#continue','')
 html('#historyList',await historyList());$('#report').hidden=!historyRows.length
 if(historyRows.length)html('#continue','<button data-history="0">'+t('Continuar a última partida|Continuar la última partida|Continue last game')+' →</button>')}
@@ -68,44 +68,6 @@ let phases='<div class="insight"><h4>'+t('Precisão por fase|Precisión por fase
 let weight=s=>s.k<2?1:s.peLoss,key=stats.filter(s=>s&&(s.peLoss>=C.inaccuracy||s.k<2)).sort((a,b)=>weight(b)-weight(a)).slice(0,8).sort((a,b)=>a.i-b.i)
 return '<div class="insight"><h4>'+t('Abertura|Apertura|Opening')+'</h4>'+openingCard()+'</div>'+phases+
 '<div class="insight"><h4>'+t('Momentos críticos|Momentos críticos|Critical moments')+provTag()+'</h4>'+(key.map(s=>{let m=game[s.i].m;return '<button class="moment" data-moment="'+s.i+'">'+markAt(s.i)+'<b>'+m.before.split(' ')[5]+(m.color==='b'?'...':'.')+' '+formatMove(m)+'</b><span>'+labels()[s.k]+'</span><small>'+fmt(v(game[s.i-1]))+' → '+fmt(v(game[s.i]))+'</small></button>'}).join('')||'<p class="mut">'+t('Nenhuma virada grande.|Ningún cambio grande.|No big swings.')+'</p>')+'</div>'}
-
-// ---------- Relatório do jogador (só dados deste navegador)
-const reportCache=new Map(),family=n=>n.replace(/^[A-E]\d\d · /,'').split(':')[0].split(',')[0]
-function openingFamily(n){return translateOpening(n)}
-function digest(r){
-let depths=Object.keys(r.analyses||{}).map(Number).sort((a,b)=>b-a),data=r.analyses?.[depths[0]],tags=tagsOf(r.pgn),c=mySide(tags)||r.me
-if(!data?.moves?.length||!c)return null
-let id=histID(r.pgn)+depths[0]+c+r.time;if(reportCache.has(id))return reportCache.get(id)
-let hits=labelSets.map(x=>data.moves.filter(m=>x.includes(m.classification)).length),names=labelSets[hits.indexOf(Math.max(...hits))]
-let g=new Chess(),seq='',op='',theory=0,errs=[[0,0,0,0],[0,0,0,0],[0,0,0,0]],count=[0,0,0]
-data.moves.forEach((m,i)=>{if(m.classification===names[5])theory=i+1})
-for(let [i,m] of data.moves.entries()){
-let ph=endgame(g.fen())?2:i+1<=theory+C.openingExtra?0:1,k=names.indexOf(m.classification)
-try{g.move(m.san)}catch{return null}
-if(i<C.bookPlies){seq+=(i?' ':'')+m.san;if(eco[seq])op=eco[seq]}
-if(m.color===c){count[ph]++;if(k>=6)errs[ph][k-6]++}}
-let res=tags.Result==='1/2-1/2'?'d':tags.Result==='*'?'*':(tags.Result==='1-0')===(c==='w')?'w':'l'
-let out={acc:data.appSummary?.[c==='w'?'white':'black']?.accuracy,errs,count,op:family(op||tags.Opening||''),res,when:Date.parse((tags.UTCDate||tags.Date||'').replaceAll('.','-'))||r.time}
-reportCache.set(id,out);return out}
-async function showReport(){
-let box=t('Relatório do jogador|Informe del jugador|Player report')
-detail(box,'<p>…</p>');await new Promise(r=>setTimeout(r,30))
-let games=historyRows.slice(0,150).map(digest).filter(x=>x&&x.acc!=null).sort((a,b)=>a.when-b.when)
-if(!$('#details').open)return
-let local='<p class="mut">'+t('Calculado só com as partidas analisadas neste navegador. Nada é enviado.|Calculado solo con las partidas analizadas en este navegador. No se envía nada.|Built only from games analyzed in this browser. Nothing is sent.')+'</p>'
-if(!games.length)return detail(box,local+'<p>'+t('Analise partidas suas, com seu nick preenchido na tela inicial, para montar o relatório.|Analiza partidas tuyas, con tu usuario en la pantalla inicial, para crear el informe.|Analyze your own games, with your username set on the home screen, to build the report.')+'</p>')
-let avg=a=>a.reduce((x,y)=>x+y,0)/a.length,score=l=>['w','d','l'].map((k,i)=>l.filter(g=>g.res===k).length+[winsLetter,drawsLetter,lossLetter][i]()).join(' ')
-let names=phaseNames(),sum=(p,k)=>games.reduce((s,g)=>s+g.errs[p][k],0),moves=p=>games.reduce((s,g)=>s+g.count[p],0)
-let rate=p=>moves(p)?100*(sum(p,1)+sum(p,2)+sum(p,3))/moves(p):0,worst=[0,1,2].sort((a,b)=>rate(b)-rate(a))[0]
-let ops=new Map();for(let g of games)ops.set(g.op,[...ops.get(g.op)||[],g])
-let top=[...ops].sort((a,b)=>b[1].length-a[1].length).slice(0,6)
-let recent=games.slice(-30),X=i=>recent.length<2?150:6+288*i/(recent.length-1),lo=Math.max(0,Math.min(...recent.map(g=>g.acc))-5),hi=Math.min(100,Math.max(...recent.map(g=>g.acc))+5),Y=a=>74-64*(a-lo)/(hi-lo||1)
-let smooth=recent.map((_,i)=>avg(recent.slice(Math.max(0,i-4),i+1).map(g=>g.acc)))
-let tile=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>'
-detail(box,local+'<div class="tiles">'+tile(t('Partidas|Partidas|Games'),games.length,score(games))+tile(t('Precisão média|Precisión media|Average accuracy'),avg(games.map(g=>g.acc)).toFixed(1)+'%',t('estimada|estimada|estimated'))+tile(t('Onde mais erra|Dónde más falla|Weakest phase'),rate(worst)?names[worst]:'—',rate(worst).toFixed(0)+t(' erros a cada 100 lances| errores cada 100 jugadas| mistakes per 100 moves'))+'</div>'+
-'<h4>'+t('Evolução da precisão|Evolución de la precisión|Accuracy over time')+'</h4><svg class="trend" viewBox="0 0 300 84" role="img" aria-label="'+t('Precisão por partida|Precisión por partida|Accuracy per game')+'"><path class="grid" d="M0 74H300M0 10H300"/>'+recent.map((g,i)=>'<circle cx="'+X(i)+'" cy="'+Y(g.acc)+'" r="2.6"><title>'+new Date(g.when).toLocaleDateString(locale())+' · '+g.acc.toFixed(1)+'%</title></circle>').join('')+(recent.length>1?'<path class="line" d="M'+smooth.map((a,i)=>X(i)+' '+Y(a)).join('L')+'"/>':'')+'</svg><small>'+t('Escala |Escala |Scale ')+lo.toFixed(0)+'–'+hi.toFixed(0)+'%. '+t('Pontos: cada partida. Linha: média das últimas 5.|Puntos: cada partida. Línea: media de las últimas 5.|Dots: each game. Line: average of the last 5.')+'</small>'+
-'<h4>'+t('Erros por fase|Errores por fase|Mistakes by phase')+'</h4><div class="grid5"><span></span>'+[6,7,9,8].map(k=>'<span title="'+labels()[k]+'">'+mark(k)+'</span>').join('')+names.map((x,p)=>'<b>'+x+'</b>'+[0,1,3,2].map(k=>'<span>'+sum(p,k)+'</span>').join('')).join('')+'</div>'+
-'<h4>'+t('Aberturas mais jogadas|Aperturas más jugadas|Most played openings')+'</h4>'+top.map(([o,l])=>'<div class="opRow"><b>'+esc(o?openingFamily(o):t('Desconhecida|Desconocida|Unknown'))+'</b><span>'+l.length+' · '+score(l)+'</span><span>'+avg(l.map(g=>g.acc)).toFixed(1)+'%</span></div>').join(''))}
 
 // ---------- Imagem do resumo
 async function shareImage(){

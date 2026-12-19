@@ -1,5 +1,33 @@
 # Mudanças
 
+## 7.8.0-beta (19/12/2026) — Fase 2, Caderno do Pibble
+
+**Publicada.** [Deploy](https://fc665e7e.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.
+
+- O relatório do jogador virou o **Caderno do Pibble**, com cinco notas de 0 a 100, evolução, atividade dos últimos 28 dias e partidas recentes que abrem com um clique. Precisão média, erros por fase e aberturas continuam lá.
+- Tocar em uma nota mostra a evolução dela. Tudo é calculado no navegador, com as partidas já analisadas. Nada é enviado.
+- Não há comparação com outros jogadores.
+
+### Cálculo das notas
+
+Todas usam a mesma conta: **100 × acertos ÷ oportunidades**, nas últimas 30 partidas do usuário.
+
+| Nota | Oportunidade | Acerto | Mínimo para aparecer |
+| --- | --- | --- | --- |
+| Largada (abertura) | cada lance seu até o 12º, fora do livro e antes do final | não foi Imprecisão, Erro, Capivarada nem Chance Perdida | 5 partidas e 40 lances |
+| Firmeza (erros graves) | cada trecho de 10 lances seus | nenhum Erro nem Capivarada no trecho | 5 partidas e 15 trechos |
+| Faro (tática) | posição em que o melhor lance supera o segundo em 10 pontos de chance de vitória ou mais; livro e recapturas não contam | perda de até 2 pontos no lance jogado | 5 partidas e 12 posições |
+| Mordida (conversão) | partida em que você chegou a 80% de chance de vitória | você venceu | 5 partidas |
+| Fôlego (relógio) | cada trecho de 10 lances com relógio | nenhum lance com menos de 10% do tempo inicial, nem erro grave jogado em menos de 3 s | 5 partidas e 15 trechos |
+
+Um trecho final conta se tiver 5 lances ou mais. Abaixo do mínimo, a nota mostra “Dados insuficientes” e quanto falta. Cada ponto da evolução usa as 10 partidas anteriores.
+
+### Verificação
+
+- `fase2/teste.cjs`: 30 registros montados com 20 partidas reais; abre em 0,2 s no PC; notas, evolução, atividade, 3 partidas com “dados insuficientes”, três idiomas e 360 px. `rapido.cjs`: 56 telas. `comparar.cjs` e `unit.cjs`: limiares, fórmulas e calibração iguais.
+- **Não testado:** aparelhos físicos, Safari real, WebKit e históricos com mais de 30 partidas.
+- A atividade por dia começa a ser registrada nesta versão. Para partidas antigas vale a última vez em que foram abertas.
+
 ## Fase 1B (19/12/2026) — diagnóstico de calibração, sem mudança no app
 
 - Relatório em `DIAGNOSTICO-1B.md`. Nenhum número, limiar ou fórmula mudou, e nenhuma versão foi publicada.

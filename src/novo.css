@@ -215,3 +215,16 @@ body[data-look=custom] .summary .stat{background:none!important}
 #soundPrefs .soundRow small{grid-column:1/-1;overflow-wrap:anywhere}
 @media(max-width:600px){#topP{gap:6px}#voiceButton,#soundButton{min-width:34px;padding:5px}}
 @media(max-width:600px){#soundPrefs{padding-inline:10px}#soundPrefs .soundRow{column-gap:6px}#soundPrefs .switch{gap:8px}#soundPrefs .switch span{overflow-wrap:normal}#soundPrefs .soundRow button,#soundPrefs .own{padding-inline:8px}}
+
+/* caderno */
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.note{display:grid!important;grid-template-columns:1fr auto;gap:6px 10px;padding:12px!important;text-align:left;background:var(--field)!important;border:1px solid transparent!important;align-items:center;min-width:0;color:var(--ink)}.note[aria-pressed=true]{border-color:var(--mint)!important}
+.note>span{display:grid;gap:1px;min-width:0}.note>strong{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}.note>small,.note>i{grid-column:1/-1}.note>i{height:5px;border-radius:3px;background:var(--line);display:block;overflow:hidden}.note>i>i{display:block;height:100%;background:var(--mint)}
+.note small{font-weight:400;color:var(--mut);white-space:normal}.how{margin:4px 0 16px}.how summary{cursor:pointer;padding:8px 0}
+.trend text{font-size:7.5px;fill:var(--mut)}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;max-width:420px}.month b{font-size:11px;color:var(--mut);font-weight:600}
+.month .lv{font-size:12px;padding:7px 0;border-radius:7px;background:var(--field);color:var(--ink);border:1.5px solid transparent;font-variant-numeric:tabular-nums}.month .off{background:none;color:var(--mut)}.month .now{border-color:var(--ink)}
+.month .l1{background:color-mix(in srgb,var(--mint) 22%,var(--panel))}.month .l2{background:color-mix(in srgb,var(--mint) 38%,var(--panel))}.month .l3{background:color-mix(in srgb,var(--mint) 54%,var(--panel))}
+button.opRow.link{width:100%;background:none;border-radius:0;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink)}
+dialog:has(.notes){width:min(94%,620px)}
+@media(max-width:480px){.notes{grid-template-columns:1fr}}

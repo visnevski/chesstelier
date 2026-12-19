@@ -148,7 +148,8 @@ result[side(c)]={counts:Object.fromEntries(classKeys.map((k,i)=>[k,z.filter(s=>s
 return result}
 function saveReview(partial=false){
 let record={rawAcc,gameKey,review,pgn:original,time:Date.now(),date:h.UTCDate||h.Date,players:[h.White,h.Black],me,acc:['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c)))}
-let key=histID(original),data=calibrationData();if(partial)data.partial=true;else exported=data
+let key=histID(original),data=calibrationData();logDay(d=>{d.games=[...new Set([...d.games||[],key])]})
+if(partial)data.partial=true;else exported=data
 db.then(d=>{if(!d)return
 let tx=d.transaction('history','readwrite'),os=tx.objectStore('history'),get=os.get(key)
 get.onsuccess=()=>{let prior=get.result||{},analyses=prior.analyses||{}
@@ -1147,11 +1148,12 @@ if(b.id=='searchMonth')search()
 if(d.source)setSource(d.source)
 if(b.id=='moreGames'){shownGames+=30;showList()}
 if(b.id=='report')showReport()
+if(d.note)pickNote(+d.note)
 if(b.id=='customizeOpen')openCustomize()
 if(d.game!=null)importNow(remote[+d.game].pgn)
 if(b.id=='lastGame')search(true)
 if(b.id=='history')showHistory()
-if(d.history!=null){let item=historyRows[+d.history];if(item.rawAcc)recordMeta.set(histID(item.pgn),item.rawAcc);review=C.reviewOptions.includes(item.review)?item.review:C.reviewDepth;importNow(item.pgn,item)}
+if(d.history!=null){$('#details').close();let item=historyRows[+d.history];if(item.rawAcc)recordMeta.set(histID(item.pgn),item.rawAcc);review=C.reviewOptions.includes(item.review)?item.review:C.reviewDepth;importNow(item.pgn,item)}
 if(d.lines!=null){lines=+d.lines;extra=null;hover=-1;paint();pump()}
 if(b.id=='quitQuiz'){go(idx);return}
 if(b.id=='retry'||b.id=='best'){stop();lastAttempt=b.id=='best'?attempt:null;if(lastAttempt)lastAttempt.ref=null;attempt=null;branch=[];extra=null;wrong=solved=false;shown=b.id=='best';render();talk()}

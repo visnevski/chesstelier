@@ -32,20 +32,20 @@ if(busyWith()){markPlace();goHome()}else leaveForHome()})
 // Um só contador para botão e teclado. Enquanto corre, só tabuleiro, lista, gráfico e relógios mudam.
 let race=null,raceTimer,settleTimer,swallow=0
 const racing=()=>!!race?.on
-const raceStops=dir=>dir>0?branch.length>0||idx>=moves.length:!branch.length&&idx<=0
+const raceStops=dir=>free?dir>0?branch.length>=free.line.length:!branch.length:dir>0?branch.length>0||idx>=moves.length:!branch.length&&idx<=0
 function raceStart(dir,source){
 raceEnd()
-if(home||match||drill||game.length<2)return
+if(home||match||drill||editing||!free&&game.length<2)return
 race={dir,source,on:false,n:0}
 raceTimer=setTimeout(raceStep,C.holdMs)}
 function raceStep(){
 let r=race
 if(!r)return
-if(home||match||drill||$('dialog[open]')||raceStops(r.dir))return raceEnd()
+if(home||match||drill||editing||$('dialog[open]')||raceStops(r.dir))return raceEnd()
 if(!r.on){
 r.on=true;clearTimeout(settleTimer);raceSettling=false;stop();hush();pendingSound=null;lastAttempt=attempt=cycle=null;training=shown=wrong=solved=false
 document.body.classList.add('racing');cg.set({animation:{enabled:false},movable:{color:undefined,dests:new Map()}});cg.setAutoShapes([]);html('#badge','')}
-if(r.dir<0&&branch.length)branch.pop();else{branch=[];idx+=r.dir}
+if(free)branch=free.line.slice(0,branch.length+r.dir);else if(r.dir<0&&branch.length)branch.pop();else{branch=[];idx+=r.dir}
 raceDraw()
 if(raceStops(r.dir))return raceEnd()
 raceTimer=setTimeout(raceStep,Math.max(C.raceFast,C.raceSlow-4*r.n++))}
@@ -54,6 +54,7 @@ let p=cur(),c=new Chess(p.fen),x=v(p),percent=x==null?50:Math.min(95,Math.max(5,
 cg.set({fen:p.fen,turnColor:side(c.turn()),check:c.inCheck(),lastMove:p.m?[p.m.from,p.m.to]:undefined})
 $('.bar div').style.height=percent+'%';$('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):(Math.abs(x)/100).toFixed(1)
 if($('#chartTitle .mint'))$('#chartTitle .mint').textContent=fmt(x)
+if(free){$('.freeLine .on')?.classList.remove('on');let on=$('.freeLine [data-free="'+branch.length+'"]');on?.classList.add('on');on?.scrollIntoView({block:'nearest'});return}
 $('#graph svg path:last-child')?.setAttribute('d','M'+1000*idx/moves.length+' 0v100')
 for(let w of ['w','b']){let el=$(((w=='w')!=flip?'#botP':'#topP')+' .clock');if(el&&timed){let tm=game[idx].m?.times[w]??(!game[idx].m&&/^\d+/.test(h.TimeControl)?parseInt(h.TimeControl):null);el.innerHTML=ico('clock')+clock(tm);el.classList.toggle('low',tm!=null&&tm<parseInt(h.TimeControl)*C.lowClockFraction)}}
 $('.turn .on')?.classList.remove('on')

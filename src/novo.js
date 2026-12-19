@@ -51,7 +51,7 @@ html('#online',['cc','li'].map(s=>nickField(s).replace('<label>','<label data-fo
 for(let input of document.querySelectorAll('#online [data-site]')){
 input.oninput=()=>{try{localStorage.setItem('paw.'+input.dataset.site,input.value.trim())}catch{}}
 input.onkeydown=e=>{if(e.key==='Enter')$('#search').click()}}
-setSource(fonte)
+setSource(fonte);homeTools()
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
 html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))

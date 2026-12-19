@@ -270,3 +270,21 @@ nav,nav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:n
 nav button{touch-action:manipulation;min-height:44px}nav :is([data-nav="1"],[data-nav="3"]){touch-action:none}
 nav button *{pointer-events:none}
 .racing :is(#coach,#lines,#keys,#opening){opacity:.35}
+
+/* tabuleiro livre e editor */
+#boardTools{flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#boardTools button{flex:1 1 150px;justify-content:center;min-height:42px}
+.free section .card{display:none}.free .player .clock,.free .player small{display:none}
+.free .tabs{padding:13px 16px}
+.freeLine{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:3px 4px;padding:10px 14px;flex:1;min-height:90px;overflow:auto}
+.freeLine button{padding:6px 8px;gap:5px;min-height:34px;font-size:14px}.freeLine .mark{width:16px;height:16px}
+.freeTools{flex-wrap:wrap;padding:8px 14px;gap:6px}.freeTools button{font-size:13px;padding:9px 11px;min-height:38px}
+#freeInput{width:100%;box-sizing:border-box}
+#editor{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:11px;align-content:start;overflow:auto}#editor p{margin:0;line-height:1.45}#editor .row{flex-wrap:wrap;gap:6px}#editor button{min-height:40px;padding:8px 11px}
+#editor .palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#editor .palette button{min-width:0;border-radius:min(var(--buttonRadius,9px),14px);justify-content:center;padding:4px;min-height:46px}#editor .palette .mini,#editor .palette .mini piece{width:36px;height:36px}
+#editor label{display:flex;align-items:center;gap:8px}#editor label input{flex:1;font-size:13px}#editor .bad{color:var(--bad,#e5484d)}
+#editor button.on,.freeLine button.on{outline:2px solid var(--mint);outline-offset:-2px}
+.free #idea{display:none}
+.editing .taken,.editing #badge{display:none}.editing .board{touch-action:none}
+.editing .bottom .row{gap:8px}.editing .bottom #editCancel{width:auto}
+.editing .bar{visibility:hidden}
+@media(max-width:880px){.editing :is(.player,.tabs){display:none}.editing aside{margin-top:6px}.editing #editor{padding-top:10px;gap:8px}.editing #editor>p:first-child{order:1}.editing #editor>:not(.palette,p:first-child,.palette+.row){order:2}.editing #editor .palette+.row{order:0}.editing #editor .palette button{min-height:42px}}

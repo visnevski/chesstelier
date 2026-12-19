@@ -1,5 +1,18 @@
 # Mudanças
 
+## 7.11.0-beta (19/12/2026) — Fase 5.2 e 5.3 — Tabuleiro livre e editor
+
+[Publicada e verificada](https://29b10882.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Tabuleiro livre**, na tela inicial: joga pelos dois lados, com avaliação, linhas do motor e nota do Pibble a cada lance. Aceita FEN ou PGN colado e explica por que uma posição não serve. Voltar não apaga a linha; jogar outro lance recomeça dali. A última linha fica guardada neste navegador.
+- “Analisar esta linha” manda os lances para a análise completa, como partida de outra pessoa: não entra no Caderno nem no Quintal. “Jogar contra o motor” começa da posição exibida.
+- **Montar posição:** arrastar, colocar ou apagar peças, escolher a vez e os roques possíveis, posição inicial, só os reis e campo FEN. O botão de analisar só libera posição legal: um rei de cada lado, peões fora das pontas, quantidade possível de peças e nenhum rei em xeque fora da vez.
+- Código novo em `livre.js`. Classificação, limiares, precisão e calibração preservados.
+
+Testes no PC e nas emulações de iPhone (ES) e Android (EN): linha, retomada, quatro textos inválidos, mate, PGN, envio para análise, editor por toque e arraste, roque, promoção e partida contra o motor. 30 telas novas e 56 antigas em 5 temas, 360 e 1440 px. Primeira nota de um lance em 0,3 s.
+
+**Não testado:** arrastar peças em iPhone e Android reais. O tabuleiro livre guarda uma linha só, sem árvore de variantes. O editor não define en passant.
+
 ## 7.10.0-beta (19/12/2026) — Fase 5N — Navegação
 
 [Publicada e verificada](https://74d9ae07.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

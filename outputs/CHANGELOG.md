@@ -1,5 +1,26 @@
 # Mudanças
 
+## 7.9.0-beta (19/12/2026) — Fase 3, Quintal de treino
+
+**Publicada.** [Deploy](https://41adc3cd.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.
+
+- **Quintal de treino**, botão novo em “Partidas analisadas”: treina posições dos seus próprios Erros, Capivaradas e Chances Perdidas. Nada de exercícios externos.
+- **Ronda do dia:** até 10 posições, com no máximo 5 novas por dia. Acerto afasta a próxima revisão para 1, 3, 7, 16, 35 e 90 dias. Erro traz a posição de volta no fim da sessão e no dia seguinte. Só a primeira resposta conta.
+- **Voltas no quintal:** uma turma fixa de 10 ou 20 posições repetida em ciclos, com acertos e tempo médio de cada volta. Não altera a agenda da ronda.
+- **Passeio de hoje:** plano por regras simples, sem IA: a ronda, até 3 posições do seu erro mais comum nas últimas 20 partidas, a abertura em que você mais erra no começo e a última derrota.
+- **Dias seguidos** e marcação da semana. O dia conta com uma posição respondida ou um passo do passeio.
+- A resposta usa a análise guardada e sai na hora. O motor só entra quando o lance não estava nela.
+- Progresso da repetição e das voltas em IndexedDB; diário de atividade em `localStorage`. Treinar não cria partidas no histórico.
+- Correção: as setas do tabuleiro eram desenhadas com coordenada inválida ao voltar para a tela inicial.
+- Código novo em `quintal.js`. Classificação, limiares, fórmulas e calibração não mudaram.
+
+### Verificação
+
+- `fase3/teste.cjs`: ronda com acertos e uma resposta revelada, repetição no fim, agenda do dia seguinte, duas voltas de 10, os quatro passos do passeio, três idiomas, 360 px e histórico intacto. `fase3/erro.cjs`: lances errados, nova tentativa sem mudar a nota e troca de configuração no meio do treino.
+- Tempo de resposta no PC: 3 ms quando o lance já estava na análise; 1,3 e 1,8 s nos dois lances que precisaram do motor.
+- `rapido.cjs` (56 telas) e os testes das fases 1C, 1E e 2 passaram. `comparar.cjs` e `unit.cjs`: números iguais.
+- **Não testado:** aparelhos físicos, Safari real, WebKit e uso real por vários dias; o dia seguinte foi simulado.
+
 ## 7.8.0-beta (19/12/2026) — Fase 2, Caderno do Pibble
 
 **Publicada.** [Deploy](https://fc665e7e.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.

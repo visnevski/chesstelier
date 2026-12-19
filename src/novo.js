@@ -55,9 +55,9 @@ setSource(fonte)
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
 html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))
-html('#report',ico('user')+bookName())
+html('#report',ico('user')+bookName());html('#yard',ico('retry')+yardName())
 html('#historyList','…');html('#continue','')
-html('#historyList',await historyList());$('#report').hidden=!historyRows.length
+html('#historyList',await historyList());$('#report').hidden=$('#yard').hidden=!historyRows.length
 if(historyRows.length)html('#continue','<button data-history="0">'+t('Continuar a última partida|Continuar la última partida|Continue last game')+' →</button>')}
 
 // ---------- Insights da partida

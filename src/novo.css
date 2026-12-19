@@ -228,3 +228,12 @@ body[data-look=custom] .summary .stat{background:none!important}
 button.opRow.link{width:100%;background:none;border-radius:0;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink)}
 dialog:has(.notes){width:min(94%,620px)}
 @media(max-width:480px){.notes{grid-template-columns:1fr}}
+
+/* quintal de treino */
+#past>.row{flex-wrap:wrap}.yardTop{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0}.yardTop>div:first-child{display:grid;text-align:center}.yardTop>div:first-child b{font-size:32px;line-height:1}
+.week{display:flex;gap:6px;flex:1}.week span{display:grid;gap:3px;text-align:center;flex:1;max-width:44px}.week b{height:34px;display:grid;place-items:center;border-radius:50%;background:var(--field);border:1.5px solid transparent;font-size:13px;font-weight:600;aspect-ratio:1;margin:auto}.week .now b{border-color:var(--ink)}.week .hit b{background:color-mix(in srgb,var(--mint) 38%,var(--panel));color:var(--ink)}
+.step{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.step.plain{border:0;flex-wrap:wrap}.step span{flex:1;display:grid;gap:2px;min-width:150px}.step i{font-style:normal;width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--field);font-size:13px;font-weight:700}.step.ok i{background:color-mix(in srgb,var(--mint) 38%,var(--panel))}.step button{flex:none}
+.step small{color:var(--mut)}.laps{display:grid;grid-template-columns:auto auto 1fr;gap:7px 20px;margin:10px 0;font-variant-numeric:tabular-nums}.laps b{font-size:12px;color:var(--mut)}
+dialog:has(.yardTop),dialog:has(.drillEnd){width:min(94%,620px)}.drillEnd{display:grid;gap:12px;justify-items:center;text-align:center}.drillEnd .week{width:100%;justify-content:center}.drillEnd #dog,.drillEnd svg{max-width:130px}
+.drillTop{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px}.drillTop span.cut{flex:1;min-width:0;color:var(--mut)}.drillTop button{flex:none!important}#drillClock{font-variant-numeric:tabular-nums;font-weight:650}.drillStory{display:block;margin-top:8px;color:var(--mut)}
+body.drilling :is(nav,#keys,#opening,#progress,[role=status],.list,#branch,#quitQuiz,.player .clock,#open,.notice){display:none!important}body.drilling main section .card:has(#graph),body.drilling .card:has(>#graph){display:none!important}

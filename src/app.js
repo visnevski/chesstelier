@@ -108,7 +108,7 @@ let home=true,expanded=false,focusSide=2,rawAcc=null,recordMeta=new Map(),lastUR
 function nickField(site){let label=site==='cc'?'Chess.com':'Lichess'
 return '<label>'+t('Nick do |Usuario de |Username on ')+label+'<input type="text" data-site="'+site+'" id="nick'+site+'" placeholder="'+label+'" value="'+esc(nick(site))+'" autocomplete="off" spellcheck="false"></label>'}
 function remember(){return nick($('#site').value)}
-function entrance(id){silence();closeMatch();document.body.classList.remove('sparring');
+function entrance(id){if(drill)leaveDrill();silence();cg.setAutoShapes([]);closeMatch();document.body.classList.remove('sparring');
 version++;clearPool();stop();scanning=verifying=false;home=true;game=[];branch=[];attempt=null;training=false;original=''
 working();document.body.classList.add('home');document.body.classList.remove('provisional');html('#err','');$('textarea').value='';$('main section').append(graphCard);html('#content','');html('#graph','');html('#chartTitle','');html('footer','')
 if(!id&&location.search)history.replaceState(null,'',location.href.split('?')[0])
@@ -541,6 +541,7 @@ const side=c=>c=='w'?'white':'black',name=c=>(me===c?t('Você · |Tú · |You ·
 const clock=s=>s==null?'—':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function point(c,m,more=false){let end=!more&&c.isGameOver();return {fen:c.fen(),m,end,lines:end?[{v:c.isCheckmate()?(c.turn()=='w'?-C.mateBase:C.mateBase):0,seq:[]}]:[],done:end,d:0}}
 function load(pgn,isDemo=false,item=null,chosenSide=null){
+if(drill)leaveDrill()
 const ch=new Chess();let src=pgn.trim().replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/}\s*{/g,' ');ch.loadPgn(src);let hist=ch.history({verbose:true});if(!hist.length)throw Error()
 let comments=new Map(ch.getComments().map(x=>[x.fen,x.comment])),c=new Chess(hist[0].before),headers=ch.getHeaders(),tc=headers.TimeControl?.match(/^(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?))?$/),base=tc?+tc[1]:null,inc=+(tc?.[2]||0),prev={w:base,b:base},seq='',op='',limit=0,arr=[point(c)]
 let standardStart=hist[0].before===new Chess().fen();hist.forEach((m,i)=>{
@@ -624,7 +625,7 @@ if(base&&!p.end&&(line||seen)){put(p,line?{lines:[{v:line.v,seq:line.seq.slice(1
 if(base&&(p.end||p.quick))gradeVariant(p,prior,base,before)
 else setTimeout(()=>{if(cur()===p&&!p.grade&&!tab&&!home)coach()},520)
 return p}
-function begin(retry=false){silence();said.clear();engineLoading=false;if(!retry)retried=false
+function begin(retry=false){if(drill)return seat();silence();said.clear();engineLoading=false;if(!retry)retried=false
 stop();branch=[];let token=++version;clearPool();failed=false;scanning=true;verifying=deepDone=unverified=false;plan=new Map();pendingDeep.clear();deepBuffer.clear();effort=null;readyTime=0;if(!retry)started=window.performance.now();pass=1;completed=passFrom=0;engineNotice();attempt=null;training=false;cycle=null
 for(let p of game){p.report=null;if(!p.end)put(p,{done:false,d:0,lines:[]})}
 known.clear();verified={};chosen=new Set();gameKey='r4-'+C.verifyDepth[review]+'-'+key(game[0],review,2)+'|'+moves.map(m=>m.lan).join(' ')
@@ -829,7 +830,9 @@ if(home||scanning||failed)return
 if(needsEngine()){let token=version;prepareEngine().then(pump,e=>recover(e,token));return}
 let owner=cur(),practice=training&&attempt&&!attempt.ready
 let variant=branch.length&&!training,n=practice?2:variant?Math.max(2,lines):lines,d=practice?pair(idx+1)[0].d:depth
-if(practice&&game[idx+1].m.lan===owner.m.lan){put(owner,snapshot(pair(idx+1)[1]));gradeAttempt();return}if(liveJob){if(tab!==0||liveJob.owner!==owner||liveJob.n!==n||liveJob.d!==d||!n||training&&!practice){liveJob.stopped=true;liveJob.w.postMessage('stop')}return}
+if(practice&&game[idx+1].m.lan===owner.m.lan){put(owner,snapshot(pair(idx+1)[1]));gradeAttempt();return}
+if(practice&&drill){let l=pair(idx+1)[0].lines.find(l=>l.seq[0]===owner.m.lan);if(l){put(owner,{lines:[{v:l.v,seq:l.seq.slice(1)}],d,done:true});gradeAttempt();return}}
+if(liveJob){if(tab!==0||liveJob.owner!==owner||liveJob.n!==n||liveJob.d!==d||!n||training&&!practice){liveJob.stopped=true;liveJob.w.postMessage('stop')}return}
 if(!n||owner.end||training&&!practice||tab!==0&&!variant){extra=null;if(variant&&owner.end&&!owner.grade){owner.parentEval=branch.at(-2)||game[idx];if(owner.parentEval.lines.length){owner.grade=assess(owner.parentEval,owner,stats[idx],false,idx+branch.length);paint();feedbackReady(owner,owner.grade.k)}}if(practice&&owner.end)gradeAttempt();return}
 if(extra?.owner===owner&&extra.done&&extra.n===n&&extra.target===d)return
 let w=pool[0]||createWorker(),token=version,job=liveJob={owner,n,d,w}
@@ -891,7 +894,7 @@ function gradeAttempt(){
 let b=attempt.p,a=pair(idx+1)[0],m=b.m,sign=m.color=='w'?1:-1
 let s=classify(idx+1,null,b),loss=a.lines[0].seq[0]==m.lan?0:s.loss/100
 solved=loss<=C.excellent;shown=true;wrong=!solved
-Object.assign(attempt,{ready:true,k:s.k,loss,sign})
+Object.assign(attempt,{ready:true,k:s.k,loss,sign});drillAnswer(solved)
 render();feedbackReady(b,s.k)}
 function explain(){
 if(!attempt.ready)return t('Analisando sua ideia…|Analizando tu idea…|Analyzing your idea…')
@@ -1093,6 +1096,7 @@ $('.scroll').scrollTop=old
 let on=$('.turn .on');if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paintedTab=tab;if(jump&&on&&!tab)$('.scroll').scrollTop=on.offsetTop-$('.scroll').clientHeight/2+20
 html('nav',['first','left',timer?'pause':'play','right','last','flip'].map((n,i)=>'<button data-nav="'+i+'" title="'+t('Início,Anterior,Reprodução,Próximo,Fim,Virar|Inicio,Anterior,Reproducción,Siguiente,Fin,Girar|Start,Previous,Playback,Next,End,Flip').split(',')[i]+'">'+ico(n)+(i===5&&!me?t('Virar|Girar|Flip'):'')+'</button>').join(''))
 html('.bottom',(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="train" '+(!errors.length||failed||scanning||training&&attempt&&!attempt.ready?'disabled':'')+'>'+ico('retry')+(training?shown?t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
+if(drill){$('#engine').style.display=drill.answered?'':'none';html('.tabs',drillTop());html('.bottom',drillBar());$('#coach>div')?.insertAdjacentHTML('beforeend','<small class="drillStory">'+drillStory()+'</small>')}
 if(!tab&&!training)$('#keys').insertAdjacentHTML('beforeend','<button id="playHere" '+(cur().end||scanning?'disabled':'')+'>'+t('Jogar a partir daqui|Jugar desde aquí|Play from here')+'</button>')
 if(tab) $('.tabs').insertAdjacentHTML('beforeend','<button id="summaryGear" style="flex:0.25" aria-label="Stockfish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>');html('footer',(example?t('Demonstração · tempos simulados|Ejemplo · tiempos simulados|Demo · simulated clocks')+' &nbsp; · &nbsp; ':'')+'← → Home End · F · 1 2 3 · N · R &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
 if(lastPup&&$('#dog')?.classList.value===lastPup.classList.value)$('#dog').replaceWith(lastPup);graph();updateLive()}
@@ -1156,7 +1160,12 @@ if(b.id=='history')showHistory()
 if(d.history!=null){$('#details').close();let item=historyRows[+d.history];if(item.rawAcc)recordMeta.set(histID(item.pgn),item.rawAcc);review=C.reviewOptions.includes(item.review)?item.review:C.reviewDepth;importNow(item.pgn,item)}
 if(d.lines!=null){lines=+d.lines;extra=null;hover=-1;paint();pump()}
 if(b.id=='quitQuiz'){go(idx);return}
-if(b.id=='retry'||b.id=='best'){stop();lastAttempt=b.id=='best'?attempt:null;if(lastAttempt)lastAttempt.ref=null;attempt=null;branch=[];extra=null;wrong=solved=false;shown=b.id=='best';render();talk()}
+if(b.id=='nextDrill')return nextDrill()
+if(b.id=='quitDrill')return quitDrill()
+if(b.id=='yard'||b.id=='yardBack')return openYard()
+if(d.walk)return startStep(+d.walk)
+if(d.yard)return yardAction(d.yard)
+if(b.id=='retry'||b.id=='best'){stop();lastAttempt=b.id=='best'?attempt:null;if(lastAttempt)lastAttempt.ref=null;attempt=null;branch=[];extra=null;wrong=solved=false;shown=b.id=='best';if(shown)drillAnswer(false);render();talk()}
 if(b.id=='playBest'){shown=false;quiz(bestMove().lan)}
 if(b.id=='refute'||b.id=='repeat'){attempt=attempt||lastAttempt;refute()}
 if(b.id=='pause')refute(timer?'pause':'resume')
@@ -1169,7 +1178,7 @@ if(d.prom){$('#promo').close();tryMove(d.prom)}
 if(d.pv){cycle=null;let [n,i]=d.pv.split(',').map(Number),c=new Chess(cur().fen);training=false;stop();for(let u of visible(cur()).lines[n].seq.slice(0,i+1))extend(c,u);moveFeedback(cur(),{pending:!cur().grade});render()}
 
 if(b.id=='train'){cycle=null;
-if(hide()){shown=true;paint();talk();return}
+if(hide()){shown=true;drillAnswer(false);paint();talk();return}
 stop();if(training&&errors.length===1){toast(t('Este é o único erro para rever.|Este es el único error para revisar.|This is the only mistake to review.'));paint();return}
 let next=training?errors[(errors.indexOf(idx+1)+1)%errors.length]:errors[0];attempt=null;lastAttempt=null
 if(!next){go(idx+1);return}
@@ -1210,7 +1219,7 @@ if(b.id=='shareImage')shareImage()
 if((b.id=='pgn'||b.id=='pgnSummary')&&(!scanning||confirm(t('A revisão ainda está em andamento. Exportar apenas as anotações disponíveis?|La revisión sigue en curso. ¿Exportar solo las anotaciones disponibles?|Review is still running. Export available annotations only?'))))annotated()
 if(b.id=='fen'){let fen=cur().fen;navigator.clipboard?.writeText(fen).then(()=>{let el=document.createElement('div');el.className='toast';el.textContent=t('FEN copiado|FEN copiado|FEN copied');document.body.append(el);setTimeout(()=>el.remove(),1600)}).catch(()=>prompt('FEN',fen));if(!navigator.clipboard)prompt('FEN',fen)}
 })
-document.onkeydown=e=>{if(home||match||$('dialog[open]')||e.target.matches('textarea,select:focus-visible'))return;let n=['Home','ArrowLeft',' ','ArrowRight','End','f'].indexOf(e.key);if(n>=0){e.preventDefault();nav(n);return}
+document.onkeydown=e=>{if(home||match||$('dialog[open]')||e.target.matches('textarea,select:focus-visible'))return;if(drill){if(e.key==='f')nav(5);else if(e.key.toLowerCase()==='n')nextDrill();return}let n=['Home','ArrowLeft',' ','ArrowRight','End','f'].indexOf(e.key);if(n>=0){e.preventDefault();nav(n);return}
 if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input'))return
 let k=e.key.toLowerCase();if('123'.includes(k)){tab=[1,0,2][k-1];if(training)go(idx);else{paint(true);pump()}}else if(k==='n')nextKey();else if(k==='r')$('#train')?.click();else if(k==='+'||k==='=')$('#deeper')?.click()}
 let at=e=>Math.round((e.clientX-$('#graph').getBoundingClientRect().left)/$('#graph').getBoundingClientRect().width*moves.length)

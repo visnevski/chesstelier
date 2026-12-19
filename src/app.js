@@ -1,0 +1,1227 @@
+
+import {Chess} from 'chess.js'
+import {Chessground} from 'chessground'
+const $=s=>document.querySelector(s),html=(s,v)=>$(s).innerHTML=v,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let lang=0,t=s=>s.split('|')[lang]||s.split('|')[0],labelSets='Brilhante,Excelente,Melhor,Ótimo,Bom,Livro,Imprecisão,Erro,Capivarada,Chance Perdida|Brillante,Gran jugada,Mejor,Excelente,Bueno,Libro,Imprecisión,Error,Error grave,Oportunidad perdida|Brilliant,Great,Best,Excellent,Good,Book,Inaccuracy,Mistake,Blunder,Miss'.split('|').map(x=>x.split(',')),labels=()=>labelSets[lang]
+const colors=['#19c8ba','#53a6f5','#70bd59','#92bd77','#85a291','#b99670','#e8af32','#f1803c','#eb515d','#cb688f'],marks=['!!','!','★','✓','+','▤','?!','?','??','×']
+const provisional=i=>scanning||verifying&&chosen.has(i)&&!settled(i)
+function markAt(i){let m=mark(stats[i]?.k);return m&&provisional(i)?'<span class="prov" title="'+t('Provisório|Provisional|Provisional')+'">'+m+'</span>':m}
+const provTag=()=>scanning?' <em class="provTag">'+t('provisório|provisional|provisional')+'</em>':verifying?' <em class="provTag fine">'+t('refinando|afinando|refining')+'</em>':''
+function mark(k){return k==null?'':'<svg class="mark" viewBox="0 0 24 24"><title>'+labels()[k]+'</title><circle cx="12" cy="12" r="12" fill="'+colors[k]+'"/><text x="12" y="17" font-family="Arial" fill="white" font-weight="bold" text-anchor="middle" font-size="15">'+marks[k]+'</text></svg>'}
+const paths={upload:'M4 15v5h16v-5M12 16V3m-6 6 6-6 6 6',review:'M4 4h16v16H4zM8 9h8M8 14h5',chart:'M4 20V10M12 20V4M20 20v-7',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',graph:'M3 4v16h18M6 15l5-6 4 3 6-8',first:'M5 5v14m13-14-8 7 8 7',last:'M19 5v14M6 5l8 7-8 7',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',flip:'M4 8h16l-5-5M20 16H4l5 5',retry:'M3 10a9 9 0 1 1 1 7M3 4v6h6',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',play:'M6 4v16l13-8Z',pause:'M8 5v14M16 5v14',bulb:'M9 18h6M10 21h4M8 15a7 7 0 1 1 8 0v1H8z',refresh:'M20 11a8 8 0 1 0-2 6M20 4v7h-7',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h1',brush:'M4 20c3 0 5-1 5-4l9-11 2 2-10 9M9 16l-2-2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 3-7 8-7s8 2 8 7'}
+const ico=n=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+paths[n]+'"/></svg>'
+const C=CONFIG,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),cp=x=>clamp(x,-C.cpLimit,C.cpLimit)
+const win=x=>Math.abs(x)>=C.mateThreshold?(x>0?100:0):100/(1+Math.exp(-C.winSlope*cp(x)))
+const methods={lichess(z,phaseOnly){
+let all=phaseOnly?stats.filter(s=>s&&s.phase===z[0].phase):stats.filter(Boolean)
+let n=clamp(Math.floor(all.length/C.windowDivisor),C.minWindow,C.maxWindow)
+let sum=0,weights=0,inv=0,indices=new Map(all.map((s,i)=>[s,i]))
+for(let s of z){
+let end=Math.max(n-1,indices.get(s)),slice=all.slice(end-n+1,end+1)
+let a=[win(v(game[slice[0].i-1])),...slice.map(r=>win(v(game[r.i])))],mean=a.reduce((a,b)=>a+b,0)/a.length
+let w=clamp(Math.sqrt(a.reduce((x,y)=>x+(y-mean)**2,0)/a.length),C.minWeight,C.maxWeight)
+sum+=s.acc*w;weights+=w;inv+=1/s.acc}
+return (sum/weights+z.length/inv)/2}}
+function accuracy(z,phaseOnly=false){return methods[method](z,phaseOnly)}
+function percentOf(z,phaseOnly=false){return z.length?accuracy(z,phaseOnly===true).toFixed(1)+'%':'—'}
+function performance(z,c){return Math.max(C.ratingFloor,Math.round((rating(c)||C.ratingBase)+clamp(C.ratingScale*(accuracy(z)-C.ratingCenter)-C.ratingPenalty*z.reduce((s,r)=>s+r.acpl,0)/z.length,C.ratingDown,C.ratingUp)*Math.min(1,z.length/C.ratingSample)))}
+function endgame(fen){let board=fen.split(' ')[0].toLowerCase();return !board.includes('q')||[...board].reduce((s,x)=>s+(C.material[x]||0),0)<=C.endMaterial}
+function phase(m,i){return endgame(m.before)?2:i<=book+C.openingExtra?0:1}
+function pe(x,c){return Math.abs(x)>=C.mateThreshold?Number(x>0):1/(1+Math.exp(-C.winSlope*clamp((rating(c)||C.ratingBase)/C.ratingBase,C.minRatingFactor,1)*x))}
+function exchange(m,seq){
+let c=new Chess(m.after),net=0,hit=null,rook=false,minor=false
+function add(z){let mine=z.color==m.color;net+=(mine?1:-1)*((C.material[z.captured]||0)+(z.promotion?C.material[z.promotion]-C.material.p:0))
+if(mine&&['b','n'].includes(z.captured))minor=true
+if(!mine&&z.captured){if(z.captured=='r')rook=true;if(!hit||C.material[z.captured]>C.material[hit.captured])hit=z}}
+add(m)
+for(let u of seq.slice(0,C.exchangePlies-1)){let z=c.move(u);if(!z.captured)break;add(z)}
+return {net,hit,quality:rook&&minor}}
+function sacrifice4(m,seq,previous){
+if(new Chess(m.before).inCheck()||m.captured&&previous?.captured&&previous.to===m.to)return false
+let e=exchange(m,seq)
+return e.net<=-((rating(m.color)||C.ratingBase)<C.beginner||e.quality?C.exchangeCost:C.pieceCost)}
+function assess(a,b,prev,bookMove,i){
+let m=b.m,c=m.color,sign=c=='w'?1:-1,x=sign*v(a),y=sign*v(b),best=a.lines[0].seq[0]===m.lan,rank=a.lines.findIndex(l=>l.seq[0]===m.lan)+1
+let before=pe(x,c),after=pe(y,c),loss=best?0:Math.max(0,before-after),low=(rating(c)||C.ratingBase)<C.beginner
+let gap=a.lines[1]?before-pe(sign*a.lines[1].v,c):0,unique=gap>=(low?C.beginnerGap:C.uniqueGap)
+let decided=before<C.decidedLow||before>C.decidedHigh
+let previousBad=prev&&prev.peLoss>=C.miss,prevError=previousBad&&[7,8].includes(prev.k)
+let swing=previousBad&&((before<C.equal&&after>=C.winning)||(before<C.losing&&after>=C.recover))
+let mate=y<=-C.mateThreshold,trade=exchange(m,b.lines[0].seq)
+let k=best?2:loss<=C.excellent?3:loss<=C.good?4:loss<=C.inaccuracy?6:loss>C.mistake&&(mate||trade.net<0)?8:7
+let good=best||loss<=C.excellent,prior=i>1?game[i-1]?.m:null,sac=good&&sacrifice4(m,b.lines[0].seq,prior)
+let alt=0
+if(sac)for(let l of a.lines.slice(0,3)){
+if(l.seq[0]===m.lan)continue
+let z=new Chess(a.fen).move(l.seq[0])
+if(!sacrifice4(z,l.seq.slice(1),prior))alt=Math.max(alt,pe(l.v*sign,c))}
+let brill=[good,sac,after>=C.brilliantMin,alt<C.brilliantMaxBefore,!endgame(m.before)||(best&&unique)]
+let great=[!decided,!!(best&&unique||swing)]
+let miss=[!!prevError,before>=C.winning,loss>=C.missLoss,after<C.winning]
+if(great.every(Boolean))k=1
+if(brill.every(Boolean))k=0
+if(miss.every(Boolean))k=9
+if(bookMove)k=5
+let drop=Math.max(0,win(x)-win(y))
+return {k,i,idea:k===9&&a.lines[0].seq[0]?new Chess(a.fen).move(a.lines[0].seq[0]):null,phase:phase(m,i),before,after,rank,loss:loss*100,peLoss:loss,x,y,unique:best&&unique,whiteBefore:x*sign,whiteAfter:y*sign,d:a.d,brill,great,miss,trade,mate,acpl:Math.max(0,cp(x)-cp(y)),acc:bookMove?100:clamp(C.accuracyScale*Math.exp(-C.accuracyDecay*drop)-C.accuracyOffset,0,100)}}
+let verified={},chosen=new Set(),method=C.accuracyMethod
+// plan: posição -> linhas (MultiPV) que a classificação usa; pendingDeep: ainda sem resultado aplicado
+let verifying=false,plan=new Map(),pendingDeep=new Set(),deepBuffer=new Map(),deepDone=false,unverified=false,readyTime=0,effort=null
+const settled=i=>![i,i-1,i-2].some(x=>pendingDeep.has(x))
+function pair(i){let deep=chosen.has(i)&&verified[i-1]&&verified[i]&&settled(i);return deep?[verified[i-1],verified[i]]:[game[i-1],game[i]]}
+function classify(i,previous,trial){
+let [a,b]=trial?[pair(i)[0],trial]:pair(i)
+if(!a?.done||!b?.done)return
+if(i>1&&previous&&previous.d!==a.d){
+let previousStart=a===game[i-1]?game[i-2]:verified[i-2]
+previous=previousStart?.done?assess(previousStart,a,null,i-1<=book,i-1):null}
+return assess(a,b,previous,!trial&&i<=book,i)}
+function phaseIcon(z){if(!z.length||Math.max(z.filter(s=>s.before>=C.decidedHigh).length,z.filter(s=>1-s.before>=C.decidedHigh).length)/z.length>C.phaseDominance)return '—'
+let score=accuracy(z,true),k=C.phaseGrades.find(([n])=>score>=n)[1]
+return '<span style="display:inline-block" title="'+score.toFixed(1)+'%">'+mark(k)+'</span>'}
+methods.chesscom=z=>z.reduce((sum,s)=>sum+s.score,0)/z.length
+function computeStats(){
+let result=[null]
+for(let i=1;i<game.length;i++){
+let point=game[i],s=point.report??classify(i,result[i-1]);if(!scanning&&!verifying&&s)point.report=s;if(s){s.score=C.classScore[s.k]+([7,8].includes(s.k)&&[7,8].includes(result[i-2]?.k)?C.streakBonus:0)}
+result.push(s)}
+return result}
+
+let cycle=null
+function matches(c,k){return stats.filter(s=>s&&s.k==k&&game[s.i].m.color==c).map(s=>s.i)}
+function jumpCategory(c,k,step=1,atIndex){
+let ids=matches(c,k);if(!ids.length)return
+let n=atIndex??ids[(cycle?.c==c&&cycle.k==k?(ids.indexOf(idx)+step+ids.length)%ids.length:0)]
+go(n);cycle={c,k};paint(true)}
+function counter(){if(!cycle)return ''
+let {c,k}=cycle,ids=matches(c,k);if(!ids.includes(idx))return ''
+return '<div class="row" style="justify-content:center">'+mark(k)+labels()[k]+'<button data-step="-1">◀</button>'+(ids.indexOf(idx)+1)+'/'+ids.length+'<button data-step="1">▶</button></div>'}
+function countCell(z,c,k){let count=z.filter(s=>s.k==k).length;return '<button '+(count?'data-pct="'+share(count,z.length)+'" ':'')+'style="width:100%;padding:0;background:none;color:var(--rowTint)" data-category="'+c+k+'" '+(count?'':'disabled')+'>'+count+'</button>'}
+
+let remote=[],request,historyRows=[],lastAttempt=null
+function cancelLookup(){let controller=request;request=null;if(controller&&!controller.signal.aborted)controller.abort()}
+function toast(msg){let old=$('.toast');if(old)old.remove();let el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),2600)}
+function nick(site){try{return (localStorage.getItem('paw.'+site)??(site=='cc'?C.defaultNick:'')).trim().toLowerCase()}catch{return ''}}
+function mySide(headers){let users=[nick('cc'),nick('li')].filter(Boolean)
+return users.includes(headers.White?.trim().toLowerCase())===users.includes(headers.Black?.trim().toLowerCase())?null:users.includes(headers.White?.trim().toLowerCase())?'w':'b'}
+let home=true,expanded=false,focusSide=2,rawAcc=null,recordMeta=new Map(),lastURL='',activeSite='cc'
+function nickField(site){let label=site==='cc'?'Chess.com':'Lichess'
+return '<label>'+t('Nick do |Usuario de |Username on ')+label+'<input type="text" data-site="'+site+'" id="nick'+site+'" placeholder="'+label+'" value="'+esc(nick(site))+'" autocomplete="off" spellcheck="false"></label>'}
+function remember(){return nick($('#site').value)}
+function entrance(id){silence();closeMatch();document.body.classList.remove('sparring');
+version++;clearPool();stop();scanning=verifying=false;home=true;game=[];branch=[];attempt=null;training=false;original=''
+working();document.body.classList.add('home');document.body.classList.remove('provisional');html('#err','');$('textarea').value='';$('main section').append(graphCard);html('#content','');html('#graph','');html('#chartTitle','');html('footer','')
+if(!id&&location.search)history.replaceState(null,'',location.href.split('?')[0])
+onlineForm(!id);if(!id)autoGuide()
+if(id){let link=parseLink(id);if(link)search(false,link)}
+window.scrollTo(0,0)}
+function gameInfo(){
+let groups=['w','b'].map(c=>moves.filter(m=>m.color==c))
+let row=(label,fn)=>'<div class="stat"><span>'+label+'</span>'+groups.map((ms,i)=>'<b>'+fn(ms,i?'b':'w')+'</b>').join('')+'</div>'
+let status=new Chess(game.at(-1).fen),end=status.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):status.isStalemate()?t('Afogamento|Ahogado|Stalemate'):/time/i.test(h.Termination)?t('Tempo esgotado|Tiempo agotado|Timeout'):/resign/i.test(h.Termination)?t('Abandono|Abandono|Resignation'):esc(h.Termination||'—')
+let moveName=m=>m?m.before.split(' ')[5]+(m.color=='b'?'...':'.')+formatMove(m):'—'
+let top=decisive(),swing=top&&{i:top.i,delta:-100*top.peLoss}
+return '<div class="facts"><b>'+esc(h.Result)+' · '+end+'</b><p>'+esc(localDate(h))+' · '+esc(h.TimeControl||'—')+' · '+moves.length+' '+t('lances|medias jugadas|plies')+'<br>'+openingName()+'</p>'+
+row(t('Jogadores|Jugadores|Players'),(_,c)=>name(c)+' ('+(rating(c)||'—')+')')+
+row(t('Lances|Jugadas|Moves'),ms=>ms.length)+
+timeRows.map(([label,fn])=>row(t(label),(_,c)=>timeCells(fn)[c==='w'?0:1])).join('')+
+row(t('Apuro de tempo|Apuro de tiempo|Time trouble'),ms=>timed&&/^\d+/.test(h.TimeControl)?ms.filter(m=>m.low).length:'—')+
+row(t('Primeiro deslize|Primer desliz|First slip'),(_,c)=>moveName(game[stats.find(s=>s&&game[s.i].m.color==c&&s.k>=6)?.i]?.m))+
+row(t('Último deslize|Último desliz|Last slip'),(_,c)=>moveName(game[lastOf(stats,s=>s&&game[s.i].m.color===c&&slip(s))?.i]?.m))+
+row(t('Último erro grave|Último error grave|Last serious mistake'),(_,c)=>moveName(game[lastOf(stats,s=>s&&game[s.i].m.color===c&&grave(s))?.i]?.m))+
+'<p>'+t('Maior virada|Mayor cambio|Largest swing')+' · '+(swing?colorWord(game[swing.i].m.color)+' · '+t('lance |jugada |move ')+game[swing.i].m.before.split(' ')[5]+' ('+formatMove(game[swing.i].m)+'), '+new Intl.NumberFormat(['pt-BR','es-ES','en-US'][lang],{maximumFractionDigits:1,minimumFractionDigits:1,signDisplay:'always'}).format(swing.delta)+t(' pontos de chance de vitória| puntos de probabilidad de victoria| percentage points in winning chances'):'—')+'</p></div>'}
+function gameIntro(){
+let major=decisive()
+return scanning||failed?statusText():major?t('O lance que mais mudou a partida foi |La jugada que más cambió la partida fue |The biggest turning point was ')+game[major.i].m.before.split(' ')[5]+(game[major.i].m.color=='b'?'...':'.')+formatMove(game[major.i].m)+'.':t('Vamos conferir os momentos importantes.|Veamos los momentos clave.|Let’s review the key moments.')}
+function nextKey(){
+let keys=stats.filter(s=>s&&(s.i===book||C.verifyClasses.includes(s.k))&&(focusSide===2||!me||(game[s.i].m.color===me)===(focusSide===0)))
+if(!keys.length){detail(t('Lances-chave|Jugadas clave|Key moves'),t('Nenhum lance neste filtro.|No hay jugadas con este filtro.|No moves match this filter.'));return}
+tab=0;go((keys.find(x=>x.i>idx)||keys[0]).i)}
+const classKeys=['brilliant','great','best','excellent','good','book','inaccuracy','mistake','blunder','miss']
+let savedRecord=null,legacy=false,sidePending=null,exported=null
+function summaryData(){
+let result={version:C.version,accuracyMethod:method,depth:review}
+for(let c of ['w','b']){
+let z=stats.filter(s=>s&&game[s.i].m.color===c)
+result[side(c)]={counts:Object.fromEntries(classKeys.map((k,i)=>[k,z.filter(s=>s.k===i).length])),accuracy:z.length?accuracy(z):null,lichess:z.length?methods.lichess(z):null,estimatedRating:z.length?performance(z,c):null}
+}
+return result}
+function saveReview(partial=false){
+let record={rawAcc,gameKey,review,pgn:original,time:Date.now(),date:h.UTCDate||h.Date,players:[h.White,h.Black],me,acc:['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c)))}
+let key=histID(original),data=calibrationData();if(partial)data.partial=true;else exported=data
+db.then(d=>{if(!d)return
+let tx=d.transaction('history','readwrite'),os=tx.objectStore('history'),get=os.get(key)
+get.onsuccess=()=>{let prior=get.result||{},analyses=prior.analyses||{}
+if(partial&&analyses[record.review]&&!analyses[record.review].partial)return
+record.rawAcc??=prior.rawAcc;data.accuracies??=record.rawAcc
+analyses[record.review]=data
+os.put({...record,analyses},key)}}).catch(()=>{})}
+function calibration(){
+if(scanning||verifying||legacy||!stats.length||stats.filter(Boolean).length!==moves.length||!moves.length)return
+let data=calibrationData()
+if(!data.moves.length)return
+download(JSON.stringify(data,null,2),APP_NAME+'-'+review+'.json')}
+function importChoice(pgn,historyEntry=null){
+let tags=tagsOf(pgn),users=[nick('cc'),nick('li')].filter(Boolean)
+if(historyEntry&&/^[wb]$/.test(historyEntry.me))return load(pgn,false,historyEntry,historyEntry.me)
+if([tags.White,tags.Black].every(n=>users.includes(n?.trim().toLowerCase()))){
+sidePending={pgn,historyEntry};detail(t('Você jogou de brancas ou pretas?|¿Jugaste con blancas o negras?|Did you play White or Black?'),'<p class="row">'+['w','b'].map(c=>'<button data-side="'+c+'">'+colorWord(c)+'</button>').join('')+'</p>');return}
+load(pgn,false,historyEntry)}
+
+function calibrationData(){
+let score=x=>Math.abs(x)>=C.mateThreshold?{mate:Math.sign(x)*(C.mateBase-Math.abs(x))}:{cp:x}
+let rows=stats.slice(1).map(s=>{let [a,b]=pair(s.i),m=b.m
+return {ply:s.i,san:m.san,color:m.color,spent:m.spent,clock:m.times[m.color],depth:a.d,before:score(v(game[s.i-1])),after:score(v(game[s.i])),timelineDepth:review,scoring:{depth:a.d,before:score(v(a)),after:score(v(b))},bestLines:a.lines.slice(0,2).map(l=>({...score(l.v),uci:l.seq})),classification:labels()[s.k],expectedLoss:s.peLoss}})
+return {game:histID(original),rating:{white:rating('w'),black:rating('b')},accuracies:rawAcc,preset:review,pov:'white',moves:rows,appSummary:summaryData()}}
+function extras(){
+return '<div class="row tools"><button id="shareImage" '+(scanning||failed?'disabled':'')+'>'+ico('image')+t('Baixar imagem|Descargar imagen|Download image')+'</button><button id="pgnSummary" '+(scanning||failed?'disabled':'')+'>↓ '+t('PGN anotado|PGN anotado|Annotated PGN')+'</button><button id="infoGame">'+t('Informações da partida|Información de la partida|Game information')+'</button>'+(failed||unverified?'<button id="reanalyze">'+t('Tentar novamente|Volver a intentar|Try again')+'</button>':legacy?'<small>'+t('Reanalise para exportar calibração|Vuelve a analizar para exportar la calibración|Reanalyze to export calibration')+'</small><button id="reanalyze">'+t('Reanalisar|Volver a analizar|Reanalyze')+'</button>':'<button id="calibrate" '+(scanning||verifying||failed?'disabled':'')+'>'+t('Exportar dados de calibração|Exportar datos de calibración|Export calibration data')+'</button>')+'</div>'}
+const graphCard=$('#graph').parentElement
+function summary(){
+let groups=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color==c))
+const row=(text,fn,cls='')=>'<div class="stat '+cls+'"><span>'+text+'</span>'+groups.map((z,i)=>'<b>'+fn(z,i?'b':'w')+'</b>').join('')+'</div>'
+return '<div class="summary"><div id="coach">'+dog()+'<div>'+gameIntro()+'</div></div><div id="miniGraph"></div>'+
+row(t('Jogadores|Jugadores|Players'),(_,c)=>name(c),'names')+
+row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Lichess':t('estimada|estimada|est.'))+')'+ask('accuracy',t('Como ler a precisão|Cómo leer la precisión|How to read accuracy'))+provTag(),z=>(scanning&&z.length?'≈ ':'')+percentOf(z),'accuracy')+row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Chess.com':'Lichess')+')',z=>z.length?methods[method=='lichess'?'chesscom':'lichess'](z).toFixed(1)+'%':'—')+
+row(t('CPL médio|CPL medio|Average CPL')+ask('cpl',t('O que é o CPL|Qué es el CPL|What CPL means')),z=>z.length?(z.reduce((a,s)=>a+s.acpl,0)/z.length).toFixed(1):'—')+
+row(t('Rating da partida (estimativa)|Rating estimado|Est. game rating')+provTag(),(z,c)=>z.length?(scanning?'≈ ':'')+performance(z,c):'—','rating')+
+order.filter(i=>expanded||stats.some(s=>s?.k===i)).map(i=>row('<span class="row">'+mark(i)+labels()[i]+'</span>',(z,c)=>countCell(z,c,i),'classRow').replace('class="stat classRow"','class="stat classRow" style="--rowTint:'+colors[i]+'"')).join('')+
+'<button id="expand">'+(expanded?'⌃ '+t('Recolher|Contraer|Collapse'):'⌄ '+t('Todas as categorias|Todas las categorías|All categories'))+'</button>'+
+t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',').map((l,i)=>row(l,z=>{let x=z.filter(s=>s.phase==i),icon=phaseIcon(x);return x.length?'<span class="phaseScore">'+(icon==='—'?'':icon)+percentOf(x,true)+'</span>':'—'},'phaseRow')).join('')+summaryExtras(groups)+extras()+'</div>'}
+
+async function showHistory(){cancelLookup();html('#filters','');html('#results',await historyList())}
+function parseLink(s){
+let m=s.match(/^(?:https?:\/\/)?(?:www\.)?chess\.com\/(?:analysis\/)?game\/live\/([a-f0-9-]+)/i);if(m)return ['cc',m[1]]
+m=s.match(/^(?:https?:\/\/)?(?:www\.)?lichess\.org\/(?:game\/(?:export\/)?)?([a-z0-9]{8})/i);if(m)return ['li',m[1]]
+if(/^\d+$/.test(s)&&!(s.length===8&&$('#site').value=='li'))return ['cc',s]
+if(/^[a-z0-9]{8}$/i.test(s))return ['li',s]}
+function importNow(pgn,item=null){try{importChoice(pgn,item)}catch{$('#err').textContent=friendly('pgn')}}
+async function search(last=false,link=null,recent=false){
+cancelLookup();request=new AbortController()
+let signal=request.signal,site=link?.[0]||$('#site').value,u=site==$('#site').value?remember():nick(site),cc=site=='cc',box=$('#results'),id=link?.[1]
+html('#filters','');box.textContent=t('Buscando…|Buscando…|Searching…')
+if(!id&&!/^[a-z0-9_-]{1,40}$/.test(u)){box.textContent=t('Informe seu usuário de |Indica tu usuario de |Enter your username for ')+(cc?'Chess.com':'Lichess');return}
+try{
+if(!navigator.onLine)throw Error('offline');let now=new Date(),dates=Array.from({length:C.lookupMonths},(_,i)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i)).toISOString().slice(0,7))
+if((last||recent)&&cc){let res=await fetch(location.protocol=='file:'?'https://api.chess.com/pub/player/'+u+'/games/archives':(WEB_RELEASE?'/api':'')+'/archives/'+u,{signal});if(res.headers.has('X-Game-Error'))throw Error(res.headers.get('X-Game-Error'));if(!res.ok)throw Error(res.status);dates=(await res.json()).archives.map(x=>x.slice(-7).replace('/','-')).reverse()}
+if(id)dates=dates.slice(0,1);if(!last&&!id&&!recent)dates=[$('#year').selectedOptions[0].textContent+'-'+String(+$('#month').value+1).padStart(2,'0')]
+if(recent)dates=dates.slice(0,2);let found=[]
+for(let date of dates){
+let [y,m]=date.split('-').map(Number),params='?clocks=true&since='+Date.UTC(y,m-1)+'&until='+(Date.UTC(y,m)-1)
+let local='/games/'+site+'/'+u+'/'+date,url=cc?'https://api.chess.com/pub/player/'+u+'/games/'+date.replace('-','/'):'https://lichess.org/api/games/user/'+u+params
+if(cc&&id){local='/chess/'+id;if(location.protocol=='file:'){box.textContent=t('Abra Iniciar.cmd para importar por link do Chess.com.|Abre Iniciar.cmd para importar por enlace de Chess.com.|Open Iniciar.cmd to import Chess.com links.');return}}
+if(!cc&&id){local='/export/'+id;url='https://lichess.org/game/export/'+id+'?clocks=true'}
+if(!cc&&(last||recent)){local='/latest/'+u;url='https://lichess.org/api/games/user/'+u+'?clocks=true&max=10'}
+let r=await fetch(location.protocol=='file:'?url:(WEB_RELEASE?'/api':'')+local,{signal,headers:{Accept:cc?'application/json':'application/x-chess-pgn'}})
+if(r.headers.has('X-Game-Error'))throw Error(r.headers.get('X-Game-Error'));if(!r.ok){if(cc&&r.status===404&&last&&!id)continue;throw Error(r.status)}
+let data=await r.text();if(signal.aborted||signal!==request?.signal||!home)return;
+let parsed=cc?JSON.parse(data).games:[]
+for(let g of parsed)if(g.accuracies&&g.pgn)recordMeta.set(histID(g.pgn),g.accuracies)
+let games=cc?parsed.filter(g=>(!g.rules||g.rules=='chess')).sort((a,b)=>b.end_time-a.end_time).map(g=>g.pgn):data.replace(/\r/g,'').split(/(?=^\[Event ")/m)
+remote=[...found]
+for(let pgn of games){
+if(!pgn?.trim())continue
+let h=Object.fromEntries([...pgn.matchAll(/^\[(\w+) "(.+)"\]/gm)].map(a=>[a[1],a[2]]))
+if(!h.White||!h.Black||h.Variant&&!/standard|normal/i.test(h.Variant))continue
+let white=h.White.toLowerCase()==u
+remote.push(remoteRow(pgn,h,white))}
+if(recent&&cc&&remote.length<10&&date!==dates.at(-1)){found=remote;continue}
+if(last||id){if(remote.length){request=null;box.textContent='';return importNow(remote[0].pgn)}if(!cc)break;continue}
+request=null;if(recent)keepRecent(site,u);listHeader();showList();if(remote.length)warmEngine();return}
+box.textContent=friendly('private')
+}catch(e){if(!signal.aborted&&e.name!='AbortError'&&home)box.textContent=friendly(!navigator.onLine||e.message=='offline'?'offline':e.message=='429'?'limit':['404','403','401'].includes(e.message)?id?'private':'nick':'service')}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Memória total de Hash, dividida entre os motores. iPadOS pode se identificar como Mac.
+const ios=/iP(hone|ad|od)/i.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1
+const android=/Android/i.test(navigator.userAgent),safari=/Safari\//.test(navigator.userAgent)&&!/Chrom|Android|Edg/.test(navigator.userAgent)
+const cpu=Math.max(1,navigator.hardwareConcurrency||1),memory=navigator.deviceMemory||8
+const liteOnly=ios||memory<=2||android&&(!navigator.deviceMemory||memory<=4)
+const isolated=!!window.crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined'&&typeof WebAssembly!=='undefined'&&location.protocol!='file:'
+const maxThreads=Math.min(cpu,!isolated||liteOnly||memory<=4?1:android||safari?2:memory<=8?8:C.workers)
+const maxHash=!isolated||liteOnly?32:android||safari||memory<=4?64:memory<=8?256:C.hashDefault
+const weak=ios||android||cpu<=4||memory<=4
+let lines=C.displayPV,threads=Math.min(maxThreads,cpu<=2?cpu:cpu<=4?cpu-1:cpu-C.reserveThreads)
+let hash=maxHash,dirty=true,original='',timed=false
+let reproducible=false
+try{reproducible=localStorage.getItem('paw.repro')==='1'}catch{}
+function stamp(s){if(!s)return null;let a=s.replace(',','.').split(':').map(Number);return a.length<=3&&a.every(Number.isFinite)?a.reduce((x,n)=>60*x+n,0):null}
+function duration(n){if(n==null)return '—';n=Math.round(n*10)/10;return (n>=60?Math.floor(n/60)+'m ':'')+ +(n%60).toFixed(1)+'s'}
+function noClock(){return t('PGN sem dados de relógio (%clk ou %emt).|PGN sin datos de reloj (%clk o %emt).|No clock data in this PGN (%clk or %emt).')}
+function download(data,file){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function annotated(){
+let nags={0:3,1:1,6:6,7:2,8:4,9:2},c=new Chess();c.loadPgn(original);let comments=new Map(c.getComments().map(x=>[x.fen,x.comment]))
+while(c.undo()){}
+for(let [i,m] of moves.entries()){
+c.move(m.san);let p=game[i+1],s=stats[i+1],score=v(p),old=comments.get(c.fen())||''
+let note=[old,example?'[%clk '+clock(m.times[m.color])+']':'',p.done&&score!=null?'[%eval '+(Math.abs(score)>=C.mateThreshold?'#'+(score<0?'-':'')+(C.mateBase-Math.abs(score)):(score/100).toFixed(2))+']':'',s?labels()[s.k]+' · '+t('Melhor|Mejor|Best')+' '+san(game[i],game[i].lines[0].seq)[0]:''].filter(Boolean).join(' ')
+if(note)c.setComment((s&&nags[s.k]?'~'+nags[s.k]+'~':'')+note)}
+download(c.pgn().replace(/\{~(\d)~/g,'$$$1 {'),APP_NAME+'.pgn')}
+const soundNames=['move','capture','check','castle','end','brilliant','blunder','bark']
+let prefs={move:true,capture:true,check:true,castle:true,promotion:true,end:true,brilliant:true,blunder:true,bark:true,voice:true,pack:'wood',volume:C.volume},ctx,output,loadedSounds={},voices=new Set(),barkTimer,lastAction=-Infinity,pendingSound=null
+try{let saved=JSON.parse(localStorage.getItem('paw.sound6')),old=saved?null:JSON.parse(localStorage.getItem('paw.sound5'))
+if(old&&typeof old.volume=='number')saved={...Object.fromEntries(['move','capture','check','castle','promotion','end'].map(k=>[k,old.board!==false])),brilliant:old.effects!==false,blunder:old.effects!==false,bark:old.bark!==false,volume:old.volume}
+if(saved&&typeof saved.volume=='number')Object.assign(prefs,saved)}catch{}
+function unlock(e){
+if(!e.isTrusted)return
+mediaSession();primeVoice()
+try{
+let first=!ctx||ctx.state==='closed'
+if(first){
+ctx=new (window.AudioContext||window.webkitAudioContext)()
+output=ctx.createGain();output.gain.value=prefs.volume/100;output.connect(ctx.destination)
+if(location.protocol.startsWith('http'))for(let key of (WEB_RELEASE?WEB_RELEASE.sounds:soundNames))fetch('/sounds/'+key+'.mp3').then(async r=>{
+if(r.status===200&&r.headers.get('content-type')?.startsWith('audio/'))loadedSounds[key]=await ctx.decodeAudioData(await r.arrayBuffer())}).catch(()=>{})
+loadOwn()}
+if(first||ctx.state!=='running'){
+ctx.resume().catch(()=>{})
+// Iniciar um quadro silencioso dentro do gesto, sem esperar pelo download ou pelo resume.
+let silent=ctx.createBufferSource()
+silent.buffer=ctx.createBuffer(1,1,ctx.sampleRate);silent.connect(output);silent.start(0)
+}
+}catch{}
+checkBlocked()}
+for(let gesture of ['touchend','pointerup','click','keydown'])document.addEventListener(gesture,unlock,{capture:true,passive:true})
+function silence(){
+clearTimeout(barkTimer);pendingSound=null;hush()
+for(let s of voices)try{s.stop()}catch{}
+voices.clear()}
+function source(s,destination,when,end){
+s.connect(destination);voices.add(s);s.onended=()=>{voices.delete(s);s.disconnect()};s.start(when);s.stop(when+end)}
+function impact(freq,finish,amp,duration,delay=0,wave='sine',noise=0){
+let start=ctx.currentTime+delay,g=ctx.createGain()
+g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(amp,start+Math.min(.008,duration*.15));g.gain.exponentialRampToValueAtTime(.0001,start+duration);g.connect(output)
+let osc=ctx.createOscillator();osc.type=wave;osc.frequency.setValueAtTime(freq,start);osc.frequency.exponentialRampToValueAtTime(finish,start+duration*.8)
+source(osc,g,start,duration)
+if(noise){
+let buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),a=buf.getChannelData(0)
+for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*noise
+let s=ctx.createBufferSource(),f=ctx.createBiquadFilter();s.buffer=buf;f.type='bandpass';f.frequency.value=freq*3;f.Q.value=1.3;f.connect(g);source(s,f,start,duration)}}
+function wood(delay=0,weight=1,hz=145,cut=1150,duration=.078){
+let jitter=()=>.95+.1*Math.random(),time=ctx.currentTime+delay,amp=weight*jitter(),size=ctx.sampleRate
+let envelope=(strength,length)=>{let g=ctx.createGain();g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(strength*amp,time+.001);g.gain.exponentialRampToValueAtTime(.0001,time+length);g.connect(output);return g}
+let o=ctx.createOscillator();o.frequency.value=hz*jitter();source(o,envelope(.48,duration),time,duration)
+let s=ctx.createBufferSource(),len=.068,buf=ctx.createBuffer(1,Math.ceil(size*len),size),x=buf.getChannelData(0)
+for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1
+s.buffer=buf;let f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut*jitter();f.Q.value=3
+f.connect(envelope(1.65,len));source(s,f,time,len)}
+function woof(){
+for(let j=0;j<2;j++){
+let start=ctx.currentTime+j*.192,d=.153-j*.014,buf=ctx.createBuffer(1,Math.ceil(d*ctx.sampleRate),ctx.sampleRate),x=buf.getChannelData(0),phase=0
+for(let i=0;i<x.length;i++){
+let u=i/x.length
+phase+=2*Math.PI*(250+j*32+132*Math.sin(Math.PI*Math.min(1,u*2.4))-98*u)*(1+.04*Math.sin(67*u))/ctx.sampleRate
+x[i]=(Math.tanh(3*Math.sin(phase))+.24*Math.sin(phase*3)+.07*(Math.random()*2-1))*Math.min(1,u*20)*Math.pow(1-u,1.4)}
+let src=ctx.createBufferSource();src.buffer=buf
+let voice=ctx.createOscillator(),env=ctx.createGain()
+voice.frequency.setValueAtTime(330+24*j,start);voice.frequency.exponentialRampToValueAtTime(208+18*j,start+d)
+env.gain.setValueAtTime(.0001,start);env.gain.linearRampToValueAtTime(.17,start+.014);env.gain.exponentialRampToValueAtTime(.0001,start+d)
+env.connect(output);source(voice,env,start,d)
+let mix=ctx.createGain();mix.gain.value=.18;mix.connect(output)
+for(let [a,b,q] of [[1060,480,2],[1750,970,3]]){let f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(a,start);f.frequency.linearRampToValueAtTime(b,start+d*.8);src.connect(f);f.connect(mix)}
+source(src,mix,start,d)}}
+function playSound(key,test=false){
+if(!ctx||!output||ctx.state==='closed'||(!test&&(home||scanning||!prefs.volume||!prefs[key])))return
+if(playOwn(key))return
+let file=loadedSounds[key]
+if(file){let s=ctx.createBufferSource();s.buffer=file;source(s,output,ctx.currentTime,Math.min(file.duration,1.5));return}
+if(prefs.pack!=='classic'&&newSound(key))return
+switch(key){
+case 'promotion':
+case 'move':wood();break
+case 'capture':wood(0,1.17,116,980,.095);wood(.043,.69,139,1120);break
+case 'castle':wood(0,1,127);wood(.135,.9,159);break
+case 'check':wood();wood(.063,.38,170,1380,.06);break
+case 'end':wood(0,.72,107,840,.14);wood(.17,.39,115,900,.108);break
+case 'brilliant':impact(1450,1430,.27,.39);impact(3335,3320,.07,.16);break
+case 'blunder':impact(155,39,.66,.28,0,'triangle',1.8);break
+case 'bark':woof();break}}
+function accent(k,withSound=true){
+if(home||scanning)return
+if(k===8&&prefs.blunder&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+let board=$('.board');board.classList.remove('rumble');void board.offsetWidth;board.classList.add('rumble')}
+if(withSound&&(k===0||k===8))playSound(k===0?'brilliant':'blunder')}
+// o Pibble lê o comentário em voz alta, uma vez por posição
+function talk(){
+clearTimeout(barkTimer)
+let quiet=()=>!prefs.voice||custom.pibble===false||timer||home||scanning||match||tab!==0
+if(quiet())return
+barkTimer=setTimeout(()=>{if(!quiet()&&!$('dialog[open]'))speakCoach()},C.barkDelay)}
+function moveFeedback(p,{jump=false,auto=false,pending=false}={}){
+clearTimeout(barkTimer);pendingSound=null;hush()
+if(!p||home||scanning)return
+let now=window.performance.now(),fast=now-lastAction<C.rapidMs;lastAction=now
+let m=p.m,k=!branch.length?stats[idx]?.k:p.grade?.k
+let type=p.end||m?.san.includes('#')?'end':m?.san.includes('+')?'check':m?.isKingsideCastle?.()||m?.isQueensideCastle?.()?'castle':m?.promotion?'promotion':m?.captured?'capture':'move'
+let special=k===8||k===0
+if(!jump||!special||!prefs[k===8?'blunder':'brilliant'])playSound(type)
+if(special)accent(k)
+if(pending){pendingSound={p,fast};return}
+if(!fast&&!auto&&!jump)talk()}
+function feedbackReady(p,k){
+if(!pendingSound||pendingSound.p!==p)return
+let rapid=pendingSound.fast;pendingSound=null
+accent(k);if(!rapid)talk()}
+
+
+$('#settings').addEventListener('close',()=>{if(output)output.gain.value=prefs.volume/100})
+function settings(){
+const sel=(id,title,options,value)=>'<label>'+title+'<select id="'+id+'">'+options.map(n=>'<option value="'+n+'" '+(n==value?'selected':'')+'>'+(n||'∞')+'</option>').join('')+'</select></label>'
+html('#settings','<h3>Stockfish 19.0.2'+(full?'':' Lite')+'</h3>'+sel('reviewDepth',t('Revisão|Revisión|Review'),C.reviewOptions,review)+sel('depth',t('Exploração|Exploración|Exploration'),exploreDepths,depth)+sel('multi',t('Linhas|Líneas|Lines'),[0,1,2,3,4,5],lines)+sel('threads',t('Threads|Hilos|Threads'),Array.from({length:fallback?1:maxThreads},(_,i)=>i+1),full?threads:1)+sel('hash',t('Memória|Memoria|Hash')+' (MB)',[16,32,64,128,256,512].filter(m=>m<=(fallback?16:maxHash)),hash)+sel('method',t('Precisão|Precisión|Accuracy'),['chesscom','lichess'],method)+options('notationStyle','Estilo|Estilo|Style','Letras,Figurinas|Letras,Figuritas|Letters,Figurines',style)+options('notationLang','Notação|Notación|Notation','Automático,Português,Español,English|Automático,Português,Español,English|Automatic,Português,Español,English',notation)+options('coords','Coordenadas|Coordenadas|Coordinates','Dentro das casas,Fora do tabuleiro,Ocultas|Dentro,Fuera,Ocultas|Inside,Outside,Hidden',coords)+'<p class="mut">'+t('A revisão usa no mínimo 2 linhas. ∞ continua após a revisão.|La revisión usa al menos 2 líneas. ∞ continúa después de la revisión.|Review uses at least 2 lines. ∞ continues after review.')+(!isolated&&!liteOnly?' '+t('Abra Iniciar.cmd para usar mais threads.|Abre Iniciar.cmd para usar más hilos.|Open Iniciar.cmd for more threads.'):'')+'</p><div class="row"><button id="cancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button id="apply" class="main sp">'+t('Aplicar|Aplicar|Apply')+'</button></div>')
+$('#reviewDepth').parentNode.insertAdjacentHTML('afterend','<label><span>'+t('Modo reproduzível|Modo reproducible|Reproducible mode')+'</span><input type="checkbox" id="repro" aria-describedby="reproHint" '+(reproducible?'checked':'')+'></label><small id="reproHint">'+t('Limpa o Hash a cada posição para repetir os resultados. A conferência completa pode levar cerca de 24% a mais.|Borra el Hash en cada posición para repetir los resultados. La verificación completa puede tardar alrededor de un 24% más.|Clears the hash before each position for repeatable results. The full check may take about 24% longer.')+'</small>')
+$('#settings .row').insertAdjacentHTML('beforebegin','<button id="previewPibble">'+t('Pré-visualizar reações do Pibble|Explorar reacciones de Pibble|Preview Pibble reactions')+'</button>'+soundSettings());Array.from($('#reviewDepth').options).forEach((o,i)=>o.textContent=t('Rápido,Padrão,Profundo|Rápido,Estándar,Profundo|Quick,Standard,Deep').split(',')[i]+' · '+o.value)
+$('#method').options[0].textContent=t('Chess.com estimado|Chess.com estimado|Chess.com estimate');$('#method').options[1].textContent='Lichess';$('#settings').showModal()}
+function apply(){saveSounds();
+let values=['reviewDepth','depth','multi','threads','hash'].map(id=>+$('#'+id).value)
+style=+$('#notationStyle').value;notation=+$('#notationLang').value;coords=+$('#coords').value;$('.board').className='board coord'+coords;cg.redrawAll();method=$('#method').value;$('#settings').close();paint()
+let modeChanged=reproducible!==$('#repro').checked
+if(modeChanged){reproducible=$('#repro').checked;keep('paw.repro',reproducible?'1':'0')}
+if(!modeChanged&&values.join()==[review,depth,lines,full?threads:1,hash].join())return
+let restart=modeChanged||review!==values[0]||threads!==values[3]||hash!==values[4];if(review!==values[0])keepReview(values[0]);[review,depth,lines,threads,hash]=values;dirty=true;training=false
+if(restart)begin();else{extra=null;attempt=null;branch=[]}render()}
+
+
+const feedbackLabel=()=>t('Enviar feedback|Enviar comentarios|Send feedback')
+function feedbackLink(){return FEEDBACK_URL?'<a class="feedback" rel="noopener noreferrer" target="_blank" href="'+esc(FEEDBACK_URL)+'">'+feedbackLabel()+'</a>':''}
+function friendly(kind){
+return t({
+nick:'Usuário não encontrado. Confira o nick e a plataforma.|Usuario no encontrado. Comprueba el nombre y la plataforma.|Player not found. Check the username and platform.',
+limit:'O serviço atingiu o limite de pedidos. Aguarde alguns minutos e tente de novo.|Se alcanzó el límite de solicitudes. Espera unos minutos y vuelve a intentarlo.|Request limit reached. Wait a few minutes and try again.',
+offline:'Sem conexão. Verifique a internet ou importe um PGN local.|Sin conexión. Revisa tu red o importa un PGN local.|You’re offline. Check your connection or import a local PGN.',
+private:'Partida privada ou não encontrada. Confira o link ou cole o PGN.|Partida privada o no encontrada. Revisa el enlace o pega el PGN.|Game private or not found. Check the link or paste the PGN.',
+pgn:'PGN inválido. Confira se os lances estão completos e tente novamente.|PGN no válido. Verifica que las jugadas estén completas e inténtalo otra vez.|Invalid PGN. Check that all moves are present and try again.',
+slow:'Modo lento: este navegador/endereço não permite várias threads. Use um Chrome atualizado em HTTPS ou Iniciar.cmd.|Modo lento: este navegador o dirección no admite varios hilos. Usa Chrome actualizado con HTTPS o Iniciar.cmd.|Slow mode: this browser or address does not allow multiple threads. Use current Chrome with HTTPS or Iniciar.cmd.',
+wasm:'O motor não pôde iniciar. Confira sua conexão e use um navegador atualizado com WebAssembly.|El motor no pudo iniciarse. Revisa la conexión y usa un navegador actualizado con WebAssembly.|The engine could not start. Check your connection and use a current browser with WebAssembly.',
+lite:'Stockfish Lite usa menos memória e pode avaliar alguns lances de forma diferente.|Stockfish Lite usa menos memoria y puede evaluar algunas jugadas de forma distinta.|Stockfish Lite uses less memory and may evaluate some moves differently.',
+restart:'O motor parou de responder e foi reiniciado com menos memória.|El motor dejó de responder y se reinició con menos memoria.|The engine stopped responding and restarted with less memory.',
+incomplete:'O motor parou de novo e o resultado ficou sem a conferência final.|El motor volvió a detenerse y el resultado quedó sin la verificación final.|The engine stopped again, so the result is missing its final check.',
+service:'O serviço não respondeu. Tente mais tarde ou cole o PGN.|El servicio no respondió. Inténtalo más tarde o pega el PGN.|The service did not respond. Try later or paste the PGN.'
+}[kind])}
+function engineNotice(){
+let note=$('#engineNotice')
+note.textContent=failed||typeof WebAssembly==='undefined'?friendly('wasm'):unverified?friendly('incomplete'):retried?friendly('restart'):full?'':friendly(liteOnly||fallback?'lite':'slow')
+note.hidden=!note.textContent}
+function privacy(){
+return '<h3>'+t('Privacidade|Privacidad|Privacy')+'</h3><p>'+t('A análise roda no navegador. Nicks, histórico, preferências e avaliações ficam no armazenamento local deste navegador, separado por endereço. Não sincronizamos esses dados. Ao buscar por nick ou link, o servidor intermediário recebe o nick, mês ou ID e consulta a plataforma escolhida. Ele não grava partidas em banco. Na beta pública, a Cloudflare processa as requisições e pode manter registros técnicos. A importação por arquivo ou texto não envia seu PGN. Não usamos analytics, rastreadores nem fontes externas. O formulário abre no Google Forms. Você escolhe o que enviar.|El análisis se realiza en tu navegador. Usuarios, historial, preferencias y evaluaciones se guardan en el navegador por dirección, sin sincronización. Al buscar por usuario o enlace, el servidor recibe el nombre, mes o ID y consulta la plataforma. No almacena partidas en una base de datos. En la beta pública, Cloudflare procesa las solicitudes y puede conservar registros técnicos. Pegar o cargar un PGN no lo envía. Sin analíticas, rastreadores ni fuentes externas. Tú decides qué enviar a Google Forms.|Analysis runs in your browser. Usernames, history, preferences and evaluations stay in browser storage for this address, without sync. For username and link searches the proxy receives the username, month or ID and queries the selected platform. It does not save games to a database. Cloudflare handles public beta requests and may retain technical logs. File and pasted PGNs stay local. No analytics, trackers or external fonts. You decide what to send through Google Forms.')+'</p><p><a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19.0.2 · GPL-3.0 · '+t('Código-fonte|Código fuente|Source code')+'</a></p><p>'+t('Fontes servidas pelo próprio site, sem CDN. Efeitos próprios sintetizados por Web Audio, GPL-3.0. Nenhum MP3 distribuído.|Fuentes servidas por el propio sitio, sin CDN. Efectos propios de Web Audio, GPL-3.0. Sin MP3 distribuidos.|Fonts served by this site, no CDN. Original Web Audio effects, GPL-3.0. No bundled MP3s.')+'</p>'}
+let engineBlob,preparing,engineLoading=false
+async function prepareEngine(){
+if(!full||!WEB_RELEASE||engineBlob)return
+if(!preparing)preparing=(async()=>{
+let blob=await engineFile(false)
+if(!await intact(blob)){blob=await engineFile(true);if(!await intact(blob))throw Error('checksum')}
+engineBlob=URL.createObjectURL(blob);transfer=null
+})()
+try{await preparing}catch(e){preparing=null;transfer=null;throw e}}
+let transfer=null
+async function intact(blob){
+let bytes=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
+return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')===WEB_RELEASE.sha}
+async function engineFile(fresh){
+let names=WEB_RELEASE.parts,store=null
+try{store=await caches.open('paw-engine');let room=await navigator.storage.estimate();if(!(room.quota-room.usage>2*WEB_RELEASE.size))store=null}catch{store=null}
+let state=transfer={loaded:0,total:WEB_RELEASE.size,start:window.performance.now()},saves=[]
+const request=new AbortController()
+let timer,renew=()=>{clearTimeout(timer);timer=setTimeout(()=>request.abort(),45000)}
+renew()
+try{
+let blobs=await Promise.all(names.map(async file=>{
+let hit=!fresh&&await store?.match(file).catch(()=>null)
+if(hit){let blob=await hit.blob();state.loaded+=blob.size;return blob}
+// Na falta de uma parte, não forçar uma consulta only-if-cached que gera ERR_CACHE_MISS.
+let r=await fetch(file,{signal:request.signal,cache:fresh?'reload':store?'no-store':'default'})
+if(!r.ok)throw Error('engine')
+let chunks=[],reader=r.body.getReader()
+for(;;){let {done,value}=await reader.read();if(done)break;renew();chunks.push(value);state.loaded+=value.length;tickProgress()}
+let blob=new Blob(chunks,{type:'application/octet-stream'})
+if(store)saves.push([file,blob]);return blob}))
+if(store)Promise.all(saves.map(([file,blob])=>store.put(file,new Response(blob)))).then(async()=>{for(let k of await store.keys())if(!names.includes(new URL(k.url).pathname.slice(1)))await store.delete(k)}).catch(()=>{})
+return new Blob(blobs,{type:'application/wasm'})
+}finally{clearTimeout(timer);request.abort()}}
+let lastTick=0
+function tickProgress(){let now=window.performance.now();if(now-lastTick>250&&scanning&&!home){lastTick=now;progressOnly()}}
+function warmEngine(){if(!navigator.connection?.saveData)prepareEngine().catch(()=>{})}
+
+
+function betaText(){engineNotice();
+document.title=APP_NAME+' · Beta'
+$('#brand').textContent=APP_NAME
+html('#banner','<b>'+esc(APP_NAME)+' · v'+C.version+'</b> <span>'+t('Beta: as notas e o rating estimado ainda estão sendo calibrados em relação ao Chess.com. Se algo parecer estranho, conte pra gente.|Beta: las notas y el rating estimado se están calibrando con respecto a Chess.com. Si algo parece extraño, cuéntanoslo.|Beta: scores and estimated ratings are still being calibrated against Chess.com. If something looks off, let us know.')+'</span>'+feedbackLink())
+html('#footbeta',esc(APP_NAME)+' · v'+C.version+' '+feedbackLink()+'<button id="aboutBeta">'+t('Sobre e licenças|Información y licencias|About & licenses')+'</button>')}
+async function copyInfo(){
+let browser=navigator.userAgent.match(/(?:Edg|Firefox|Chrome|Version)\/[\d.]+/g)?.at(-1)||navigator.userAgent
+let data=[APP_NAME+' v'+C.version,browser,document.documentElement.lang,$('#reviewDepth')?.value||review,original?histID(original):'—'].join(' · ')
+try{await navigator.clipboard.writeText(data);toast(t('Informações copiadas|Información copiada|Information copied'))}catch{prompt(t('Copiar informações|Copiar información|Copy information'),data)}}
+
+
+function about(){
+html('#modal h3',esc(APP_NAME)+' · GPL v3')
+let msg=t('A precisão estimada usa as categorias. O método Lichess combina médias ponderada e harmônica. O rating é uma estimativa.|La precisión estimada usa categorías. El método Lichess combina medias ponderada y armónica. El rating es una estimación.|Estimated accuracy uses categories. Lichess combines weighted and harmonic means. Ratings are estimates.')
+html('#info',transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>Lichess chess-openings · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do seu aparelho|síntesis de tu dispositivo|your device’s own speech synthesis')+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
+$('#info').insertAdjacentHTML('beforeend',privacy()+'<p>'+feedbackLink()+'</p>'+(home?'':'<button id="copyInfo">'+t('Copiar informações da partida|Copiar datos de la partida|Copy game information')+'</button>'))
+$('#modal').showModal();$('#info').scrollTop=0}
+const poses=['euphoric','delighted','proud','pleased','nod','reading','dubious','sad','crying','shocked','win','loss','ponder','idle']
+function moodFor(k){
+if(scanning||verifying&&tab===1||attempt&&!attempt.ready||!training&&!match&&branch.length&&!cur().grade&&window.performance.now()-(cur().born||0)>500)return 12
+let sidePlayed=match?.side||me,over=match?match.c.isGameOver():!training&&(tab===1||idx===moves.length&&!branch.length||cur().end)
+if(over){
+let winner=cur().m?.san.endsWith('#')?cur().m.color:!match&&!branch.length?(h.Result=='1-0'?'w':h.Result=='0-1'?'b':null):null
+if(winner&&sidePlayed)return winner===sidePlayed?10:11}
+return k??(training&&!shown?12:13)}
+function dog(k,preview=false){
+if(!preview&&custom.pibble===false)return '';let n=preview?k:moodFor(k),m=poses[n],sad=[7,8,11].includes(n),open=[0,1,2,10].includes(n),big=n===9
+let eyes=[37,83].map((x,i)=>{
+let gaze=n===12?-5:n===7||n===5?5:0
+if(n===0)return '<path transform="translate('+x+' 41)" fill="#ffd047" d="M0-12 4-4 13-3 6 3 8 12 0 7-8 12-6 3-13-3-4-4Z"/>'
+if([2,8,10].includes(n))return '<path stroke-width="4" d="M'+(x-8)+' 43q8 '+(n==8?'11':'-13')+' 16 0"/>'
+if(n==11)return '<path d="M'+(x-8)+' 44q8 6 16 0"/>'
+let rx=big?11:n==1?9:n===6&&i?6:7,ry=big?12:n===6&&i?3:n===1?10:n===3?5:6
+return `<g transform="translate(${x} ${41+gaze})"><ellipse rx="${rx}" ry="${ry}" fill="${big?'white':'#20232d'}"/><circle r="${big?4:2.2}" cx="${i?-2:2}" cy="-1" fill="${big?'#20232d':'white'}" stroke="none"/>${n==1?'<path fill="white" stroke="none" d="M-4-9 -2-5 2-4-2-2-4 2-5-2-9-4-5-5Z"/><circle fill="white" r="1.8" stroke="none" cx="3" cy="5"/>':''}</g>`}).join('')
+let brows=sad?'M28 33Q39 32 44 24M76 24Q81 32 92 33':n===6?'M27 29Q33 22 43 26M78 34L91 32':big?'M28 26Q35 18 44 24M76 24Q85 18 92 26':'M29 31q6-5 12-2M79 29q6-3 12 2'
+let arm=n==8?'M18 89Q5 78 13 47Q9 34 17 36Q19 26 24 36Q34 30 29 44L26 74':n==10||n==0?'M26 89Q8 79 4 62Q-1 56 7 56Q5 47 12 52Q15 44 19 58L27 69':sad||n==5?'M28 78Q40 96 28 102Q17 107 18 95L18 84':'M26 78Q7 67 9 75Q-1 73 6 82Q0 89 12 89Q13 96 27 88'
+return `<svg ${preview?'':'id="dog"'} class="pup ${m}" viewBox="-7 -7 138 138" role="img" aria-label="Pibble" stroke="#25232b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="#fcfcff">
+<ellipse cx="60" cy="120" rx="47" ry="6" fill="#060608" stroke="none" opacity=".22"/>
+<g class="body6"><path class="tail6" d="M101 99Q121 93 113 75Q112 69 119 74Q136 100 102 109Z" fill="#b2bac6"/>
+<path d="M29 57Q7 79 14 102Q2 115 15 116Q14 125 23 119Q28 126 33 117Q59 127 88 117Q95 126 98 119Q106 124 105 116Q117 116 106 101Q111 74 91 57Z"/>
+<path fill="#c2c8d1" stroke="none" d="M16 100Q10 79 32 69Q45 85 27 88Q19 90 22 99Z M91 68Q108 76 104 101Q85 105 89 93Q94 88 84 81Z"/>
+<path d="M29 68Q58 81 91 68L86 80Q61 92 34 80Z" fill="#439aa6"/><circle cx="60" cy="85" r="5" fill="#ffda65"/>
+<g class="face6">
+<g fill="#929aa9"><path class="ear6" d="M28 29Q13 19 9 33Q7 43 26 46Z"/><path d="M92 29Q107 19 111 33Q113 43 94 46Z" ${sad?'transform="rotate(38 95 40)"':''}/></g>
+<path stroke-width="3.3" d="M22 46Q19 37 27 29Q34 6 60 7Q86 6 93 29Q101 37 98 46Q111 67 87 74Q61 89 33 74Q9 67 22 46Z"/>
+<path fill="#b8bec9" stroke="none" d="M28 30Q34 16 49 11Q60 22 52 33Q48 56 33 54Q16 51 28 30Z"/>
+<g fill="#ff9d9f" opacity=".7" stroke="none"><ellipse cx="31" cy="53" rx="7" ry="3"/><ellipse cx="89" cy="53" rx="7" ry="3"/></g>
+<g fill="none"><path d="${brows}"/><g class="eyes6">${eyes}</g></g>
+${open||big||n==8?'<ellipse cx="60" cy="65" rx="'+(big?7:14)+'" ry="'+(n==8?16:11)+'" fill="#382533"/>':''}
+${open?'<path fill="#fb8891" d="M52 66Q60 62 68 66Q70 '+(n===0?87:77)+' 60 '+(n===0?87:77)+'Q50 77 52 66Z"/>':n==3?'<path fill="none" d="M48 68Q60 82 72 68"/>':n==7?'<path fill="none" d="M50 74Q60 66 70 74"/>':''}
+<path fill="#d1d4dd" stroke-width="2" d="M60 45Q44 41 38 54C24 75 50 74 60 57C70 74 96 75 82 54Q76 41 60 45Z"/><path d="M60 56V48M47 42Q60 34 73 42" fill="none" stroke-width="1.8"/>
+<path fill="#424453" d="M52 45C51 40 69 40 68 45Q60 57 52 45Z"/>
+${n===8?'<g class="tears6" fill="#65cfff" stroke="#3777a2" stroke-width="1.3"><path d="M35 47Q24 68 33 69Q41 69 35 47M86 47Q98 68 88 69Q79 69 86 47"/></g>':''}
+</g></g>
+<g class="arms6"><path d="${arm}"/><path transform="translate(120 0) scale(-1 1)" d="${arm}"/></g>
+${n===5?'<path fill="#4bb3a8" d="M30 85Q47 81 60 89Q73 81 90 85V113Q73 109 60 117Q47 109 30 113Z"/><path fill="none" d="M60 89V117M38 93l13 3M69 96l13-3M38 100l13 3M69 103l13-3"/>':''}
+${n===12?'<g fill="#fff" class="think6"><circle cx="94" cy="17" r="3"/><circle cx="103" cy="9" r="5"/><ellipse cx="115" cy="0" rx="16" ry="10"/></g><path class="dots6" d="M108 0h1m5 0h1m5 0h1"/>':''}
+${n===10?'<path fill="#ffd256" d="M42 14L34-3L52 5L60-5L68 5L86-3L78 14Z"/>':''}
+${[0,1,10].includes(n)?'<path fill="#ffdb67" stroke="none" d="M14 2L17 11L25 14L17 17L14 26L11 17L3 14L11 11ZM104 1L107 10L115 13L107 16L104 25L101 16L93 13L101 10Z"/>':''}
+</svg>`}
+function poseNames(){return [...labels(),...t('Vitória,Derrota,Analisando,Em repouso|Victoria,Derrota,Analizando,En reposo|Victory,Defeat,Analyzing,Idle').split(',')]}
+function reactions(){let names=poseNames()
+html('#reactions','<div class="row"><h3 class="sp">'+t('Reações do Pibble|Reacciones de Pibble|Pibble reactions')+'</h3><button id="closePoses">×</button></div><div id="featured">'+dog(13,true)+'<b>'+names[13]+'</b></div><div id="poses">'+[0,1,2,3,4,5,6,7,9,8,10,11,12,13].map(n=>'<button data-pose="'+n+'">'+dog(n,true)+names[n]+'</button>').join('')+'</div>')
+$('#reactions').showModal()}
+
+let game=[],moves=[],idx=0,branch=[],h={},opening='',tab=0,flip=false,depth=C.liveDepth,training=false,shown=false,wrong=false,solved=false,timer,example=false,book=0
+let eco=ECO
+if(!WEB_RELEASE&&location.protocol=='http:')fetch('/openings.json').then(r=>r.json()).then(data=>{eco=data}).catch(()=>{})
+const prefixes=new Set()
+for(let line of Object.keys(eco)){let x=line.split(' ');while(x.length){prefixes.add(x.join(' '));x.pop()}}
+const side=c=>c=='w'?'white':'black',name=c=>(me===c?t('Você · |Tú · |You · '):'')+esc(h[c=='w'?'White':'Black']|| (c=='w'?t('Brancas|Blancas|White'):t('Pretas|Negras|Black'))),rating=c=>Number(h[c=='w'?'WhiteElo':'BlackElo'])||0
+const clock=s=>s==null?'—':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+function point(c,m,more=false){let end=!more&&c.isGameOver();return {fen:c.fen(),m,end,lines:end?[{v:c.isCheckmate()?(c.turn()=='w'?-C.mateBase:C.mateBase):0,seq:[]}]:[],done:end,d:0}}
+function load(pgn,isDemo=false,item=null,chosenSide=null){
+const ch=new Chess();let src=pgn.trim().replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/}\s*{/g,' ');ch.loadPgn(src);let hist=ch.history({verbose:true});if(!hist.length)throw Error()
+let comments=new Map(ch.getComments().map(x=>[x.fen,x.comment])),c=new Chess(hist[0].before),headers=ch.getHeaders(),tc=headers.TimeControl?.match(/^(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?))?$/),base=tc?+tc[1]:null,inc=+(tc?.[2]||0),prev={w:base,b:base},seq='',op='',limit=0,arr=[point(c)]
+let standardStart=hist[0].before===new Chess().fen();hist.forEach((m,i)=>{
+c.move(m.san);let a=m.color,comment=comments.get(c.fen())||'',get=kind=>stamp(comment.match(new RegExp('\\[%'+kind+'\\s+([\\d:.,]+)\\s*\\]','i'))?.[1]),emt=get('emt'),now=isDemo?prev[a]-3-i*7%31:get('clk')
+m.hasClock=now!=null||emt!=null
+m.spent=emt??(now!=null&&prev[a]!=null?Math.max(0,+(prev[a]+inc-now).toFixed(3)):null)
+if(now==null&&emt!=null&&prev[a]!=null)now=Math.max(0,prev[a]+inc-emt)
+m.low=now!=null&&base!=null&&now<base*C.lowClockFraction;prev[a]=now;m.times={...prev}
+if(standardStart&&i<C.bookPlies){seq+=(i?' ':'')+m.san;if(prefixes.has(seq))limit=i+1;if(eco[seq])op=eco[seq]}
+arr.push(point(c,m,i+1<hist.length))})
+extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo;game=arr;moves=hist;h=headers;book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
+cancelLookup();home=false;document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||mySide(h)||null;savedRecord=item;if(!item)review=preferredReview();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();autoGuide();go(0);cg.redrawAll();window.scrollTo(0,0)}
+const cur=()=>branch.at(-1)||game[idx],v=p=>p?.lines[0]?.v,fmt=x=>x==null?'…':Math.abs(x)>=C.mateThreshold?(x<0?'−':'')+'M'+(C.mateBase-Math.abs(x)):(x>=0?'+':'')+(x/100).toFixed(2)
+function savedReview(){try{let n=+localStorage.getItem('paw.review');return C.reviewOptions.includes(n)?n:0}catch{return 0}}
+function preferredReview(){return savedReview()||(weak?C.reviewOptions[0]:C.reviewDepth)}
+function keepReview(n){try{localStorage.setItem('paw.review',n)}catch{}}
+function weakTip(){return weak&&!savedReview()&&review===C.reviewOptions[0]&&!match?'<div id="weakTip"><span>'+t('Este aparelho começou no Rápido para poupar recursos. A análise pode ser menos precisa.|Este dispositivo empezó en Rápido para ahorrar recursos. El análisis puede ser menos preciso.|Quick review saves resources on this device but may be less accurate.')+'</span><button data-preset="'+C.reviewDepth+'">'+t('Usar Padrão|Usar Estándar|Use Standard')+'</button><button data-preset="'+C.reviewOptions[0]+'">'+t('Manter Rápido|Mantener Rápido|Keep Quick')+'</button></div>':''}
+let full=isolated&&!liteOnly,review=preferredReview(),extra=null,failed=false,pool=[],version=0,scanning=true,pass=1,completed=0,elapsed=0,started=0,attempt=null,me=null,arrowMode=1,hover=-1,liveJob=null,gameKey='',fallback=false
+const visible=p=>extra?.owner===p&&extra.lines.length?extra:p
+const SCHEMA_VERSION=2
+function migrate(database,from){
+if(from<1)for(let name of ['games','positions','history'])if(!database.objectStoreNames.contains(name))database.createObjectStore(name)
+if(from<2&&!database.objectStoreNames.contains('meta'))database.createObjectStore('meta')}
+const db=new Promise(resolve=>{try{let r=indexedDB.open('pawchess3',SCHEMA_VERSION);r.onupgradeneeded=e=>migrate(r.result,e.oldVersion);r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result)};r.onerror=()=>resolve(null)}catch{resolve(null)}})
+async function storage(store,key,value){let d=await db;if(!d)return
+return new Promise(resolve=>{try{let o=d.transaction(store,value?'readwrite':'readonly').objectStore(store),r=value?o.put(value,key):key?o.get(key):o.getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve()}catch{resolve()}})}
+let liteURL
+function workerURL(lite){
+let blob=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
+return full&&!lite?(WEB_RELEASE?WEB_RELEASE.engine+'#'+encodeURIComponent(engineBlob):'stockfish-19.js'):(liteURL??=blob('self.fetch=()=>Promise.resolve(new Response(Uint8Array.from(atob('+JSON.stringify(WASM)+'),c=>c.charCodeAt(0)),{headers:{'+JSON.stringify('Content-Type')+':'+JSON.stringify('application/wasm')+'}}));'+SF,'text/javascript'))}
+// Uma busca longa pode continuar enquanto chega progresso. Um worker morto pode nunca emitir "error".
+function watch(w,no,ms){
+let arm=()=>{clearTimeout(w.deadline);w.deadline=setTimeout(()=>w.reject?.(Error('stalled')),ms)}
+w.reject=e=>{release(w);no(e)};arm();return arm}
+function release(w){clearTimeout(w.deadline);w.reject=null;w.onmessage=null}
+function dispose(w){clearTimeout(w.back);w.reject?.(Error('cancel'));release(w);w.terminate()}
+function clearPool(){for(let w of pool)dispose(w);pool=[];liveJob=null;extra=null}
+function createWorker(lite=false){
+let w=new Worker(workerURL(lite));w.lite=lite;pool.push(w)
+w.onerror=w.onmessageerror=()=>w.reject?.(Error('worker'))
+w.ready=new Promise((ok,no)=>{
+watch(w,no,45000)
+w.onmessage=e=>{if(e.data==='uciok'){release(w);ok()}}
+w.postMessage('uci')});w.ready.catch(()=>{})
+return w}
+const workerLimit=()=>full&&!fallback?Math.min(threads,Math.floor(hash/16)):1
+// No modo reproduzível o Hash por motor não depende do número de acertos do cache.
+const hashPerWorker=()=>Math.floor(hash/(reproducible?workerLimit():Math.max(1,pool.length)))
+async function compute(w,p,d,n,count,token,ondata,ms){
+await w.ready;if(token!==version||!pool.includes(w))throw Error('cancel')
+if(w.preempt)return null
+if(reproducible)count=1
+let memory=w.lite?16:hashPerWorker(),settings=[count,memory].join('/');w.nodes=0
+if(w.settings!==settings){if(full&&!w.lite)w.postMessage('setoption name Threads value '+count);w.postMessage('setoption name Hash value '+memory);w.settings=settings}
+return new Promise((ok,no)=>{
+let batch=[],level=0,nodes=0,renew=watch(w,no,d||ms?30000:90000)
+w.onmessage=({data:s})=>{
+if(typeof s!='string')return
+let r=s.match(/^info depth (\d+).*?multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)/)
+if(r){let [,dep,num,type,x,line]=r;renew();nodes=w.nodes=+(s.match(/ nodes (\d+)/)?.[1]||0)
+if(num==1){batch=[];level=+dep}
+batch[num-1]={v:(type=='cp'?+x:Math.sign(+x)*(C.mateBase-Math.abs(x)))*(p.fen.includes(' w ')?1:-1),seq:line.trim().split(' ')}
+if(ondata&&(num==n||num==1&&level==1))ondata({lines:batch.filter(Boolean),d:level})}
+if(s.startsWith('bestmove')){release(w);if(match&&batch[0]&&s.split(' ')[1])batch[0].seq=[s.split(' ')[1]];if(!batch.length){if(liveJob?.stopped||w.preempt)return ok(null);return no(Error('empty'))};ok({lines:batch.filter(Boolean),d:level,nodes,done:true})}}
+if(reproducible)w.postMessage('ucinewgame')
+for(let msg of ['setoption name MultiPV value '+n,'position fen '+p.fen,ms?'go movetime '+ms:d?'go depth '+d:'go infinite'])w.postMessage(msg)})}
+function key(p,d,n,lite){let prefix=reproducible?'clean1-'+(lite?16:hashPerWorker())+'|':''
+return prefix+['19.0.2',full&&!lite,d,n,p.fen].join('|')}
+function snapshot(p){return {lines:p.lines,d:p.d,done:true}}
+function put(p,data){Object.assign(p,data);p.sac=null}
+let retried=false
+// Avaliações já feitas, por posição, para responder na hora ao explorar. Só ajudam no texto e na nota da variante.
+const known=new Map(),place=fen=>fen.split(' ').slice(0,4).join(' ')
+function keepSeen(p){if(p.lines.length&&!((known.get(place(p.fen))?.d||0)>p.d)){if(known.size>800)known.clear();known.set(place(p.fen),{lines:p.lines,d:p.d})}}
+function options4(prior,m){return [extra?.owner===prior&&(extra.done||extra.d>=C.previewDepth)&&extra,known.get(place(prior.fen)),prior===game[idx]&&moves[idx]&&pair(idx+1)[0],prior].filter(x=>x&&x.lines?.length&&(x.d>0||x.end)).sort((a,b)=>(m?b.lines.some(l=>l.seq[0]===m)-a.lines.some(l=>l.seq[0]===m):0)||b.d-a.d)}
+function gradeVariant(p,prior,base,before){p.parentEval={...prior,lines:base.lines,d:base.d,done:!!base.done};p.grade=assess(p.parentEval,p,before,false,idx+branch.length)}
+function extend(c,u){
+let prior=cur(),before=branch.at(-1)?.grade||stats[idx],m=c.move(u),p=point(c,m),base=options4(prior,m.lan)[0];branch.push(p);p.born=window.performance.now()
+let line=base?.lines.find(l=>l.seq[0]===m.lan),seen=known.get(place(p.fen))||game.find(g=>g.lines.length&&g.d>0&&place(g.fen)===place(p.fen))
+if(base&&!p.end&&(line||seen)){put(p,line?{lines:[{v:line.v,seq:line.seq.slice(1)}],d:base.d}:{lines:seen.lines,d:seen.d});p.quick=true}
+if(base&&(p.end||p.quick))gradeVariant(p,prior,base,before)
+else setTimeout(()=>{if(cur()===p&&!p.grade&&!tab&&!home)coach()},520)
+return p}
+function begin(retry=false){silence();said.clear();engineLoading=false;if(!retry)retried=false
+stop();branch=[];let token=++version;clearPool();failed=false;scanning=true;verifying=deepDone=unverified=false;plan=new Map();pendingDeep.clear();deepBuffer.clear();effort=null;readyTime=0;if(!retry)started=window.performance.now();pass=1;completed=passFrom=0;engineNotice();attempt=null;training=false;cycle=null
+for(let p of game){p.report=null;if(!p.end)put(p,{done:false,d:0,lines:[]})}
+known.clear();verified={};chosen=new Set();gameKey='r4-'+C.verifyDepth[review]+'-'+key(game[0],review,2)+'|'+moves.map(m=>m.lan).join(' ')
+scan(token).catch(e=>recover(e,token))}
+function recover(e,token){if(token!=version||e.message=='cancel')return
+// Invalidar todas as respostas da tentativa anterior antes de abrir outro motor.
+version++;clearPool();engineLoading=false
+if(retried){
+if(verifying){unverified=deepDone=true;pendingDeep.clear();elapsed=(window.performance.now()-started)/1000;engineNotice();conclude()}
+else{failed=true;scanning=false;engineNotice();paint()}
+return}
+retried=fallback=true;threads=1;hash=16
+// Na conferência, manter a rede do resultado já exibido. Na varredura, refazer com o Lite.
+if(!verifying)full=false
+engineNotice();toast(friendly('restart'))
+if(verifying){effort=null;verify(version);paint()}else begin(true)}
+async function readPositions(positions,d,n,lite){
+let database=await db
+if(!database)return []
+let store
+try{store=database.transaction('positions','readonly').objectStore('positions')}catch{return []}
+return Promise.all(positions.map(p=>p.end?snapshot(p):new Promise(resolve=>{let r=store.get(key(p,d,n,lite));r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve(null)})))}
+function progressValue(){
+if(failed)return 0
+if(!scanning&&!verifying)return 100
+if(verifying)return deepDone?100:effort?Math.min(99,100*effort.done/Math.max(1,effort.total)):0
+if(downloading())return 100*transfer.loaded/transfer.total
+return 100*completed/game.length}
+// A faixa é irmã de main, para continuar visível depois de rolar além do tabuleiro.
+function working(){
+let on=(scanning||verifying&&!deepDone)&&!home&&!match&&!failed,el=$('#working')
+document.body.classList.toggle('busy',on);el.hidden=!on
+if(!on)return
+let pup=custom.pibble!==false
+if(el.dataset.pup!==String(pup)){
+el.dataset.pup=pup;el.innerHTML=(pup?dog(12,true):'')+'<div><span></span><i class="track"><i></i></i></div>'}
+el.querySelector('span').textContent=statusText()
+el.querySelector('.track i').style.width=progressValue()+'%'}
+function progressOnly(){
+working()
+
+if($('#progress div'))$('#progress div').style.width=progressValue()+'%'
+let status=$('[role=status]');if(status)status.textContent=statusText()
+if(scanning&&tab===1&&$('#coach>div'))$('#coach>div').textContent=statusText()}
+const downloading=()=>engineLoading&&transfer&&transfer.loaded<transfer.total&&window.performance.now()-transfer.start>700
+function almost(){return t('quase lá|ya casi|almost there')+' · '+Math.floor((window.performance.now()-started)/1000)+t(' s decorridos| s transcurridos| s elapsed')}
+function approx(s){
+if(!Number.isFinite(s)||s<=0)return ''
+if(s<3)return scanning&&pass!==3&&completed<game.length*.7&&!downloading()?t('menos de 3 s|menos de 3 s|under 3 s'):almost()
+if(s<60)return '~'+(s<10?Math.round(s):5*Math.round(s/5))+' s'
+let q=15*Math.round(s/15),m=Math.floor(q/60);return '~'+m+' min'+(q%60?' '+q%60+' s':'')}
+async function scan(token){
+let ticker=setInterval(()=>{if(token!==version||!scanning)clearInterval(ticker);else progressOnly()},1000)
+let saved=await storage('games',gameKey)
+if(token!=version)return
+let ready=prepareEngine();ready.catch(()=>{})
+if(saved){game.forEach((p,i)=>put(p,saved.base[i]));verified={};for(let [i,res] of Object.entries(saved.deep))verified[i]={...game[i],...res};chosen=new Set(saved.ids);return finish()}
+for(let [d,n] of [[C.previewDepth,1],[review,2]]){
+if(n>1){engineLoading=true;schedule();await ready;if(token!=version)return;engineLoading=false}
+pass=n;passStart=window.performance.now()
+let lite=full&&n===1,indices=game.map((p,i)=>i)
+let data={},todo=[],copies=new Map(),writes=[]
+let hits=await readPositions(indices.map(i=>game[i]),d,n,lite)
+if(token!=version)return
+indices.forEach((i,k)=>{let p=game[i],res=hits[k]
+if(res){data[i]=res;if(n===1)put(p,res);return}
+if(!copies.has(p.fen)){copies.set(p.fen,[]);todo.push(i)}copies.get(p.fen).push(i)})
+completed=indices.length-todo.reduce((x,i)=>x+copies.get(game[i].fen).length,0);paint()
+let size=Math.min(todo.length,workerLimit())
+while(pool.length<size)createWorker(lite)
+passFrom=completed
+await Promise.all(pool.slice(0,size).map(async w=>{
+while(todo.length){
+let i=todo.shift(),p=game[i],res=await compute(w,p,d,n,1,token)
+if(token!=version)throw Error('cancel')
+for(let j of copies.get(p.fen)){data[j]=res;if(n===1)put(game[j],res);completed++}
+if(n===1)writes.push([key(p,d,n,lite),res]);else storage('positions',key(p,d,n,lite),res)
+if(n===1)schedule();else progressOnly()}}))
+if(token!=version)return
+if(writes.length)db.then(database=>{if(database){let store=database.transaction('positions','readwrite').objectStore('positions');for(let [k,r] of writes)store.put(r,k)}}).catch(()=>{})
+if(lite)clearPool()
+game.forEach((p,i)=>put(p,data[i]))}
+await usable(token)}
+let passStart=0,passFrom=0
+// a partir daqui a tela já vale: a verificação profunda só refina os lances escolhidos
+async function usable(token){
+let ss=computeStats(),need=(i,n)=>plan.set(i,Math.max(n,plan.get(i)||0))
+for(let s of ss)if(s&&C.verifyClasses.includes(s.k)){
+let i=s.i;chosen.add(i);need(i,1);need(i-1,s.brill[1]?3:2)
+if(i>=2&&(s.k===9||ss[i-1]?.peLoss>=C.miss))need(i-2,1)}
+for(let i of plan.keys())pendingDeep.add(i)
+scanning=false;verifying=true;completed=game.length;readyTime=(window.performance.now()-started)/1000
+paint();if(!example&&!legacy)saveReview(true)
+pump();await verify(token)}
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+function verify(token){return deepScan(token).catch(e=>recover(e,token))}
+async function deepScan(token){
+let d=C.verifyDepth[review],todo=[],groups=new Map(),active=0
+pass=3
+for(let [i,n] of plan)if(pendingDeep.has(i)&&!deepBuffer.has(i)){
+let g=groups.get(game[i].fen);if(g){g.ids.push(i);g.n=Math.max(g.n,n)}else{groups.set(game[i].fen,g={i,ids:[i],n});todo.push(g)}}
+let hits=await Promise.all(todo.map(async g=>(await readPositions([game[g.i]],d,g.n,false))[0]||(!reproducible&&g.n<3?(await readPositions([game[g.i]],d,3,false))[0]:null)))
+if(token!=version)return
+let keep=(g,res)=>{for(let i of g.ids)deepBuffer.set(i,res)}
+todo=todo.filter((g,k)=>{if(hits[k])keep(g,hits[k]);return !hits[k]})
+// esforço previsto em nós, corrigido com o que já terminou
+for(let g of todo)g.cost=Math.max(2000,(game[g.i].nodes||20000)*[0,.55,1.5,2.1][g.n]*1.42**(d-review))
+todo.sort((a,b)=>b.cost-a.cost)
+let total=todo.reduce((x,g)=>x+g.cost,0),spent=0,guess=0,finished=0,size=Math.min(todo.length,workerLimit()),running=new Map(),t0=window.performance.now()
+let measure=()=>{
+let k=finished>1?spent/guess:1,run=[...running].map(([w,g])=>({n:w.nodes||0,left:Math.max(g.cost*k-(w.nodes||0),g.cost*k*.12)})),queued=todo.reduce((x,g)=>x+g.cost,0)*k
+let done=spent+run.reduce((x,r)=>x+r.n,0),left=queued+run.reduce((x,r)=>x+r.left,0),sec=(window.performance.now()-t0)/1000,rate=done/sec
+effort={over:!todo.length&&[...running].some(([w,g])=>w.nodes>=g.cost*k),done:Math.max(done,effort?.token===token?effort.done/effort.total*(done+left):0),total:done+left||1,eta:sec>1.5&&rate?Math.max(left/rate,Math.max(0,...run.map(r=>r.left))*size/rate):0,token}}
+let clock=setInterval(()=>{if(token!==version||!verifying||deepDone)return clearInterval(clock);measure();progressOnly()},1000)
+refresh()
+while(pool.length<size)createWorker()
+await Promise.all(pool.slice(0,size).map(async w=>{
+let last
+for(;;){
+if(token!==version)throw Error('cancel')
+if(!todo.length&&!active)return
+// quem está explorando tem prioridade: o motor emprestado volta depois
+if(w.held||!todo.length){await pause(120);continue}
+let next=last==null?-1:todo.findIndex(g=>g.ids.some(i=>i===last-1&&game[i].lines[0].seq[0]===game[last].m?.lan||i===last+1&&game[last].lines[0].seq[0]===game[i].m?.lan))
+let g=todo.splice(Math.max(0,next),1)[0],res;last=g.i;active++;running.set(w,g);w.preempt=false
+try{let run=compute(w,game[g.i],d,g.n,1,token);w.task=run.catch(()=>{});res=await run}finally{active--;running.delete(w);w.task=null}
+if(token!==version)throw Error('cancel')
+if(w.preempt||!res){w.preempt=false;todo.unshift(g);continue}
+spent+=res.nodes;guess+=g.cost;finished++
+keep(g,res);storage('positions',key(game[g.i],d,g.n),res);refresh()}}))
+if(token!=version)return
+clearInterval(clock);deepDone=true;elapsed=(window.performance.now()-started)/1000
+if(training)progressOnly();else conclude()}
+function settle(){
+if(training||match||!deepBuffer.size)return
+for(let [i,res] of deepBuffer){verified[i]={...game[i],...res};pendingDeep.delete(i)}
+deepBuffer.clear()}
+function conclude(){
+settle();if(!unverified&&!retried)storage('games',gameKey,{base:game.map(snapshot),deep:Object.fromEntries([...plan.keys()].map(i=>[i,snapshot(verified[i])])),ids:[...chosen]})
+finish()}
+// repinta sem atrapalhar clique, arraste, lista aberta ou foco do teclado
+let refreshing=null,pressing=false
+addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup','pointercancel','blur'])addEventListener(n,()=>pressing=false,true)
+function refresh(){
+if(refreshing)return
+refreshing=setTimeout(()=>{refreshing=null;if(!verifying||deepDone||training||match)return;if(pressing||$('aside select:focus,aside :focus-visible'))return refresh();paint()},600)}
+async function borrow(w){
+clearTimeout(w.back);w.held=true
+if(w.task){w.preempt=true;w.postMessage('stop');await w.task}
+w.preempt=false}
+function giveBack(w){clearTimeout(w.back);w.back=setTimeout(()=>w.held=false,350)}
+
+function finish(){
+scanning=false;if(!verifying)elapsed=(window.performance.now()-started)/1000;verifying=false;completed=game.length
+while(pool.length>1)dispose(pool.pop())
+paint()
+if(!example&&!legacy)saveReview(unverified)
+celebrate()
+pump()}
+let match=null
+function closeMatch(){
+if(!match)return
+let base=match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
+function beginMatch(){
+if(scanning||cur().end||training)return
+let level=+$('#skill').value,side=$('#playSide').value
+$('#details').close();version++;clearPool();stop();cycle=null
+let c=new Chess(game[0].fen)
+for(let p of [...game.slice(1,idx+1),...branch])c.move(p.m.lan)
+match={base:branch.slice(),c,level,side,thinking:false,moves:[]};flip=side=='b';tab=0;render()}
+function playTurn(u){
+let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));render();moveFeedback(cur(),{auto:true})}
+async function reply(){
+let a=match,token=version
+if(!a||a.thinking||a.c.isGameOver()||a.side===a.c.turn())return
+a.thinking=true
+try{
+let w=pool[0]||createWorker();await w.ready;if(match!==a)return
+w.postMessage('setoption name Skill Level value '+a.level)
+let result=await compute(w,cur(),C.playDepth,1,full?threads:1,token)
+if(match!==a)return
+a.thinking=false;playTurn(result.lines[0].seq[0])}
+catch{if(match===a){a.problem=true;paint()}}}
+function matchView(){
+let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
+let msg=match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
+html('.tabs','<b style="padding:16px">Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level+'</b>')
+html('#content','<div id="coach">'+dog()+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
+html('nav','<button data-nav="5">'+ico('flip')+'</button>')
+html('.bottom','<button class="main" id="leaveMatch">'+t('Voltar à revisão|Volver a la revisión|Return to review')+'</button>')
+html('footer','');html('#badge','');cg.setAutoShapes([])
+for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
+function chooseMatch(){
+let opts=Array.from({length:C.skillMax+1},(_,i)=>i).map(i=>'<option '+(i==C.defaultSkill?'selected':'')+'>'+i+'</option>').join('')
+detail(t('Jogar a partir daqui|Jugar desde aquí|Play from here'),'<p class="row">'+t('Nível|Nivel|Level')+'<select id="skill">'+opts+'</select><select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></p><button id="beginMatch" class="main">'+t('Jogar|Jugar|Play')+'</button>')
+$('#playSide').value=cur().fen.split(' ')[1]}
+
+
+const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
+function pump(){if(match){if(needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
+if(home||scanning||failed)return
+if(needsEngine()){let token=version;prepareEngine().then(pump,e=>recover(e,token));return}
+let owner=cur(),practice=training&&attempt&&!attempt.ready
+let variant=branch.length&&!training,n=practice?2:variant?Math.max(2,lines):lines,d=practice?pair(idx+1)[0].d:depth
+if(practice&&game[idx+1].m.lan===owner.m.lan){put(owner,snapshot(pair(idx+1)[1]));gradeAttempt();return}if(liveJob){if(tab!==0||liveJob.owner!==owner||liveJob.n!==n||liveJob.d!==d||!n||training&&!practice){liveJob.stopped=true;liveJob.w.postMessage('stop')}return}
+if(!n||owner.end||training&&!practice||tab!==0&&!variant){extra=null;if(variant&&owner.end&&!owner.grade){owner.parentEval=branch.at(-2)||game[idx];if(owner.parentEval.lines.length){owner.grade=assess(owner.parentEval,owner,stats[idx],false,idx+branch.length);paint();feedbackReady(owner,owner.grade.k)}}if(practice&&owner.end)gradeAttempt();return}
+if(extra?.owner===owner&&extra.done&&extra.n===n&&extra.target===d)return
+let w=pool[0]||createWorker(),token=version,job=liveJob={owner,n,d,w}
+let obj={owner,fen:owner.fen,m:owner.m,lines:[],d:0,n,target:d}
+extra=obj
+;(async()=>{
+let live=async(p,depth,ondata)=>{
+if(verifying)await borrow(w)
+if(token!==version)throw Error('cancel')
+return job.stopped?null:compute(w,p,depth,n,full&&!verifying?threads:1,token,ondata)}
+let res=d?await storage('positions',key(owner,d,n)):null
+if(token!=version)return
+if(variant&&!job.stopped&&!owner.grade){
+// Primeira resposta curta; a busca completa vem em seguida e corrige se for preciso.
+let prior=branch.at(-2)||game[idx],before=branch.at(-2)?.grade||stats[idx]
+let brief=async p=>{if(verifying)await borrow(w);if(token!==version)throw Error('cancel');return job.stopped?null:compute(w,p,0,1,full&&!verifying?threads:1,token,null,C.briefMs)}
+let base=options4(prior,owner.m.lan)[0]||await brief(prior),first=base&&!job.stopped?res||await brief(owner):null
+if(token!=version)return
+if(first&&!job.stopped){put(owner,{lines:first.lines,d:first.d});owner.quick=true;gradeVariant(owner,prior,base,before);paint();feedbackReady(owner,owner.grade.k)}}
+if(variant&&!job.stopped){
+let prior=branch.at(-2)||game[idx],level=d||review,old=prior.d===level&&prior.done?prior:await storage('positions',key(prior,level,n))
+if(!old&&!job.stopped){old=await live(prior,level);if(!job.stopped)storage('positions',key(prior,level,n),old)}
+if(old&&!job.stopped)owner.parentEval={...prior,...old}}
+if(token!=version)return
+if(!job.stopped&&!res){res=await live(owner,d,data=>{if(!job.stopped&&!practice){put(obj,data);if(variant&&!d&&data.d>=review&&owner.parentEval){owner.grade=assess(owner.parentEval,obj,stats[idx],false,idx+branch.length);coach();feedbackReady(owner,owner.grade.k)}updateLive()}})
+if(!job.stopped&&d)storage('positions',key(owner,d,n),res)}
+if(token!=version)return
+liveJob=null;giveBack(w)
+if(job.stopped){extra=null;return pump()}
+put(obj,res);keepSeen(obj)
+if(practice){put(owner,res);gradeAttempt()}else{if(branch.length){put(owner,res);owner.quick=false;if(owner.parentEval)owner.grade=assess(owner.parentEval,owner,branch.at(-2)?.grade||stats[idx],false,idx+branch.length)}paint();if(owner.grade)feedbackReady(owner,owner.grade.k)}
+})().catch(e=>recover(e,token))}
+function statusText(){
+if(failed)return friendly('wasm')
+if(verifying){
+if(deepDone)return t('Conferência pronta. Ela aparece quando você sair do treino.|Verificación lista. Aparecerá al salir del entrenamiento.|Check finished. It will show when you leave practice.')
+if(liveJob&&pool.length===1)return t('Resultado pronto · conferência em pausa enquanto você explora|Resultado listo · verificación en pausa mientras exploras|Result ready · check paused while you explore')
+let eta=effort?.over?almost():approx(effort?.eta)
+return t('Resultado pronto · refinando a avaliação dos lances duvidosos|Resultado listo · afinando la evaluación de jugadas dudosas|Result ready · refining the scores for uncertain moves')+(eta?' · '+eta:'')}
+if(unverified)return t('Resultado disponível sem a conferência final|Resultado disponible sin la verificación final|Result available without the final check')
+if(!scanning)return t('Análise concluída em |Análisis completado en |Analysis completed in ')+elapsed.toFixed(1)+' s'
+if(downloading()){
+let x=transfer,left=(x.total-x.loaded)/(x.loaded/(window.performance.now()-x.start))/1000,mb=n=>Math.round(n/1e6)
+return t('Baixando o motor, só na primeira vez|Descargando el motor, solo la primera vez|Downloading the engine, first time only')+' · '+mb(x.loaded)+t(' de | de | of ')+mb(x.total)+' MB'+(approx(left)?' · '+approx(left):'')}
+if(engineLoading&&pass==1)return t('Resultado provisório pronto · carregando o motor completo|Resultado provisional listo · cargando el motor completo|Provisional result ready · loading the full engine')
+let did=completed-passFrom,left=did>=Math.max(4,workerLimit()*2)?(window.performance.now()-passStart)/1000/did*(game.length-completed):0
+return (pass==1?t('Prévia provisória · as notas podem mudar|Vista previa provisional · las notas pueden cambiar|Provisional preview · scores can change'):t('Analisando os lances · as notas ainda podem mudar|Analizando las jugadas · las notas aún pueden cambiar|Analyzing moves · scores can still change'))+(left>0?' · '+approx(left):'')}
+let queued=false
+function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;if(scanning&&pass>1)progressOnly();else paint()},160)}}
+function san(p,line){let c=new Chess(p.fen),a=[];for(let u of line.slice(0,9)){try{a.push(c.move(u).san)}catch{break}}return a}
+let cg=Chessground($('#cg'),{animation:{duration:210,enabled:!matchMedia('(prefers-reduced-motion: reduce)').matches},movable:{free:false,rookCastle:false,events:{after:play}},premovable:{enabled:false},disableContextMenu:true,drawable:{enabled:true,visible:true}})
+;[1,.78,.59,.43,.3].forEach((opacity,i)=>cg.state.drawable.brushes['rank'+i]={key:'rank'+i,color:'#18a65d',opacity,lineWidth:14-2*i})
+cg.state.drawable.brushes.focus={key:'focus',color:'#18a65d',opacity:1,lineWidth:18}
+function quiz(f){
+if(attempt)return
+let c=new Chess(game[idx].fen),m=c.move(f)
+attempt={p:point(c,m),ready:false};branch=[attempt.p];moveFeedback(cur(),{pending:true});render()}
+function gradeAttempt(){
+let b=attempt.p,a=pair(idx+1)[0],m=b.m,sign=m.color=='w'?1:-1
+let s=classify(idx+1,null,b),loss=a.lines[0].seq[0]==m.lan?0:s.loss/100
+solved=loss<=C.excellent;shown=true;wrong=!solved
+Object.assign(attempt,{ready:true,k:s.k,loss,sign})
+render();feedbackReady(b,s.k)}
+function explain(){
+if(!attempt.ready)return t('Analisando sua ideia…|Analizando tu idea…|Analyzing your idea…')
+let {p,sign}=attempt,s=classify(idx+1,null,p)
+if(solved)return t('Acertou! Avaliação para você |¡Acertaste! Evaluación para ti |Correct! Evaluation for you ')+fmt(v(p)*sign)
+attempt.square=s.trade.hit?.to
+return t('Sua chance de um bom resultado caiu de |Tu probabilidad de un buen resultado bajó de |Your chance of a good result fell from ')+Math.round(s.before*100)+t('% para |% a |% to ')+Math.round(s.after*100)+'%. '+advice(s,p.m,pair(idx+1)[0],p,true)}
+function quizButtons(){
+let btn=(id,s)=>'<button id="'+id+'">'+t(s)+'</button>'
+let a=attempt||lastAttempt
+return (attempt?refBtns():'')+'<div class="practice-actions">'+btn('retry','Tentar de novo|Reintentar|Try again')+(a?.ref==null&&a?.ready&&a.p.lines[0].seq.length&&!solved?btn('refute','Mostrar a refutação|Mostrar refutación|Show refutation'):'')+(attempt?btn('best','Ver melhor lance|Ver mejor jugada|View best move'):btn('playBest','Jogar este lance|Jugar esta jugada|Play this move'))+btn('quitQuiz','Sair do treino|Salir del entrenamiento|End practice')+'</div>'}
+function colorWord(c){return c=='w'?t('Brancas|Blancas|White'):t('Pretas|Negras|Black')}
+const pieceWord=p=>t('peão,cavalo,bispo,torre,dama,rei|peón,caballo,alfil,torre,dama,rey|pawn,knight,bishop,rook,queen').split(',')['pnbrqk'.indexOf(p)]
+function describe(m,command=false){
+let pt=m.piece=='q'||m.piece=='r'?'a ':'o ',es=m.piece=='q'||m.piece=='r'?'la ':'el '
+let piece=t(pt+'|'+es+'|the ')+pieceWord(m.piece),who=m.color=='w'?t('As brancas|Las blancas|White'):t('As pretas|Las negras|Black')
+if(!command&&m.captured)return who+t(' capturam | capturan | captures ')+t(('qr'.includes(m.captured)?'a ':'o ')+'|'+('qr'.includes(m.captured)?'la ':'el ')+'|the ')+pieceWord(m.captured)+t(' em | en | on ')+m.to+'.'
+return (command?t('Mova |Mueve |Move '):who+t(' movem | mueven | moves '))+piece+t(' de | de | from ')+m.from+t(' para | a | to ')+m.to+'.'}
+function histID(pgn){
+let id=pgn.match(/chess\.com\/(?:analysis\/)?game\/live\/([a-z0-9-]+)/i)?.[1];if(id)return 'cc:'+id
+id=pgn.match(/lichess\.org\/(?:game\/)?([a-zA-Z0-9]{8})/i)?.[1];if(id)return 'li:'+id
+let hash=2166136261,second=5381;for(let c of pgn.replace(/^\uFEFF/,'').trim().replace(/\s+/g,' ')){hash=Math.imul(hash^c.charCodeAt(0),16777619);second=(Math.imul(second,33)^c.charCodeAt(0))>>>0}return 'pgn:'+(hash>>>0).toString(16).padStart(8,'0')+second.toString(16).padStart(8,'0')}
+function localDate(tags,time){let date=tags.UTCDate||tags.Date,stamp=date?.replaceAll('.','-')+'T'+(tags.UTCTime||'12:00:00')+'Z'
+return new Date(Date.parse(stamp)||time||Date.now()).toLocaleDateString(['pt-BR','es-ES','en-US'][lang],{year:'numeric',month:'2-digit',day:'2-digit'})}
+function resultWord(result,side){return !side||result=='*'?result:result=='1/2-1/2'?t('Empate|Tablas|Draw'):(result=='1-0')==(side=='w')?t('Vitória|Victoria|Win'):t('Derrota|Derrota|Loss')}
+function tagsOf(pgn){return Object.fromEntries([...pgn.matchAll(/^\[(\w+) "(.+)"\]/gm)].map(x=>[x[1],x[2]]))}
+async function historyList(){
+let rows=(await storage('history')||[]).sort((a,b)=>b.time-a.time),seen=new Set()
+historyRows=rows.filter(x=>{let key=histID(x.pgn);if(seen.has(key))return false;seen.add(key);return true})
+return historyRows.map(({pgn,time,players,acc,review,me},i)=>{let tags=tagsOf(pgn),c=mySide(tags),w=c=='w'
+let score=Array.isArray(acc)?c?acc[w?0:1]:acc.join(' / '):acc
+return '<button class="history-entry" data-history="'+i+'"><span>'+esc(localDate(tags,time))+' · '+(c?colorWord(c):'—')+'</span><strong>'+esc(c?resultWord(tags.Result,c):(tags.Result==='1/2-1/2'?'½':tags.Result||'—'))+'</strong><b>'+esc((players||[tags.White,tags.Black]).join(' × '))+'</b><span>'+t('Precisão |Precisión |Accuracy ')+esc(score||'—')+'</span><span>'+t('Prof. |Prof. |Depth ')+esc(review||'—')+'</span></button>'}).join('')||t('Histórico vazio|Historial vacío|No history yet')}
+function bestMove(){return new Chess(game[idx].fen).move(pair(idx+1)[0].lines[0].seq[0])}
+function refute(action='play'){
+stop();let a=attempt,seq=a.p.lines[0].seq
+if(action=='play'){branch=[a.p];a.ref=0}
+function step(){if(a!==attempt||!training||a.ref>=seq.length){stop();return}
+let c=new Chess(cur().fen),m=c.move(seq[a.ref++]);branch.push(point(c,m));if(a.ref===seq.length)stop();render();moveFeedback(cur(),{auto:true})}
+if(action=='pause'){paint();return}
+if(action!='step')timer=setInterval(step,C.refutationMs)
+step()}
+function refBtns(){let i=attempt.ref
+if(i==null)return ''
+return '<div class="row">'+(i<attempt.p.lines[0].seq.length?'<button id="pause">'+(timer?t('Pausar|Pausar|Pause'):t('Continuar|Continuar|Resume'))+'</button><button id="step">'+t('Passo|Paso|Step')+'</button>':'')+'<button id="repeat">'+t('Repetir|Repetir|Replay')+'</button></div>'}
+
+const exploreDepths=[6,8,10,12,14,16,18,20,22,24,26,30,0]
+function setDepth(d){depth=d;extra=null;paint();pump()}
+function lineControls(){
+return '<div class="row" style="gap:3px;flex-wrap:wrap;font-size:12px">'+t('Linhas|Líneas|Lines')+': '+[0,1,2,3,4,5].map(n=>'<button style="padding:3px 6px" class="'+(lines==n?'on':'')+'" data-lines="'+n+'">'+n+'</button>').join('')+'<label class="inline">'+t('Prof.|Prof.|Depth')+' <select id="exploreDepth">'+exploreDepths.map(d=>'<option value="'+d+'" '+(d==depth?'selected':'')+'>'+(d||'∞')+'</option>').join('')+'</select></label><button id="deeper" '+(scanning||!depth||depth>=30||!lines?'disabled':'')+'>'+t('Analisar mais fundo|Analizar más a fondo|Go deeper')+'</button><label class="inline">'+t('Setas|Flechas|Arrows')+' <select id="arrowMode" style="padding:4px;font-size:12px">'+t('Nenhuma,Só a melhor,Todas as linhas|Ninguna,Solo la mejor,Todas las líneas|None,Best only,All lines').split(',').map((s,i)=>'<option '+(i===arrowMode?'selected':'')+'>'+s+'</option>').join('')+'</select></label></div>'}
+function drawRanks(){
+let p=visible(cur()),shapes=[]
+if(arrowMode&&!training&&!scanning&&tab===0)p.lines.slice(0,lines).forEach((l,i)=>{let u=l.seq[0]
+if(u&&(arrowMode==2||!i||hover===i))shapes.push({orig:u.slice(0,2),dest:u.slice(2,4),brush:hover===i?'focus':'rank'+i,label:{text:String(i+1)}})})
+if(training&&attempt?.square)shapes.push({orig:attempt.square,brush:'red'})
+if(training&&attempt?.ref){let m=cur().m;shapes=[{orig:m.from,dest:m.to,brush:'rank0'}]}
+if(training&&shown&&!attempt){let u=bestMove().lan;if(u)shapes.push({orig:u.slice(0,2),brush:'rank0'},{orig:u.slice(2,4),brush:'rank0'},{orig:u.slice(0,2),dest:u.slice(2,4),brush:'rank0'})}
+for(let s of shapes.filter(s=>s.label)){let group=shapes.filter(g=>(g.label||g.numbered)&&g.dest==s.dest)
+if(group.length>1){let x=50+(group.indexOf(s)-(group.length-1)/2)*19
+s.customSvg={center:'dest',html:'<circle cx="'+x+'" cy="18" r="10" fill="#076238"/><text x="'+x+'" y="24" font-size="17" text-anchor="middle" fill="white">'+s.label.text+'</text>'};delete s.label;s.numbered=true}}
+cg.setAutoShapes(shapes)}
+document.addEventListener('change',e=>{if(e.target.id=='exploreDepth')setDepth(+e.target.value);if(e.target.id=='focusSide')focusSide=+e.target.value;if(e.target.id=='arrowMode'){arrowMode=e.target.selectedIndex;drawRanks()}})
+document.addEventListener('mouseover',e=>{let row=e.target.closest('.pv'),n=row?+row.dataset.rank:-1;if(n!==hover){hover=n;drawRanks()}})
+
+
+function play(a,b){let c=new Chess(cur().fen),f=a+b
+if(c.get(a).type=='p'&&/[18]/.test(b)){html('#promo','<div class="row">'+[...'qrbn'].map((p,i)=>'<button data-prom="'+f+p+'">'+'♕♖♗♘'[i]+'</button>').join('')+'</div>');$('#promo').showModal();return}tryMove(f)}
+function tryMove(f){if(match){if(match.c.turn()==match.side)playTurn(f);return}if(training)return quiz(f)
+if(!branch.length&&moves[idx]?.lan==f&&!training)return go(idx+1)
+training=false;stop();let c=new Chess(cur().fen);extend(c,f);tab=0;moveFeedback(cur(),{pending:!cur().grade});render()}
+function stop(){clearInterval(timer);timer=null}
+function go(i,auto=false,jump=false){let oldIdx=idx;lastAttempt=null;attempt=null;cycle=null;if(!auto)stop();idx=Math.max(0,Math.min(moves.length,i));branch=[];training=shown=wrong=solved=false;render();if(oldIdx!==idx)moveFeedback(cur(),{auto,jump})}
+function render(){let p=cur(),c=new Chess(p.fen),dests=new Map()
+if(!p.end&&(!match||match.side===c.turn())&&!(training&&(attempt||shown)))for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
+cg.set({fen:p.fen,orientation:flip?'black':'white',turnColor:side(c.turn()),check:c.inCheck(),lastMove:p.m?[p.m.from,p.m.to]:undefined,movable:{color:side(c.turn()),dests},drawable:{shapes:[]}})
+paint(true);pump()}
+let stats=[],errors=[],arrows=true,paintedTab=-1
+const hide=()=>training&&!shown
+let style=0,notation=0,coords=0
+function options(id,title,list,index){return '<label>'+t(title)+'<select id="'+id+'">'+t(list).split(',').map((x,i)=>'<option value="'+i+'" '+(index==i?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function formatMove(m,c){
+let san=typeof m=='string'?m:m.san,sideColor=c||m.color,alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang]
+return esc(san).replace(/(^|=)([RNBQK])/g,(_,prefix,p)=>{
+let i='RNBQK'.indexOf(p)
+return prefix+(style?'<span class="cg-wrap mini"><piece class="'+side(sideColor)+' '+['rook','knight','bishop','queen','king'][i]+'"></piece></span>':alphabet[i])})}
+const openings=[
+['Sicilian Defense: Modern Variations','Defesa Siciliana, variantes modernas','Defensa siciliana, variantes modernas'],
+['Sicilian Defense: Najdorf Variation','Defesa Siciliana, variante Najdorf','Defensa siciliana, variante Najdorf'],
+['Sicilian Defense: Dragon Variation','Defesa Siciliana, variante do Dragão','Defensa siciliana, variante del Dragón'],
+['Sicilian Defense','Defesa Siciliana','Defensa siciliana'],['Philidor Defense','Defesa Philidor','Defensa Philidor'],
+['Italian Game','Abertura Italiana','Apertura italiana'],['French Defense','Defesa Francesa','Defensa francesa'],['English Opening','Abertura Inglesa','Apertura inglesa'],
+['Scandinavian Defense','Defesa Escandinava','Defensa escandinava'],['Caro-Kann Defense','Defesa Caro-Kann','Defensa Caro-Kann'],['Ruy Lopez','Abertura Espanhola','Apertura española'],['London System','Sistema Londres','Sistema Londres'],
+['Four Knights Game','Abertura dos Quatro Cavalos','Apertura de los cuatro caballos'],['Scotch Game','Abertura Escocesa','Apertura escocesa'],['Vienna Game','Abertura Vienense','Apertura vienesa'],['Pirc Defense','Defesa Pirc','Defensa Pirc'],['Dutch Defense','Defesa Holandesa','Defensa holandesa'],
+["Queen's Gambit Declined","Gambito da Dama Recusado","Gambito de dama declinado"],["Queen's Gambit Accepted","Gambito da Dama Aceito","Gambito de dama aceptado"],["Queen's Gambit","Gambito da Dama","Gambito de dama"],["King's Gambit","Gambito do Rei","Gambito de rey"],["King's Indian Defense","Defesa Índia do Rei","Defensa india de rey"],["King's Pawn Game","Abertura do Peão do Rei","Apertura de peón de rey"],["Queen's Pawn Game","Abertura do Peão da Dama","Apertura de peón de dama"]]
+function openingName(){
+let text=opening||t('Abertura desconhecida|Apertura desconocida|Unknown opening')
+let code=text.match(/^[A-E]\d\d · /)?.[0]||''
+return esc(opening?code+translateOpening(text.slice(code.length)):text)}
+function rules(){
+let pct=x=>+(x*100).toFixed(2)+'%',range=(a,b)=>pct(a)+' – '+pct(b)
+return [
+t('Melhor ou perda até |Mejor o pérdida hasta |Best or loss up to ')+pct(C.excellent)+t('. Sacrifício líquido de |. Sacrificio neto de |. Net sacrifice of ')+C.pieceCost+t(' pontos, ou | puntos, o | points, or ')+C.exchangeCost+t(' pela qualidade ou abaixo de | por la calidad o por debajo de | for the exchange or below ')+C.beginner+t('. Até |. Hasta |. Up to ')+C.exchangePlies+t(' lances. Sem bloqueio de xeque ou recaptura. PE final ≥ | medias jugadas. Sin bloqueo de jaque ni recaptura. PE final ≥ | plies. No check block or recapture. Final EP ≥ ')+pct(C.brilliantMin)+t(', alternativa sem sacrifício abaixo de |, alternativa sin sacrificio inferior al |, non-sacrifice alternative below ')+pct(C.brilliantMaxBefore)+t('. No final, só o lance único.|. En el final, solo jugada única.|. In the endgame it must be unique.'),
+t('Posição em disputa |Posición disputada |Undecided position ')+range(C.decidedLow,C.decidedHigh)+t('. Melhor com diferença de |. Mejor con diferencia de |. Best with a gap of ')+pct(C.uniqueGap)+' ('+pct(C.beginnerGap)+' < '+C.beginner+')'+t(' ou recuperação após erro do rival ≥ | o recuperación tras error rival ≥ | or recovery after opponent loss ≥ ')+pct(C.miss)+' (<'+pct(C.equal)+' → ≥'+pct(C.winning)+', <'+pct(C.losing)+' → ≥'+pct(C.recover)+').',
+t('Primeira escolha do motor.|Primera opción del motor.|Top engine choice.'),
+'≤ '+pct(C.excellent),'> '+pct(C.excellent)+' – '+pct(C.good),t('Sequência no banco local de aberturas.|Secuencia en el libro local.|Sequence in the local opening book.'),
+'> '+pct(C.good)+' – '+pct(C.inaccuracy),'> '+pct(C.inaccuracy)+' – '+pct(C.mistake)+t(' ou perda maior sem material ou mate.| o pérdida mayor sin material ni mate.| or a larger loss without material loss or mate.'),
+'> '+pct(C.mistake)+t(' com perda de material ou mate forçado.| con pérdida de material o mate forzado.| with material loss or forced mate.'),
+t('Após erro do rival ≥ |Tras error del rival ≥ |After an opponent mistake ≥ ')+pct(C.miss)+t(', deixa escapar |, deja escapar |, drops below ')+pct(C.winning)+t(' e perde ao menos | y pierde al menos | and loses at least ')+pct(C.missLoss)]}
+function detail(title,body){html('#details','<div class="row"><strong class="sp">'+title+'</strong><button id="dismiss">×</button></div>'+body);$('#details').showModal();$('#details').scrollTop=0}
+function help(){
+detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>')}
+function why(g){
+if(!g)return
+let pct=x=>(x*100).toFixed(1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]
+detail(labels()[g.k],'<p>'+t('Pontos esperados|Puntos esperados|Expected points')+' '+pct(g.before)+' → '+pct(g.after)+'</p><p>'+t('Perda|Pérdida|Loss')+' '+pct(g.peLoss)+' · '+t('Posição|Puesto|Rank')+' '+(g.rank?'#'+g.rank:t('fora das linhas|fuera de las líneas|outside the lines'))+' · '+t('Prof. |Prof. |Depth ')+g.d+'</p><p>'+rules()[g.k]+'</p>'+(flags?flags[1].split(';').map((s,i)=>'<p>'+(flags[0][i]?'✓ ':'✗ ')+s+'</p>').join(''):''))}
+function advice(g,m,a,b,secret=false){
+let rival=me&&m.color!==me,hit=g.trade.hit
+if(m.san.includes('#'))return t('Xeque-mate. A partida terminou.|Jaque mate. La partida terminó.|Checkmate. The game is over.')
+if(g.k==5)return openingName()+'. '+(teach(g,m,a,b,secret)||(/Sicilian/.test(opening)?t('As pretas disputam o centro pela coluna c.|Las negras luchan por el centro desde la columna c.|Black contests the center from the c-file.'):t('Este lance segue a teoria da abertura.|Esta jugada sigue la teoría de apertura.|This follows opening theory.')))
+let lesson=a&&b?teach(g,m,a,b,secret,branch.length>1?branch.at(-2).m:branch.length?game[idx].m:game[idx-1]?.m):'';if(lesson)return lesson
+if(g.k==0)return t('O sacrifício de material mantém uma boa posição.|El sacrificio de material mantiene una buena posición.|The material sacrifice preserves a good position.')
+if(g.k==1)return g.unique?t('Só este lance se destaca das alternativas.|Solo esta jugada destaca entre las alternativas.|This is the only move that stands out.'):t('O lance aproveita o erro anterior e muda o equilíbrio.|La jugada aprovecha el error anterior y cambia el equilibrio.|This exploits the last mistake and shifts the balance.')
+if(g.k==9&&g.idea?.captured)return (rival?t('O adversário deixou passar uma captura.|El rival dejó pasar una captura.|The opponent missed a capture.'):t('Havia uma captura melhor.|Había una captura mejor.|There was a stronger capture.'))+' '+describe(g.idea)
+if(g.k==9)return t('A chance de converter a vantagem passou. Veja a ideia.|Se escapó la oportunidad de convertir la ventaja. Mira la idea.|The chance to convert the advantage slipped away. See the idea.')
+if(g.mate)return t('Isso permite xeque-mate em |Esto permite mate en |This allows checkmate in ')+(C.mateBase+g.y)+(C.mateBase+g.y===1?t(' lance.| jugada.| move.'):t(' lances.| jugadas.| moves.'))
+if(g.k>=6&&hit&&g.trade.net<0){
+let square=hit.isEnPassant()?hit.to[0]+hit.from[1]:hit.to
+let ignored=new Chess(m.before).isAttacked(square,hit.color)&&m.to!==square
+return (rival?t('O adversário deixou uma peça em risco.|El rival dejó una pieza en peligro.|The opponent left a piece at risk.'):ignored?t('A ameaça não foi resolvida.|La amenaza sigue presente.|The threat was left unanswered.'):t('Uma peça ficou em risco.|Una pieza quedó en peligro.|A piece was left at risk.'))+' '+describe(hit)}
+if(g.k>=6&&g.trade.hit&&m.to!==g.trade.hit.to&&new Chess(m.before).isAttacked(g.trade.hit.to,g.trade.hit.color))return t('A ameaça permaneceu.|La amenaza se mantuvo.|The threat remained.')+' '+describe(g.trade.hit)
+if(g.k>=6)return t('A posição piorou. Confira a alternativa do motor.|La posición empeoró. Mira la alternativa del motor.|The position got worse. Check the engine alternative.')
+if(g.k==2)return t('Esse era o melhor lance.|Era la mejor jugada.|That was the best move.')
+return g.after>=C.winning?t('A vantagem continua.|Se mantiene la ventaja.|The advantage holds.'):g.after>=C.recover?t('A posição continua em disputa.|La posición sigue en disputa.|The position remains contested.'):t('A posição ainda exige cuidado.|La posición aún exige cuidado.|The position still needs care.')}
+function coach(){
+let p=cur(),g=branch.length?p.grade:stats[idx],k=g?.k
+function bubble(icon,title,msg,small=''){html('#coach',dog(icon)+'<div><strong>'+mark(icon)+title+'</strong><p>'+msg+'</p>'+small+'</div>')}
+if(training&&attempt?.ref)return bubble(null,t('Refutação|Refutación|Refutation')+' · '+attempt.ref+'/'+attempt.p.lines[0].seq.length,describe(p.m)+(p.m.san.includes('#')?t(' Xeque-mate!| ¡Jaque mate!| Checkmate!'):''),'<small>'+formatMove(p.m)+'</small>')
+if(attempt&&training)return bubble(attempt.k,labels()[attempt.k]||'…',explain(),'<small>'+formatMove(attempt.p.m)+'</small>')
+if(training)return shown?bubble(2,labels()[2],describe(bestMove(),true)):bubble(null,t('Sua vez!|¡Tu turno!|Your turn!'),t('Encontre o melhor lance.|Encuentra la mejor jugada.|Find the best move.'))
+if(!p.m)return bubble(null,openingName(),name('w')+' ('+(rating('w')||'—')+') × '+name('b')+' ('+(rating('b')||'—')+') · '+esc(h.Result))
+if(!g)return bubble(null,formatMove(p.m),branch.length?capital(joined(purposes(p.m)))+'.':t('Analisando…|Analizando…|Analyzing…'),branch.length?'<small>'+t('avaliando…|evaluando…|evaluating…')+'</small>':'')
+let a=branch.length?p.parentEval:pair(idx)[0],best=a?.lines[0]?.seq[0]
+let extra=branch.length?' · '+t('Perda |Pérdida |Loss ')+g.loss.toFixed(1)+'%'+(p.quick?' · '+t('conferindo|verificando|checking'):''):''
+bubble(k,labels()[k]+(!branch.length&&provisional(idx)?provTag():''),advice(g,p.m,a,branch.length?p:pair(idx)[1]),'<small>'+formatMove(p.m)+extra+(best&&g.rank!==1?' · '+labels()[2]+' '+formatMove(new Chess(a.fen).move(best)):'')+'</small><div class="row"><button id="why">'+t('Por quê?|¿Por qué?|Why?')+'</button>'+(best?'<button id="idea">'+t('Ver a ideia|Ver la idea|See idea')+'</button>':'')+'</div>')}
+
+function updateLive(){
+let p=visible(cur()),x=hide()?null:v(p),percent=x==null?50:Math.min(95,Math.max(5,win(x)))
+$('.bar div').style.cssText='height:'+percent+'%;'+(flip?'top:0':'bottom:0')
+$('.bar span').style.cssText=((x<0)!=flip?'top:6px':'bottom:6px')+';color:'+(x<0?'white':'#181a20')
+$('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):(Math.abs(x)/100).toFixed(1)
+let s=training&&attempt?.ready?attempt:branch.length?cur().grade:stats[idx],m=training&&attempt?attempt.p.m:p.m,tag=''
+if((!training&&s)||(training&&attempt?.ready)){
+
+
+
+tag=mark(s.k);let col=m.to.charCodeAt(0)-97,row=8-Number(m.to[1])
+$('#badge').style.cssText='left:'+((flip?7-col:col)+.94)*12.5+'%;top:'+((flip?7-row:row)+.06)*12.5+'%'}
+drawRanks();html('#badge',tag)
+
+if($('#chartTitle .mint'))$('#chartTitle .mint').textContent=fmt(x)
+if(!$('#lines'))return
+$('#d').textContent=failed?t('Falha|Fallo|Failed'):p.end?'':(p.d||0)+'/'+(p.target===0?'∞':p.target||p.d||(scanning?(pass===1?C.previewDepth:review):depth||'∞'))
+html('#lines',training||scanning?'':p.lines.slice(0,lines).filter(l=>l.seq.length).map((l,n)=>'<div class="pv" data-rank="'+n+'"><b>'+(n+1)+'</b><b class="score '+(l.v<0?'neg':'')+'">'+fmt(l.v)+'</b>'+san(p,l.seq).map((m,i)=>'<button data-pv="'+n+','+i+'">'+formatMove(m,(p.fen.includes(' w ')!==(i%2===1))?'w':'b')+'</button>').join('')+'</div>').join(''))
+}
+function turns(time){
+let out='',max=Math.max(1,...moves.map(m=>m.spent||0))
+for(let i=1;i<game.length;i++){let m=game[i].m,black=m.color=='b'
+if(i==1||!black)out+='<div class="turn"><small>'+m.before.split(' ')[5]+'.</small>'+(black?'<div></div>':'')
+out+='<button data-i="'+i+'" class="'+(idx==i?'on':'')+'" title="'+clock(m.times[m.color])+'">'+formatMove(m)+(time?'':markAt(i))+'<span class="sp">'+(timed&&m.spent!=null?'<i style="width:'+100*m.spent/max+'%;'+(m.low?'background:#ff806e':'')+'"></i>':'')+'</span><small class="'+(m.low?'low':'')+'">'+(timed?duration(m.spent):'')+'</small></button>'
+if(black||i==moves.length)out+='</div>'}
+return out}
+function graph(){
+let w=moves.length,X=i=>1000*i/w,Y=p=>100-win(v(p)),paths='',last=-1
+let run=''
+function finish(){if(run)paths+='<path fill="var(--graphFill,#dde5ef)" d="'+run+' V100Z"/>';run=''}
+game.forEach((p,i)=>{if(v(p)==null){finish();return}run+=(run?' L'+X(i)+' ':'M'+X(i)+' 100 V')+Y(p)});finish()
+html('#graph','<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="background:var(--graphBg,#39424f)">'+paths+'<path stroke="var(--graphLine,#8792a2)" stroke-dasharray="6 5" d="M0 50H1000"/><path stroke="var(--mint)" stroke-width="5" d="M'+X(idx)+' 0v100"/></svg>'+stats.map((s,i)=>s?'<i style="left:'+X(i)/10+'%;top:'+Math.max(6,Math.min(94,Y(game[i])))+'%;background:'+colors[s.k]+'"></i>':'').join('')+'<output hidden></output>')
+html('#chartTitle',ico('graph')+'<b>'+t('Avaliação|Evaluación|Evaluation')+'</b><div class="sp"></div><small>'+stats.filter(Boolean).length+' / '+moves.length+'</small><b class="mint">'+fmt(v(cur()))+'</b><button id="fen" title="'+t('Copiar FEN|Copiar FEN|Copy FEN')+'">FEN</button><button id="pgn" title="'+t('Baixar PGN anotado|Descargar PGN anotado|Download annotated PGN')+'">↓ PGN</button>')}
+function paint(jump=false){if(home||!game.length)return;let lastPup=$('#dog');document.body.classList.toggle('sparring',!!match)
+if(verifying){settle();if(deepDone&&!training&&!match){conclude();return}}
+stats=computeStats();errors=stats.filter(s=>s&&me&&game[s.i].m.color==me&&(s.k>=7||C.includeInaccuracy&&s.k==6)).map(s=>s.i)
+let old=$('.scroll')?.scrollTop||0,pc=scanning?Math.floor(100*completed/game.length):100
+for(let c of ['w','b']){
+let m=game[idx].m,tm=!timed?null:m?.times[c]??(!m&&/^\d+/.test(h.TimeControl)?parseInt(h.TimeControl):null)
+html((c=='w')!=flip?'#botP':'#topP','<div class="avatar '+(c=='w'?'whiteA':'')+'">♟</div><div class="who2"><div><b class="cut">'+name(c)+'</b><small>'+(rating(c)||'')+'</small></div>'+takenBy(c)+'</div><div class="sp"></div><div class="clock '+(tm!=null&&tm<parseInt(h.TimeControl)*C.lowClockFraction?'low':'')+'">'+ico('clock')+clock(tm)+'</div>')}
+soundButtons()
+working()
+if(match){matchView();return}
+let tabNames=t('Análise,Resumo,Insights|Análisis,Resumen,Insights|Analysis,Summary,Insights').split(',')
+html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'" class="'+(tab==i?'active':'')+'">'+ico(['review','chart','bulb'][i])+tabNames[i]+'</button>').join(''))
+document.body.classList.toggle('provisional',scanning)
+let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
+html('#content',tab?progress+'<div class="list"><div class="scroll">'+(tab==1?summary():insights()+'<div id="times"><h4>'+t('Uso do tempo|Uso del tiempo|Time usage')+'</h4><p style="padding:0 15px" class="mut">'+(timed?t('Tempo gasto · vermelho indica apuro de tempo|Tiempo usado · rojo indica apuro de tiempo|Time spent · red means time trouble'):noClock())+'</p>'+turns(true)+'</div>')+'</div></div>':
+'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+lines+' PV</button></div>'+lineControls()+'<div id="lines"></div></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(h.Result)+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
+if(!tab)coach()
+if(tab===1)$('#miniGraph').append(graphCard);else $('#content').append(graphCard)
+if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida|Datos de la partida|Game facts')+'</h4>'+gameInfo())
+if(tab===0&&!training)$('#opening').insertAdjacentHTML('afterend','<div id="keys" class="row"><button id="nextKey">'+t('Próximo lance-chave|Siguiente jugada clave|Next key move')+'</button>'+options('focusSide','Destacar|Destacar|Highlight','Eu,Adversário,Ambos|Yo,Rival,Ambos|Me,Opponent,Both',focusSide)+'</div>')
+$('.scroll').scrollTop=old
+let on=$('.turn .on');if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paintedTab=tab;if(jump&&on&&!tab)$('.scroll').scrollTop=on.offsetTop-$('.scroll').clientHeight/2+20
+html('nav',['first','left',timer?'pause':'play','right','last','flip'].map((n,i)=>'<button data-nav="'+i+'" title="'+t('Início,Anterior,Reprodução,Próximo,Fim,Virar|Inicio,Anterior,Reproducción,Siguiente,Fin,Girar|Start,Previous,Playback,Next,End,Flip').split(',')[i]+'">'+ico(n)+(i===5&&!me?t('Virar|Girar|Flip'):'')+'</button>').join(''))
+html('.bottom',(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="train" '+(!errors.length||failed||scanning||training&&attempt&&!attempt.ready?'disabled':'')+'>'+ico('retry')+(training?shown?t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
+if(!tab&&!training)$('#keys').insertAdjacentHTML('beforeend','<button id="playHere" '+(cur().end||scanning?'disabled':'')+'>'+t('Jogar a partir daqui|Jugar desde aquí|Play from here')+'</button>')
+if(tab) $('.tabs').insertAdjacentHTML('beforeend','<button id="summaryGear" style="flex:0.25" aria-label="Stockfish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>');html('footer',(example?t('Demonstração · tempos simulados|Ejemplo · tiempos simulados|Demo · simulated clocks')+' &nbsp; · &nbsp; ':'')+'← → Home End · F · 1 2 3 · N · R &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
+if(lastPup&&$('#dog')?.classList.value===lastPup.classList.value)$('#dog').replaceWith(lastPup);graph();updateLive()}
+function nav(n){
+if(n==5){flip=!flip;render();return}
+if(n==2){clearTimeout(barkTimer);if(timer)stop();else{if(idx==moves.length)go(0);timer=setInterval(()=>{if(idx==moves.length-1)stop();go(idx+1,true)},1300)}paint();return}
+if(n==1&&!training&&branch.length){branch.pop();render();return}
+go([0,idx-1,0,idx+1,moves.length][n],false,n===0||n===4)}
+let appearance='current',scheme='auto'
+try{appearance=localStorage.getItem('paw.appearance')||(matchMedia('(prefers-color-scheme: light)').matches?'apple':appearance);scheme=localStorage.getItem('paw.scheme')||scheme}catch{}
+let boardChoice='auto'
+try{boardChoice=localStorage.getItem('paw.board')||'auto'}catch{}
+function chooseLook(){
+if(!LOOKS.includes(appearance))appearance='current'
+if(!['auto','light','dark'].includes(scheme))scheme='auto'
+$('#appearance').value=appearance;$('#scheme').value=scheme;$('#schemeLabel').hidden=appearance!='apple'
+try{localStorage.setItem('paw.appearance',appearance);localStorage.setItem('paw.scheme',scheme)}catch{}
+applyTheme();if(!home)requestAnimationFrame(()=>cg.redrawAll())}
+function lookLabels(){
+let title=t('Aparência|Apariencia|Appearance')
+html('#appearance','<option value="current">'+t('Atual|Actual|Current')+'</option><option value="apple">Apple</option><option value="chess">Chess.com</option><option value="mare">'+t('Maré|Marea|Tide')+'</option>')
+$('#appearance').setAttribute('aria-label',title);$('#appearance').title=title
+html('#scheme',['auto','light','dark'].map((x,i)=>'<option value="'+x+'">'+t('Sistema,Claro,Escuro|Sistema,Claro,Oscuro|System,Light,Dark').split(',')[i]+'</option>').join(''))
+$('#scheme').setAttribute('aria-label',t('Modo de cor|Modo de color|Color mode'));chooseLook()}
+$('#appearance').onchange=e=>{appearance=e.target.value;chooseLook()}
+$('#scheme').onchange=e=>{scheme=e.target.value;chooseLook()}
+
+function language(){lookLabels();betaText();
+document.documentElement.lang=['pt-BR','es','en'][lang]
+customizeLabels();langLabels()
+$('#help').title=t('Como funciona|Cómo funciona|How it works');html('#open',ico('upload')+t('Nova partida|Nueva partida|New game'))
+html('#upload',ico('upload')+t('Arquivo|Archivo|File'));html('#load',t('Analisar|Analizar|Analyze'))
+$('textarea').placeholder=t('Cole PGN, link ou ID de partida…|Pega PGN, enlace o ID de partida…|Paste PGN, game link or ID…')}
+
+$('#lang').onchange=e=>setLang(e.target.selectedIndex)
+$('#open').onclick=()=>entrance()
+
+$('#close').onclick=()=>$('#modal').close()
+$('#upload').onclick=()=>$('input[type=file]').click()
+$('input[type=file]').onchange=async e=>{if(e.target.files[0])$('textarea').value=await e.target.files[0].text();e.target.value=''}
+$('textarea').addEventListener('input',e=>{if(e.target.value.length>40)warmEngine()})
+$('#load').onclick=()=>{let link=parseLink($('textarea').value.trim());if(link)return search(false,link);try{importChoice($('textarea').value);$('#modal').close()}catch(e){$('#err').textContent=friendly('pgn')}}
+$('#promo').oncancel=()=>render()
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');if(!b){let row=e.target.closest('.pv');if(row)row.querySelector('button')?.click();return}let d=b.dataset
+if(b.id=='playHere')chooseMatch()
+if(b.id=='beginMatch')beginMatch()
+if(b.id=='leaveMatch'){closeMatch();render()}
+if(d.category)jumpCategory(d.category[0],+d.category.slice(1))
+if(d.step&&cycle)jumpCategory(cycle.c,cycle.k,+d.step)
+if(b.id=='search'||b.id=='refresh')search(false,null,true)
+if(b.id=='searchMonth')search()
+if(d.source)setSource(d.source)
+if(b.id=='moreGames'){shownGames+=30;showList()}
+if(b.id=='report')showReport()
+if(b.id=='customizeOpen')openCustomize()
+if(d.game!=null)importNow(remote[+d.game].pgn)
+if(b.id=='lastGame')search(true)
+if(b.id=='history')showHistory()
+if(d.history!=null){let item=historyRows[+d.history];if(item.rawAcc)recordMeta.set(histID(item.pgn),item.rawAcc);review=C.reviewOptions.includes(item.review)?item.review:C.reviewDepth;importNow(item.pgn,item)}
+if(d.lines!=null){lines=+d.lines;extra=null;hover=-1;paint();pump()}
+if(b.id=='quitQuiz'){go(idx);return}
+if(b.id=='retry'||b.id=='best'){stop();lastAttempt=b.id=='best'?attempt:null;if(lastAttempt)lastAttempt.ref=null;attempt=null;branch=[];extra=null;wrong=solved=false;shown=b.id=='best';render();talk()}
+if(b.id=='playBest'){shown=false;quiz(bestMove().lan)}
+if(b.id=='refute'||b.id=='repeat'){attempt=attempt||lastAttempt;refute()}
+if(b.id=='pause')refute(timer?'pause':'resume')
+if(b.id=='step')refute('step')
+if(d.nav!=null)nav(+d.nav)
+if(d.i)go(+d.i)
+if(d.tab!=null){tab=+d.tab;if(tab&&training){go(idx)}else{paint(true);pump()}if(!tab)talk()}
+if(d.back){branch.length=+d.back;render()}
+if(d.prom){$('#promo').close();tryMove(d.prom)}
+if(d.pv){cycle=null;let [n,i]=d.pv.split(',').map(Number),c=new Chess(cur().fen);training=false;stop();for(let u of visible(cur()).lines[n].seq.slice(0,i+1))extend(c,u);moveFeedback(cur(),{pending:!cur().grade});render()}
+
+if(b.id=='train'){cycle=null;
+if(hide()){shown=true;paint();talk();return}
+stop();if(training&&errors.length===1){toast(t('Este é o único erro para rever.|Este es el único error para revisar.|This is the only mistake to review.'));paint();return}
+let next=training?errors[(errors.indexOf(idx+1)+1)%errors.length]:errors[0];attempt=null;lastAttempt=null
+if(!next){go(idx+1);return}
+idx=next-1;tab=0;branch=[];training=true;wrong=shown=solved=false;flip=moves[idx].color=='b';render();talk()}
+if(b.id=='about'||b.id=='aboutBeta')about();if(b.id=='copyInfo')copyInfo()
+if(b.id=='help')help()
+if(b.id=='dismiss')$('#details').close()
+if(b.id=='why')why(branch.length?cur().grade:stats[idx])
+if(b.id=='idea'){
+let a=branch.length?cur().parentEval:pair(idx)[0],u=a?.lines[0]?.seq[0]
+if(u){stop();if(branch.length)branch.pop();else idx--;let c=new Chess(a.fen);extend(c,u);cycle=null;moveFeedback(cur(),{pending:!cur().grade});render()}}
+if(b.id=='previewPibble')reactions()
+if(b.id=='closePoses')$('#reactions').close()
+if(d.pose!=null){html('#featured',dog(+d.pose,true)+'<b>'+poseNames()[+d.pose]+'</b>');$('#reactions').scrollTop=0}
+if(d.sound&&ctx){clearTimeout(barkTimer);output.gain.value=+$('#volume').value/100
+if(d.sound==='blunder'){let el=$('.board');el.classList.remove('rumble');void el.offsetWidth;el.classList.add('rumble')}
+if(d.sound==='voice')say(coachText()||t('Oi! Eu sou o Pibble. Boa jogada, Cf3.|¡Hola! Soy Pibble. Buena jugada, Cf3.|Hi! I am Pibble. Good move, Nf3.'),true);else playSound(d.sound,true)}
+if(d.default)return resetOwn(d.default)
+if(b.id=='voiceButton'){prefs.voice=!(prefs.voice&&prefs.volume);if(prefs.voice&&!prefs.volume)prefs.volume=C.volume;keepSounds();if(prefs.voice){if(!bestVoice())return toast(noVoice());said.clear();speakCoach()}return}
+if(b.id=='deeper')setDepth(exploreDepths.find(d=>d>=depth+4)||30)
+if(d.moment){tab=0;go(+d.moment);talk()}
+if(d.tip)return toast(d.tip)
+if(d.ask)return showExplanation(d.ask)
+if(b.id=='gear'||b.id=='summaryGear')settings()
+if(b.id=='soundButton'){settings();$('#soundPack').focus();$('#soundPrefs').scrollIntoView({block:'center'})}
+if(b.id=='infoGame')detail(t('Informações da partida|Información de la partida|Game information'),gameInfo())
+if(b.id=='calibrate')calibration()
+if(d.preset){let n=+d.preset;keepReview(n);if(n===review)paint();else{review=n;begin();render()}}
+if(b.id=='reanalyze'){legacy=false;begin();render()}
+if(d.side&&sidePending){$('#details').close();let x=sidePending;sidePending=null;try{load(x.pgn,false,x.historyEntry,d.side)}catch{$('#err').textContent=friendly('pgn')}}
+if(b.id=='nextKey')nextKey()
+if(b.id=='startReview'){tab=0;go(0);talk()}
+if(b.id=='expand'){expanded=!expanded;paint()}
+if(b.id=='apply')apply()
+if(b.id=='cancel')$('#settings').close()
+if(b.id=='licenses')download(LICENSE,APP_NAME+'-LICENSE.txt')
+if(b.id=='shareImage')shareImage()
+if((b.id=='pgn'||b.id=='pgnSummary')&&(!scanning||confirm(t('A revisão ainda está em andamento. Exportar apenas as anotações disponíveis?|La revisión sigue en curso. ¿Exportar solo las anotaciones disponibles?|Review is still running. Export available annotations only?'))))annotated()
+if(b.id=='fen'){let fen=cur().fen;navigator.clipboard?.writeText(fen).then(()=>{let el=document.createElement('div');el.className='toast';el.textContent=t('FEN copiado|FEN copiado|FEN copied');document.body.append(el);setTimeout(()=>el.remove(),1600)}).catch(()=>prompt('FEN',fen));if(!navigator.clipboard)prompt('FEN',fen)}
+})
+document.onkeydown=e=>{if(home||match||$('dialog[open]')||e.target.matches('textarea,select:focus-visible'))return;let n=['Home','ArrowLeft',' ','ArrowRight','End','f'].indexOf(e.key);if(n>=0){e.preventDefault();nav(n);return}
+if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input'))return
+let k=e.key.toLowerCase();if('123'.includes(k)){tab=[1,0,2][k-1];if(training)go(idx);else{paint(true);pump()}}else if(k==='n')nextKey();else if(k==='r')$('#train')?.click();else if(k==='+'||k==='=')$('#deeper')?.click()}
+let at=e=>Math.round((e.clientX-$('#graph').getBoundingClientRect().left)/$('#graph').getBoundingClientRect().width*moves.length)
+$('#graph').onclick=e=>{let i=at(e),s=stats[i];if(!s)return go(i)
+let c=game[i].m.color;jumpCategory(c,s.k,1,cycle?.c==c&&cycle.k==s.k&&cycle.dot==i?undefined:i);cycle.dot=i}
+$('#graph').onmousemove=e=>{let i=at(e),p=game[i],el=$('#graph output');if(!p)return
+el.hidden=false;el.innerHTML=[p.m?formatMove(p.m):'',labels()[stats[i]?.k],fmt(v(p)),p.m?.spent!=null?duration(p.m.spent):''].filter(Boolean).join(' · ');el.style.left=Math.max(0,Math.min($('#graph').clientWidth-el.offsetWidth,e.clientX-$('#graph').getBoundingClientRect().left-el.offsetWidth/2))+'px'}
+$('#graph').onmouseleave=()=>$('#graph output').hidden=true
+$('#drop').onclick=()=>$('input[type=file]').click()
+for(let event of ['dragover','dragleave','drop'])$('#drop').addEventListener(event,async e=>{e.preventDefault();$('#drop').classList.toggle('over',event=='dragover');if(event=='drop'&&e.dataTransfer.files.length){$('textarea').value=await e.dataTransfer.files[0].text();$('#load').click()}})
+/*NOVO*/
+$('#version').textContent='v'+C.version;language();entrance(new URLSearchParams(location.search).get('game'));if(langUnknown)pickLang()
+
+
+
+

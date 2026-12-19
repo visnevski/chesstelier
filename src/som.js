@@ -1,0 +1,114 @@
+// ---------- Sons novos, voz do Pibble e sons do usuário. Nada é baixado: tudo é sintetizado aqui ou vem do aparelho.
+const soundKinds=['move','capture','check','castle','promotion','end','brilliant','blunder','bark']
+const soundTitles=()=>t('Lance,Captura,Xeque,Roque,Promoção,Fim da partida,Brilhante,Capivarada,Latido de vitória|Jugada,Captura,Jaque,Enroque,Coronación,Fin de la partida,Brillante,Error grave,Ladrido de victoria|Move,Capture,Check,Castling,Promotion,Game over,Brilliant,Blunder,Victory bark').split(',')
+let ownSounds={},ownNames={},blocked=false,blockedTold=false,voiceReady=false,said=new Set(),celebrated=''
+// batida curta de madeira: modos de vibração fixos, sem deslizar a frequência
+function knock(delay=0,weight=1,pitch=1){
+let size=ctx.sampleRate,buf=ctx.createBuffer(1,Math.ceil(size*.12),size),x=buf.getChannelData(0),shift=pitch*(.94+.12*Math.random()),soft=0
+for(let i=0;i<x.length;i++){let s=i/size,y=0
+for(let [f,a,d] of [[188,.5,.021],[412,.5,.015],[905,.34,.009],[1720,.15,.005]])y+=a*Math.sin(2*Math.PI*f*shift*s)*Math.exp(-s/d)
+soft+=.45*(Math.random()*2-1-soft);x[i]=(y+soft*1.1*Math.exp(-s/.0032))*Math.min(1,s/.0005)}
+let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;g.gain.value=.62*weight*(.93+.14*Math.random());g.connect(output);source(s,g,ctx.currentTime+delay,.12)}
+// sino: parciais com decaimento próprio, uma nota depois da outra
+function chime(delay,notes,step,amp,length){
+let size=ctx.sampleRate,total=step*(notes.length-1)+length,buf=ctx.createBuffer(1,Math.ceil(size*total),size),x=buf.getChannelData(0)
+notes.forEach((f,n)=>{let start=Math.floor(n*step*size),last=n===notes.length-1,tail=length*(last?.3:.16)
+for(let i=start;i<x.length;i++){let s=(i-start)/size,y=0
+for(let [k,a,d] of [[1,1,1],[2,.32,.6],[3.01,.16,.4],[4.2,.07,.25]])if(f*k<size/2.2)y+=a*Math.sin(2*Math.PI*f*k*s)*Math.exp(-s/(tail*d))
+x[i]+=y*Math.min(1,s/.003)*(last?1:.8)*Math.min(1,(x.length-i)/(size*.02))}})
+let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;g.gain.value=amp;g.connect(output);source(s,g,ctx.currentTime+delay,total)}
+function happyBark(){
+for(let j=0;j<2;j++){let size=ctx.sampleRate,len=.13-j*.015,buf=ctx.createBuffer(1,Math.ceil(size*len),size),x=buf.getChannelData(0),phase=0,breath=0
+for(let i=0;i<x.length;i++){let u=i/x.length,f=(300+45*j)*(1+.55*Math.sin(Math.PI*Math.min(1,u*1.5)));phase+=2*Math.PI*f/size
+let y=0;for(let k=1;k<7;k++){let hz=f*k,body=Math.exp(-(((hz-720)/420)**2))+.5*Math.exp(-(((hz-1500)/480)**2))+.12;y+=Math.sin(k*phase)*body/Math.sqrt(k)}
+breath+=.3*(Math.random()*2-1-breath);x[i]=(y*.5+breath*.35)*Math.sin(Math.PI*Math.min(1,u*5)/2)*Math.pow(1-u,1.3)}
+let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;g.gain.value=.2;g.connect(output);source(s,g,ctx.currentTime+j*.19,len)}}
+function newSound(key){
+switch(key){
+case 'move':knock();break
+case 'capture':knock(0,.85,1.18);knock(.032,1.12,.84);break
+case 'castle':knock(0,.9);knock(.13,1,.92);break
+case 'check':knock();knock(.075,.55,1.5);break
+case 'promotion':knock();chime(.07,[784,1175],.09,.13,.45);break
+case 'end':knock(0,1,.76);knock(.17,.72,.68);break
+case 'brilliant':chime(0,[1047,1319,1568,2093],.075,.17,.95);chime(.3,[3136,4186],.06,.03,.5);break
+case 'bark':happyBark();break
+default:return false}
+return true}
+function playOwn(key){let file=ownSounds[key];if(!file)return false;let s=ctx.createBufferSource();s.buffer=file;source(s,output,ctx.currentTime,Math.min(file.duration,4));return true}
+const metaStore=async(mode,run)=>{let d=await db;if(!d)throw Error('db');return new Promise((ok,no)=>{let r=run(d.transaction('meta',mode).objectStore('meta'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function loadOwn(){for(let key of soundKinds)try{let x=await metaStore('readonly',s=>s.get('sound:'+key));if(x){ownSounds[key]=await ctx.decodeAudioData(x.data.slice(0));ownNames[key]=x.name}}catch{}}
+async function chooseOwn(key,file){
+if(!file)return
+if(file.size>3e6)return toast(t('Use um arquivo de até 3 MB.|Usa un archivo de hasta 3 MB.|Use a file of up to 3 MB.'))
+try{let data=await file.arrayBuffer(),sound=await ctx.decodeAudioData(data.slice(0));await metaStore('readwrite',s=>s.put({name:file.name.slice(0,60),data},'sound:'+key));ownSounds[key]=sound;ownNames[key]=file.name.slice(0,60);drawSounds();playSound(key,true)}
+catch{toast(t('Este navegador não conseguiu abrir o arquivo. Tente MP3 ou WAV.|Este navegador no pudo abrir el archivo. Prueba con MP3 o WAV.|This browser could not open that file. Try MP3 or WAV.'))}}
+async function resetOwn(key){try{await metaStore('readwrite',s=>s.delete('sound:'+key))}catch{}delete ownSounds[key];delete ownNames[key];drawSounds()}
+function soundRows(){
+let toggle=(key,title)=>'<label class="switch"><input type="checkbox" role="switch" id="audio-'+key+'" '+(prefs[key]?'checked':'')+'><span>'+title+'</span></label>',test=key=>'<button type="button" data-sound="'+key+'">'+t('Testar|Probar|Test')+'</button>'
+return soundKinds.map((key,i)=>'<div class="soundRow">'+toggle(key,soundTitles()[i])+test(key)+'<label class="own">'+t('Meu som|Mi sonido|My sound')+'<input type="file" accept="audio/*,.mp3,.wav,.ogg" data-own="'+key+'"></label>'+(ownNames[key]?'<small>'+esc(ownNames[key])+' <button type="button" data-default="'+key+'">'+t('Voltar ao padrão|Volver al original|Back to default')+'</button></small>':'')+'</div>').join('')+
+'<div class="soundRow">'+toggle('voice',t('Voz do Pibble|Voz de Pibble|Pibble’s voice'))+test('voice')+(bestVoice()?'':'<small>'+noVoice()+'</small>')+'</div>'}
+function drawSounds(){if($('#soundRows'))html('#soundRows',soundRows())}
+function soundSettings(){
+return '<fieldset id="soundPrefs"><legend>'+t('Sons e voz|Sonidos y voz|Sounds and voice')+'</legend><label>'+t('Pacote de sons|Paquete de sonidos|Sound pack')+'<select id="soundPack">'+t('Madeira (novo),Clássico|Madera (nuevo),Clásico|Wood (new),Classic').split(',').map((x,i)=>'<option value="'+['wood','classic'][i]+'" '+(prefs.pack===['wood','classic'][i]?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>'+t('Volume geral|Volumen general|Master volume')+'<input id="volume" type="range" min="0" max="100" value="'+prefs.volume+'"></label><p class="mut">'+t('Troque o pacote e toque em Testar para comparar. Seus arquivos ficam só neste navegador.|Cambia el paquete y pulsa Probar para comparar. Tus archivos quedan solo en este navegador.|Switch packs and press Test to compare. Your files stay in this browser only.')+(ios?' '+t('Sem som no iPhone? Aumente o volume e confira a chave de silêncio na lateral.|¿Sin sonido en el iPhone? Sube el volumen y revisa el interruptor de silencio lateral.|No sound on your iPhone? Turn the volume up and check the silent switch on the side.'):'')+'</p><div id="soundRows">'+soundRows()+'</div></fieldset>'}
+function saveSounds(){
+if(!$('#soundPack'))return
+for(let key of [...soundKinds,'voice'])prefs[key]=$('#audio-'+key).checked
+prefs.pack=$('#soundPack').value;prefs.volume=+$('#volume').value;keepSounds()}
+function keepSounds(){if(output)output.gain.setTargetAtTime(prefs.volume/100,ctx.currentTime,.01);if(!prefs.voice)hush();keep('paw.sound6',JSON.stringify(prefs));soundButtons()}
+$('#settings').addEventListener('change',e=>{if(e.target.dataset.own)chooseOwn(e.target.dataset.own,e.target.files[0]);else if(e.target.closest('#soundPrefs'))saveSounds()})
+// No iPhone o Web Audio obedece à chave de silêncio. Como sessão de mídia ele segue o volume, como um vídeo.
+let mediaLoop=null
+function mediaSession(){
+if(!prefs.volume)return
+try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch{}
+if(!ios||mediaLoop&&!mediaLoop.paused)return
+if(!mediaLoop){let n=4000,b=new Uint8Array(44+n).fill(128),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0)),d=new DataView(b.buffer)
+w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true)
+mediaLoop=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));mediaLoop.loop=true;mediaLoop.setAttribute('playsinline','')}
+mediaLoop.play().catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();mediaLoop?.pause()}})
+function checkBlocked(){setTimeout(()=>{
+let now=!!ctx&&ctx.state!=='running'&&prefs.volume>0
+if(now!==blocked){blocked=now;soundButtons()}
+if(now&&!blockedTold){blockedTold=true;toast(t('O navegador bloqueou o som. Toque na tela para liberar.|El navegador bloqueó el sonido. Toca la pantalla para activarlo.|The browser blocked sound. Tap the screen to enable it.'))}},900)}
+function soundButtons(){
+if(home||!$('#topP .clock'))return
+$('#soundButton')?.remove();$('#voiceButton')?.remove()
+let on=prefs.volume&&!blocked&&soundKinds.some(k=>prefs[k]),label=blocked?t('Som bloqueado pelo navegador|Sonido bloqueado por el navegador|Sound blocked by the browser'):on?t('Configurar som|Configurar sonido|Sound settings'):t('Som desligado. Configurar|Sonido apagado. Configurar|Sound is off. Settings')
+let speak=prefs.voice&&prefs.volume,vlabel=!bestVoice()?noVoice():speak?t('Silenciar a voz do Pibble|Silenciar la voz de Pibble|Mute Pibble’s voice'):t('Ligar a voz do Pibble|Activar la voz de Pibble|Turn on Pibble’s voice')
+let icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
+$('#topP').insertAdjacentHTML('beforeend',(custom.pibble===false?'':'<button id="voiceButton" aria-pressed="'+!!speak+'" title="'+vlabel+'" aria-label="'+vlabel+'">'+icon('<path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="'+(speak?'M8 10h.01M12 10h.01M16 10h.01':'M9 7.500l6 5M15 7.500l-6 5')+'"/>')+'</button>')+'<button id="soundButton" title="'+label+'" aria-label="'+label+'">'+icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="'+(on?'M16 9q3 3 0 6M19 6q6 6 0 12':'M16 10l5 5m0-5-5 5')+'"/>')+'</button>')}
+
+// ---------- Voz: síntese do próprio aparelho. Vozes que dependem de servidor ficam de fora.
+const speech=()=>window.speechSynthesis,noVoice=()=>t('Este aparelho não tem uma voz instalada em português.|Este dispositivo no tiene una voz instalada en español.|This device has no installed English voice.')
+function bestVoice(){
+let code=['pt','es','en'][lang],region=['pt-BR','es-ES','en-US'][lang],list=[];try{list=speech()?.getVoices()||[]}catch{}
+let score=v=>(v.lang.replace('_','-')===region?4:0)+(/premium|enhanced|natural|neural/i.test(v.name)?3:0)+(/daniel|antonio|felipe|luciano|jorge|diego|pablo|raul|david|mark|guy|aaron|reed|rocko|eddy/i.test(v.name)?1:0)-(/compact|eloquence|whisper|novelty/i.test(v.voiceURI+v.name)?1:0)
+return list.filter(v=>v.localService&&v.lang.toLowerCase().startsWith(code)).sort((a,b)=>score(b)-score(a))[0]}
+function hush(){try{speech()?.cancel()}catch{}}
+try{speech()?.addEventListener?.('voiceschanged',()=>{if(!home)soundButtons();drawSounds()})}catch{}
+// troca a notação por palavras, para a voz não soletrar “Cf3”
+function spoken(text){
+let alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang],word=l=>noun('rnbqk'[alphabet.indexOf(l)]).replace(/^(o|a|el|la|the) /,'')
+return text.replace(new RegExp('(?:\\d+\\.(?:\\.\\.)?)?\\b(?:(O-O-O|O-O)|(['+alphabet+'])?([a-h]?[1-8]?)(x?)([a-h])([1-8])(?:=(['+alphabet+']))?)([+#]?)','g'),(_,castle,p,from,x,file,rank,up,end)=>
+(castle?castle.length>3?t('roque grande|enroque largo|castles queenside'):t('roque pequeno|enroque corto|castles kingside'):(p?word(p)+' ':x?t('peão |peón |pawn '):'')+(x?t('captura em |captura en |takes on '):'')+file+' '+rank+(up?t(' e promove a | y corona | promoting to ')+word(up):''))+(end==='#'?t(', xeque-mate|, jaque mate|, checkmate'):end?t(', xeque|, jaque|, check'):'')).replace(/((?:captura em|captura en|takes on) [a-h] [1-8]) (?:captura com o|captura com a|captura con el|captura con la|captures with the) [^\s.,;]+/g,'$1').replace(/\b[A-E]\d\d\s*·\s*/g,'').replace(/\s*·/g,',')}
+function coachText(){
+let box=$('#coach>div');if(!box)return ''
+let copy=box.cloneNode(true),alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang]
+for(let e of copy.querySelectorAll('small,button,svg,.provTag'))e.remove()
+for(let e of copy.querySelectorAll('piece'))e.replaceWith(alphabet[['rook','knight','bishop','queen','king'].findIndex(x=>e.classList.contains(x))]||'')
+return [...copy.querySelectorAll('strong,p')].map(e=>e.textContent.trim()).filter(Boolean).join('. ').replace(/([.!?…])\. /g,'$1 ')}
+function say(text,test=false){
+let voice=bestVoice();if(!voice||!text||!test&&(!prefs.voice||!prefs.volume))return
+hush();let u=new SpeechSynthesisUtterance(spoken(text));u.voice=voice;u.lang=voice.lang;u.pitch=.6;u.rate=1.02;u.volume=(test?+($('#volume')?.value||55):prefs.volume)/100;speech().speak(u)}
+function primeVoice(){if(voiceReady||!prefs.voice||!speech())return;voiceReady=true;try{let u=new SpeechSynthesisUtterance(' ');u.volume=0;speech().speak(u)}catch{}}
+function speakCoach(){
+let place=cur().fen+(training?shown?'s':'t':'')+(attempt?'a':''),text=coachText()
+if(!text||said.has(place)||said.has(text))return
+said.add(place);said.add(text);say(text)}
+// latido só na vitória de quem usa o app, quando a análise termina
+function celebrate(){
+let won=h.Result==='1-0'?'w':h.Result==='0-1'?'b':null
+if(!me||won!==me||celebrated===original||custom.pibble===false||!prefs.bark)return
+celebrated=original;playSound('bark')}

@@ -1,0 +1,196 @@
+# Mudanças
+
+## Fase 1B (19/12/2026) — diagnóstico de calibração, sem mudança no app
+
+- Relatório em `DIAGNOSTICO-1B.md`. Nenhum número, limiar ou fórmula mudou, e nenhuma versão foi publicada.
+- 22 partidas comparadas com a precisão oficial do Chess.com. A nota da tela é comprimida: +11,8 pontos nas partidas ruins e −2,3 nas ótimas. Uma reta de correção baixaria o erro médio de 6,7 para 4,1.
+- Bc4 como “Erro” é regra, não bug. O livro para cedo porque exige a ordem exata dos lances.
+- Faltam cerca de 10 partidas com print do painel do Chess.com para fechar os limites de Imprecisão, Brilhante e Chance Perdida.
+
+## 7.7.0-beta (19/12/2026) — Fase 1C, sons e voz do Pibble
+
+**Publicada.** [Deploy](https://afb6b556.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.
+
+- **Pacote “Madeira (novo)”, agora o padrão:** lance e captura com batida seca, sem frequência deslizante e com variação leve; xeque, roque e fim com batidas próprias; promoção com um toque de sino; Brilhante com sino ascendente. Capivarada não mudou. O pacote “Clássico” continua disponível.
+- **Latido:** só toca quando o usuário venceu e a análise terminou, uma vez por partida na sessão. Ficou mais curto e baixo.
+- **Voz do Pibble, ligada por padrão:** lê o comentário no idioma da interface, em tom grave, usando só vozes instaladas no aparelho. Vozes que dependem de servidor ficam de fora. Fala a partir do primeiro toque, não repete posição já lida e para ao trocar de lance. O botão de silenciar fica ao lado do botão de som. Lances são lidos por extenso.
+- **Configurações:** volume geral, liga/desliga e Testar para cada tipo, troca de pacote e “Meu som” (arquivo próprio de até 3 MB, guardado só neste navegador, com “Voltar ao padrão”). As escolhas são salvas na hora. Quem já tinha desligado sons continua com eles desligados.
+- **iPhone sem som:** a causa provável é a chave lateral de silêncio, que também cala o Web Audio. O app agora pede ao iOS uma sessão de mídia, que segue o volume como um vídeo. Em iOS sem esse recurso, usa um áudio silencioso em laço. Se o navegador bloquear o som, o botão muda e aparece um aviso.
+
+### Origem dos sons
+
+Lance, captura, xeque, roque, promoção, fim da partida, Brilhante, Capivarada e latido, nos dois pacotes, são sintetizados em Web Audio pelo código do PawChess (GPLv3). Nenhum arquivo de áudio foi incluído. A lista está em “Sobre e licenças”.
+
+### Verificação
+
+- `fase1c/teste.cjs`: sinal de áudio nos 9 tipos e 2 pacotes; latido na vitória e silêncio na derrota; voz em PT, ES e EN; silenciar, não repetir e cortar; arquivo próprio guardado, recarregado e removido; arquivo inválido recusado; preferências antigas mantidas. A voz foi testada com um sintetizador simulado. `rapido.cjs`: 56 telas.
+- **Não testado:** ninguém ouviu os sons nem a voz ainda; a aprovação é do autor do projeto, no PC e no iPhone. A correção do iPhone não foi confirmada em aparelho real.
+- **Risco:** com a sessão de mídia, o iOS pode pausar a música de outro app quando o PawChess toca som. Com o volume geral em zero, a sessão não é pedida.
+- Na 7.6.0 o teste `fase1e/teste.cjs` acusou transbordo lateral em 360 px e a publicação seguiu por erro no encadeamento dos comandos. O transbordo era só da animação ao redimensionar a janela: some em menos de 0,4 s, e o teste passou nas 3 repetições.
+
+## 7.6.0-beta (19/12/2026) — Fase 1E, peças capturadas e material
+
+**Publicada.** [Deploy](https://c09a630d.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.
+
+- Embaixo do nome de cada jogador aparecem as peças que ele capturou, agrupadas por tipo e com o conjunto de peças escolhido. Quem está à frente mostra a vantagem em pontos, como “+3”.
+- Acompanha o lance exibido, variantes, tabuleiro virado, treino e partida contra o motor. Tocar ou passar o mouse descreve as peças em PT, ES e EN.
+- A conta sai da posição atual. Peão promovido conta como material ganho, não como peça capturada. Limite desse método: se a dama original já foi capturada e um peão vira dama, a posição não permite distinguir e aparece um peão capturado no lugar da dama. A vantagem em pontos continua certa.
+- Código novo em `work/material.js`. Notas, classificação e motor não mudaram.
+
+### Verificação
+
+- `fase1e/teste.cjs`: vantagem conferida lance a lance em partidas com roque, en passant, promoção a dama e a cavalo; tabuleiro virado; variante; 360 e 390 px, com o tabuleiro na mesma altura de antes. `fase1e/treino.cjs`: treino. `rapido.cjs`: 56 telas.
+- **Não testado:** aparelhos físicos, Safari real e WebKit.
+
+## 7.5.0-beta (19/12/2026) — Fase 1D, Pibble treinador
+
+**Publicada.** [Deploy](https://e902036c.pawchess.pages.dev) conferido pelo script: HTTP 200, COOP, COEP, noindex e versão.
+
+- **Resposta imediata ao explorar:** se o lance ou a posição já foram analisados, a nota e o comentário saem na hora. Para lance novo, aparece logo o que ele faz e uma busca de 350 ms dá a primeira nota (marcada “conferindo”). A busca completa continua em segundo plano e pode corrigir.
+- **Comentários com causa concreta:** peça em risco e quem a captura, ameaça ignorada, defesa retirada, troca ruim, captura perdida, mate permitido ou perdido, garfo, cravada, material perdido na sequência, perda ou atraso do roque, peão que protegia o rei e erros de abertura.
+- **Estrutura:** o que mudou na posição, por que o lance é pior, qual era o melhor e o que ele faz. Lance bom diz o que faz de útil e avisa se ainda há ameaça.
+- Abaixo de 1200, o Pibble explica termos como garfo e cravada. Textos em PT, ES e EN.
+- Código novo em `work/treinador.js`. Classificação, limiares, fórmulas e calibração não mudaram.
+
+### Medições (do clique até o comentário com nota, 8 lances de cada)
+
+| Aparelho | Já analisado | Lance novo |
+| --- | ---: | ---: |
+| PC | 0,08 s | 0,40 s |
+| PC com 2 processadores | 0,06 s | 0,56 s |
+| iPhone 12 emulado, 2 processadores | 0,08 s | 0,40 s |
+
+Um lance “já analisado” levou 0,42 s. A causa provável é ele ter saído da lista do motor antes do clique.
+
+### Verificação
+
+- `comparar.cjs`: código sensível igual ao da 7.3.0 e exportação idêntica nos 81 lances no modo reproduzível. `fase1d/frases.cjs`: 609 comentários, de 24 partidas distintas, sem texto quebrado. `rapido.cjs`: 56 telas. `unit.cjs` e `fase1/resumo.cjs` passaram.
+- **Limites das regras:** planos de longo prazo, estrutura de peões, casas fracas, ataques lentos ao rei e sacrifícios posicionais não são explicados. Nesses casos o Pibble diz que a diferença é de posição e o que o lance do motor faz.
+- **Não testado:** aparelhos físicos, Safari real e WebKit. A bateria longa foi interrompida a pedido do autor do projeto: 315 telas, guias e velocidade não rodaram nesta versão.
+
+## 7.4.0-beta (19/12/2026) — Fase 1, mais dados no resumo
+
+**Publicada em [pawchess.pages.dev](https://pawchess.pages.dev/)**, [deploy e4177522](https://e4177522.pawchess.pages.dev). O script confirmou HTTP 200, COOP, COEP, noindex e a versão. Fase 1 encerrada; a próxima é a 1D, só com ordem do Eduardo.
+
+- **Momentos da partida:** lance decisivo (maior queda na chance de vitória), último deslize (Imprecisão ou pior) e último erro grave de cada jogador. Cada um abre o lance no tabuleiro. Chance Perdida só conta como erro grave quando a perda passa do limite de Erro (0,10).
+- **Tempo por lance:** menor, médio e maior. Sem relógio no PGN, o resumo avisa.
+- **Distribuição dos lances:** barra por jogador e porcentagem ao lado de cada contagem.
+- **Precisão por fase** em número, igual à da aba Insights.
+- **Botões “?”:** CPL, provisório, refinando, calibração da precisão e código ECO.
+- **Aberturas por jogador**, decididas por quem fez o lance que criou cada nome na base. Nomes montados em PT e ES por regras próprias; apelidos raros e nomes próprios ficam no original.
+- “Informações da partida” ganhou menor tempo, último deslize e último erro grave. “Maior virada” agora usa a mesma conta da frase do Pibble e do lance decisivo. Antes eram duas contas, que podiam apontar lances diferentes.
+- Código novo em `work/resumo.js`. Limiares, fórmulas, calibração e exportação não mudaram.
+
+### Verificação
+
+- `fase1/comparar.cjs`: código sensível idêntico ao da 7.3.0. Exportação de Magnus × Hikaru no modo reproduzível idêntica nos 81 lances. No perfil de iPhone emulado, também idêntica.
+- `fase1/resumo.cjs`: valores do resumo conferidos contra o JSON exportado; 360 e 390 px; um lance só; posição inicial personalizada. `fase1/nomes.cjs`: 3.177 nomes traduzidos.
+- `testui.cjs` (315 telas), `testguia.cjs` (315 passos), `testvel.cjs`, `fase0/regressao.cjs`, `fase0/abertura.cjs` e os 8 testes de regras passaram.
+- Tempos no Chrome, resumo utilizável / fim, uma rodada cada, em segundos, 7.3.0 → 7.4.0:
+
+| Partida | Perfil | 7.3.0 | 7.4.0 |
+| --- | --- | ---: | ---: |
+| Magnus × Hikaru, 81 | PC Padrão | 4,75 / 29,22 | 6,00 / 20,37 |
+| Magnus × Yoo, 87 | PC Padrão | 4,84 / 57,64 | 5,38 / 34,62 |
+| Magnus × Hikaru, 81 | iPhone 12 emulado, 2 processadores | 4,88 / 13,58 | 5,07 / 12,98 |
+| Partida de rating ~1500, 84 | Android emulado, 2 processadores | 3,37 / 23,17 | 3,63 / 21,52 |
+
+A fase não mexe no motor. Uma rodada por caso não permite atribuir essas diferenças à versão.
+
+- **Não testado:** WebKit (não está instalado neste PC), Safari real, iPhone e Android físicos.
+
+## 7.3.0-beta (19/12/2026) — Fase 0, celular e estabilidade
+
+**7.3.0-beta publicada e verificada em [pawchess.pages.dev](https://pawchess.pages.dev/).** Após a renovação da autorização, o Cloudflare Pages concluiu o [deploy 68f323d3](https://68f323d3.pawchess.pages.dev). O Chrome exibiu `v7.3.0-beta` no cabeçalho da página pública. O script confirmou HTTP 200, COOP same-origin, COEP require-corp e noindex. Fase 0 encerrada.
+
+### Memória e recuperação
+
+Limites aplicados também em Configurações. Hash total em MB, dividido entre os motores com mínimo de 16 MB por motor. A prévia do motor completo usa Lite com 16 MB por instância. O número de motores também respeita os núcleos disponíveis e a reserva do app.
+
+| Dispositivo | Máximo de motores | Hash total | Motor |
+| --- | ---: | ---: | --- |
+| iPhone, iPad (inclusive como Mac com toque), Android até 4 GB ou sem memória informada | 1 | 32 | Lite |
+| Qualquer aparelho até 2 GB ou sem isolamento | 1 | 32 | Lite |
+| Computador com mais de 2 até 4 GB | 1 | 64 | Completo |
+| Safari de computador ou Android acima de 4 GB | 2 | 64 | Completo |
+| Demais, até 8 GB ou sem informação | 8 | 256 | Completo |
+| Demais, acima de 8 GB | 12 | 512 | Completo |
+
+- iOS e Android começam no Rápido (12, conferência 18), assim como aparelhos com até 4 núcleos ou 4 GB. A escolha manual salva prevalece. No iPhone o Lite evita carregar o motor de 99 MB. Lite e Rápido podem alterar avaliações. Na medição anterior do Rápido contra profundidade 26, mudaram 33,3% das categorias e 5,1% tiveram saltos grandes. A diferença específica do Lite no iPhone real ainda é desconhecida.
+- Abertura do motor e download sem progresso têm limite de 45 s. Na busca, o limite sem atualização é 30 s (90 s na exploração infinita). Uma tentativa automática com aviso, 1 motor e 16 MB. Na varredura usa o Lite. Na conferência preserva o resultado e o tipo do motor. Outra falha deixa aviso e botão para tentar de novo, sem gravar uma partida incompleta como conferida. A troca de partida invalida a tentativa anterior. A varredura salva posições à medida que terminam.
+- Primeira abertura em Chrome com perfil de iPhone 12 na 7.2.0-beta, sem memória informada e com 6 núcleos, abriu 4 motores e baixou as quatro partes. A simulação sem `checkVisibility` provocou erro no guia, corrigido com `getClientRects`. Um worker silenciado na prévia impediu a conclusão. A consulta a partes ausentes com `only-if-cached` também gerava ERR_CACHE_MISS no console e saiu. Esses testes não identificam com certeza a causa no Safari físico.
+
+### Interface e modo reproduzível
+
+- Adaptação do trabalho em `work/pendente-celular-pibble`. Pibble anima na análise, respeita o movimento reduzido e pode ser ocultado. Em até 880 px a faixa acompanha a rolagem inclusive depois do tabuleiro. O guia reserva espaço para a faixa.
+- A prévia explica que as notas podem mudar. Refinar é conferir os lances duvidosos. No fim da estimativa aparece “quase lá” com o tempo decorrido. Na 7.2.0-beta o “~1 s” ficou parado por 34,1 s em Magnus × Yoo.
+- Primeiro gesto ativa Web Audio com um quadro silencioso. O botão de som junto ao relógio abre os controles e testes existentes. Textos da interface em PT-BR, ES e EN.
+- Configurações → Modo reproduzível, desligado por padrão. Envia `ucinewgame` por posição, mantém o Hash por motor estável e usa chaves de cache separadas. Aviso de custo histórico de cerca de 24%. Em duas sessões novas por modo com Magnus × Hikaru, a média até o resumo passou de 4,87 para 5,43 s (+11,5%) e até o final de 25,24 para 24,58 s (−2,6%). Mudaram 20 de 81 categorias entre as rodadas normais. Os dois JSONs reproduzíveis foram idênticos. Uma partida não permite generalizar o custo.
+
+### Verificação local
+
+Chrome e WebKit em contextos novos, motor real, testes pesados em série. Tempos do clique até resumo utilizável / fim, em segundos. Perfis de celular emulados no PC, com 2 núcleos informados ao navegador. Sem teste no iPhone 12 físico, em Safari real ou Android físico.
+
+| Partida | Perfil | Tempo utilizável / total | Precisão brancas / pretas |
+| --- | --- | --- | --- |
+| Magnus × Hikaru, 81 | Chrome, iPhone 12 emulado, Rápido, afinidade de 2 processadores | 4,88 / 13,58 | 92,4 / 87,3 |
+| Magnus × Hikaru, 81 | WebKit 27.2 no Windows, iPhone 12 emulado, Rápido, afinidade de 2 processadores | 10,98 / 22,15 | 92,4 / 87,3 |
+| Partida de rating ~1500, 84 | Chrome, Android emulado, Rápido, afinidade de 2 processadores | 3,37 / 23,17 | 66,0 / 65,7 |
+| Magnus × Hikaru, 81 | Chrome, PC Padrão, afinidade de 2 processadores | 16,37 / 47,04 | 92,0 / 86,6 |
+| Magnus × Hikaru, 81 | PC Padrão, 7.2.0 → 7.3.0 | 4,86 / 23,82 → 4,75 / 29,22 | 92,7 / 86,6 → 92,0 / 85,8 |
+| Magnus × Yoo, 87 | PC Padrão, 7.2.0 → 7.3.0 | 5,15 / 53,31 → 4,84 / 57,64 | 86,3 / 80,7 → 87,2 / 80,2 |
+
+Nas duas últimas linhas, PC com 16 núcleos e 8 GB informados, 8 motores. PGNs das referências reconstruídos com lances e ratings dos JSONs 7.2.0-beta, sem relógios. Comparação pelo botão de exportar dados de calibração, antes e depois, com 17/81 e 21/87 mudanças de categoria. Há variação entre execuções no modo normal. Verificados por comparação direta o código de classificação, precisão e calibração e a configuração, que só mudou de versão. No perfil de iPhone com 2 processadores, Chrome e WebKit produziram JSONs idênticos.
+
+- `unit.cjs`, `fase0/comparar.cjs`, `fase0/regressao.cjs` e `fase0/abertura.cjs` passaram. Sem erros de página ou console nos cenários novos. A prévia interrompida na partida de 52 lances concluiu em 42,4 s com o prazo real de 30 s e redução de 32 para 16 MB. As demais injeções de falha usaram prazos encurtados. Foram verificados também o sinal de áudio via Web Audio, os limites nas opções, a faixa antes e após rolar a página, o movimento do Pibble, a redução de movimento e os caches por modo.
+- `testui.cjs` passou em 315 telas incluindo filtros, importações por nick no Chess.com e Lichess, PGN, exportações e Personalizar. `testguia.cjs` passou em 315 passos de guia, incluindo detecção do idioma em sessões novas, uma exibição automática de cada guia e reabertura por “?”. Sem erros de página em ambas as matrizes.
+- Na primeira execução de `testvel.cjs`, o cenário de treino esperava um erro das pretas que nem sempre existe. Na reprodução com `fase0/treino.cjs`, o JSON final mostrou 0 erros treináveis das pretas e 1 das brancas. Treino e revelação da resposta passaram. O teste de concorrência usa agora as brancas e verifica também o botão das pretas contra a contagem real, sem mudar a lógica do app.
+- `testvel.cjs` passou por inteiro na repetição, inclusive o treino. Cancelamento durante varredura e conferência deixou 0 motores. Cinco trocas, exploração, pausa para jogar, retomada, seleção e persistência do preset, largura de 360 px em três idiomas, movimento, modo sem isolamento, download interrompido e cache corrompido passaram. Na segunda visita foram baixadas 0 partes do motor.
+
+## 7.2.0-beta (19/12/2026): velocidade
+
+- O resultado completo aparece logo depois da varredura. A verificação profunda roda em segundo plano e refina os lances duvidosos.
+- Barra de progresso com tempo restante estimado, no lugar de "verificando N/46".
+- Verificação mais leve: calcula só as linhas que a classificação usa (1 a 3, antes sempre 3). Profundidades, limiares e calibração não mudaram.
+- Número de motores e Hash escolhidos pelos núcleos e pela memória informados pelo navegador.
+- Aparelhos com até 4 núcleos ou 4 GB começam no preset Rápido, com aviso e botão para trocar. A escolha fica salva.
+- Explorar lances tem prioridade sobre a verificação; jogar contra o motor a pausa, e ela retoma. Trocar de partida encerra os motores, e o que já foi calculado é aproveitado.
+- Motor guardado em cache próprio; o progresso do download aparece na primeira visita.
+- Tempos em segundos, utilizável / completo, 84 lances no Padrão, média de 2 rodadas: 1 proc. 156 / 156 -> 19 / 143; 2 proc. 151 / 151 -> 12 / 99; 4 proc. 86 / 86 -> 7 / 52; 16 proc. 28 / 28 -> 4 / 30.
+- Qualidade (6 partidas, 552 lances): antiga x nova muda 23,4% dos lances (3,2% saltos); antiga x ela mesma, 22,8% (3,8% saltos).
+- Diagnóstico da 7.1.0: a verificação tomava de 85% a 90% do tempo e prendia a tela; cada motor usa cerca de 290 MB; o motor já ficava no cache HTTP; 1ª visita a 10 Mbps: 85 s.
+- Medido e não ativado: modo reproduzível (limpar o hash a cada posição), 0% de variação, cerca de 24% mais lento até a conferência completa.
+
+Pendência: iPhone 12: análise travou em prévia 12/52; erro na primeira abertura; Pibble sem animação durante a análise.
+
+## 7.1.0-beta (19/12/2026)
+
+- Idioma detectado pelo navegador, com faixa para trocar; tela de escolha quando o idioma não é português, espanhol nem inglês.
+- `?lang=pt`, `?lang=es` e `?lang=en` na URL. A escolha manual fica salva e sempre vence.
+- Seletor de idioma com ícone de globo.
+- Guias curtos na primeira visita: tela inicial (3 passos) e partida (4 passos). O botão ? reabre os dois, também no celular.
+- Correção: reabrir pelo histórico uma partida entre os dois nicks salvos perguntava de novo o lado já escolhido.
+- Correção: contraste dos botões no tema Apple em modo escuro.
+
+## 7.0.0-beta (19/12/2026)
+
+- Endereço novo: https://pawchess.pages.dev
+- Tela inicial em abas (Chess.com, Lichess, PGN), partidas recentes por dia, faixa de resultados, filtros e botão atualizar.
+- Partida em abas: Resumo, Análise e Insights (precisão por fase, momentos críticos, abertura e uso do tempo).
+- Controle de profundidade e botão "Analisar mais fundo".
+- Relatório do jogador, feito só com o histórico deste navegador.
+- PGN anotado com símbolos padrão e imagem do resumo da partida.
+- Painel "Personalizar": temas (novo: Maré), cores, fontes, tabuleiro, peças, perfis, exportar e importar, com correção de contraste.
+- Primeiro resultado mais rápido: prévia marcada como provisória enquanto o motor completo carrega.
+- Bloco de transparência em "Sobre e licenças".
+- Correção: abrir "Sobre" na tela inicial escondia a caixa de PGN.
+
+## 6.1.0-beta (19/12/2026)
+
+- Aviso de beta, botão de feedback e botão para copiar informações da partida.
+- Correções de interface: gráfico no Apple claro, rótulos do histórico, tabuleiro por aparência e latido.
+- Mensagens de erro mais claras e migração dos dados salvos.
+- Versão para o Cloudflare Pages: Stockfish dividido em partes de até 24 MiB, headers de isolamento, noindex e textos de privacidade e licenças.
+- Importação por nick e link na versão publicada, por uma função intermediária (`functions/api`).
+- Correção: a função intermediária recusava todas as importações no Cloudflare.
+- `Publicar.cmd` para gerar, publicar e conferir o site.

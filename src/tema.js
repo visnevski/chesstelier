@@ -1,0 +1,123 @@
+// ---------- Personalizar: temas, cores, fontes, tabuleiro e perfis
+const LOOKS=['current','apple','chess','mare']
+const FONTS={system:['Sistema|Sistema|System','-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif'],nunito:['Nunito','"Paw Nunito","Segoe UI",sans-serif'],atkinson:['Atkinson Hyperlegible','"Paw Atkinson","Segoe UI",sans-serif'],lora:['Lora','"Paw Lora",Georgia,serif'],serif:['Serif','Georgia,"Times New Roman",serif'],mono:['Mono','ui-monospace,Consolas,"Courier New",monospace']}
+const BOARDS={brown:['Clássico Lichess|Clásico Lichess|Classic Lichess','#f0d9b5','#b58863'],green:['Clássico Chess.com|Clásico Chess.com|Classic Chess.com','#eeeed2','#769656'],blue:['Azul|Azul|Blue','#f2f4f8','#8a9bb5'],sand:['Areia|Arena|Sand','#f2e6cf','#c0a06f'],mint:['Menta|Menta|Mint','#e2f0e6','#6aa287'],graphite:['Grafite|Grafito|Graphite','#c9ccd1','#6d737c'],tide:['Maré|Marea|Tide','#e6ddcb','#41707c']}
+const LOOK_BOARD={current:'brown',apple:'blue',chess:'green',mare:'tide'},PIECES={auto:'Automático|Automático|Automatic',cburnett:'Cburnett',chessnut:'Chessnut',geo:'Geométrica|Geométrica|Geometric'}
+const COLOR_FIELDS={accent:['Destaque|Acento|Accent','--mint'],bg:['Fundo|Fondo|Background','--canvas'],surface:['Superfície|Superficie|Surface','--panel'],text:['Texto|Texto|Text','--ink']}
+const GRAPH_FIELDS={graphBg:['Fundo|Fondo|Background','--graphBg'],graphFill:['Vantagem branca|Ventaja blanca|White advantage','--graphFill'],graphLine:['Linha do meio|Línea central|Center line','--graphLine']}
+const SQUARES={light:['Casa clara|Casilla clara|Light square','--light'],dark:['Casa escura|Casilla oscura|Dark square','--dark']}
+const PALETTE=['accent','bg','surface','text','light','dark',...Object.keys(GRAPH_FIELDS)]
+const HEX=/^#[0-9a-f]{6}$/i,rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),hex=a=>'#'+a.map(n=>Math.round(clamp(n,0,255)).toString(16).padStart(2,'0')).join('')
+const lum=s=>rgb(s).map(n=>(n/=255)<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0)
+const contrast=(a,b)=>{let [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)}
+const mix=(a,b,p)=>{let x=rgb(a),y=rgb(b);return hex(x.map((n,i)=>n+(y[i]-n)*p))}
+const inkFor=c=>contrast(c,'#ffffff')>=contrast(c,'#101418')?'#ffffff':'#101418'
+// leva a cor ao contraste pedido mudando o mínimo; null quando nenhuma cor serve para todos os fundos
+function reach(color,backs,ratio=4.5){
+let ok=c=>backs.every(b=>contrast(c,b)>=ratio);if(ok(color))return color
+for(let p=.04;p<1.04;p+=.04)for(let end of ['#ffffff','#000000']){let c=mix(color,end,Math.min(1,p));if(ok(c))return c}
+return null}
+function cssColor(name){
+let el=document.createElement('i');el.style.cssText='position:absolute;color:var('+name+')';document.body.append(el)
+let m=getComputedStyle(el).color.match(/[\d.]+/g)||[0,0,0];el.remove();return hex(m.slice(0,3).map(Number))}
+function cleanTheme(x){
+let o={};if(!x||typeof x!=='object')return o
+for(let k of PALETTE)if(typeof x[k]==='string'&&HEX.test(x[k]))o[k]=x[k].toLowerCase()
+for(let [k,set] of [['font',FONTS],['pieces',PIECES]])if(typeof x[k]==='string'&&Object.hasOwn(set,x[k]))o[k]=x[k]
+if([90,100,115,130].includes(+x.size))o.size=+x.size
+if(Number.isFinite(x.radius))o.radius=Math.round(clamp(x.radius,0,28))
+if(['compact','comfortable'].includes(x.density))o.density=x.density
+if(typeof x.pibble==='boolean')o.pibble=x.pibble
+return o}
+const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
+function cleanFull(x){return {...cleanTheme(x),base:LOOKS.includes(x?.base)?x.base:'current',scheme:['auto','light','dark'].includes(x?.scheme)?x.scheme:'auto',board:cleanBoard(x?.board)}}
+let custom={},fixes=[],profiles=new Map()
+try{custom=cleanTheme(JSON.parse(localStorage.getItem('paw.custom')))}catch{}
+try{let x=JSON.parse(localStorage.getItem('paw.profiles'));if(Array.isArray(x))for(let [n,p] of x.slice(0,40))profiles.set(String(n).slice(0,40),cleanFull(p))}catch{}
+
+function applyTheme(){
+let b=document.body,s=b.style,set=(k,v)=>s.setProperty(k,v)
+s.cssText='';fixes=[];b.dataset.look=appearance;b.dataset.scheme=scheme;delete b.dataset.tint;boardChoice=cleanBoard(boardChoice)
+let full=['bg','surface','text'].some(k=>custom[k])
+if(full||custom.accent){
+let bg=custom.bg||cssColor('--canvas'),surface=custom.surface||cssColor('--panel'),ink=custom.text||cssColor('--ink'),accent=custom.accent||cssColor('--mint')
+let fix=(k,from,to)=>{if(from!==to)fixes.push([k,from,to]);return to}
+// fundo claro com superfície escura (ou o contrário) não admite um texto legível nos dois: aproxima a superfície do fundo
+let near=surface,want=reach(ink,[bg,near]);for(let p=.1;!want&&p<1.05;p+=.1){near=mix(surface,bg,Math.min(1,p));want=reach(ink,[bg,near])}
+surface=fix('surface',surface,near);ink=fix('text',ink,want||inkFor(bg));accent=fix('accent',accent,reach(accent,[bg,surface])||ink)
+set('--mint',accent);set('--actionInk',inkFor(accent))
+let picked=mix(surface,accent,.25);set('--picked',picked);set('--pickedInk',reach(ink,[picked])||inkFor(picked))
+if(full){
+let tone=p=>{let c=mix(surface,ink,p);while(p>.005&&contrast(ink,c)<4.6){p*=.7;c=mix(surface,ink,p)}return p>.005?c:surface}
+let control=tone(.11),hover=tone(.18),field=tone(.05),isDark=lum(surface)<.2
+b.dataset.look='custom';b.dataset.tint=lum(surface)<.03?'dark':'plain';s.colorScheme=isDark?'dark':'light'
+for(let [k,v] of Object.entries({canvas:bg,panel:surface,ink,control,hover,field,line:mix(surface,ink,.2),mut:reach(mix(ink,surface,.3),[bg,surface,control,field])||ink,bubble:field,bubbleInk:ink,graphBg:mix(surface,ink,.18),graphFill:isDark?'#dde5ef':'#ffffff',graphLine:mix(surface,ink,.5)}))set('--'+k,v)}}
+for(let [k,[,v]] of Object.entries(GRAPH_FIELDS))if(custom[k])set(v,custom[k])
+let [light,dark]=boardChoice==='custom'?[custom.light||'#e6ddcb',custom.dark||'#41707c']:BOARDS[boardChoice==='auto'?LOOK_BOARD[appearance]:boardChoice].slice(1)
+if(contrast(light,dark)<1.35){let d=dark,end=lum(light)>.2?'#000000':'#ffffff';for(let p=.05;contrast(light,d)<1.35&&p<=1;p+=.05)d=mix(dark,end,p);fixes.push(['dark',dark,d]);dark=d}
+set('--light',light);set('--dark',dark)
+if(custom.font)set('--ui',FONTS[custom.font][1])
+if(custom.radius!=null){set('--radius',custom.radius+'px');set('--buttonRadius',Math.round(custom.radius*.7)+'px')}
+set('--zoom',(custom.size||100)/100);b.dataset.density=custom.density||'comfortable';b.classList.toggle('noPup',custom.pibble===false)
+b.dataset.pieces=custom.pieces&&custom.pieces!=='auto'?custom.pieces:boardChoice==='green'||boardChoice==='auto'&&appearance==='chess'?'chessnut':'cburnett'
+let note=$('#contrast');if(!note)return
+note.hidden=!fixes.length
+html('#contrast',fixes.length?'<b>'+t('Contraste baixo: ajustado para continuar legível|Contraste bajo: ajustado para seguir legible|Low contrast: adjusted to stay readable')+'</b>'+fixes.map(([k,from,to])=>'<div class="row"><i class="sw" style="background:'+from+'"></i>→<i class="sw" style="background:'+to+'"></i><span class="sp">'+t((COLOR_FIELDS[k]||SQUARES[k])[0])+' '+to+'</span><button data-fix="'+k+'" data-to="'+to+'">'+t('Usar sugestão|Usar sugerencia|Use suggestion')+'</button></div>').join(''):'')}
+function saveTheme(){try{localStorage.setItem('paw.custom',JSON.stringify(custom));localStorage.setItem('paw.board',boardChoice);localStorage.setItem('paw.profiles',JSON.stringify([...profiles]))}catch{}}
+function currentTheme(){return {...custom,base:appearance,scheme,board:boardChoice}}
+function useTheme(x){x=cleanFull(x);appearance=x.base;scheme=x.scheme;boardChoice=x.board;custom=cleanTheme(x);chooseLook();saveTheme();drawCustomize();if(!home)paint()}
+function customizeLabels(){
+let title=t('Personalizar|Personalizar|Customize')
+html('#customizeOpen',ico('brush')+'<span>'+title+'</span>');$('#customizeOpen').setAttribute('aria-label',title);html('#customizeTitle',title)
+html('#schemeText',t('Modo do tema Apple|Modo del tema Apple|Apple theme mode'));applyTheme();if($('#customize').open)drawCustomize()}
+function openCustomize(){drawCustomize();$('#customize').showModal();$('#customizeBody').scrollTop=0}
+function drawCustomize(){
+let pick=(k,title,entries,value)=>'<label>'+t(title)+'<select data-set="'+k+'">'+entries.map(([v,n])=>'<option value="'+v+'" '+(String(v)===String(value)?'selected':'')+'>'+t(n)+'</option>').join('')+'</select></label>'
+let colors=set=>'<div class="swatches">'+Object.entries(set).map(([k,[title,v]])=>'<label class="swatch"><input type="color" data-color="'+k+'" value="'+(custom[k]||cssColor(v))+'"><span>'+t(title)+'</span></label>').join('')+'</div>'
+let top=$('#customizeBody').scrollTop,lookNames={current:t('Atual|Actual|Current'),apple:'Apple',chess:'Chess.com',mare:t('Maré|Marea|Tide')},nameHint=t('Nome do perfil|Nombre del perfil|Profile name')
+html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Temas prontos|Temas listos|Ready themes')+'</h4><div class="themes">'+LOOKS.map(l=>'<button data-look="'+l+'" aria-pressed="'+(l===appearance)+'" class="'+(l===appearance?'on':'')+'"><i class="sample s-'+l+'"></i>'+lookNames[l]+'</button>').join('')+'</div>'+
+'<h4>'+t('Cores|Colores|Colors')+'</h4>'+colors(COLOR_FIELDS)+
+'<h4>'+t('Texto e espaço|Texto y espacio|Text and spacing')+'</h4>'+pick('font','Fonte|Fuente|Font',Object.entries(FONTS).map(([k,f])=>[k,f[0]]),custom.font||'system')+pick('size','Tamanho do texto|Tamaño del texto|Text size',[[90,'Pequeno|Pequeño|Small'],[100,'Normal'],[115,'Grande|Grande|Large'],[130,'Muito grande|Muy grande|Extra large']],custom.size||100)+pick('density','Densidade|Densidad|Density',[['comfortable','Confortável|Cómoda|Comfortable'],['compact','Compacta|Compacta|Compact']],custom.density||'comfortable')+
+'<label>'+t('Arredondamento|Redondeo|Rounding')+'<input type="range" min="0" max="28" data-set="radius" value="'+(custom.radius??(parseInt(getComputedStyle(document.body).getPropertyValue('--radius'))||14))+'"></label>'+
+'<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+pick('board','Casas|Casillas|Squares',[['auto','Automático (do tema)|Automático (del tema)|Automatic (from theme)'],...Object.entries(BOARDS).map(([k,b])=>[k,b[0]]),['custom','Cores livres|Colores libres|Custom colors']],boardChoice)+colors(SQUARES)+pick('pieces','Peças|Piezas|Pieces',Object.entries(PIECES),custom.pieces||'auto')+
+'<h4>'+t('Gráfico de avaliação|Gráfico de evaluación|Evaluation graph')+'</h4>'+colors(GRAPH_FIELDS)+
+'<h4>Pibble</h4><label>'+t('Mostrar o Pibble|Mostrar a Pibble|Show Pibble')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label>'+
+'<h4>'+t('Perfis|Perfiles|Profiles')+'</h4><div class="row"><input type="text" id="profileName" class="sp" maxlength="40" placeholder="'+nameHint+'" aria-label="'+nameHint+'"><button id="saveProfile">'+t('Salvar|Guardar|Save')+'</button></div>'+
+[...profiles.keys()].map((n,i)=>'<div class="row profile"><b class="sp cut">'+esc(n)+'</b><button data-profile="'+i+'">'+t('Usar|Usar|Use')+'</button><button data-unprofile="'+i+'" aria-label="'+t('Excluir|Eliminar|Delete')+' '+esc(n)+'">×</button></div>').join('')+
+'<div class="row wrap"><button id="exportTheme">'+t('Exportar tema|Exportar tema|Export theme')+'</button><button id="importTheme">'+t('Importar tema|Importar tema|Import theme')+'</button><button id="resetTheme">'+t('Restaurar padrão|Restaurar valores|Restore defaults')+'</button></div>')
+applyTheme();$('#customizeBody').scrollTop=top}
+$('#customizeBody').addEventListener('input',e=>{
+let el=e.target,{color,set}=el.dataset
+if(color){
+if(SQUARES[color]&&boardChoice!=='custom'){for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice='custom';$('[data-set=board]').value='custom'}
+custom[color]=el.value}
+else if(set==='radius')custom.radius=+el.value
+else if(set==='size')custom.size=+el.value
+else if(set==='pibble')custom.pibble=el.checked
+else if(set==='board')boardChoice=el.value
+else if(set)custom[set]=el.value
+else return
+custom=cleanTheme(custom);applyTheme();saveTheme()
+for(let x of document.querySelectorAll('#customizeBody [data-color]'))if(!custom[x.dataset.color]||SQUARES[x.dataset.color]&&boardChoice!=='custom')x.value=cssColor({...COLOR_FIELDS,...SQUARES,...GRAPH_FIELDS}[x.dataset.color][1])
+if(!home){if(set==='pibble')paint();cg.redrawAll()}})
+$('#customize').addEventListener('click',e=>{
+if(e.target===$('#customize'))return $('#customize').close()
+let b=e.target.closest('button');if(!b)return
+let d=b.dataset,names=[...profiles.keys()]
+if(b.id==='customizeClose')$('#customize').close()
+if(d.look){appearance=d.look;for(let k of ['accent','bg','surface','text','radius',...Object.keys(GRAPH_FIELDS)])delete custom[k];chooseLook();saveTheme();drawCustomize()}
+if(d.fix){if(SQUARES[d.fix]&&boardChoice!=='custom'){for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice='custom'}custom[d.fix]=d.to;applyTheme();saveTheme();drawCustomize()}
+if(b.id==='saveProfile'){let n=$('#profileName').value.trim();if(!n)return $('#profileName').focus()
+if(!profiles.has(n)&&profiles.size>=40)return toast(t('Limite de 40 perfis.|Límite de 40 perfiles.|Limit of 40 profiles.'))
+profiles.set(n,currentTheme());saveTheme();drawCustomize();toast(t('Perfil salvo|Perfil guardado|Profile saved'))}
+if(d.profile)useTheme(profiles.get(names[+d.profile]))
+if(d.unprofile){profiles.delete(names[+d.unprofile]);saveTheme();drawCustomize()}
+if(b.id==='exportTheme')download(JSON.stringify({type:'chess-review-theme',version:1,...currentTheme()},null,2),APP_NAME+'-'+t('tema|tema|theme')+'.json')
+if(b.id==='importTheme')$('#themeFile').click()
+if(b.id==='resetTheme')useTheme({})})
+$('#themeFile').onchange=async e=>{
+let f=e.target.files[0];if(!f)return
+try{if(f.size>20000)throw Error();let x=JSON.parse(await f.text());if(x?.type!=='chess-review-theme')throw Error();useTheme(x);toast(t('Tema importado|Tema importado|Theme imported'))}
+catch{toast(t('Este arquivo não é um tema válido.|Este archivo no es un tema válido.|This file is not a valid theme.'))}
+e.target.value=''}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>applyTheme())

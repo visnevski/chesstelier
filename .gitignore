@@ -1,0 +1,37 @@
+# Só entra o que está na lista abaixo. Todo o resto fica fora por padrão.
+/*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/CREDITOS.md
+!/src/
+!/outputs/
+
+# Segredos, contas e ferramentas
+.env*
+.dev.vars
+.wrangler/
+*.pem
+*.key
+node_modules/
+*.log
+
+# Trabalho local: testes, medições, partidas de terceiros e notas
+/work/
+/CLAUDE.md
+CONTEXTO.md
+PLANO.md
+DIAGNOSTICO-*.md
+/outputs/PawChess-*.json
+/outputs/Relatorio-*.html
+/outputs/capturas/
+/outputs/aviso/
+/outputs/sounds/
+
+# Gerados por "npm run build" ou pela publicação (o motor tem 99 MB)
+/outputs/dist/
+/outputs/index.html
+/outputs/openings.json
+/outputs/stockfish-19.js
+/outputs/stockfish-19.wasm

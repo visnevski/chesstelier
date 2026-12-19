@@ -1,0 +1,20 @@
+# Créditos e licenças · Credits and licenses
+
+O PawChess é software livre sob a [GNU GPL versão 3](LICENSE). · PawChess is free software under the GNU GPL version 3.
+
+| Componente · Component | Autoria · Author | Licença · License | Origem · Source |
+|---|---|---|---|
+| Stockfish 19 | Stockfish developers | GPL-3.0 | <https://github.com/official-stockfish/Stockfish> |
+| Stockfish.js 19.0.2 (WebAssembly) | Nathan Rugg, Chess.com e colaboradores | GPL-3.0 | <https://github.com/nmrugg/stockfish.js> |
+| Chessground 9.2.1 | Lichess | GPL-3.0-or-later | <https://github.com/lichess-org/chessground> |
+| chess.js 1.4.0 | Jeff Hlywa | BSD-2-Clause | <https://github.com/jhlywa/chess.js> |
+| Aberturas · Openings (`src/*.tsv`) | Lichess chess-openings | CC0-1.0 | <https://github.com/lichess-org/chess-openings> |
+| Peças · Pieces: Cburnett | Colin M. L. Burnett | GPL-2.0-or-later | Chessground |
+| Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |
+| Peças · Pieces: Geométrica | PawChess | GPL-3.0 | `src/build.cjs` |
+| Fontes · Fonts: Nunito, Lora, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
+| Sons · Sounds | PawChess | GPL-3.0 | `src/som.js`, `src/app.js` |
+
+Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a do aparelho. · Sounds are synthesized in the browser; there are no audio files. The voice is the device's own.
+
+PawChess não é afiliado ao Chess.com nem ao Lichess. · PawChess is not affiliated with Chess.com or Lichess.

@@ -449,3 +449,13 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 .eloCalc label,.eloCalc output{display:block;margin-top:12px}
 .eloCalc input,.eloCalc textarea{display:block;width:100%;min-width:0;font-size:16px;margin-top:4px}
 .eloCalc output{white-space:pre-line;line-height:1.8;font-variant-numeric:tabular-nums;font-weight:700}
+
+#sqLab{max-width:620px;margin:auto;text-align:center}
+#sqLab .row,#sqPlay{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#sqLab [aria-pressed=true]{box-shadow:inset 0 -3px #39ae87}
+#sqTask{font-size:1.5rem;font-weight:800;margin:12px 0}
+#sqPlay .sqGrid{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,52vh,460px);aspect-ratio:1}
+#sqPlay .sqGrid button{display:block;min-height:0;min-width:0;border:none;border-radius:0;padding:2px;background:#ecdcc0;color:#272727;font-size:13px}
+#sqPlay .sqGrid button:is(:nth-child(16n+2),:nth-child(16n+4),:nth-child(16n+6),:nth-child(16n+8),:nth-child(16n+9),:nth-child(16n+11),:nth-child(16n+13),:nth-child(16n+15)){background:#527363;color:white}
+#sqPlay .sqGrid button:focus-visible{outline:3px solid orange;z-index:1}
+#sqResult{min-height:1.6em}

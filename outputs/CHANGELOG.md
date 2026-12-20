@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.21-beta (20/12/2026)
+
+- Treine coordenadas, cores e diagonais em dez desafios com recordes locais.
+
 ## 7.28.20-beta (20/12/2026)
 
 - Exporte em PGN todas as partidas filtradas na lista de recentes ou analisadas.

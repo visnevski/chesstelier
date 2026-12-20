@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.30-beta (20/12/2026)
+
+- Marque diagramas favoritos e filtre por eles sem mudar o status de treino.
+
 ## 7.28.29-beta (20/12/2026)
 
 - No Caderno, compare precisão média e capivaradas por 100 lances a cada mês por cor e ritmo.

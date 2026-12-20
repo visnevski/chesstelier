@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.17-beta (20/12/2026)
+
+- Combine jogador, abertura e código ECO na busca de partidas com os filtros de resultado e ritmo.
+
 ## 7.28.16-beta (20/12/2026)
 
 - Instalação em Sobre e Configurações com atualização automática do botão.

@@ -13,7 +13,7 @@ listTab=k;$('#results').hidden=k!=='recentes';$('#historyList').hidden=k!=='anal
 html('#listTabs',[['recentes',t('Recentes|Recientes|Recent')],['analisadas',t('Analisadas|Analizadas|Analyzed')+(historyRows.length?' ('+historyRows.length+')':'')]].map(([i,n])=>'<button role="tab" data-list="'+i+'" aria-selected="'+(i===k)+'" class="'+(i===k?'active':'')+'">'+n+'</button>').join(''))}
 function listHeader(){
 shownGames=30
-let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Buscar adversário|Buscar rival|Search opponent')
+let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Jogador, abertura ou ECO|Jugador, apertura o ECO|Player, opening or ECO|Игрок, дебют или ECO')
 html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+'<button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
 $('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
 const factCache=new Map()
@@ -35,7 +35,15 @@ let meta=[speedName(g.speed)+' '+tcText(g.rate),f.moves+t(' lances| jugadas| mov
 let more=proView?[g.when&&d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}),f.op.slice(0,3),g.side&&g.elo2&&t('seu rating |tu rating |your rating ')+g.elo2,g.side&&foe!=null&&t('adversário |rival |opponent ')+foe.toFixed(1)+'%'].filter(Boolean):[]
 let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i><b>'+esc(g.opp||'—')+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':''):'<b>'+esc(g.both)+'</b>'
 return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
-const filtered=list=>{let q=plain($('#foe')?.value.trim()||''),r=$('#rate')?.value,o=$('#outcome')?.value;return list.filter(g=>(!q||plain(g.side?g.opp||'':g.both).includes(q))&&(!r||g.speed===r)&&(!o||g.side&&g.result===o))}
+const filtered=list=>{
+let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value
+return list.filter(g=>{
+if(r&&g.speed!==r||o&&(!g.side||g.result!==o))return false
+if(!words.length)return true
+let h=tagsOf(g.pgn),op=pgnFacts(g.pgn).op
+let terms=plain([g.both,g.opp,h.White,h.Black,h.Opening,h.Variation,h.ECO,op,op&&translateOpening(op.replace(/^[A-E]\d\d · /,''))].filter(Boolean).join(' '))
+return words.every(word=>terms.includes(word))
+})}
 function dayList(list){
 let out='',day='',keyOf=g=>g.when?new Date(g.when).toDateString():'?',score={},today=new Date().toDateString(),yesterday=new Date(Date.now()-864e5).toDateString()
 for(let g of list)if(g.side&&g.result!=='*'){let s=score[keyOf(g)]??={w:0,d:0,l:0};s[g.result]++}

@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.12.1-beta (19/12/2026) — Correção do tabuleiro livre
+
+[Publicada e verificada](https://5b83b69e.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Corrigido:** em quem ainda não tinha visto o guia da partida, abrir o tabuleiro livre logo ao carregar a página, ou pedir “Guia da partida” pelo “?” dentro dele, trocava a aba por baixo e a avaliação não aparecia. O defeito veio na 7.11.0 e foi achado na conferência do site no ar; os testes anteriores desligavam o guia. O mesmo cuidado vale para editor, treino de aberturas e Quintal.
+- O tabuleiro livre agora mostra o progresso do download do motor na primeira visita.
+- Teste novo com o guia ligado e o motor lento, no PC e na emulação de iPhone. Demais testes repetidos: tabuleiro livre, aberturas, navegação, 3 contas, backup e 86 telas em 5 temas.
+
+**Não testado:** iPhone e Android reais, voz e sons de ouvido.
+
+**Fase 5 concluída. Próxima: Fase 6, só com ordem do autor.**
+
 ## 7.12.0-beta (19/12/2026) — Fase 5.1 — Treino de aberturas
 
 [Publicada e verificada](https://5a928c93.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

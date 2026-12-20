@@ -60,6 +60,8 @@ keep(freeKey,JSON.stringify({fen:free.fen,line:free.line.map(p=>p.m.lan),at:bran
 function freeGo(n){
 raceEnd(false);let old=branch.length;n=Math.max(0,Math.min(free.line.length,n))
 stop();branch=free.line.slice(0,n);render();if(old!==n&&n)moveFeedback(cur(),{jump:Math.abs(n-old)>1})}
+const freeWaiting=()=>!!transfer&&transfer.loaded>0&&transfer.loaded<transfer.total&&window.performance.now()-transfer.start>700
+function freeDownload(){let s=$('#freeStatus');if(s&&!failed){s.hidden=!freeWaiting();if(freeWaiting())s.textContent=downloadText()}}
 const freeNav=n=>freeGo([0,branch.length-1,branch.length,branch.length+1,free.line.length][n])
 function freeMoves(){
 let out=''
@@ -68,7 +70,7 @@ return out||'<p class="mut notice">'+t('Jogue pelos dois lados. Os lances aparec
 function freeView(){
 html('.tabs','<b class="sp">'+freeTitle()+'</b>')
 let old=$('.freeLine')?.scrollTop||0
-html('#content','<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small></div>'+lineControls()+'<div id="lines"></div></div>'+(failed?'<small role="status" class="notice">'+statusText()+'</small>':'')+'<div class="freeLine">'+freeMoves()+'</div><div class="row freeTools"><button id="freeText">FEN / PGN</button><button id="freeEdit">'+editTitle()+'</button><button id="fen">'+t('Copiar FEN|Copiar FEN|Copy FEN')+'</button><button id="playHere" '+(cur().end?'disabled':'')+'>'+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button><button id="freeClear" '+(free.line.length||free.fen!==START?'':'disabled')+'>'+t('Posição inicial|Posición inicial|Starting position')+'</button></div>')
+html('#content','<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small></div>'+lineControls()+'<div id="lines"></div></div>'+'<small role="status" class="notice" id="freeStatus" '+(failed||freeWaiting()?'':'hidden')+'>'+(failed?statusText():freeWaiting()?downloadText():'')+'</small>'+'<div class="freeLine">'+freeMoves()+'</div><div class="row freeTools"><button id="freeText">FEN / PGN</button><button id="freeEdit">'+editTitle()+'</button><button id="fen">'+t('Copiar FEN|Copiar FEN|Copy FEN')+'</button><button id="playHere" '+(cur().end?'disabled':'')+'>'+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button><button id="freeClear" '+(free.line.length||free.fen!==START?'':'disabled')+'>'+t('Posição inicial|Posición inicial|Starting position')+'</button></div>')
 $('.freeLine').scrollTop=old
 coach()
 drawNav(['first','left','right','last','flip'].map((n,i)=>'<button data-nav="'+[0,1,3,4,5][i]+'" title="'+t('Início,Anterior,Próximo,Fim,Virar|Inicio,Anterior,Siguiente,Fin,Girar|Start,Previous,Next,End,Flip').split(',')[i]+'">'+ico(n)+'</button>').join(''))

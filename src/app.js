@@ -459,7 +459,7 @@ if(store)Promise.all(saves.map(([file,blob])=>store.put(file,new Response(blob))
 return new Blob(blobs,{type:'application/wasm'})
 }finally{clearTimeout(timer);request.abort()}}
 let lastTick=0
-function tickProgress(){let now=window.performance.now();if(now-lastTick>250&&scanning&&!home){lastTick=now;progressOnly()}}
+function tickProgress(){let now=window.performance.now();if(now-lastTick>250&&!home&&(scanning||free)){lastTick=now;if(scanning)progressOnly();else freeDownload()}}
 function warmEngine(){if(!navigator.connection?.saveData)prepareEngine().catch(()=>{})}
 
 
@@ -823,7 +823,7 @@ $('#playSide').value=cur().fen.split(' ')[1]}
 const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
 function pump(){if(editing||lesson)return;if(match){if(needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
 if(home||scanning||failed)return
-if(needsEngine()){let token=version;prepareEngine().then(pump,e=>recover(e,token));return}
+if(needsEngine()){let token=version;prepareEngine().then(()=>{if(free)freeDownload();pump()},e=>recover(e,token));return}
 let owner=cur(),practice=training&&attempt&&!attempt.ready
 let variant=branch.length&&!training,n=practice?2:variant?Math.max(2,lines):lines,d=practice?pair(idx+1)[0].d:depth
 if(practice&&game[idx+1].m.lan===owner.m.lan){put(owner,snapshot(pair(idx+1)[1]));gradeAttempt();return}
@@ -861,6 +861,9 @@ if(job.stopped){extra=null;return pump()}
 put(obj,res);keepSeen(obj)
 if(practice){put(owner,res);gradeAttempt()}else{if(branch.length||free){put(owner,res);owner.quick=false;if(owner.parentEval)owner.grade=assess(owner.parentEval,owner,branch.at(-2)?.grade||stats[idx],false,idx+branch.length)}paint();if(owner.grade)feedbackReady(owner,owner.grade.k)}
 })().catch(e=>recover(e,token))}
+function downloadText(){
+let x=transfer,left=(x.total-x.loaded)/(x.loaded/(window.performance.now()-x.start))/1000,mb=n=>Math.round(n/1e6)
+return t('Baixando o motor, só na primeira vez|Descargando el motor, solo la primera vez|Downloading the engine, first time only')+' · '+mb(x.loaded)+t(' de | de | of ')+mb(x.total)+' MB'+(approx(left)?' · '+approx(left):'')}
 function statusText(){
 if(failed)return friendly('wasm')
 if(verifying){
@@ -870,9 +873,7 @@ let eta=effort?.over?almost():approx(effort?.eta)
 return t('Resultado pronto · refinando a avaliação dos lances duvidosos|Resultado listo · afinando la evaluación de jugadas dudosas|Result ready · refining the scores for uncertain moves')+(eta?' · '+eta:'')}
 if(unverified)return t('Resultado disponível sem a conferência final|Resultado disponible sin la verificación final|Result available without the final check')
 if(!scanning)return t('Análise concluída em |Análisis completado en |Analysis completed in ')+elapsed.toFixed(1)+' s'
-if(downloading()){
-let x=transfer,left=(x.total-x.loaded)/(x.loaded/(window.performance.now()-x.start))/1000,mb=n=>Math.round(n/1e6)
-return t('Baixando o motor, só na primeira vez|Descargando el motor, solo la primera vez|Downloading the engine, first time only')+' · '+mb(x.loaded)+t(' de | de | of ')+mb(x.total)+' MB'+(approx(left)?' · '+approx(left):'')}
+if(downloading())return downloadText()
 if(engineLoading&&pass==1)return t('Resultado provisório pronto · carregando o motor completo|Resultado provisional listo · cargando el motor completo|Provisional result ready · loading the full engine')
 let did=completed-passFrom,left=did>=Math.max(4,workerLimit()*2)?(window.performance.now()-passStart)/1000/did*(game.length-completed):0
 return (pass==1?t('Prévia provisória · as notas podem mudar|Vista previa provisional · las notas pueden cambiar|Provisional preview · scores can change'):t('Analisando os lances · as notas ainda podem mudar|Analizando las jugadas · las notas aún pueden cambiar|Analyzing moves · scores can still change'))+(left>0?' · '+approx(left):'')}

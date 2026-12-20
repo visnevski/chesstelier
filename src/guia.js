@@ -43,8 +43,10 @@ game:[
 {on:['#graph'],text:'O gráfico mostra quem estava melhor. Clique num ponto para ir até o lance.|El gráfico muestra quién estaba mejor. Haz clic en un punto para ir a la jugada.|The graph shows who was better. Click a point to jump to that move.'},
 {on:['#startReview','#train'],text:'Comece a revisão lance a lance ou pratique em Rever meus erros.|Empieza la revisión jugada a jugada o practica con tus errores.|Start the move-by-move review, or practice your own mistakes.'}]}
 let guide=null
+// O guia da partida fala do resumo; nestas telas ele trocaria a aba e pararia o motor.
+const noGameGuide=()=>!!(match||free||editing||lesson||drill)
 function autoGuide(){setTimeout(()=>{
-let k=home?'home':'game';if(guide||langUnknown||match||kept('paw.guide.'+k)||document.querySelector('dialog[open]'))return
+let k=home?'home':'game';if(guide||langUnknown||noGameGuide()||kept('paw.guide.'+k)||document.querySelector('dialog[open]'))return
 startGuide(k)},300)}
 function startGuide(name,focus=false){
 keep('paw.guide.'+name,'1');closeGuide()
@@ -107,4 +109,4 @@ $('#guide').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.sto
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopPropagation();closeGuide()}},true)
 addEventListener('scroll',placeGuide,{capture:true,passive:true});addEventListener('resize',()=>{if(guide){showTarget();placeGuide()}})
 function guideButtons(){
-return '<div class="row wrap" id="guides"><button class="main" id="guideHome">'+t('Guia da tela inicial|Guía de la pantalla inicial|Home screen guide')+'</button><button class="main" id="guideGame" '+(home||match?'disabled':'')+'>'+t('Guia da partida|Guía de la partida|Game guide')+'</button></div>'+(home?'<p class="mut">'+t('Abra uma partida para ver o guia da partida.|Abre una partida para ver la guía de la partida.|Open a game to see the game guide.')+'</p>':'')}
+return '<div class="row wrap" id="guides"><button class="main" id="guideHome">'+t('Guia da tela inicial|Guía de la pantalla inicial|Home screen guide')+'</button><button class="main" id="guideGame" '+(home||noGameGuide()?'disabled':'')+'>'+t('Guia da partida|Guía de la partida|Game guide')+'</button></div>'+(home?'<p class="mut">'+t('Abra uma partida para ver o guia da partida.|Abre una partida para ver la guía de la partida.|Open a game to see the game guide.')+'</p>':'')}

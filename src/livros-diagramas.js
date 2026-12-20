@@ -1,6 +1,6 @@
 // ---------- Livros: achar os diagramas do PDF em segundo plano, com o livro já aberto.
 const eyes=[],exKey=(id,x)=>id+'*'+x,cropKey=(id,x)=>id+'+'+x
-const exOf=async id=>(await shelfTx('readonly',(s,out)=>out(s('partes').getAll(IDBKeyRange.bound(id+'*',id+'*\uffff'))))).sort((a,b)=>a.pag-b.pag||a.i-b.i)
+const exOf=async id=>(await shelfTx('readonly',(s,out)=>out(s('partes').getAll(IDBKeyRange.bound(id+'*',id+'*\uffff'))))).sort((a,b)=>a.pag-b.pag||(a.serie&&b.serie?a.rotulo-b.rotulo:a.i-b.i))
 const canSeeBoards=()=>typeof OffscreenCanvas==='function'&&!!OffscreenCanvas.prototype.convertToBlob
 function newEye(){
 let w=new Worker(READER+'diagramas.js'),calls=new Map(),seq=0;w.onmessage=({data:{id,ok,v}})=>{let c=calls.get(id);calls.delete(id);w.busy--;c?.[ok?0:1](ok?v:Error(v))}

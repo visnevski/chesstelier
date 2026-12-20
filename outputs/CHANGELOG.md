@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.14-beta (20/12/2026)
+
+- Toque na imagem de um diagrama para abrir o tabuleiro, a solução e o status de conferência.
+
 ## 7.28.13-beta (20/12/2026)
 
 - Capa e páginas do índice deixam de gerar capítulos falsos.

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.20-beta (20/12/2026)
+
+- Exporte em PGN todas as partidas filtradas na lista de recentes ou analisadas.
+
 ## 7.28.19-beta (20/12/2026)
 
 - Filtre pela sua cor, limpe todos os filtros e veja o ano das partidas antigas.

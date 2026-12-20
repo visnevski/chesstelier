@@ -48,7 +48,9 @@ let terms=plain([g.both,g.opp,h.White,h.Black,h.Opening,h.Variation,h.ECO,op,op&
 return words.every(word=>terms.includes(word))
 })}
 function dayList(list){
-let out='',day='',keyOf=g=>g.when?new Date(g.when).toDateString():'?',score={},today=new Date().toDateString(),yesterday=new Date(Date.now()-864e5).toDateString()
+if(!list.length)return ''
+let exportLabel=t('Exportar PGN|Exportar PGN|Export PGN|Экспорт PGN')
+let out='<button data-export-games>'+exportLabel+' ('+list.length+')</button>',day='',keyOf=g=>g.when?new Date(g.when).toDateString():'?',score={},today=new Date().toDateString(),yesterday=new Date(Date.now()-864e5).toDateString()
 for(let g of list)if(g.side&&g.result!=='*'){let s=score[keyOf(g)]??={w:0,d:0,l:0};s[g.result]++}
 for(let g of list.slice(0,shownGames)){
 let key=keyOf(g),s=score[key]
@@ -57,14 +59,25 @@ out+=gameRow(g)}
 if(list.length>shownGames)out+='<button id="moreGames">'+t('Mostrar mais|Mostrar más|Show more')+' ('+(list.length-shownGames)+')</button>'
 return out}
 const none=()=>pupSays(6,t('Nenhuma partida com esses filtros.|Ninguna partida con esos filtros.|No games match these filters.'))
+function recentMatches(){
+let known=new Map(historyRows.map((r,i)=>[histID(r.pgn),i])),list=filtered(remote.map((g,i)=>{let at=known.get(histID(g.pgn)),h=tagsOf(g.pgn);return {...g,at,row:historyRows[at],elo2:g.side==='w'?h.WhiteElo:h.BlackElo,attr:'data-game="'+i+'"'}}))
+return list}
 function showList(){
 if(!remote.length)return html('#results',pupSays(13,t('Busque pelo seu nick para ver as partidas aqui.|Busca por tu usuario para ver las partidas aquí.|Search your username to see games here.')))
-let known=new Map(historyRows.map((r,i)=>[histID(r.pgn),i])),list=filtered(remote.map((g,i)=>{let at=known.get(histID(g.pgn)),h=tagsOf(g.pgn);return {...g,at,row:historyRows[at],elo2:g.side==='w'?h.WhiteElo:h.BlackElo,attr:'data-game="'+i+'"'}}))
+let list=recentMatches()
 html('#results',(recentAt?'<small class="mut">'+t('Atualizado |Actualizado |Updated ')+new Date(recentAt).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small>':'')+(dayList(list)||none()))}
 function historyHtml(){
 if(!historyRows.length)return pupSays(5,t('Nenhuma partida analisada ainda.|Aún no hay partidas analizadas.|No analyzed games yet.'))
+return dayList(historyMatches())||none()}
+function historyMatches(){
 let list=historyRows.map((r,i)=>{let h=tagsOf(r.pgn),side=ownedSide(r),x=remoteRow(r.pgn,h,side!=='b');return {...x,when:x.when||r.time,side,both:[h.White||colorWord('w'),h.Black||colorWord('b')].join(' × '),elo2:side==='w'?h.WhiteElo:h.BlackElo,row:r,at:i,attr:'data-history="'+i+'"'}}).sort((a,b)=>b.when-a.when)
-return dayList(filtered(list))||none()}
+return filtered(list)}
+document.addEventListener('click',e=>{
+let button=e.target.closest('[data-export-games]')
+if(!button)return
+let list=button.closest('#historyList')?historyMatches():recentMatches()
+if(list.length)download(list.map(g=>g.pgn.trim()).join('\n\n')+'\n','PawChess-'+list.length+'.pgn')
+})
 function drawLists(){showList();html('#historyList',historyHtml())}
 function gameMenu(i){
 let r=historyRows[i];if(!r)return

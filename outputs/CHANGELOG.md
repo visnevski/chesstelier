@@ -1,5 +1,24 @@
 # Mudanças
 
+## 7.28.0-beta (20/12/2026) — Diagramas de livro escaneado
+
+[Publicada e verificada](https://0a1f33d3.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+**Por que o diagrama da página 65 não virava posição** ("Xadrez Básico", diagrama 100, na página 64 do PDF): o tabuleiro era achado, mas o arquivo escaneado tem quatro casas (h8, c7, g7 e f6) transformadas em borrão todo preto pela compressão. As peças pretas dali não existem mais na imagem, então nenhum leitor de imagem consegue vê-las. O leitor chutava o resto e a posição saía impossível ou errada.
+
+- **Casas cegas:** o leitor reconhece a casa que virou borrão e a marca para conferir, em vez de tratá-la como vazia.
+- **Completa com a partida:** se uma posição da partida impressa por perto bate com tudo o que dá para ler, ela é usada, e a tela avisa que foi completada. Só muda casa duvidosa ou cega; diagrama de variante, com um lance de diferença, não é trocado.
+- **Diagrama em ladrilhos:** alguns PDFs guardam o tabuleiro em pedaços, e o app lia o pedaço (uma fileira a menos). Agora usa o tabuleiro inteiro achado na página.
+- O que continuar em dúvida pode ir para "Ler a página com IA", no modo "Minha chave".
+
+Medido no app, páginas 55 a 130: 36 diagramas achados (antes 32), nenhum cortado; 9 posições conferidas com a partida, 2 delas completadas; 1 exercício com solução legal. Os outros 26 ficam para conferir: a solução não está escrita em lances, ou o desenho mostra vários reis para ensinar a regra.
+
+Sobre os dois leitores do plano: o chess-diagram-net (AGPL-3.0) já é o usado aqui. O fenshot não foi acrescentado: a peça não está na imagem, e um segundo leitor não a recupera.
+
+Testes: `borrado.mjs` (casa cega, partida, variante, transposição), `escaneado.cjs` (livro real no app), bateria e cliques aleatórios.
+
+**Não testado:** outros livros escaneados, iPhone e Android reais, Safari.
+
 ## 7.27.0-beta (20/12/2026) — Foto da página para a IA e motivo real dos erros
 
 [Publicada e verificada](https://39fb7af9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

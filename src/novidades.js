@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.28.0-beta','2026-12-20',
+'Livros escaneados: diagrama com casas borradas de preto é completado com a partida impressa ao lado, ou marcado para você conferir.|Libros escaneados: el diagrama con casillas tapadas de negro se completa con la partida impresa al lado, o se marca para que lo compruebes.|Scanned books: a diagram with blacked-out squares is completed from the game printed beside it, or marked for you to check.|Сканы книг: диаграмма с залитыми чёрным полями восстанавливается по партии рядом или помечается для проверки.'],
 ['7.27.0-beta','2026-12-20',
 'Livros com a sua chave de IA: envie a foto de uma página difícil para montar diagramas, lances e ideias. E a IA agora diz por que falhou.|Libros con tu clave de IA: envía la foto de una página difícil para montar diagramas, jugadas e ideas. Y la IA ahora dice por qué falló.|Books with your own AI key: send a photo of a hard page to get its diagrams, moves and ideas. And AI now says why it failed.|Книги с вашим ключом ИИ: отправьте фото трудной страницы, чтобы получить диаграммы, ходы и идеи. И ИИ теперь объясняет причину сбоя.'],
 ['7.26.0-beta','2026-12-20',

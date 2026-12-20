@@ -119,6 +119,22 @@ return {nos:comenta(r.nos,sol).map(({i,f,ecos,...n})=>n),main:linhaDe(r.nos),mot
 
 // Erro num comentário não invalida a partida; erro na ponta da linha principal, sim.
 function juizo(g){let m=principal(g.nos),e=g.erros.find(x=>x.ply>=m.length),d=m.some(x=>x.duvida);return {linha:m.length,sinal:e||d?'amarelo':'verde',motivos:[...e?['ilegal']:[],...d?['leitura']:[]],falha:e?.txt}}
+// Diagrama borrado: compara com as posições das partidas impressas por perto. Casa cega só combina com peça preta.
+// Aceita até 4 casas diferentes, só as duvidosas (ou até 2 lidas com certeza, se a imagem tem casas cegas), e só se nenhuma outra posição empatar.
+// Diagrama de variante não é borrão: se a posição depois de um lance legal combina igual ou melhor, não mexe.
+const abre=p=>p.split(' ')[0].replace(/\d/g,n=>'.'.repeat(+n)).replace(/\//g,''),casaN=s=>(8-s[1])*8+s.charCodeAt(0)-97
+function quaseIgual(d,jogos){
+let lido=abre(d.placement),cega=new Set((d.cegas||[]).map(casaN)),duvida=new Set((d.duvidosas||[]).map(casaN)),lista=new Map()
+if((lido.match(/[a-z]/gi)||[]).length<8)return null
+let erros=fen=>{let a=abre(fen),e=0,f=0;for(let i=0;i<64;i++)if(cega.has(i)?!/[a-z]/.test(a[i]):a[i]!==lido[i]){e++;if(cega.has(i)||!duvida.has(i))f++}return [e,f]}
+for(let g of jogos)for(let [j,n] of g.nos.entries()){if(Math.abs(n.i-d.i)>7000)continue
+let p=n.fen.split(' ')[0],[e,f]=erros(p);if(e<=4&&(!lista.has(p)||lista.get(p).e>e))lista.set(p,{g,j,e,f})}
+let o=[...lista.values()].sort((a,b)=>a.e-b.e),v=o[0];if(!v||v.f>(cega.size>1?2:0)||o[1]?.e===v.e)return null
+// A mesma peça some de uma casa e aparece em outra: ela andou, não borrou.
+let a=abre(v.g.nos[v.j].fen),some=[],surge=[];for(let i=0;i<64;i++)if(!cega.has(i)&&a[i]!==lido[i]){some.push(a[i]);surge.push(lido[i])}
+if(some.some(c=>c!=='.'&&surge.includes(c)&&some.includes('.')))return null
+if(v.e)for(let m of new Chess(v.g.nos[v.j].fen).moves({verbose:true}))if(erros(m.after)[0]<=v.e)return null
+return v}
 // Monta tudo. ctx.anterior evita refazer quando só uma página nova chegou.
 export function estrutura(pgs,opt={}){
 let cru=pgs.slice(0,400).map(p=>p.linhas.map(l=>l.s).join('\n')).join('\n'),sujo=(!opt.lang||opt.lang==='pt')&&ocrSujo(cru),T=montaTexto(pgs,sujo),not=opt.notacao?{notacao:opt.notacao,lang:opt.lang}:detecta(amostra(T.s))||{notacao:'alg',lang:'en'},opts={notacao:not.notacao,lang:not.lang,glifos:opt.glifos}
@@ -134,6 +150,7 @@ it.rotulo=rotulo(d.leg,'')||rotulo(d.acima,d.abaixo)||(d.acima||d.abaixo?0:rotul
 let eh=w=>!!it.rotulo&&new RegExp(w+'\\s*'+it.rotulo+'(?!\\d)','i').test(d.leg||d.acima+d.abaixo),eTeste=eh('teste?s?'),eDiag=eh('dia?gr?ama?'),ditos=eTeste?testes.t.get(it.rotulo)||[]:eDiag?testes.d.get(it.rotulo)||[]:[];if(eTeste)it.teste=1
 let vl=d.leg&&[VEZ.w.test(d.leg),VEZ.b.test(d.leg)];if(vl&&vl[0]!==vl[1])dito=vl[0]?'w':'b';else if(eTeste){dito=null;for(let x of ditos.slice(0,1)){let c=x.txt.slice(0,220),a=VEZ.w.exec(c),e=VEZ.b.exec(c);if(a||e){dito=a&&(!e||a.index<e.index)?'w':'b';break}}}
 let vistos=d.placement&&porPos.get(d.placement)
+if(!vistos&&d.placement&&!d.fonte&&(d.cegas?.length||d.duvidosas?.length)){vistos=quaseIgual(d,jogos);if(vistos){it.lido=d.placement;it.placement=vistos.g.nos[vistos.j].fen.split(' ')[0];it.duvidosas=[]}}
 if(vistos){// o diagrama é a posição de uma partida do livro: leitura provada
 let {g,j}=vistos;Object.assign(it,{tipo:'posicao',fen:g.nos[j].fen,partida:g.id,no:j,sinal:'verde',prova:'partida'});out.push(it);continue}
 let ruim=d.placement?problemas(d.placement,dito||'w'):['tabuleiro'];if(ruim.includes('xeque')&&!dito&&!problemas(d.placement,'b').length)ruim=[],dito='b'
@@ -190,7 +207,7 @@ let dentro=i=>i>=a&&i<z,t=T.tits.find(x=>dentro(x[0])),pag=paginaDe(T.marcas,a),
 let poe=(lista,de,desloca)=>{let novo=new Map();lista.forEach((n,k)=>{let {i,f,pai,duvida,sinal,solo,dupla,ecos,...x}=n;if(i+desloca<a||f+desloca>z||pai>=0&&!novo.has(pai))return;novo.set(k,nos.length);nos.push({...x,pai:pai<0?-1:novo.get(pai),i:i+desloca-a,f:f+desloca-a,...(ecos?{ecos:ecos.map(e=>[e[0]+desloca-a,e[1]+desloca-a]).filter(e=>e[0]>=0&&e[1]<=z-a)}:{}),...(pai<0&&de!==START?{de}:{}),...(duvida?{duvida}:{})})});return novo}
 if(jogo){let novo=poe(jogo.nos,START,0);main=[...tronco(jogo.nos)].sort((x,y)=>x-y).filter(k=>novo.has(k)).map(k=>novo.get(k));bad=jogo.ruins.filter(e=>dentro(e.i)).map(e=>[e.i-a,e.f-a])}
 else for(let x of soltos)if(dentro(x.de+x.nos[0].i)&&!nos.some(n=>n.i<x.de+x.nos.at(-1).f-a&&n.f>x.de+x.nos[0].i-a))poe(x.nos,x.fen,x.de)
-return {nome:nome||(t?S.slice(...t).trim():''),pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id,...(x.fonte?{tab:x.placement,rot:x.rotulo||0,vez:x.vez||x.fen?.split(' ')[1]||'',...(x.teste?{tipo:'teste'}:{})}:{})}))}}})
+return {nome:nome||(t?S.slice(...t).trim():''),pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id,...(x.fonte||x.lido?{tab:x.placement,rot:x.rotulo||0,vez:x.vez||x.fen?.split(' ')[1]||'',...(x.teste?{tipo:'teste'}:{})}:{})}))}}})
 let cont=(l,k)=>l.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+1,o),{})
 return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,ecos,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),exercicios:cont(r.exercicios,'sinal')}}}
 // Amostra de até 12 páginas: dá para ler? em que notação?

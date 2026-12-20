@@ -1,6 +1,7 @@
 // ---------- Páginas lidas (texto com posição + diagramas) → partidas e exercícios com a cor da conferência.
 import {Chess} from 'chess.js'
-import {START,fichas,lerLinhas,partidas,detecta,tronco} from './notacao.js'
+import {limpaOCR,ocrSujo} from './limpeza.js'
+import {START,celula,fichas,lerLinhas,partidas,detecta,tronco} from './notacao.js'
 
 // Itens do pdf.js → linhas na ordem do arquivo.
 export function linhasDe(items,view){
@@ -13,24 +14,54 @@ if(it.hasEOL&&cur){out.push(cur);cur=null}}
 if(cur)out.push(cur)
 return out.filter(l=>l.s.trim()).map(l=>({s:l.s.trim().replace(/\s+/g,' '),x:r1(l.x),y:r1(l.y),x2:r1(l.x2),h:r1(l.h)}))}
 const r1=x=>Math.round(x*10)/10
+// Há PDF com a camada de texto gravada fora do lugar: metade das letras cai fora da página. Mede o desvio em várias páginas.
+export function desvio(pgs){
+let xs=[],ys=[],fora=0,n=0,w=0,h=0
+for(let p of pgs){w=Math.max(w,p.w);h=Math.max(h,p.h);for(let l of p.linhas){let k=l.s.length;n+=k;if(l.x<-2||l.x2>p.w+2||l.y<-2||l.y>p.h+2)fora+=k;xs.push(l.x,l.x2);ys.push(l.y-l.h,l.y)}}
+if(n<300||fora<n*.15)return null
+let faixa=a=>{a.sort((x,y)=>x-y);return [a[a.length*.02|0],a[a.length*.98|0]]},[a,b]=faixa(xs),[c,d]=faixa(ys)
+if(b-a>w*1.05||d-c>h*1.05)return null
+// Página recortada do meio de um A4 ou Carta: usa o recuo exato quando ele bate com o texto.
+let dx=(a+b-w)/2,dy=(c+d-h)/2
+for(let [W,H] of [[595,842],[612,792]]){let x=(W-w)/2,y=-(H-h)/2;if(Math.abs(x-dx)<14&&Math.abs(y-dy)<24){dx=x;dy=y;break}}
+return [r1(dx),r1(dy)]}
+// Põe as linhas no lugar; sem desvio, descarta o que está fora da página, como sempre foi.
+export const encaixa=(p,d)=>({...p,linhas:d?p.linhas.map(l=>({...l,x:r1(l.x-d[0]),x2:r1(l.x2-d[0]),y:r1(l.y-d[1])})):p.linhas.filter(l=>l.x2>=0&&l.x<=p.w&&l.y>=0&&l.y<=p.h)})
+// Partida impressa em duas colunas: “19. …” e “PxC” estão na mesma altura, mas chegam separados. Junta por altura.
+// Duas partidas impressas lado a lado, com o mesmo número em cada metade da linha: primeiro a da esquerda, depois a da direita.
+const DUAS=/^(\d{1,3}|[SlI]S?|\dS|\d[lI]|II|B) ?\. ?(\S.*?) (\d{1,3}|[SlI]S?|\dS|\d[lI]|II|B) ?\. ?(\S.*)$/
+const mesmoN=s=>s.replace(/S/g,'5').replace(/[lI]/g,'1').replace(/B/g,'8')
+function ladoALado(L){
+let out=[];for(let i=0;i<L.length;){let e=[],d=[],j=i;for(;j<L.length;j++){let m=L[j].s.match(DUAS);if(!m||mesmoN(m[1])!==mesmoN(m[3])||/^[RDTBACP]?[a-h]\d? ?[-x]/.test(m[4])||!celula('1. '+m[2])&&!/ /.test(m[2])||(L[j].s.match(/\p{Ll}{4}/gu)||[]).length)break;e.push({...L[j],s:m[1]+'. '+m[2]});d.push({...L[j],s:m[3]+'. '+m[4]})}
+if(e.length>3){// o fim de uma das colunas continua sozinho
+out.push(...e);let k=j;for(;k<L.length&&celula(L[k].s);k++)(L[k].x>d[0].x+60?d:out).push(L[k]);out.push(...d);i=k}else{out.push(...L.slice(i,Math.max(j,i+1)));i=Math.max(j,i+1)}}
+return out}
+function porAltura(L){
+let tira=new Set(),junta=new Map(),num=L.filter(l=>/^[\dSlIB]{1,3} ?\./.test(l.s)&&celula(l.s)&&!/ [\p{Lu}0]\S* [\p{Lu}0]/u.test(l.s.replace(/ ?\(.*/,'')))
+if(num.length)for(let l of L){if(/^[\dSlIB]{1,3} ?\./.test(l.s)||!celula(l.s)||/^\S+ \S+$/.test(l.s))continue
+let n=num.filter(n=>n!==l&&!junta.has(n)&&n.x2<=l.x+2&&Math.abs(n.y-l.y)<Math.min(n.h,l.h)*.6).sort((a,b)=>b.x-a.x)[0];if(n){junta.set(n,l);tira.add(l)}}
+return L.filter(l=>!tira.has(l)).map(l=>junta.has(l)?{...l,s:l.s+' '+junta.get(l).s,x2:junta.get(l).x2}:l)}
+// Enfeite de página que o OCR leu como letras: quase nada ali é palavra.
+const enfeite=s=>{let l=(s.match(/[\p{L}\d]/gu)||[]).length,k=s.replace(/\s/g,'').length;return k>3&&l<k*.45&&!/\d ?\./.test(s)&&!/[♔-♟+#]/.test(s)}
 
 const ROT=/(?:exercise|example|problem|diagram|diag\.?|position|no\.|nº|n\.º|ejercicio|ejemplo|problema|diagrama|exerc[ií]cio|exemplo|aufgabe|задача|диаграмма|пример|№)\s*(\d{1,4})/i
 // Cabeçalho, rodapé e número de página se repetem; tiramos do texto corrido.
-function repetidas(pgs){let n=new Map(),key=s=>s.toLowerCase().replace(/\d+/g,'#').replace(/[^\p{L}#]+/gu,' ').trim()
+function repetidas(pgs){let n=new Map(),key=s=>{let k=s.toLowerCase().replace(/\d+/g,'#').replace(/[^\p{L}#]+/gu,' ').trim();return /[~_"^]{2}|[~_]/.test(s)?(k.match(/\p{L}{3,}/gu)||[]).join(' ')||k:k}
 for(let p of pgs)for(let l of pontas(p)){let k=key(l.s);n.set(k,(n.get(k)||0)+1)}
-let min=Math.max(3,pgs.length*.08);return l=>{let k=key(l.s);return /^[{[(]?#[)\]}]?$/.test(l.s.replace(/\d+/g,'#'))||/^#?$/.test(k)||k&&n.get(k)>=min&&!ROT.test(l.s)}}
+let min=Math.max(3,pgs.length*.08);return l=>{let k=key(l.s);return /^[{[(]?#[)\]}]?$/.test(l.s.replace(/\d+/g,'#'))||/^#?$/.test(k)||k&&n.get(k)>=min&&!ROT.test(l.s)&&!celula(l.s)}}
 const pontas=p=>[...p.linhas].sort((a,b)=>a.y-b.y).filter((l,i,a)=>i<2||i>a.length-3)
 
 // Texto corrido do livro, com a página de cada trecho e o lugar de cada diagrama.
-export function montaTexto(pgs){
+export function montaTexto(pgs,sujo){
+if(sujo)pgs=pgs.map(p=>({...p,linhas:p.linhas.filter(l=>!enfeite(l.s)).map(l=>({...l,s:limpaOCR(l.s)}))}))
 let rep=repetidas(pgs),s='',marcas=[],diags=[],pars=[],tits=[],med=mediana(pgs.flatMap(p=>p.linhas.map(l=>l.h)))
-for(let p of pgs){marcas.push({i:s.length,n:p.n});let ends=new Set(pontas(p)),L=p.linhas.filter(l=>!(ends.has(l)&&rep(l)))
+for(let p of pgs){marcas.push({i:s.length,n:p.n});let ends=new Set(pontas(p)),L=ladoALado(porAltura(p.linhas.filter(l=>!(ends.has(l)&&rep(l)))))
 let D=(p.diags||[]).map((d,k)=>({...d,pag:p.n,k,acima:'',abaixo:''})),put=new Map()
 // legenda: linha junto da borda de cima ou de baixo, na mesma coluna, dada ao diagrama mais próximo
 for(let l of p.linhas){let best=null;for(let d of D){if(l.x>d.x+d.w||l.x2<d.x)continue;let up=d.y-l.y,down=l.y-l.h*.6-(d.y+d.h),g=up>-4?up:down>-l.h*.8?down:99;if(g<60&&(!best||g<best.g))best={d,g,up:up>-4}}if(best)best.d[best.up?'acima':'abaixo']+=l.s+'\n'}
 for(let d of D){let mid=d.x+d.w/2,j=L.findIndex(l=>l.y>d.y+d.h*.5&&l.x<d.x+d.w&&l.x2>d.x);if(j<0)j=L.findIndex(l=>l.y>d.y+d.h*.5&&Math.abs((l.x+l.x2)/2-mid)<d.w*2);if(j<0)j=L.length;put.set(j,[...put.get(j)||[],d])}
-for(let j=0;j<=L.length;j++){for(let d of (put.get(j)||[]).sort((a,b)=>a.y-b.y||a.x-b.x)){d.i=s.length;diags.push(d)}
-if(L[j]){let x=L[j].s;if(novoParagrafo(L,j))pars.push(s.length);if(x.length<90&&/\p{L}{3}/u.test(x)&&(L[j].h>med*1.2||!/\p{Ll}/u.test(x)&&(x.match(/\p{Lu}/gu)||[]).length>7))tits.push([s.length,s.length+x.length]);s+=/[a-zà-ÿа-я]-$/.test(x)&&/^[a-zà-ÿа-я]/.test(L[j+1]?.s||'')?x.slice(0,-1):x+'\n'}}}
+let junto=false;for(let j=0;j<=L.length;j++){for(let d of (put.get(j)||[]).sort((a,b)=>a.y-b.y||a.x-b.x)){d.i=s.length;diags.push(d)}
+if(L[j]){let x=L[j].s;if(!junto&&novoParagrafo(L,j))pars.push(s.length);junto=/[a-zà-ÿа-я]-$/.test(x)&&/^[a-zà-ÿа-я]/.test(L[j+1]?.s||'');if(!junto&&!/^\p{Ll}/u.test(L[j+1]?.s||'')&&!(sujo&&(/^\p{Ll}/u.test(x)||/[~_]/.test(x)||/,/.test(x)&&/(?:\S+ ){7}/.test(x)))&&!(/[.,;]$/.test(x)&&/(?:\S+ ){4}/.test(x))&&x.length<90&&/\p{L}{3}/u.test(x)&&(L[j].h>med*1.2||!/\p{Ll}/u.test(x)&&(x.match(/\p{Lu}/gu)||[]).length>7))tits.push([s.length,s.length+x.length]);s+=junto?x.slice(0,-1):x+'\n'}}}
 return {s,marcas,diags,pars,tits}}
 const mediana=a=>a.sort((x,y)=>x-y)[a.length>>1]||10
 // Recuo, espaço maior, letra de outro tamanho ou linha anterior curta terminada em ponto.
@@ -73,13 +104,13 @@ return best?.linha.length?best:null}
 // Posição corrigida pela pessoa: a solução impressa é testada de novo a partir dela.
 export function confere({placement,vez,sol,opt}){
 let r=resolve(placement,sol,{notacao:opt.notacao,lang:opt.lang},vez);if(!r)return null
-return {nos:comenta(r.nos,sol).map(({i,f,...n})=>n),main:linhaDe(r.nos),motivos:[...r.cedo?['ilegal']:[],...r.duvidas?['leitura']:[],...r.linha.length<2&&!/#/.test(r.linha[0].san)?['curta']:[]]}}
+return {nos:comenta(r.nos,sol).map(({i,f,ecos,...n})=>n),main:linhaDe(r.nos),motivos:[...r.cedo?['ilegal']:[],...r.duvidas?['leitura']:[],...r.linha.length<2&&!/#/.test(r.linha[0].san)?['curta']:[]]}}
 
 // Erro num comentário não invalida a partida; erro na ponta da linha principal, sim.
 function juizo(g){let m=principal(g.nos),e=g.erros.find(x=>x.ply>=m.length),d=m.some(x=>x.duvida);return {linha:m.length,sinal:e||d?'amarelo':'verde',motivos:[...e?['ilegal']:[],...d?['leitura']:[]],falha:e?.txt}}
 // Monta tudo. ctx.anterior evita refazer quando só uma página nova chegou.
 export function estrutura(pgs,opt={}){
-let T=montaTexto(pgs),not=opt.notacao?{notacao:opt.notacao,lang:opt.lang}:detecta(amostra(T.s))||{notacao:'alg',lang:'en'},opts={notacao:not.notacao,lang:not.lang,glifos:opt.glifos}
+let cru=pgs.slice(0,400).map(p=>p.linhas.map(l=>l.s).join('\n')).join('\n'),sujo=(!opt.lang||opt.lang==='pt')&&ocrSujo(cru),T=montaTexto(pgs,sujo),not=opt.notacao?{notacao:opt.notacao,lang:opt.lang}:detecta(amostra(T.s))||{notacao:'alg',lang:'en'},opts={notacao:not.notacao,lang:not.lang,glifos:opt.glifos}
 let jogos=partidas(T.s,opts).map((g,k)=>{let pag=paginaDe(T.marcas,g.i),before=T.s.slice(Math.max(0,g.i-260),g.i).split('\n').map(x=>x.trim()).filter(Boolean).slice(-3)
 return {id:'p'+g.i,tipo:'partida',pag,i:g.i,ate:g.ate??g.nos.at(-1).f,fen:START,nos:comenta(g.nos,T.s,g.ate),titulo:titulo(before),ruins:g.erros.map(({i,f})=>({i,f})),erros:g.erros.length,fim:g.fim,...juizo(g)}})
 let porPos=new Map();for(let g of jogos)for(let [j,n] of g.nos.entries()){let k=n.fen.split(' ')[0];if(!porPos.has(k))porPos.set(k,{g,j})}
@@ -114,7 +145,7 @@ all.forEach((x,k)=>{x.txt=s.slice(x.i,Math.min(all[k+1]?all[k+1].i-String(all[k+
 // Texto do autor entre um lance e o próximo vira o comentário daquele lance.
 function comenta(nos,s,ate){let ord=[...nos.keys()].sort((a,b)=>nos[a].i-nos[b].i);ord.forEach((k,j)=>{let fim=nos[ord[j+1]]?.i??Math.min(ate??1e9,nos[k].f+400),t=s.slice(nos[k].f,fim).replace(/\s+/g,' ').replace(/\(?\s*\d{1,3}\s*(\.+|…)?\s*$/,'').replace(/^[\s,;.:)!?+#†‡]+|[\s(]+$/g,'').replace(/^(ch|mate|best|e\.p\.)[.;, ]*$/,'').trim();if(/\p{L}{3}/u.test(t))nos[k].com=t.slice(0,700)});return nos}
 
-const JOGO=/(?:white|black|brancas|pretas|blancas|negras|weiß|weiss|schwarz|белые|ч[её]рные)\s*[:—–(-]|\b1[5-9]\d\d\b|\b20[0-2]\d\b|\svs?\.?\s|\p{L}{3}[^\p{L}\d]* [–—-] \p{Lu}\p{L}{2}/iu
+const JOGO=/(?:^|\s)(?:primeira|segunda|terceira|quarta|quinta|sexta|s[eé]tima|oitava|nona|d[eé]cima|\d{1,3}[ªa.]?) partida$|(?:white|black|brancas|pretas|blancas|negras|weiß|weiss|schwarz|белые|ч[её]рные)\s*[:—–(-]|\b1[5-9]\d\d\b|\b20[0-2]\d\b|\svs?\.?\s|\p{L}{3}[^\p{L}\d]* [–—-] \p{Lu}\p{L}{2}/iu
 // ---------- Do livro lido para capítulos: cada partida é um; o texto entre elas segue o sumário ou blocos de algumas páginas.
 export function montaLivro(pgs,{sumario=[],...opt}={}){
 let r=estrutura(pgs,opt),T=r.texto,S=T.s,ini=i=>S.lastIndexOf('\n',i-1)+1,fim=i=>{let k=S.indexOf('\n',i);return k<0?S.length:k+1},nexo=s=>s.toLowerCase().replace(/[^\p{L}\d]+/gu,'')
@@ -135,12 +166,12 @@ if(c.jogo){let e=Math.min(c.fim,z);if(z-e<500)e=z;segs.push({a:c.i,z:e,nome:c.no
 function prosa(a,z,nome){while(z-a>11000){let alvo=a+8000,p=T.tits.map(t=>t[0]).find(x=>x>a+3500&&x<a+10500)??T.pars.findLast(x=>x>a+2000&&x<=alvo)??fim(alvo);for(let x of soltos){let A=x.de+x.nos[0].i,Z=x.de+x.nos.at(-1).f;if(p>A&&p<=Z&&Z<z)p=fim(Z)}segs.push({a,z:p,nome});nome='';a=p}if(S.slice(a,z).trim())segs.push({a,z,nome})}
 let partes=segs.map(({a,z,nome,jogo})=>{
 let dentro=i=>i>=a&&i<z,t=T.tits.find(x=>dentro(x[0])),pag=paginaDe(T.marcas,a),nos=[],main=[],bad=[]
-let poe=(lista,de,desloca)=>{let novo=new Map();lista.forEach((n,k)=>{let {i,f,pai,duvida,sinal,...x}=n;if(i+desloca<a||f+desloca>z||pai>=0&&!novo.has(pai))return;novo.set(k,nos.length);nos.push({...x,pai:pai<0?-1:novo.get(pai),i:i+desloca-a,f:f+desloca-a,...(pai<0&&de!==START?{de}:{}),...(duvida?{duvida}:{})})});return novo}
+let poe=(lista,de,desloca)=>{let novo=new Map();lista.forEach((n,k)=>{let {i,f,pai,duvida,sinal,solo,dupla,ecos,...x}=n;if(i+desloca<a||f+desloca>z||pai>=0&&!novo.has(pai))return;novo.set(k,nos.length);nos.push({...x,pai:pai<0?-1:novo.get(pai),i:i+desloca-a,f:f+desloca-a,...(ecos?{ecos:ecos.map(e=>[e[0]+desloca-a,e[1]+desloca-a]).filter(e=>e[0]>=0&&e[1]<=z-a)}:{}),...(pai<0&&de!==START?{de}:{}),...(duvida?{duvida}:{})})});return novo}
 if(jogo){let novo=poe(jogo.nos,START,0);main=[...tronco(jogo.nos)].sort((x,y)=>x-y).filter(k=>novo.has(k)).map(k=>novo.get(k));bad=jogo.ruins.filter(e=>dentro(e.i)).map(e=>[e.i-a,e.f-a])}
 else for(let x of soltos)if(dentro(x.de+x.nos[0].i)&&!nos.some(n=>n.i<x.de+x.nos.at(-1).f-a&&n.f>x.de+x.nos[0].i-a))poe(x.nos,x.fen,x.de)
 return {nome:nome||(t?S.slice(...t).trim():''),pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id}))}}})
 let cont=(l,k)=>l.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+1,o),{})
-return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),exercicios:cont(r.exercicios,'sinal')}}}
+return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,ecos,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),exercicios:cont(r.exercicios,'sinal')}}}
 // Amostra de até 12 páginas: dá para ler? em que notação?
 export function diagnostico(pgs){
 let chars=pgs.map(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)),com=chars.filter(n=>n>150).length,txt=pgs.map(p=>p.linhas.map(l=>l.s).join('\n')),d=com?detecta(txt):null

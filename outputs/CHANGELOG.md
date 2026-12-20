@@ -1,5 +1,24 @@
 # Mudanças
 
+## 7.25.0-beta (20/12/2026) — Livros antigos: descritiva em português e OCR sujo
+
+[Publicada e verificada](https://fd7b0c69.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Descritiva em português** (P4R, C3BR, PDxP, D5T+) lida e detectada à parte. A espanhola (C3AR) usa a mesma regra e entrou junto. A inglesa (P-K4) continua igual.
+- **Texto que parecia cortado:** em "Xadrez Básico" a camada de texto foi gravada 127 pontos fora do lugar, e o leitor de PDF descartava o que caía fora da página (42% das letras). O app agora recebe tudo, mede o desvio e põe o texto no lugar.
+- **OCR sujo:** S=5, l/I/t=1, O=D, 8=B, e=C dentro de um lance. A troca fica em dúvida (amarelo) até quatro lances legais seguidos confirmarem a leitura. Lance ilegal fica vermelho; nada é inventado.
+- **Forma longa ao lado** (Pe2-e4): igual confirma o lance, diferente marca dúvida.
+- Partidas em duas colunas, duas partidas lado a lado e exemplos no meio da explicação são separados. Citação na prosa ("o C3BR") não vira lance.
+- Texto de leitura: conserta só o que tem uma única leitura possível ("0 PR" vira "o PR", "ac;:ao" vira "ação", "urn" vira "um"). A IA recebe a regra de escrever com acentos.
+- Lance citado mais de uma vez vira botão em todos os lugares; palavra partida no fim da linha não quebra mais o parágrafo.
+- Linha de lances no topo da página não é mais descartada como cabeçalho repetido.
+
+**Medição, "Xadrez Básico", páginas 55 a 130:** 13 partidas (10 sem pendência), 586 lances legais; de 603 lances lidos, 566 verdes (93,9%), 20 amarelos (3,3%), 17 vermelhos (2,8%). "1. P4R P4R 2. C3BR" vira 1. e4 e5 2. Cf3. Antes: nenhum lance. Livro inteiro: 165 partidas, 6.195 lances legais.
+
+Testes: `velha.mjs` (OCR sujo, linha cortada, forma longa, lado a lado) e `velha.cjs` (PDF deslocado pela tela, 1440 e 390 px); bateria e cliques aleatórios.
+
+**Não testado:** iPhone e Android reais.
+
 ## 7.24.2-beta (20/12/2026) — IA: cancelar resposta lenta
 
 [Publicada e verificada](https://5645d3c5.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.25.0-beta','2026-12-20',
+'Livros: leitura de livros antigos em notação descritiva (P4R, C3BR), com limpeza do texto escaneado e partidas em duas colunas.|Libros: lectura de libros antiguos en notación descriptiva (P4R, C3AR), con limpieza del texto escaneado y partidas en dos columnas.|Books: old books in Portuguese and Spanish descriptive notation (P4R, C3BR), with clean-up of scanned text and two-column games.|Книги: чтение старых книг с португальской и испанской описательной нотацией (P4R, C3BR), очистка отсканированного текста и партии в две колонки.'],
 ['7.24.2-beta','2026-12-20',
 'IA: botão para cancelar quando a resposta demora.|IA: botón para cancelar cuando la respuesta tarda.|AI: a button to cancel when the answer is slow.|ИИ: кнопка отмены, если ответ задерживается.'],
 ['7.24.1-beta','2026-12-20',

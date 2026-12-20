@@ -19,6 +19,8 @@ let app=require('esbuild').buildSync({charset:'utf8',stdin:{contents:read('app.j
 const pdf='node_modules/pdfjs-dist/',put=(to,from)=>{fs.mkdirSync(require('path').dirname(out+'/leitor/'+to),{recursive:true});fs.copyFileSync(pdf+from,out+'/leitor/'+to)}
 fs.rmSync(out+'/leitor',{recursive:true,force:true})
 for(let f of ['pdf.min.mjs','pdf.worker.min.mjs'])put(f,'legacy/build/'+f)
+// O pdf.js descarta o texto fora da página. Livro com a camada de texto deslocada perderia metade das letras: entregamos tudo e o app decide.
+{let w=out+'/leitor/pdf.worker.min.mjs',s=fs.readFileSync(w,'utf8'),a='viewBox:this.view';if(s.split(a).length!==2)throw Error('pdf.js mudou: rever o corte do texto');fs.writeFileSync(w,'/* pdf.js, Apache-2.0. Modified by PawChess: getTextContent also returns text outside the page box. */\n'+s.replace(a,'viewBox:this.view.map((x,i)=>x+(i<2?-2e3:2e3))'))}
 for(let f of fs.readdirSync(pdf+'wasm'))if(!/quickjs/i.test(f))put('wasm/'+f,'wasm/'+f)
 for(let f of fs.readdirSync(pdf+'standard_fonts'))put('fontes/'+f,'standard_fonts/'+f)
 put('LICENSE-pdfjs','LICENSE')

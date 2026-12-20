@@ -18,9 +18,9 @@ function closeReader(){readerWorker?.terminate();readerWorker=null;for(let c of 
 
 const pageKey=(id,n)=>id+'#'+String(n).padStart(5,'0')
 const savedPages=id=>shelfTx('readonly',(s,out)=>out(s('partes').getAll(IDBKeyRange.bound(id+'#',id+'#\uffff'))))
-async function readPage(doc,n){
+async function readPage(doc,n,desl){
 let p=await doc.getPage(n),v=p.getViewport({scale:1}),c=await p.getTextContent(),linhas=linhasDe(c.items,v);p.cleanup()
-return {n,w:Math.round(v.width),h:Math.round(v.height),linhas,diags:[]}}
+let pg={n,w:Math.round(v.width),h:Math.round(v.height),linhas,diags:[]};return desl===undefined?pg:encaixa(pg,desl)}
 async function outlineOf(doc){
 let out=[];try{for(let x of await doc.getOutline()||[]){
 let d=typeof x.dest==='string'?await doc.getDestination(x.dest):x.dest;if(!d||!x.title?.trim())continue
@@ -46,11 +46,11 @@ if(continua.print!==print){endPdf();shelf();return toast(t('Este não é o mesmo
 pdfJob.livro=continua;return runPdf()}
 let picks=[...new Set(Array.from({length:12},(_,i)=>Math.min(total,1+Math.floor((i+.5)*total/12))))],amostra=[]
 try{for(let n of picks){amostra.push(await readPage(doc,n));if(bk!==me)return}
-pdfJob.sumario=await outlineOf(doc);pdfJob.d=await askReader('diagnostico',{pgs:amostra})}catch(e){if(bk===me&&bkOpen()){endPdf();shelf();toast(pdfTrouble(e))}return}
+pdfJob.desl=desvio(amostra);amostra=amostra.map(p=>encaixa(p,pdfJob.desl));pdfJob.sumario=await outlineOf(doc);pdfJob.d=await askReader('diagnostico',{pgs:amostra})}catch(e){if(bk===me&&bkOpen()){endPdf();shelf();toast(pdfTrouble(e))}return}
 if(bk===me&&bkOpen())pdfForm()}
-const NOTATIONS=()=>({'alg/en':t('Inglês (K Q R B N)|Inglés (K Q R B N)|English (K Q R B N)'),'alg/pt':t('Português (R D T B C)|Portugués (R D T B C)|Portuguese (R D T B C)'),'alg/es':t('Espanhol (R D T A C)|Español (R D T A C)|Spanish (R D T A C)'),'alg/fr':t('Francês (R D T F C)|Francés (R D T F C)|French (R D T F C)'),'alg/de':t('Alemão (K D T L S)|Alemán (K D T L S)|German (K D T L S)'),'alg/ru':t('Russo (Кр Ф Л С К)|Ruso (Кр Ф Л С К)|Russian (Кр Ф Л С К)'),'desc/en':t('Descritiva em inglês (P-K4)|Descriptiva en inglés (P-K4)|English descriptive (P-K4)')})
+const NOTATIONS=()=>({'alg/en':t('Inglês (K Q R B N)|Inglés (K Q R B N)|English (K Q R B N)'),'alg/pt':t('Português (R D T B C)|Portugués (R D T B C)|Portuguese (R D T B C)'),'alg/es':t('Espanhol (R D T A C)|Español (R D T A C)|Spanish (R D T A C)'),'alg/fr':t('Francês (R D T F C)|Francés (R D T F C)|French (R D T F C)'),'alg/de':t('Alemão (K D T L S)|Alemán (K D T L S)|German (K D T L S)'),'alg/ru':t('Russo (Кр Ф Л С К)|Ruso (Кр Ф Л С К)|Russian (Кр Ф Л С К)'),'desc/pt':t('Descritiva em português (P4R, C3BR)|Descriptiva en portugués (P4R, C3BR)|Portuguese descriptive (P4R, C3BR)|Описательная португальская (P4R, C3BR)'),'desc/es':t('Descritiva em espanhol (P4R, C3AR)|Descriptiva en español (P4R, C3AR)|Spanish descriptive (P4R, C3AR)|Описательная испанская (P4R, C3AR)'),'desc/en':t('Descritiva em inglês (P-K4)|Descriptiva en inglés (P-K4)|English descriptive (P-K4)')})
 function pdfForm(){
-let {d,total,nome,sumario}=pdfJob,scan=d.texto<.25,at=d.notacao?d.notacao+'/'+(d.notacao==='desc'?'en':d.lang):'',fact=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>',range='<label>'+t('Da página|De la página|From page')+'<input type="number" id="pdfFrom" min="1" max="'+total+'" value="1"></label><label>'+t('até|hasta|to')+'<input type="number" id="pdfTo" min="1" max="'+total+'" value="'+total+'"></label>'
+let {d,total,nome,sumario}=pdfJob,scan=d.texto<.25,at=d.notacao?d.notacao+'/'+d.lang:'',fact=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>',range='<label>'+t('Da página|De la página|From page')+'<input type="number" id="pdfFrom" min="1" max="'+total+'" value="1"></label><label>'+t('até|hasta|to')+'<input type="number" id="pdfTo" min="1" max="'+total+'" value="'+total+'"></label>'
 bookSheet(esc(nome),'<div class="bkFacts">'+fact(t('Páginas|Páginas|Pages'),total)+fact(t('Texto que dá para ler|Texto legible|Readable text'),scan?t('não|no|no'):d.texto<.8?t('em parte|en parte|partly'):t('sim|sí|yes'))+fact(t('Notação encontrada|Notación encontrada|Notation found'),at?esc(NOTATIONS()[at]):t('nenhuma|ninguna|none'))+(sumario.length?fact(t('Capítulos no sumário|Capítulos en el índice|Chapters in the outline'),sumario.length):'')+'</div>'+
 (scan?'<p class="bkAlert">'+t('As páginas deste PDF são fotos, sem texto. O PawChess pode procurar os diagramas e montar as posições, mas ainda não lê o texto.|Las páginas de este PDF son fotos, sin texto. PawChess puede buscar los diagramas y convertirlos en posiciones, pero todavía no lee el texto.|The pages of this PDF are photos, without text. PawChess can look for the diagrams and turn them into positions, but it does not read the text yet.')+'</p>'+(canSeeBoards()?'<div class="bkForm">'+range+'</div><div class="bkActs"><button class="main" data-bk="lerPdf">'+ico('play')+t('Procurar diagramas|Buscar diagramas|Look for diagrams')+'</button></div>':''):
 (at?'':'<p class="bkAlert">'+t('Não achei lances na amostra. O texto abre, mas pode não haver lances para clicar.|No encontré jugadas en la muestra. El texto se abre, pero puede no haber jugadas para hacer clic.|No moves found in the sample. The text will open, but there may be no moves to click.')+'</p>')+(d.estranho>.04?'<p class="bkAlert">'+t('As letras deste PDF vêm trocadas em parte. A leitura pode falhar.|Las letras de este PDF vienen cambiadas en parte. La lectura puede fallar.|Some letters in this PDF come out scrambled. Reading may fail.')+'</p>':'')+
@@ -64,7 +64,7 @@ let fora=new Set([...document.querySelectorAll('[data-pdfcap]:not(:checked)')].m
 let paginas=[];for(let n=a;n<=z;n++)if(!pular(n))paginas.push(n)
 if(!paginas.length)return toast(t('Escolha pelo menos uma página.|Elige al menos una página.|Choose at least one page.'))
 let id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
-j.livro={id,tipo:'pdf',nome:j.nome,data:Date.now(),bytes:0,caps:[],print:j.print,paginas,feitas:0,estado:'texto',opt:{notacao,lang:idioma},sumario:j.sumario,diag:canSeeBoards()&&($('#pdfDiag')?.checked??true)}
+j.livro={id,tipo:'pdf',nome:j.nome,data:Date.now(),bytes:0,caps:[],print:j.print,paginas,feitas:0,estado:'texto',opt:{notacao,lang:idioma},desl:j.desl||null,sumario:j.sumario,diag:canSeeBoards()&&($('#pdfDiag')?.checked??true)}
 try{await shelfPut('livros',id,j.livro)}catch{return bookError()}
 runPdf()}
 function pdfProgress(){
@@ -76,7 +76,7 @@ let j=pdfJob,b=j.livro;j.ativo=true;j.pausado=false;if(bkOpen()){bk={view:'lendo
 try{
 if(b.feitas<b.paginas.length||b.estado!=='pronto'){
 while(b.feitas<b.paginas.length){
-let lote=[];for(;b.feitas+lote.length<b.paginas.length&&lote.length<12;){lote.push(await readPage(j.doc,b.paginas[b.feitas+lote.length]));if(j.fim)return}
+let lote=[];for(;b.feitas+lote.length<b.paginas.length&&lote.length<12;){lote.push(await readPage(j.doc,b.paginas[b.feitas+lote.length],b.desl||null));if(j.fim)return}
 let feitas=b.feitas+lote.length;await shelfTx('readwrite',s=>{for(let p of lote)s('partes').put(p,pageKey(b.id,p.n));s('livros').put({...b,feitas},b.id)});b.feitas=feitas;pdfProgress()
 if(j.fim)return;if(j.pausado){j.ativo=false;return}}
 j.montando=true;pdfProgress();await buildBook(b);if(j.fim)return;j.montando=false}
@@ -103,7 +103,7 @@ detail(t('Relatório do livro|Informe del libro|Book report'),'<div class="bkFac
 // Texto do livro com os lances clicáveis no lugar em que foram impressos.
 function pageText(P){
 let s=P.txt,asBook=kept('paw.livros.nota')==='1',marks=[]
-P.nos.forEach((n,k)=>{if(n.i>=0)marks.push({i:n.i,f:n.f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id})}
+P.nos.forEach((n,k)=>{if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id})}
 marks.sort((a,b)=>a.i-b.i||a.f-b.f);let end=0;marks=marks.filter(m=>m.i>=end&&(end=m.f,true))
 let inside=i=>marks.some(m=>i>m.i&&i<m.f),heads=new Map((P.tits||[]).filter(([a,z])=>!inside(a)&&!inside(z))),cuts=[...new Set([0,...(P.pars||[]),...[...heads].flat(),s.length])].filter(i=>!inside(i)).sort((a,b)=>a-b)
 let plain=x=>esc(x.replace(/\s*\n\s*/g,' ')),at=0,out=''

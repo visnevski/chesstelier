@@ -148,7 +148,8 @@ function squareTitle(){return t('Treino de casas|Entrena casillas|Square drills|
 function squareGamesPage(){
 let names=[t('Coordenadas|Coordenadas|Coordinates|Координаты'),t('Cor da casa|Color de casilla|Square color|Цвет поля'),t('Diagonal|Diagonal|Diagonal|Диагональ'),t('Cavalo|Caballo|Knight|Конь')]
 let dark=t('Escura|Oscura|Dark|Тёмное'),light=t('Clara|Clara|Light|Светлое'),yes=t('Sim|Sí|Yes|Да'),no=t('Não|No|No|Нет')
-sheet('casas',squareTitle(),'<section id="sqLab"><div class="row">'+names.map((v,i)=>'<button data-mode="'+i+'">'+v+'</button>').join('')+'</div><p id="sqTip"></p><p id="sqBest"></p><div id="sqTask" aria-live="polite"></div><div id="sqPlay"></div><p id="sqResult" role="status"></p><button id="sqStart"></button></section>')
+sheet('casas',squareTitle(),'<section id="sqLab"><button id="memoryStart">'+memoryTitle()+'</button><div class="row">'+names.map((v,i)=>'<button data-mode="'+i+'">'+v+'</button>').join('')+'</div><p id="sqTip"></p><p id="sqBest"></p><div id="sqTask" aria-live="polite"></div><div id="sqPlay"></div><p id="sqResult" role="status"></p><button id="sqStart"></button></section>')
+$('#memoryStart').onclick=memoryLab
 let mode,goal,correct,count,start,previous,active=false
 let key=()=>'paw.squares.v1.'+mode,random=()=>Math.floor(Math.random()*64),name=i=>'abcdefgh'[i%8]+(1+(i>>3))
 let tips=[t('Clique na casa indicada.|Pulsa la casilla indicada.|Tap the named square.|Нажмите указанное поле.'),t('Qual é a cor da casa?|¿De qué color es la casilla?|What color is this square?|Какого цвета поле?'),t('Estão na mesma diagonal?|¿Están en la misma diagonal?|On the same diagonal?|На одной диагонали?'),t('Leve o cavalo ao alvo pelo caminho mais curto.|Lleva el caballo a la meta por el camino más corto.|Reach the target in the fewest knight moves.|Доведите коня до цели за минимум ходов.')]
@@ -303,3 +304,57 @@ $('#pawnYes').onclick=()=>answer(true);$('#pawnNo').onclick=()=>answer(false)
 $('#pawnPrev').onclick=()=>{step--;draw()};$('#pawnForward').onclick=()=>{step++;draw()}
 $('#pawnNew').onclick=()=>{index=(index+1)%lines.length;loadLesson()}
 $('#backMates').onclick=mateLab;loadLesson()}
+
+function memoryTitle(){return t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию')}
+const memorySeen=new Set()
+function memoryLab(){
+let pieces=['K','k','R','n','B','q','N','b'],icons='♔♚♖♞♗♛♘♝'
+let squares=Array.from({length:64},(_,k)=>'abcdefgh'[k%8]+(8-(k>>3)))
+function placement(board){
+let rows=[]
+for(let i=0;i<64;i+=8)rows.push(squares.slice(i,i+8).map(s=>board[s]||'1').join('').replace(/1+/g,m=>String(m.length)))
+return rows.join('/')}
+function randomBoard(n){
+for(let attempt=0;attempt<200;attempt++){
+let board={},free=squares.slice()
+for(let p of pieces.slice(0,n))board[free.splice(Math.floor(Math.random()*free.length),1)[0]]=p
+let fen=placement(board)
+if(memorySeen.has(fen))continue
+let c=new Chess(fen+' w - - 0 1')
+if(c.inCheck()||c.isAttacked(Object.keys(board).find(s=>board[s]==='k'),'w')||c.isGameOver())continue
+memorySeen.add(fen);return board}
+return null}
+sheet('casas',memoryTitle(),'<section id="memoryLab"><div class="row"><button id="memoryBack">'+backWord()+'</button><select id="memorySize" aria-label="'+t('Peças|Piezas|Pieces|Фигуры')+'">'+[3,4,6,8].map(n=>'<option value="'+n+'">'+n+' · '+t('Peças|Piezas|Pieces|Фигуры')+'</option>').join('')+'</select><button id="memoryNew">'+t('Nova posição|Nueva posición|New position|Новая позиция')+'</button></div><p id="memoryTask" role="status"></p><div id="memoryBoard"></div><div class="row" id="memoryPieces"></div><button id="memoryAction"></button></section>')
+let target,placed,selected,stage,size=$('#memorySize'),task=$('#memoryTask'),action=$('#memoryAction')
+function draw(){
+let board=stage===0?target:placed
+html('#memoryBoard',miniBoard(placement(board),memoryTitle()).split('<small>')[0]+(stage===0?'':'<div class="mateCells">'+squares.map(s=>'<button data-memory="'+s+'" aria-label="'+s+'" class="'+(stage===2&&board[s]!==target[s]?'miss':'')+'"></button>').join('')+'</div>'))
+html('#memoryPieces',stage===1?pieces.slice(0,+size.value).map((p,i)=>'<button data-icon="'+p+'" aria-pressed="'+(selected===p)+'">'+icons[i]+'</button>').join(''):'')}
+function fresh(){
+target=randomBoard(+size.value)
+if(!target){task.textContent=t('Tente outra posição|Prueba otra posición|Try another position|Попробуйте другую позицию');action.disabled=true;return}
+stage=0;placed={};selected=pieces[0];action.disabled=false
+task.textContent=t('Memorize as casas e cores das peças.|Memoriza las casillas y los colores.|Remember the squares and piece colors.|Запомните поля и цвета фигур.')
+action.textContent=t('Ocultar peças|Ocultar piezas|Hide pieces|Скрыть фигуры');draw()}
+$('#memoryBack').onclick=squareGamesPage
+size.onchange=$('#memoryNew').onclick=fresh
+$('#memoryPieces').onclick=e=>{let v=e.target.dataset.icon;if(v){selected=v;draw()}}
+$('#memoryBoard').onclick=e=>{
+let s=e.target.dataset.memory
+if(!s||stage!==1)return
+if(placed[s]===selected)delete placed[s]
+else{
+for(let key in placed)if(placed[key]===selected)delete placed[key]
+placed[s]=selected
+selected=pieces.slice(0,+size.value).find(p=>!Object.values(placed).includes(p))||selected}
+draw()}
+action.onclick=()=>{
+if(stage===0){
+stage=1;task.textContent=t('Escolha a peça e toque na casa. Repita para remover.|Elige la pieza y toca la casilla. Repite para quitarla.|Pick a piece and tap a square. Repeat to remove it.|Выберите фигуру и поле. Повторите для удаления.')
+action.textContent=t('Conferir|Comprobar|Check|Проверить');draw();return}
+if(stage===2){stage=0;action.onclick();return}
+let hits=Object.keys(target).filter(s=>placed[s]===target[s]).length,perfect=hits===+size.value
+stage=2;task.textContent=(perfect?'✓ ':'✗ ')+hits+' / '+size.value+' · '+t('Posição original abaixo|Posición original abajo|Original position below|Исходная позиция ниже')
+draw();html('#memoryPieces',miniBoard(placement(target),memoryTitle()))
+action.textContent=t('Tentar de novo|Volver a intentar|Try again|Повторить')}
+fresh()}

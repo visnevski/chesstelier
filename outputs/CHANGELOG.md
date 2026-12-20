@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.36-beta (20/12/2026)
+
+- Memorize e reconstrua posições com 3 a 8 peças no Treino de casas.
+
 ## 7.28.35-beta (20/12/2026)
 
 - Mates e finais traz cinco desafios sobre oposição e regra do quadrado com exemplos lance a lance.

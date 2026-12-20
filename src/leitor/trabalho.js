@@ -1,6 +1,7 @@
 // ---------- Trabalho pesado do leitor, fora da tela. Recebe páginas já lidas e devolve capítulos e partidas.
-import {montaLivro,diagnostico} from './livro.js'
+import {montaLivro,diagnostico,confere} from './livro.js'
 const faz={
+confere,
 diagnostico:({pgs})=>diagnostico(pgs),
 monta:({pgs,opt})=>montaLivro(pgs,opt)}
 self.onmessage=({data:{id,tipo,...dados}})=>{

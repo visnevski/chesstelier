@@ -1,5 +1,26 @@
 # Mudanças
 
+## 7.21.1-beta (20/12/2026) — Fase 9, E4 e E5 — Diagramas, conferência e exercícios
+
+[Publicada e verificada](https://64dbb85f.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Diagramas viram posições.** A busca roda em segundo plano, com o livro já aberto. Dá para pausar, parar e retomar depois com o mesmo PDF.
+- **Regra de aceite:** só vira exercício a posição em que a solução impressa no livro roda pelas regras, ou que a pessoa confirmou. O resto fica em "A conferir", com o motivo escrito.
+- **Conferência:** diagrama da página ao lado do tabuleiro, casas duvidosas marcadas, "Está certo", "Corrigir" (no editor que já existia), "Ignorar este exercício" e troca de quem joga. Ao corrigir, a solução impressa é testada de novo.
+- **Stockfish na conferência:** confirma o "mate em N" anunciado e mostra a linha dele junto da do livro quando discordam. A confirmação do motor sozinha não aprova a posição.
+- **Treinos:** exercícios em vários lances, com revisão em dias; ciclos com tempo e acerto; cartões de ideias com o texto do autor; "Adivinhe os lances" nas partidas; finais contra o motor. Lance diferente do livro é aceito quando o motor o avalia igual (até 0,2 peão, ou mate).
+- Diagramas aparecem no meio do texto e abrem a posição. Exportação dos exercícios em PGN e FEN. Tudo entra no backup, e cada posição é conferida de novo na restauração.
+- PDF em foto: os diagramas podem ser lidos; o texto, ainda não.
+- Leitor de diagramas: chess-diagram-net (AGPL-3.0), com o código-fonte do site para baixar na própria tela. Nada do livro sai do aparelho.
+
+Medido no PC com Chess Fundamentals (199 páginas): texto aberto em 3 s; diagramas prontos em 32 s. 148 posições lidas: 58 comprovadas pela solução, 39 por partidas do livro, 51 a conferir. Um retrato lido como diagrama levou a um filtro novo.
+
+Testes: livro gerado com 6 diagramas de gabarito (6 de 6 lidos), PDF em foto, correção, treino, ciclo, cartões, final, exportação, backup e três backups adulterados; parar e retomar com livro real. 1440 e 390 px, 3 idiomas, 3 temas. Bateria anterior repetida.
+
+A 7.21.0 ficou no ar por alguns minutos, sem commit: o link do código-fonte apontava para um endereço que a checagem de dados pessoais não aceita. A 7.21.1 troca o link por um pacote servido pelo site.
+
+**Não testado:** iPhone e Android reais, memória num aparelho de 4 GB, Safari, livro comercial moderno.
+
 ## 7.20.0-beta (20/12/2026) — Fase 9, E3 — Livros em PDF
 
 [Publicada e verificada](https://0087febf.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

@@ -1,0 +1,128 @@
+// ---------- Livros: situação de cada posição lida, conferência, exercícios, cartões e finais.
+const exState=x=>x.user?.fora?'fora':x.user?.ok?'pronto':x.tipo==='posicao'?'partida':x.sinal==='verde'?'pronto':x.sinal==='vermelho'?'impossivel':'conferir'
+const exWord=k=>({pronto:t('pronto|listo|ready'),conferir:t('conferir|comprobar|check'),impossivel:t('posição impossível|posición imposible|impossible position'),partida:t('de uma partida|de una partida|from a game'),fora:t('ignorado|ignorado|ignored')})[k]
+const pageWord=()=>t('página |página |page '),exName=x=>(x.rotulo?t('Exercício |Ejercicio |Exercise ')+x.rotulo+' · ':'')+pageWord()+x.pag
+const pieceCount=f=>(f.split(' ')[0].match(/[a-z]/gi)||[]).length
+const EX_VIEWS={todos:()=>true,pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora'}
+const exViewName=k=>({todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
+const whyWords=()=>({semSolucao:t('Não achei a solução impressa.|No encontré la solución impresa.|The printed solution was not found.'),vez:t('O livro não diz quem joga.|El libro no dice quién juega.|The book does not say who moves.'),casas:t('Há casas lidas com dúvida. Elas estão marcadas no tabuleiro.|Hay casillas leídas con duda. Están marcadas en el tablero.|Some squares were read with doubt. They are marked on the board.'),curta:t('A solução lida tem um lance só.|La solución leída tiene una sola jugada.|The solution found has a single move.'),ilegal:t('A solução do livro não roda inteira a partir desta posição.|La solución del libro no funciona completa desde esta posición.|The book’s solution does not play out fully from this position.'),leitura:t('Um lance da solução foi lido com dúvida.|Una jugada de la solución se leyó con duda.|One move of the solution was read with doubt.'),reis:t('Falta um rei, ou há reis demais.|Falta un rey, o sobran reyes.|A king is missing, or there are too many.'),peao:t('Há peão na primeira ou na última fileira.|Hay un peón en la primera o la última fila.|There is a pawn on the first or last rank.'),muitas:t('Há peças demais de uma cor.|Hay demasiadas piezas de un color.|One side has too many pieces.'),xeque:t('Quem não joga está em xeque.|El bando que no juega está en jaque.|The side not to move is in check.')})
+const isCard=x=>(x.texto?.match(/\p{L}{3,}/gu)||[]).length>=15&&!!x.fen&&/pronto|partida/.test(exState(x))
+const isCrop=s=>typeof s==='string'&&s.length<400000&&/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+\/]+=*$/.test(s)
+async function fillCrops(id){for(let el of document.querySelectorAll('img[data-crop]:not([src])')){let s=await shelfGet('partes',cropKey(id,el.dataset.crop)).catch(()=>null);if(isCrop(s))el.src=s;else el.hidden=true}}
+async function openExercises(id,f='todos'){
+let b=await shelfGet('livros',id).catch(()=>null);if(!b)return shelf()
+let l=await exOf(id),n=k=>l.filter(EX_VIEWS[k]).length,ready=n('pronto'),check=n('conferir');f=EX_VIEWS[f]&&n(f)?f:'todos'
+bk={view:'exercicios',id,b,l,f,mostra:60}
+let act=(k,s,on,main)=>on?'<button '+(main?'class="main" ':'')+'data-bk="'+k+'">'+s+'</button>':'',src='<a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a>'
+bookSheet(t('Posições do livro|Posiciones del libro|Positions from the book'),'<div class="bkActs">'+act('treinarEx',ico('paw')+t('Treinar|Entrenar|Practice')+' ('+ready+')',ready,true)+act('ciclo',t('Ciclos|Ciclos|Cycles'),ready)+act('conferir',t('Conferir|Comprobar|Check')+' ('+check+')',check,!ready)+act('cartoes',t('Cartões de ideias|Tarjetas de ideas|Idea cards'),l.some(isCard))+act('motorTodos',ico('graph')+'<span id="bkEngAll">'+t('Conferir com o motor|Comprobar con el motor|Check with the engine')+'</span>',l.some(x=>exState(x)==='conferir'&&!x.motor))+act('exPgn','PGN',ready)+act('exFen','FEN',ready)+'</div>'+
+(b.ciclos?.hist?.length?'<p class="mut">'+b.ciclos.hist.slice(-4).map(c=>t('Ciclo |Ciclo |Cycle ')+ +c.n+': '+ +c.ok+'/'+ +c.total+', '+Math.max(1,Math.round(c.ms/60000))+' min').join(' · ')+'</p>':'')+
+'<p class="mut">'+t('Só vira exercício a posição em que a solução impressa roda pelas regras, ou que você confirmou. O leitor de diagramas pode errar.|Solo es ejercicio la posición en la que la solución impresa funciona según las reglas, o la que tú confirmaste. El lector de diagramas puede fallar.|A position becomes an exercise only if the printed solution plays out by the rules, or if you confirmed it. The diagram reader can be wrong.')+'</p><div class="bkTabs" role="group">'+Object.keys(EX_VIEWS).filter(k=>k==='todos'||n(k)).map(k=>'<button data-bk="filtro" data-f="'+k+'" aria-pressed="'+(k===f)+'" class="'+(k===f?'on':'')+'">'+exViewName(k)+' '+n(k)+'</button>').join('')+'</div><div id="bkGrid"></div><p class="mut">'+t('Leitor de diagramas: |Lector de diagramas: |Diagram reader: ')+'chess-diagram-net, AGPL-3.0. '+src+'</p>','livro');drawGrid()}
+function drawGrid(){
+let l=bk.l.filter(EX_VIEWS[bk.f]);html('#bkGrid',l.slice(0,bk.mostra).map(x=>{let k=exState(x);return '<button class="bkEx" data-bk="exercicio" data-ex="'+x.id+'"><img alt="" data-crop="'+x.id+'"><span>'+exName(x)+'</span><em class="bkTag '+k+'">'+exWord(k)+'</em>'+(x.motor?.ok?'<small>'+t('o motor confirma|el motor confirma|engine agrees')+'</small>':'')+'</button>'}).join('')+(l.length>bk.mostra?'<button data-bk="maisEx">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''));fillCrops(bk.id)}
+const patchEx=(id,ex,d)=>shelfTx('readwrite',s=>{let r=s('partes').get(exKey(id,ex));r.onsuccess=()=>{if(r.result)s('partes').put({...r.result,...d},exKey(id,ex))}})
+async function engineLook(id,x){
+if(!x.fen||positionProblem(x.fen))return null
+if(!x.motor){let [l]=await askEngine(x.fen);if(!l)return null;x.motor={...l,ok:!!x.mate&&l.mate>0&&l.mate<=x.mate};await patchEx(id,x.id,{motor:x.motor})}
+return x.motor}
+async function checkAllEngine(){
+let me=bk,l=me.l.filter(x=>exState(x)==='conferir'&&!x.motor),i=0;if(me.roda)return;me.roda=true
+for(let x of l){if(bk!==me||!bkOpen('exercicios'))return;let el=$('#bkEngAll');if(el)el.textContent=t('Motor: |Motor: |Engine: ')+(++i)+' / '+l.length;try{await engineLook(me.id,x)}catch{break}}
+if(bk!==me||!bkOpen('exercicios'))return
+let ok=me.l.filter(x=>x.motor?.ok).length;await openExercises(me.id,'conferir');toast(t('Mates anunciados no livro e confirmados pelo motor: |Mates anunciados en el libro y confirmados por el motor: |Mates announced in the book and confirmed by the engine: ')+ok)}
+
+// ---------- Conferência: o recorte da página ao lado do tabuleiro
+async function openCheck(id,ex,f){
+let b=await shelfGet('livros',id).catch(()=>null),l=b?await exOf(id):[],x=l.find(i=>i.id===ex);if(!x)return openExercises(id)
+let k=exState(x),img=await shelfGet('partes',cropKey(id,ex)).catch(()=>null);f=f&&EX_VIEWS[f]?.(x)?f:EX_VIEWS.conferir(x)?'conferir':'todos'
+if(!bkOpen())return
+let fila=l.filter(EX_VIEWS[f]),at=fila.indexOf(x),me=bk={view:'confere',id,b,l,x,ex,f,fila,vira:false},good=!!x.fen&&!positionProblem(x.fen)
+let w=whyWords(),why=[...new Set(x.motivos||[])].map(m=>w[m]||t('A posição não é possível.|La posición no es posible.|The position is not possible.')),sol=x.main?.length?x.main:null,tab=(a,on,s)=>'<button '+a+' aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+s+'</button>'
+let state=x.user?.ok?'<p>'+t('Você confirmou esta posição.|Confirmaste esta posición.|You confirmed this position.')+'</p>':x.prova==='solucao'?'<p>'+t('A solução impressa roda inteira a partir daqui.|La solución impresa funciona completa desde aquí.|The printed solution plays out fully from here.')+'</p>':x.prova==='partida'?'<p>'+t('É uma posição de uma partida deste livro.|Es una posición de una partida de este libro.|This position is from a game in this book.')+'</p>':'<ul class="bkWhy">'+why.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
+let acts=x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><button class="main" data-bk="ler" data-id="'+id+'" data-cap="'+ +x.cap+'" data-no="'+ +x.no+'">'+ico('book')+t('Ver na partida|Ver en la partida|See it in the game')+'</button></div>':''):
+'<div class="bkTabs" role="group" aria-label="'+t('Quem joga|Quién juega|Side to move')+'">'+['w','b'].map(c=>tab('data-bk="vezEx" data-c="'+c+'"',c===(x.vez||'w'),c==='w'?t('Brancas jogam|Juegan blancas|White to move'):t('Pretas jogam|Juegan negras|Black to move'))).join('')+'</div><div class="bkActs">'+(good&&k!=='pronto'&&k!=='fora'?'<button class="main" data-bk="certo">'+t('Está certo|Está bien|It is right')+'</button>':'')+'<button data-bk="corrige">'+t('Corrigir|Corregir|Fix')+'</button>'+(k==='fora'?'<button data-bk="volta">'+t('Usar de novo|Usar de nuevo|Use again')+'</button>':'<button data-bk="ignora">'+t('Ignorar este exercício|Ignorar este ejercicio|Ignore this exercise')+'</button>')+'</div>'
+bookSheet(esc(exName(x)),'<div class="bkRead bkCheck"><div class="bkSide"><div class="bkCg"></div><div class="bkActs"><button data-bk="flipEx">'+ico('flip')+flipTitle()+'</button>'+(good?'<button data-bk="jogarEx">'+ico('play')+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button>':'')+'</div></div><div class="bkText">'+
+(isCrop(img)?'<figure class="bkCrop"><img src="'+img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"><figcaption>'+t('Como está no livro|Como está en el libro|As printed in the book')+'</figcaption></figure>':'')+'<p><em class="bkTag '+k+'">'+exWord(k)+'</em></p>'+state+acts+'<div id="bkEng" aria-live="polite"></div>'+
+(sol?'<h4>'+t('Solução lida|Solución leída|Solution found')+(x.pagSol&&x.pagSol!==x.pag?' ('+pageWord()+ +x.pagSol+')':'')+'</h4><p class="bkP">'+lineText(beforeFen(x,sol[0]),sol.map(i=>x.nos[i].uci),40)+'</p>':'')+(x.texto?'<details class="bkPick"><summary>'+t('Texto do livro perto do diagrama|Texto del libro cerca del diagrama|Book text near the diagram')+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')+
+'<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>','exercicios')
+seatCheck();let m=null;try{m=await engineLook(id,x)}catch{}
+if(bk!==me||!m||!bkOpen('confere'))return
+let livro=sol&&x.nos[sol[0]].uci,o='<b>'+t('Motor: |Motor: |Engine: ')+'</b>'+lineText(x.fen,m.pv)+' ('+engineNote(m,x.fen)+')'
+if(livro)o+=' '+(m.pv[0]===livro?t('Concorda com o livro.|Coincide con el libro.|It agrees with the book.'):t('O livro começa com outro lance. Compare os dois.|El libro empieza con otra jugada. Compara ambas.|The book starts with another move. Compare both.'))
+if(x.mate)o+=' '+(m.ok?t('O motor confirma o mate em |El motor confirma el mate en |The engine confirms mate in ')+ +x.mate+'.':t('O livro anuncia mate em |El libro anuncia mate en |The book announces mate in ')+ +x.mate+t(', e o motor não achou. A leitura pode estar errada.|, y el motor no lo encontró. La lectura puede estar mal.|, and the engine did not find it. The reading may be wrong.'))
+html('#bkEng','<p class="bkEngine">'+o+'</p>')}
+function seatCheck(){
+let x=bk.x,f=x.fen||(x.placement||'8/8/8/8/8/8/8/8')+' w - - 0 1',set={fen:f,orientation:bk.vira?'black':'white',movable:{free:false,color:undefined},draggable:{enabled:false},selectable:{enabled:false},premovable:{enabled:false},drawable:{enabled:false,visible:true}}
+if(bkCg)bkCg.set(set);else bkCg=Chessground($('.bkCg'),set)
+bkCg.setAutoShapes(x.user?.fen?[]:(x.duvidosas||[]).map(s=>({orig:s,brush:'yellow'})))}
+async function decide(d){
+let me=bk,x=me.x,nx=me.fila[me.fila.indexOf(x)+1]?.id;try{await patchEx(me.id,x.id,{user:{...x.user,...d}})}catch{return bookError()}
+// Na fila de conferência segue para a próxima; fora dela, fica na mesma posição.
+if(bk===me)me.f!=='conferir'?openCheck(me.id,x.id,me.f):nx?openCheck(me.id,nx,me.f):openExercises(me.id,me.f)}
+// Posição nova (outro lado a jogar, ou corrigida no editor): a solução impressa é testada de novo.
+async function setExFen(id,ex,fen,mudou){
+let b=await shelfGet('livros',id),x=await shelfGet('partes',exKey(id,ex));if(!b||!x)return
+let [placement,vez]=fen.split(' '),r=null;try{r=await askReader('confere',{placement,vez,sol:x.sol||x.texto||'',opt:b.opt})}catch{}
+let motivos=r?r.motivos:['semSolucao'];if(!mudou&&!x.user?.fen&&x.duvidosas?.length)motivos=[...motivos,'casas']
+let {motor,prova,...resto}=x,novo={...resto,tipo:'exercicio',fen,vez,nos:r?.nos||[],main:r?.main||[],motivos,sinal:motivos.length?'amarelo':'verde',user:{...x.user,ok:undefined,...(mudou||x.user?.fen?{fen:true}:{})}};if(!motivos.length)novo.prova='solucao'
+await shelfPut('partes',exKey(id,ex),novo)}
+function fixExercise(){
+let me=bk,x=me.x,f=x.fen||(/k/.test(x.placement)&&/K/.test(x.placement)?x.placement:'4k3/8/8/8/8/8/8/4K3')+' w - - 0 1',img=$('.bkCrop img')?.src
+me.volta=true;closePage();openFree({side:me.vira?'b':'w'});openEditor(f);editing.livro={id:me.id,ex:x.id,img:isCrop(img)?img:''};render()}
+async function doneEditor(fen){
+let {id,ex}=editing.livro;closeEditor();if(fen)try{await setExFen(id,ex,fen,true)}catch{bookError()}
+leaveForHome();arrive('livros')}
+// Final jogado contra o motor: no fim, compara com o que o livro diz.
+const bookSays=s=>/(?:white|brancas|blancas)[^.]{0,40}(?:\bwins?\b|winning|ganham|vencem|ganan)/i.test(s)?'1-0':/(?:black|pretas|negras)[^.]{0,40}(?:\bwins?\b|winning|ganham|vencem|ganan)/i.test(s)?'0-1':/\bdraws?\b|\bdrawn\b|empat|tablas/i.test(s)?'1/2-1/2':''
+function playExercise(){let me=bk,x=me.x;me.volta=true;closePage();openFree({fen:x.fen,side:x.vez||'w'});free.livro={diz:bookSays((x.antes||'')+' '+(x.texto||''))};chooseMatch()}
+function bookVerdict(c){
+let d=free?.livro;if(!d)return ''
+let r=c.isCheckmate()?c.turn()==='w'?'0-1':'1-0':'1/2-1/2'
+return '<p>'+(d.diz?t('O texto do livro fala em |El texto del libro habla de |The book text mentions ')+d.diz+'. '+t('Aqui terminou |Aquí terminó |Here it ended ')+r+'.':t('Resultado: |Resultado: |Result: ')+r+'.')+'</p>'}
+const bookReturn=()=>free?.livro?'<button id="bkReturn">'+ico('book')+t('Voltar ao livro|Volver al libro|Back to the book')+'</button>':''
+
+// ---------- Treinar posições, ciclos e cartões
+async function loadEx(id,key){
+let card=key[0]==='c',x=await shelfGet('partes',exKey(id,card?key.slice(1):key)).catch(()=>null);if(!x?.fen)return null
+if(card)return {card:true,x,fen:x.fen,nos:[],main:[],f:new Map()}
+if(exState(x)!=='pronto')return null
+let P={ex:x,fen:x.fen,nos:x.nos||[],main:x.main||[],vez:x.vez||'w'}
+if(!P.main.length){// confirmada pela pessoa, sem solução impressa: o motor responde, e a tela diz isso
+let [l]=await askEngine(x.fen,{depth:16}).catch(()=>[]);if(!l)return null
+let c=new Chess(x.fen);P.motor=true;P.nos=l.pv.slice(0,l.mate>0?l.mate*2-1:1).map((u,i)=>{let m=c.move(u);return {uci:m.lan,san:m.san,fen:c.fen(),pai:i-1}});P.main=P.nos.map((_,i)=>i)}
+P.f=filhos(P.nos);return P}
+async function practiceEx(ciclo){
+let me=bk,b=me.b,cards=(await shelfGet('cartoes',me.id).catch(()=>null))?.c||{},today=dayKey(),l=me.l.filter(EX_VIEWS.pronto),due=x=>cards[cardKey(x.id,x.fen)]?.due||''
+if(bk!==me||!l.length)return
+if(ciclo){let c=b.ciclos||={n:1,feitos:[],ok:0,ms:0,hist:[]},resta=l.filter(x=>!c.feitos.includes(x.id));if(!resta.length){closeCycle(b,l.length);resta=l}
+try{await shelfPut('livros',b.id,b)}catch{return bookError()}
+return startBookDrill({tipo:'ciclo',id:me.id,nome:t('Ciclo |Ciclo |Cycle ')+c.n,total:l.length,fila:resta.map(x=>({id:me.id,cap:x.id}))})}
+// primeiro o que vence hoje, depois o que ainda não foi visto, por fim o que está em dia
+let rank=x=>{let d=due(x);return d?d<=today?'0'+d:'2'+d:'1'};l.sort((a,b)=>rank(a).localeCompare(rank(b)))
+startBookDrill({tipo:'exercicios',id:me.id,nome:t('Posições do livro|Posiciones del libro|Positions from the book'),fila:l.slice(0,BOOK_LIMITS.round).map(x=>({id:me.id,cap:x.id}))})}
+function closeCycle(b,total){let c=b.ciclos;c.hist.push({n:c.n,ok:c.ok,ms:c.ms,total});c.hist=c.hist.slice(-12);c.n++;c.feitos=[];c.ok=c.ms=0}
+async function cycleDone(id,ex,ok,ms,total){try{let b=await shelfGet('livros',id),c=b?.ciclos;if(!c)return;c.feitos.push(ex);if(ok)c.ok++;c.ms+=Math.min(ms,300000);if(c.feitos.length>=total)closeCycle(b,total);await shelfPut('livros',id,b)}catch{bookError()}}
+async function practiceCards(){
+let me=bk,cards=(await shelfGet('cartoes',me.id).catch(()=>null))?.c||{},today=dayKey(),due=x=>cards[cardKey('c'+x.id,x.fen)]?.due||today
+let l=me.l.filter(isCard).sort((a,b)=>due(a).localeCompare(due(b))).slice(0,BOOK_LIMITS.round);if(bk===me&&l.length)startBookDrill({tipo:'ideias',id:me.id,nome:t('Cartões de ideias|Tarjetas de ideas|Idea cards'),fila:l.map(x=>({id:me.id,cap:'c'+x.id}))})}
+function drawCard(){
+let me=bk,x=me.P.x;bookBoard(me.P.fen,{})
+html('#bkSay','<p class="mut">'+(me.at+1)+' / '+me.fila.length+'</p>'+(me.feito?'<h3>'+t('O que o autor diz|Lo que dice el autor|What the author says')+'</h3><p class="bkP">'+esc(x.texto)+'</p><p class="mut">'+t('Página |Página |Page ')+ +x.pag+'</p><div class="bkActs"><button class="main" data-bk="lembrei">'+t('Lembrei|Lo recordé|I remembered')+'</button><button data-bk="esqueci">'+t('Não lembrei|No lo recordé|I did not')+'</button></div>':'<h3>'+t('Qual é a ideia desta posição?|¿Cuál es la idea de esta posición?|What is the idea of this position?')+'</h3><p>'+t('Responda de cabeça. Depois veja o texto do autor.|Responde mentalmente. Después mira el texto del autor.|Answer in your head. Then see the author’s text.')+'</p><div class="bkActs"><button class="main" data-bk="virar">'+t('Ver o texto|Ver el texto|Show the text')+'</button></div>'))}
+function cardAnswer(ok){let me=bk,it=me.fila[me.at],fen=me.P.fen;if(!me.feito||!me.P.card)return;me.feitos++;if(ok)me.certos++;me.salva=(me.salva||Promise.resolve()).then(()=>markCard(it.id,cardKey(it.cap,fen),ok));me.at++;nextBookDrill()}
+// Próximo lance da mesma solução, com a resposta do adversário no meio. Falso quando acabou.
+function nextStep(){
+let me=bk,i=me.P.main.indexOf(me.k),nx=me.P.main[i+2];if(nx==null||i>=8)return false
+let n=me.P.nos[me.k];bookSound(n.san);me.trava=true;bookBoard(n.fen,{last:squaresOfMove(n.uci)});html('#bkSay','<h3>'+formatMove(n.san,me.vez)+'</h3><p>'+t('Isso. A solução continua.|Eso es. La solución continúa.|Yes. The solution goes on.')+'</p>')
+setTimeout(()=>{if(bk!==me||!bkOpen('treino'))return;me.trava=false;me.k=nx;me.fen=beforeFen(me.P,nx);me.aviso='';me.dica=false;drawBookDrill()},800);return true}
+const solutionBox=P=>{let x=P.ex;return '<p class="bkP"><b>'+(P.motor?t('Linha do motor: |Línea del motor: |Engine line: '):t('Solução do livro: |Solución del libro: |Book solution: '))+'</b>'+lineText(P.fen,P.main.map(k=>P.nos[k].uci),40)+'</p>'+(P.motor?'<p class="mut">'+t('Não consegui ler a solução deste exercício no livro.|No pude leer la solución de este ejercicio en el libro.|The solution of this exercise could not be read from the book.')+'</p>':'')+(x.texto?'<details class="bkPick"><summary>'+t('Texto do autor|Texto del autor|Author’s text')+' · '+pageWord()+ +x.pag+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')}
+function exportEx(tipo){
+let l=bk.l.filter(EX_VIEWS.pronto),nome=bk.b.nome.replace(/[\\/:*?"<>|]/g,'')
+if(tipo==='fen')return download(l.map(x=>x.fen).join('\n')+'\n',nome+'-FEN.txt')
+download(l.map(x=>paraPGN({cab:{Event:bk.b.nome,White:exName(x),Black:'?'},fen:x.fen,nos:x.nos||[]})).join('\n'),nome+'-'+t('exercicios|ejercicios|exercises')+'.pgn')}
+Object.assign(BOOK_ACTS,{
+exercicios:d=>openExercises(d.id||bk.id,d.f||bk.f),maisEx(){bk.mostra+=120;drawGrid()},exercicio:d=>openCheck(bk.id,d.ex,d.f||bk.f),
+filtro(d){bk.mostra=60;bk.f=d.f;for(let b of document.querySelectorAll('[data-bk=filtro]')){let on=b.dataset.f===d.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}drawGrid()},
+conferir(){let x=bk.l.find(EX_VIEWS.conferir);if(x)openCheck(bk.id,x.id,'conferir')},motorTodos:checkAllEngine,treinarEx:()=>practiceEx(false),ciclo:()=>practiceEx(true),cartoes:practiceCards,exPgn:()=>exportEx('pgn'),exFen:()=>exportEx('fen'),
+flipEx(){bk.vira=!bk.vira;seatCheck()},jogarEx:playExercise,certo:()=>decide({ok:true,fora:undefined}),ignora:()=>decide({fora:true,ok:undefined}),volta:()=>decide({fora:undefined}),corrige:fixExercise,
+async vezEx(d){let me=bk,x=me.x;if(d.c===x.vez)return;let f=tidyFen([(x.fen||x.placement).split(' ')[0],d.c,'KQkq','-','0','1'].join(' ')),e=positionProblem(f);if(e)return toast(e);try{await setExFen(me.id,x.id,f,false)}catch{return bookError()}if(bk===me)openCheck(me.id,x.id,me.f)},
+virar(){if(bk.P?.card&&!bk.feito){bk.feito=true;drawCard()}},lembrei:()=>cardAnswer(true),esqueci:()=>cardAnswer(false),errado(){let it=bk.fila[bk.at];openCheck(it.id,bk.P.ex.id)}})
+document.addEventListener('click',e=>{if(e.target.closest('#bkReturn')){closeMatch();leaveForHome();arrive('livros')}})

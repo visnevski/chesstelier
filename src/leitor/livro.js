@@ -57,6 +57,7 @@ return out}
 // O diagrama não traz o roque: vale quando rei e torre estão na casa inicial.
 export function fenDe(placement,turn){let g=placement.split('/').map(r=>r.replace(/\d/g,n=>'.'.repeat(+n))),c='';if(g[7][4]==='K'){if(g[7][7]==='R')c+='K';if(g[7][0]==='R')c+='Q'}if(g[0][4]==='k'){if(g[0][7]==='r')c+='k';if(g[0][0]==='r')c+='q'}return placement+' '+turn+' '+(c||'-')+' - 0 1'}
 
+const linhaDe=nos=>[...tronco(nos)].sort((a,b)=>nos[a].ply-nos[b].ply)
 const principal=nos=>[...tronco(nos)].sort((a,b)=>nos[a].ply-nos[b].ply).map(k=>nos[k])
 // Tenta rodar a solução impressa a partir do diagrama, com cada lado a jogar.
 export function resolve(placement,texto,opts,turn){
@@ -68,6 +69,11 @@ let f=toks[k];if(v==='b'&&!f.negras&&!/^1$/.test(String(f.n))||v==='w'&&f.negras
 let r=lerLinhas(texto,fenDe(placement,v),{...opts,fichas:toks.slice(k)}),linha=principal(r.nos),cedo=r.erros.filter(e=>e.ply<linha.length&&e.ply<6).length,nota=linha.length*2+r.nos.length-r.erros.length*2-cedo*3
 if(!best||nota>best.nota)best={...r,vez:v,linha,cedo,nota}}
 return best?.linha.length?best:null}
+
+// Posição corrigida pela pessoa: a solução impressa é testada de novo a partir dela.
+export function confere({placement,vez,sol,opt}){
+let r=resolve(placement,sol,{notacao:opt.notacao,lang:opt.lang},vez);if(!r)return null
+return {nos:comenta(r.nos,sol).map(({i,f,...n})=>n),main:linhaDe(r.nos),motivos:[...r.cedo?['ilegal']:[],...r.duvidas?['leitura']:[],...r.linha.length<2&&!/#/.test(r.linha[0].san)?['curta']:[]]}}
 
 // Erro num comentário não invalida a partida; erro na ponta da linha principal, sim.
 function juizo(g){let m=principal(g.nos),e=g.erros.find(x=>x.ply>=m.length),d=m.some(x=>x.duvida);return {linha:m.length,sinal:e||d?'amarelo':'verde',motivos:[...e?['ilegal']:[],...d?['leitura']:[]],falha:e?.txt}}
@@ -92,11 +98,11 @@ let cand=[];if(it.rotulo)for(let s of sols.get(it.rotulo)||[])cand.push(s)
 cand.sort((a,b)=>(a.i<d.i)-(b.i<d.i)||Math.abs(a.i-d.i)-Math.abs(b.i-d.i))
 let r=null,onde=null;for(let s of cand.slice(0,4)){let x=resolve(d.placement,s.txt,opts,dito);if(x&&!x.cedo&&(!r||x.nota>r.nota)){r=x;onde=s}}
 if(!r){r=resolve(d.placement,depois,opts,dito);onde={i:d.i,txt:depois}}
-if(r){it.vez=r.vez;it.fen=fenDe(d.placement,r.vez);it.de=onde.i;it.nos=comenta(r.nos,onde.txt);it.linha=r.linha.length;it.pagSol=paginaDe(T.marcas,onde.i+r.nos[0].i);it.erros=r.erros.length;it.falha=r.erros[0]?.txt
+if(r){it.vez=r.vez;it.fen=fenDe(d.placement,r.vez);it.de=onde.i;it.nos=comenta(r.nos,onde.txt);it.main=linhaDe(r.nos);it.linha=r.linha.length;it.pagSol=paginaDe(T.marcas,onde.i+r.nos[0].i);it.erros=r.erros.length;it.falha=r.erros[0]?.txt
 if(r.cedo)it.motivos.push('ilegal');if(r.duvidas)it.motivos.push('leitura');if(r.linha.length<2&&!/#/.test(r.linha[0].san))it.motivos.push('curta')}
 else{it.vez=dito||'w';it.fen=fenDe(d.placement,it.vez);it.motivos.push('semSolucao');if(!dito)it.motivos.push('vez')}
 if(it.duvidosas.length)it.motivos.push('casas');it.sinal=it.motivos.length?'amarelo':'verde';if(!it.motivos.length)it.prova='solucao'
-it.texto=trecho((onde?.i===d.i||!onde?'':'')+depois);it.antes=trecho(antes.split('\n').slice(-3).join('\n'));out.push(it)}
+it.sol=(onde?.txt||depois).slice(0,2500);it.texto=trecho(depois);it.antes=trecho(antes.split('\n').slice(-3).join('\n'));out.push(it)}
 return {notacao:opts.notacao,lang:opts.lang,detectada:not,partidas:jogos,exercicios:out,texto:T}}
 const amostra=s=>s.length<400000?[s]:[s.slice(0,130000),s.slice(s.length/2|0,(s.length/2|0)+130000),s.slice(-130000)]
 const trecho=s=>s.trim().replace(/\n{2,}/g,'\n').slice(0,1200)

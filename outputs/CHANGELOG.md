@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.7-beta (20/12/2026)
+
+- Menos palavras partidas, cabeçalhos e títulos falsos no OCR. O texto extraído original pode ser baixado.
+
 ## 7.28.6-beta (20/12/2026)
 
 - Um lance de abertura que perde por mate ou ultrapassa a faixa de imprecisão recebe a avaliação normal.

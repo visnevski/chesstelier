@@ -46,9 +46,9 @@ const enfeite=s=>{let l=(s.match(/[\p{L}\d]/gu)||[]).length,k=s.replace(/\s/g,''
 
 const ROT=/(?:exercise|example|problem|diagram|diag\.?|position|no\.|nº|n\.º|ejercicio|ejemplo|problema|dia?gr?ama|exerc[ií]cio|exemplo|testes?|tests?|aufgabe|задача|диаграмма|пример|№)\s*(\d{1,4})/i
 // Cabeçalho, rodapé e número de página se repetem; tiramos do texto corrido.
-function repetidas(pgs){let n=new Map(),key=s=>{let k=s.toLowerCase().replace(/\d+/g,'#').replace(/[^\p{L}#]+/gu,' ').trim();return /[~_"^]{2}|[~_]/.test(s)?(k.match(/\p{L}{3,}/gu)||[]).join(' ')||k:k}
+function repetidas(pgs,sujo){let n=new Map(),key=s=>{let k=s.toLowerCase().replace(/\d+/g,'#').replace(/[^\p{L}#]+/gu,' ').trim();return /[~_"^]{2}|[~_]/.test(s)?(k.match(/\p{L}{3,}/gu)||[]).join(' ')||k:k}
 for(let p of pgs)for(let l of pontas(p)){let k=key(l.s);n.set(k,(n.get(k)||0)+1)}
-let min=Math.max(3,pgs.length*.08);return l=>{let k=key(l.s);return /^[{[(]?#[)\]}]?$/.test(l.s.replace(/\d+/g,'#'))||/^#?$/.test(k)||k&&n.get(k)>=min&&!ROT.test(l.s)&&!celula(l.s)}}
+let min=Math.max(3,pgs.length*.08);return l=>{let k=key(l.s);return /^[{[(]?#[)\]}]?$/.test(l.s.replace(/\d+/g,'#'))||/^#?$/.test(k)||k&&n.get(k)>=(sujo&&k.includes('#')&&/\p{L}{4}/u.test(k)&&!/[.!?]/.test(l.s)?4:min)&&!ROT.test(l.s)&&!celula(l.s)}}
 const pontas=p=>[...p.linhas].sort((a,b)=>a.y-b.y).filter((l,i,a)=>i<2||i>a.length-3)
 
 // Texto corrido do livro, com a página de cada trecho e o lugar de cada diagrama.
@@ -69,7 +69,7 @@ export function montaTexto(pgs,sujo){
 if(!sujo)pgs=pgs.map(p=>({...p,linhas:semGlifos(p.linhas)}))
 pgs=pgs.map(p=>({...p,linhas:p.linhas.map(semLixo).filter(Boolean).map(l=>/l|\dB/.test(l.s)?{...l,s:umPorEle(l.s)}:l)}))
 if(sujo)pgs=pgs.map(p=>({...p,linhas:p.linhas.filter(l=>!enfeite(l.s)).map(l=>({...l,s:limpaOCR(l.s)}))}))
-let rep=repetidas(pgs),s='',marcas=[],diags=[],pars=[],tits=[],med=mediana(pgs.flatMap(p=>p.linhas.map(l=>l.h)))
+let rep=repetidas(pgs,sujo),s='',marcas=[],diags=[],pars=[],tits=[],med=mediana(pgs.flatMap(p=>p.linhas.map(l=>l.h)))
 for(let p of pgs){marcas.push({i:s.length,n:p.n});let ends=new Set(pontas(p)),L=ladoALado(porAltura(p.linhas.filter(l=>!(ends.has(l)&&rep(l)))))
 let D=(p.diags||[]).map((d,k)=>({...d,pag:p.n,k,acima:'',abaixo:'',leg:''})),put=new Map()
 // legenda: linha junto da borda de cima ou de baixo, na mesma coluna, dada ao diagrama mais próximo
@@ -79,7 +79,7 @@ let junto=false;for(let j=0;j<=L.length;j++){for(let d of (put.get(j)||[]).sort(
 if(L[j]){
 let line=L[j],owners=D.filter(d=>line.y>=d.y+d.h-2&&line.y<=d.y+d.h+Math.max(60,d.h)&&line.x<d.x+d.w&&line.x2>d.x)
 for(let d of D)if(d.i!=null&&d.stop==null&&(owners.length!==1||owners[0]!==d))d.stop=s.length
-let x=L[j].s;if(!junto&&novoParagrafo(L,j))pars.push(s.length);junto=/[a-zà-ÿа-я]-$/.test(x)&&/^[a-zà-ÿа-я]/.test(L[j+1]?.s||'');if(!junto&&(!/^\p{Ll}/u.test(L[j+1]?.s||'')||!sujo&&L[j].h>med*1.2&&Math.abs(L[j+1].h-L[j].h)<.6)&&!(sujo&&(/^\p{Ll}/u.test(x)||/[~_]/.test(x)||/,/.test(x)&&/(?:\S+ ){7}/.test(x)))&&!(/[.,;]$/.test(x)&&/(?:\S+ ){4}/.test(x))&&x.length<90&&/\p{L}{3}/u.test(x)&&(L[j].h>med*1.2||!/\p{Ll}/u.test(x)&&(x.match(/\p{Lu}/gu)||[]).length>7))tits.push([s.length,s.length+x.length]);s+=junto?x.slice(0,-1):x+'\n'}}}
+let x=L[j].s;if(!junto&&novoParagrafo(L,j))pars.push(s.length);junto=/[a-zà-ÿа-я]-$/.test(x)&&/^[a-zà-ÿа-я]/.test(L[j+1]?.s||'');if(!junto&&!(sujo&&/\p{Ll}/u.test(x)&&(/(?:\S+\s+){6}/.test(x)||/^(?:O|A|As|Os|Um|Uma|Este|Esta|É|E)\s.+\s(?:deve[m]?|permite|e|é|foi|com|para|que)\s/i.test(x)))&&(!/^\p{Ll}/u.test(L[j+1]?.s||'')||!sujo&&L[j].h>med*1.2&&Math.abs(L[j+1].h-L[j].h)<.6)&&!(sujo&&(/^\p{Ll}/u.test(x)||/[~_]/.test(x)||/,/.test(x)&&/(?:\S+ ){7}/.test(x)))&&!(/[.,;]$/.test(x)&&/(?:\S+ ){4}/.test(x))&&x.length<90&&/\p{L}{3}/u.test(x)&&(L[j].h>med*1.2||!/\p{Ll}/u.test(x)&&(x.match(/\p{Lu}/gu)||[]).length>7))tits.push([s.length,s.length+x.length]);s+=junto?x.slice(0,-1):x+'\n'}}}
 return {s,marcas,diags,pars,tits}}
 const mediana=a=>a.sort((x,y)=>x-y)[a.length>>1]||10
 // Recuo, espaço maior, letra de outro tamanho ou linha anterior curta terminada em ponto.

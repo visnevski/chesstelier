@@ -147,6 +147,7 @@ out.push(paraPGN({cab:{Event:b.nome,White:capName(b,i).slice(0,90),Black:t('Livr
 return out.join('\n')}
 Object.assign(BOOK_ACTS,{
 pdf:()=>pdfAllowed()?$('#bkPdf').click():pickPdf(),lerPdf:startPdf,relatorio:()=>reportBox(bk.b),
+async rawPDF(){let b=bk.b,pgs=await savedPages(b.id);download(pgs.sort((a,b)=>a.n-b.n).map(p=>p.n+'\n'+p.linhas.map(l=>l.s).join('\n')).join('\n\n'),b.nome+'.txt')},
 nota(){keep('paw.livros.nota',kept('paw.livros.nota')==='1'?'0':'1');openChapter(bk.id,bk.cap,bk.no)},
 pausaPdf(){let j=pdfJob;if(!j)return;if(j.pausado&&!j.ativo)return runPdf();j.pausado=!j.pausado;pdfProgress()},
 cancelaPdf(){let id=pdfJob?.livro?.id||bk.id;if(!confirm(t('Cancelar a leitura e apagar o que já foi lido?|¿Cancelar la lectura y borrar lo ya leído?|Cancel reading and delete what was read?')))return;endPdf();dropBook(id).then(shelf,bookError)},

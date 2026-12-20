@@ -44,7 +44,7 @@ return L.filter(l=>!tira.has(l)).map(l=>junta.has(l)?{...l,s:l.s+' '+junta.get(l
 // Enfeite de página que o OCR leu como letras: quase nada ali é palavra.
 const enfeite=s=>{let l=(s.match(/[\p{L}\d]/gu)||[]).length,k=s.replace(/\s/g,'').length;return k>3&&l<k*.45&&!/\d ?\./.test(s)&&!/[♔-♟+#]/.test(s)}
 
-const ROT=/(?:exercise|example|problem|diagram|diag\.?|position|no\.|nº|n\.º|ejercicio|ejemplo|problema|diagrama|exerc[ií]cio|exemplo|aufgabe|задача|диаграмма|пример|№)\s*(\d{1,4})/i
+const ROT=/(?:exercise|example|problem|diagram|diag\.?|position|no\.|nº|n\.º|ejercicio|ejemplo|problema|dia?gr?ama|exerc[ií]cio|exemplo|testes?|tests?|aufgabe|задача|диаграмма|пример|№)\s*(\d{1,4})/i
 // Cabeçalho, rodapé e número de página se repetem; tiramos do texto corrido.
 function repetidas(pgs){let n=new Map(),key=s=>{let k=s.toLowerCase().replace(/\d+/g,'#').replace(/[^\p{L}#]+/gu,' ').trim();return /[~_"^]{2}|[~_]/.test(s)?(k.match(/\p{L}{3,}/gu)||[]).join(' ')||k:k}
 for(let p of pgs)for(let l of pontas(p)){let k=key(l.s);n.set(k,(n.get(k)||0)+1)}
@@ -52,13 +52,19 @@ let min=Math.max(3,pgs.length*.08);return l=>{let k=key(l.s);return /^[{[(]?#[)\
 const pontas=p=>[...p.linhas].sort((a,b)=>a.y-b.y).filter((l,i,a)=>i<2||i>a.length-3)
 
 // Texto corrido do livro, com a página de cada trecho e o lugar de cada diagrama.
+// Letra de fonte especial que o PDF não traduz: nunca aparece na leitura.
+const ILEGIVEL=/[\u0000-\u0008\u000b-\u001f\u007f\ue000-\uf8ff\ufffd]/g
+const semLixo=l=>{let n=(l.s.match(ILEGIVEL)||[]).length;if(!n)return l;let s=l.s.replace(ILEGIVEL,' ').replace(/ {2,}/g,' ').trim();return n>1&&n>s.length*.1||!/\p{L}{2}/u.test(s)?null:{...l,s}}
+// “l.Bd4”, “1.Tdl”, “Dhl+”: a letra l impressa no lugar do 1, só onde há lance.
+const umPorEle=s=>s.replace(/(^|[^\p{L}\d])l(?=\.{1,3} ?(?:[KQRBNDTCSLF][a-h]?[1-8]?x?)?[a-h]x?[1-8l])/gu,'$11').replace(/(\d\.{1,3} ?(?:[KQRBNDTCSLF][a-h]?x?|[a-h]x)?[a-h])l(?!\p{L})/gu,'$11').replace(/((?:^|[\s(])[KQRBNDTCSLF][a-h]?x?[a-h])l(?=[+#!?])/g,'$11')
 export function montaTexto(pgs,sujo){
+pgs=pgs.map(p=>({...p,linhas:p.linhas.map(semLixo).filter(Boolean).map(l=>/l/.test(l.s)?{...l,s:umPorEle(l.s)}:l)}))
 if(sujo)pgs=pgs.map(p=>({...p,linhas:p.linhas.filter(l=>!enfeite(l.s)).map(l=>({...l,s:limpaOCR(l.s)}))}))
 let rep=repetidas(pgs),s='',marcas=[],diags=[],pars=[],tits=[],med=mediana(pgs.flatMap(p=>p.linhas.map(l=>l.h)))
 for(let p of pgs){marcas.push({i:s.length,n:p.n});let ends=new Set(pontas(p)),L=ladoALado(porAltura(p.linhas.filter(l=>!(ends.has(l)&&rep(l)))))
-let D=(p.diags||[]).map((d,k)=>({...d,pag:p.n,k,acima:'',abaixo:''})),put=new Map()
+let D=(p.diags||[]).map((d,k)=>({...d,pag:p.n,k,acima:'',abaixo:'',leg:''})),put=new Map()
 // legenda: linha junto da borda de cima ou de baixo, na mesma coluna, dada ao diagrama mais próximo
-for(let l of p.linhas){let best=null;for(let d of D){if(l.x>d.x+d.w||l.x2<d.x)continue;let up=d.y-l.y,down=l.y-l.h*.6-(d.y+d.h),g=up>-4?up:down>-l.h*.8?down:99;if(g<60&&(!best||g<best.g))best={d,g,up:up>-4}}if(best)best.d[best.up?'acima':'abaixo']+=l.s+'\n'}
+for(let l of p.linhas){let best=null;for(let d of D){if(l.x>d.x+d.w||l.x2<d.x)continue;let up=d.y-l.y,down=l.y-l.h*.6-(d.y+d.h),g=up>-4?up:down>-l.h*.8?down:99;if(g<60&&(!best||g<best.g))best={d,g,up:up>-4}}if(best){best.d[best.up?'acima':'abaixo']+=l.s+'\n';if(l.x2-l.x<best.d.w*1.7)best.d.leg+=l.s+'\n'}}
 for(let d of D){let mid=d.x+d.w/2,j=L.findIndex(l=>l.y>d.y+d.h*.5&&l.x<d.x+d.w&&l.x2>d.x);if(j<0)j=L.findIndex(l=>l.y>d.y+d.h*.5&&Math.abs((l.x+l.x2)/2-mid)<d.w*2);if(j<0)j=L.length;put.set(j,[...put.get(j)||[],d])}
 let junto=false;for(let j=0;j<=L.length;j++){for(let d of (put.get(j)||[]).sort((a,b)=>a.y-b.y||a.x-b.x)){d.i=s.length;diags.push(d)}
 if(L[j]){let x=L[j].s;if(!junto&&novoParagrafo(L,j))pars.push(s.length);junto=/[a-zà-ÿа-я]-$/.test(x)&&/^[a-zà-ÿа-я]/.test(L[j+1]?.s||'');if(!junto&&!/^\p{Ll}/u.test(L[j+1]?.s||'')&&!(sujo&&(/^\p{Ll}/u.test(x)||/[~_]/.test(x)||/,/.test(x)&&/(?:\S+ ){7}/.test(x)))&&!(/[.,;]$/.test(x)&&/(?:\S+ ){4}/.test(x))&&x.length<90&&/\p{L}{3}/u.test(x)&&(L[j].h>med*1.2||!/\p{Ll}/u.test(x)&&(x.match(/\p{Lu}/gu)||[]).length>7))tits.push([s.length,s.length+x.length]);s+=junto?x.slice(0,-1):x+'\n'}}}
@@ -90,14 +96,19 @@ export function fenDe(placement,turn){let g=placement.split('/').map(r=>r.replac
 
 const linhaDe=nos=>[...tronco(nos)].sort((a,b)=>nos[a].ply-nos[b].ply)
 const principal=nos=>[...tronco(nos)].sort((a,b)=>nos[a].ply-nos[b].ply).map(k=>nos[k])
+// Entre vários primeiros lances citados, vale o que o autor elogia; o marcado com “?” só se não houver outro.
+const valor=n=>/^\?/.test(n.sinal||'')?0:/^!/.test(n.sinal||'')?2:1
+function linhaEx(nos){let top=Math.max(...nos.filter(n=>n.pai<0).map(valor));return linhaDe(nos.map(n=>n.pai<0&&valor(n)<top?{...n,pai:-9}:n))}
 // Tenta rodar a solução impressa a partir do diagrama, com cada lado a jogar.
-export function resolve(placement,texto,opts,turn){
+export function resolve(placement,texto,opts,turn,certa){
 let best=null,toks=fichas(texto,opts);if(!toks.some(t=>t.t==='lance'))return null
 for(let v of turn?[turn]:['w','b']){if(problemas(placement,v).length)continue
-let k=toks.findIndex(t=>t.t==='num');if(k<0)continue
+// Tabuleiro certo (veio da fonte): procura o primeiro “1.” do lado que joga, mesmo depois de outro lance citado.
+let k=toks.findIndex(t=>t.t==='num'&&(!certa||t.n===1&&!!t.negras===(v==='b')));if(k<0)continue
 // “1...” com as pretas; “1.” com as brancas. Sem número que sirva, não há prova.
 let f=toks[k];if(v==='b'&&!f.negras&&!/^1$/.test(String(f.n))||v==='w'&&f.negras)continue
-let r=lerLinhas(texto,fenDe(placement,v),{...opts,fichas:toks.slice(k)}),linha=principal(r.nos),cedo=r.erros.filter(e=>e.ply<linha.length&&e.ply<6).length,nota=linha.length*2+r.nos.length-r.erros.length*2-cedo*3
+let r=lerLinhas(texto,fenDe(placement,v),{...opts,fichas:toks.slice(k)}),linha=certa?linhaEx(r.nos).map(k=>r.nos[k]):principal(r.nos),cedo=r.erros.filter(e=>e.ply<linha.length&&e.ply<6).length;if(certa&&linha.length>=cedo)cedo=0
+let nota=linha.length*2+r.nos.length-r.erros.length*2-cedo*3
 if(!best||nota>best.nota)best={...r,vez:v,linha,cedo,nota}}
 return best?.linha.length?best:null}
 
@@ -114,23 +125,28 @@ let cru=pgs.slice(0,400).map(p=>p.linhas.map(l=>l.s).join('\n')).join('\n'),sujo
 let jogos=partidas(T.s,opts).map((g,k)=>{let pag=paginaDe(T.marcas,g.i),before=T.s.slice(Math.max(0,g.i-260),g.i).split('\n').map(x=>x.trim()).filter(Boolean).slice(-3)
 return {id:'p'+g.i,tipo:'partida',pag,i:g.i,ate:g.ate??g.nos.at(-1).f,fen:START,nos:comenta(g.nos,T.s,g.ate),titulo:titulo(before),ruins:g.erros.map(({i,f})=>({i,f})),erros:g.erros.length,fim:g.fim,...juizo(g)}})
 let porPos=new Map();for(let g of jogos)for(let [j,n] of g.nos.entries()){let k=n.fen.split(' ')[0];if(!porPos.has(k))porPos.set(k,{g,j})}
-let sols=solucoes(T.s),out=[]
+let sols=solucoes(T.s),testes=enunciados(T.s),out=[]
 for(let [q,d] of T.diags.entries()){
 let next=T.diags[q+1]?.i??T.s.length,prev=T.diags[q-1]?.i??0,ate=Math.min(next,d.i+5000),antes=T.s.slice(Math.max(prev,d.i-260),d.i),depois=T.s.slice(d.i,ate),perto=(d.acima+d.abaixo).trim()||antes.slice(-160)+'\n'+depois.slice(0,220)
-let it={id:'d'+d.pag+'.'+d.k,tipo:'exercicio',pag:d.pag,i:d.i,placement:d.placement,caixa:[d.x,d.y,d.w,d.h],conf:d.conf,duvidosas:d.duvidosas||[],motivos:[]}
+let it={id:'d'+d.pag+'.'+d.k,tipo:'exercicio',pag:d.pag,i:d.i,placement:d.placement,caixa:[d.x,d.y,d.w,d.h],conf:d.conf,...(d.fonte?{fonte:1}:{}),duvidosas:d.duvidosas||[],motivos:[]}
 let w=VEZ.w.exec(perto),b=VEZ.b.exec(perto),dito=w&&!b?'w':b&&!w?'b':w&&b?(w.index<b.index?'w':'b'):null
+it.rotulo=rotulo(d.leg,'')||rotulo(d.acima,d.abaixo)||(d.acima||d.abaixo?0:rotulo(antes,depois))
+let eh=w=>!!it.rotulo&&new RegExp(w+'\\s*'+it.rotulo+'(?!\\d)','i').test(d.leg||d.acima+d.abaixo),eTeste=eh('teste?s?'),eDiag=eh('dia?gr?ama?'),ditos=eTeste?testes.t.get(it.rotulo)||[]:eDiag?testes.d.get(it.rotulo)||[]:[];if(eTeste)it.teste=1
+let vl=d.leg&&[VEZ.w.test(d.leg),VEZ.b.test(d.leg)];if(vl&&vl[0]!==vl[1])dito=vl[0]?'w':'b';else if(eTeste){dito=null;for(let x of ditos.slice(0,1)){let c=x.txt.slice(0,220),a=VEZ.w.exec(c),e=VEZ.b.exec(c);if(a||e){dito=a&&(!e||a.index<e.index)?'w':'b';break}}}
 let vistos=d.placement&&porPos.get(d.placement)
 if(vistos){// o diagrama é a posição de uma partida do livro: leitura provada
 let {g,j}=vistos;Object.assign(it,{tipo:'posicao',fen:g.nos[j].fen,partida:g.id,no:j,sinal:'verde',prova:'partida'});out.push(it);continue}
 let ruim=d.placement?problemas(d.placement,dito||'w'):['tabuleiro'];if(ruim.includes('xeque')&&!dito&&!problemas(d.placement,'b').length)ruim=[],dito='b'
-it.rotulo=rotulo(d.acima,d.abaixo)||(d.acima||d.abaixo?0:rotulo(antes,depois));it.mate=mateEm(perto)
+it.mate=mateEm(perto)
 if(ruim.length){it.sinal='vermelho';it.motivos=ruim;it.fen=d.placement?d.placement+' '+(dito||'w')+' - - 0 1':null;it.texto=trecho(depois);out.push(it);continue}
-let cand=[];if(it.rotulo)for(let s of sols.get(it.rotulo)||[])cand.push(s)
+// No teste, a resposta é o trecho do fim do livro; o enunciado só entra se for o único.
+if(eTeste&&ditos.length>1)ditos=ditos.slice(1)
+let cand=[...ditos];if(it.rotulo&&!eTeste)for(let s of sols.get(it.rotulo)||[])cand.push(s)
 cand.sort((a,b)=>(a.i<d.i)-(b.i<d.i)||Math.abs(a.i-d.i)-Math.abs(b.i-d.i))
-let r=null,onde=null;for(let s of cand.slice(0,4)){let x=resolve(d.placement,s.txt,opts,dito);if(x&&!x.cedo&&(!r||x.nota>r.nota)){r=x;onde=s}}
-if(!r){r=resolve(d.placement,depois,opts,dito);onde={i:d.i,txt:depois}}
-if(r){it.vez=r.vez;it.fen=fenDe(d.placement,r.vez);it.de=onde.i;it.nos=comenta(r.nos,onde.txt);it.main=linhaDe(r.nos);it.linha=r.linha.length;it.pagSol=paginaDe(T.marcas,onde.i+r.nos[0].i);it.erros=r.erros.length;it.falha=r.erros[0]?.txt
-if(r.cedo)it.motivos.push('ilegal');if(r.duvidas)it.motivos.push('leitura');if(r.linha.length<2&&!/#/.test(r.linha[0].san))it.motivos.push('curta')}
+let r=null,onde=null;for(let s of cand.slice(0,eTeste||eDiag?6:4)){let x=resolve(d.placement,s.txt,opts,dito,eTeste&&d.fonte);if(x&&!x.cedo&&(!r||x.nota>r.nota)){r=x;onde=s}}
+if(!r){r=eTeste&&d.fonte?null:resolve(d.placement,depois,opts,dito);onde=r?{i:d.i,txt:depois}:ditos.at(-1)||{i:d.i,txt:depois}}
+if(r){it.vez=r.vez;it.fen=fenDe(d.placement,r.vez);it.de=onde.i;it.nos=comenta(r.nos,onde.txt);it.main=eTeste&&d.fonte?linhaEx(r.nos):linhaDe(r.nos);it.linha=r.linha.length;it.pagSol=paginaDe(T.marcas,onde.i+r.nos[0].i);it.erros=r.erros.length;it.falha=r.erros[0]?.txt
+if(r.cedo)it.motivos.push('ilegal');if(r.duvidas)it.motivos.push('leitura');if(eTeste&&valor(r.linha[0])===0)it.motivos.push('pergunta');else if(r.linha.length<2&&!/#/.test(r.linha[0].san)&&!(eTeste&&d.fonte&&onde.i>d.i))it.motivos.push('curta')}
 else{it.vez=dito||'w';it.fen=fenDe(d.placement,it.vez);it.motivos.push('semSolucao');if(!dito)it.motivos.push('vez')}
 if(it.duvidosas.length)it.motivos.push('casas');it.sinal=it.motivos.length?'amarelo':'verde';if(!it.motivos.length)it.prova='solucao'
 it.sol=(onde?.txt||depois).slice(0,2500);it.texto=trecho(depois);it.antes=trecho(antes.split('\n').slice(-3).join('\n'));out.push(it)}
@@ -138,10 +154,15 @@ return {notacao:opts.notacao,lang:opts.lang,detectada:not,partidas:jogos,exercic
 const amostra=s=>s.length<400000?[s]:[s.slice(0,130000),s.slice(s.length/2|0,(s.length/2|0)+130000),s.slice(-130000)]
 const trecho=s=>s.trim().replace(/\n{2,}/g,'\n').slice(0,1200)
 const titulo=l=>{let t=l.filter(x=>x.length<90&&/\p{L}{3}/u.test(x)).slice(-2).join(' · ');return t.slice(0,120)}
-function rotulo(a,b){let re=/(?:exercise|example|problem|diagram|diag\.?|position|no\.?|nº|n\.º|ejercicio|ejemplo|problema|diagrama|exerc[ií]cio|exemplo|aufgabe|задача|диаграмма|пример|№)\s*(\d{1,4})|^\s*(\d{1,4})\s*[.)]?\s*$/gim,m=[...a.matchAll(re)].at(-1)||[...b.slice(0,120).matchAll(re)][0];return m?+(m[1]||m[2]):0}
+function rotulo(a,b){let re=/(?:exercise|example|problem|diagram|diag\.?|position|no\.?|nº|n\.º|ejercicio|ejemplo|problema|dia?gr?ama|exerc[ií]cio|exemplo|teste?|aufgabe|задача|диаграмма|пример|№)\s*(\d{1,4})|^\s*(\d{1,4})\s*[.)]?\s*$/gim,m=[...a.matchAll(re)].at(-1)||[...b.slice(0,120).matchAll(re)][0];return m?+(m[1]||m[2]):0}
 // “33. 1. Cf3 …” numa seção de respostas: número do exercício seguido do lance 1.
 function solucoes(s){let out=new Map(),re=/(?:^|\n)[^\n\d]{0,14}(\d{1,4})\s*[.):\-–—]?\s*(?=(?:[^\n\d]{0,24})1\s*(?:\.|…|\s)\s*\S)/g,m,all=[];while(m=re.exec(s)){all.push({n:+m[1],i:m.index+m[0].length});re.lastIndex=m.index+m[0].length}
 all.forEach((x,k)=>{x.txt=s.slice(x.i,Math.min(all[k+1]?all[k+1].i-String(all[k+1].n).length-2:s.length,x.i+2500));out.set(x.n,[...out.get(x.n)||[],x])});return out}
+// “TESTE 17. …” no enunciado e nas soluções; e cada trecho que comenta o “Diagrama 28”.
+function enunciados(s){let t=new Map(),d=new Map(),poe=(m,n,x)=>m.set(n,[...m.get(n)||[],x]),all=[...s.matchAll(/(?:^|\n)[ \t]*(?:teste|test)\s*(\d{1,4})\s*[.:]/gi)]
+all.forEach((m,k)=>{let i=m.index+m[0].length;poe(t,+m[1],{i,txt:s.slice(i,Math.min(all[k+1]?.index??s.length,i+2600))})})
+for(let m of s.matchAll(/(?<!\n)(?:diagrama?|диаграмм\p{Ll}*)\s+(\d{1,4})(?!\d)/giu)){let i=m.index+m[0].length;poe(d,+m[1],{i,txt:s.slice(i,i+1800)})}
+return {t,d}}
 // Texto do autor entre um lance e o próximo vira o comentário daquele lance.
 function comenta(nos,s,ate){let ord=[...nos.keys()].sort((a,b)=>nos[a].i-nos[b].i);ord.forEach((k,j)=>{let fim=nos[ord[j+1]]?.i??Math.min(ate??1e9,nos[k].f+400),t=s.slice(nos[k].f,fim).replace(/\s+/g,' ').replace(/\(?\s*\d{1,3}\s*(\.+|…)?\s*$/,'').replace(/^[\s,;.:)!?+#†‡]+|[\s(]+$/g,'').replace(/^(ch|mate|best|e\.p\.)[.;, ]*$/,'').trim();if(/\p{L}{3}/u.test(t))nos[k].com=t.slice(0,700)});return nos}
 
@@ -169,7 +190,7 @@ let dentro=i=>i>=a&&i<z,t=T.tits.find(x=>dentro(x[0])),pag=paginaDe(T.marcas,a),
 let poe=(lista,de,desloca)=>{let novo=new Map();lista.forEach((n,k)=>{let {i,f,pai,duvida,sinal,solo,dupla,ecos,...x}=n;if(i+desloca<a||f+desloca>z||pai>=0&&!novo.has(pai))return;novo.set(k,nos.length);nos.push({...x,pai:pai<0?-1:novo.get(pai),i:i+desloca-a,f:f+desloca-a,...(ecos?{ecos:ecos.map(e=>[e[0]+desloca-a,e[1]+desloca-a]).filter(e=>e[0]>=0&&e[1]<=z-a)}:{}),...(pai<0&&de!==START?{de}:{}),...(duvida?{duvida}:{})})});return novo}
 if(jogo){let novo=poe(jogo.nos,START,0);main=[...tronco(jogo.nos)].sort((x,y)=>x-y).filter(k=>novo.has(k)).map(k=>novo.get(k));bad=jogo.ruins.filter(e=>dentro(e.i)).map(e=>[e.i-a,e.f-a])}
 else for(let x of soltos)if(dentro(x.de+x.nos[0].i)&&!nos.some(n=>n.i<x.de+x.nos.at(-1).f-a&&n.f>x.de+x.nos[0].i-a))poe(x.nos,x.fen,x.de)
-return {nome:nome||(t?S.slice(...t).trim():''),pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id}))}}})
+return {nome:nome||(t?S.slice(...t).trim():''),pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id,...(x.fonte?{tab:x.placement,rot:x.rotulo||0,vez:x.vez||x.fen?.split(' ')[1]||'',...(x.teste?{tipo:'teste'}:{})}:{})}))}}})
 let cont=(l,k)=>l.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+1,o),{})
 return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,ecos,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),exercicios:cont(r.exercicios,'sinal')}}}
 // Amostra de até 12 páginas: dá para ler? em que notação?

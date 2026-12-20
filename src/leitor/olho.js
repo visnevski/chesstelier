@@ -21,9 +21,9 @@ async function pagina({bmp,caixas,escala}){
 let cv=new OffscreenCanvas(bmp.width,bmp.height),cx=cv.getContext('2d',{willReadFrequently:true}),out=[];cx.drawImage(bmp,0,0);bmp.close()
 let le=async l=>{for(let b of l){
 let x=Math.max(0,Math.round(b.x)),y=Math.max(0,Math.round(b.y)),w=Math.min(cv.width-x,Math.round(b.w)),h=Math.min(cv.height-y,Math.round(b.h));if(w<60||h<60)continue
-let r=recognize(fromRGBA(cx.getImageData(x,y,w,h).data,w,h));if(!r.ok||!/[kK]/.test(r.placement))continue
+let so=async()=>{if(b.certa)out.push({x:Math.round(x/escala),y:Math.round(y/escala),w:Math.round(w/escala),h:Math.round(h/escala),placement:null,img:await recorte(cv,x,y,w,h)})},r=recognize(fromRGBA(cx.getImageData(x,y,w,h).data,w,h));if(!r.ok||!/[kK]/.test(r.placement)){await so();continue}
 // Retrato ou desenho: metade das “peças” ou mais fica em dúvida.
-if(r.uncertain.length>2&&r.uncertain.length>=(r.placement.match(/[a-z]/gi)||[]).length/2)continue
+if(r.uncertain.length>2&&r.uncertain.length>=(r.placement.match(/[a-z]/gi)||[]).length/2){await so();continue}
 out.push({x:Math.round(x/escala),y:Math.round(y/escala),w:Math.round(w/escala),h:Math.round(h/escala),placement:r.placement,conf:+(r.confidence||0).toFixed(3),duvidosas:r.uncertain.map(i=>casa(i,r.orientation)),img:await recorte(cv,x,y,w,h)})}}
 await le(caixas);if(!out.length)await le(procura(cv))
 return out.sort((a,b)=>a.y-b.y||a.x-b.x)}

@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.26.0-beta','2026-12-20',
+'Livros: diagramas feitos com fonte de xadrez viram tabuleiro na leitura, e os testes do livro se ligam às soluções do fim.|Libros: los diagramas hechos con fuente de ajedrez se ven como tablero en la lectura, y los tests del libro se unen a las soluciones del final.|Books: diagrams set in a chess font show as boards in the text, and the book’s tests link to the solutions at the end.|Книги: диаграммы, набранные шахматным шрифтом, показываются досками, а тесты книги связаны с решениями в конце.'],
 ['7.25.0-beta','2026-12-20',
 'Livros: leitura de livros antigos em notação descritiva (P4R, C3BR), com limpeza do texto escaneado e partidas em duas colunas.|Libros: lectura de libros antiguos en notación descriptiva (P4R, C3AR), con limpieza del texto escaneado y partidas en dos columnas.|Books: old books in Portuguese and Spanish descriptive notation (P4R, C3BR), with clean-up of scanned text and two-column games.|Книги: чтение старых книг с португальской и испанской описательной нотацией (P4R, C3BR), очистка отсканированного текста и партии в две колонки.'],
 ['7.24.2-beta','2026-12-20',

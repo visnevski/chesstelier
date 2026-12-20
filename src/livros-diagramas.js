@@ -15,19 +15,30 @@ ops.fnArray.forEach((f,i)=>{let a=ops.argsArray[i]
 if(f===O.save)st.push(m);else if(f===O.restore)m=st.pop()||m;else if(f===O.transform)m=times(m,a);else if(f===O.paintFormXObjectBegin){st.push(m);if(a[0])m=times(m,a[0])}else if(f===O.paintFormXObjectEnd)m=st.pop()||m
 else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageMaskXObject){let k=times(v.transform,m),xs=[k[4],k[4]+k[0],k[4]+k[2],k[4]+k[0]+k[2]],ys=[k[5],k[5]+k[1],k[5]+k[3],k[5]+k[1]+k[3]],x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;if(w/h>.75&&w/h<1.33&&w>W*.15&&w<W*.9)out.push({x:x-w*.04,y:y-h*.04,w:w*1.08,h:h*1.08})}})
 return out.slice(0,16)}
-async function seePage(doc,n){
+async function seePage(doc,n,gs){
 let W=1240,p=await doc.getPage(n),escala=W/p.getViewport({scale:1}).width,v=p.getViewport({scale:escala}),H=Math.min(2600,Math.round(v.height)),cv=new OffscreenCanvas(W,H),cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H)
-await p.render({canvasContext:cx,viewport:v,canvas:null}).promise;let caixas=await imageBoxes(p,v,W).catch(()=>[]);p.cleanup();if(!eyes.length)throw Error('cancel')
+await p.render({canvasContext:cx,viewport:v,canvas:null}).promise;let caixas=gs?.length?gs.map(g=>({x:(g.x-g.w*.05)*escala,y:(g.y-g.w*.05)*escala,w:g.w*1.1*escala,h:(g.h+g.w*.1)*escala,certa:1})):await imageBoxes(p,v,W).catch(()=>[]);p.cleanup();if(!eyes.length)throw Error('cancel')
 let bmp=cv.transferToImageBitmap(),w=eyes.reduce((a,b)=>b.busy<a.busy?b:a);return w.ask({bmp,caixas,escala},[bmp])}
+const sameSpot=(d,g)=>Math.abs(d.x-g.x)<g.w*.3&&Math.abs(d.y-g.y)<g.w*.3
+function learnPage(votos,gs,l){for(let g of gs){let d=l.find(d=>sameSpot(d,g));if(d?.placement&&!g.outra)aprende(votos[g.n]||={},d.placement,g.c)}}
+const mapsOf=v=>Object.fromEntries(Object.entries(v).map(([n,x])=>[n,mapaDe(x)]))
+// Com o mapa aprendido, a posição sai dos glifos; a imagem fica só para o que o mapa não resolve.
+async function gridMaps(b,votos){
+let mapas={...mapsOf(votos),...MAPAS}
+for(let p of await savedPages(b.id)){if(!p.grades)continue
+let diags=p.grades.map(g=>{let d=fromGrid(g,mapas);return d.placement?d:p.diags.find(x=>sameSpot(x,g))||d});await shelfPut('partes',pageKey(b.id,p.n),{...p,dg:1,diags})}}
 // Cada página fica salva; parar no meio não perde nada.
 async function findDiagrams(j){
-let b=j.livro;j.diagramas=true;j.visto=j.achados=0;let faltam=(await savedPages(b.id)).filter(p=>!p.dg).map(p=>p.n);j.faltam=faltam.length;diagramProgress()
+let b=j.livro;j.diagramas=true;j.visto=j.achados=0;let todas=await savedPages(b.id),G=new Map(todas.filter(p=>p.grades).map(p=>[p.n,p.grades])),votos={},faltam=todas.filter(p=>!p.dg).map(p=>p.n);for(let p of todas)if(p.grades&&p.dg)learnPage(votos,p.grades,p.diags.filter(d=>!d.fonte));todas=null;j.faltam=faltam.length;diagramProgress()
 for(let i=smallDevice()?1:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||4)>>1));i>eyes.length;)newEye()
 let curso=new Set(),erro=0,limite=eyes.length+1
 for(let n of faltam){
 while(j.pausado&&!j.fim)await new Promise(r=>setTimeout(r,300))
 if(j.fim)return
-let one=seePage(j.doc,n).catch(e=>{if(j.fim||!eyes.length)throw e;erro++;return []}).then(async l=>{if(j.fim)return
+// Fonte de xadrez já aprendida: não precisa mais desenhar a página.
+let gs=G.get(n);if(gs&&sabe(votos,gs)&&gs.every(g=>fromGrid(g,mapsOf(votos)).placement)){j.visto++;j.achados+=gs.length;diagramProgress();continue}
+let one=seePage(j.doc,n,gs).catch(e=>{if(j.fim||!eyes.length)throw e;erro++;return []}).then(async l=>{if(j.fim)return
+if(gs)learnPage(votos,gs,l)
 await shelfTx('readwrite',s=>{let r=s('partes').get(pageKey(b.id,n));r.onsuccess=()=>{if(!r.result||j.fim)return;s('partes').put({...r.result,dg:1,diags:l.map(({img,...d})=>d)},pageKey(b.id,n));l.forEach((d,k)=>s('partes').put(d.img,cropKey(b.id,'d'+n+'.'+k)))}})
 j.visto++;j.achados+=l.length;diagramProgress()})
 curso.add(one);one.then(()=>curso.delete(one),()=>curso.delete(one));if(curso.size>=limite)await Promise.race(curso)
@@ -35,6 +46,7 @@ curso.add(one);one.then(()=>curso.delete(one),()=>curso.delete(one));if(curso.si
 await new Promise(r=>setTimeout(r,0))}
 await Promise.all(curso);if(j.fim)return
 if(erro&&erro===faltam.length)throw Error('diagramas')
+if(G.size)await gridMaps(b,votos)
 b.dg=1;j.montando=true;diagramProgress();await buildBook(b);j.diagramas=false}
 function diagramProgress(){
 let j=pdfJob,el=$('#bkEyes');if(!el||!j?.diagramas||bk.id!==j.livro.id)return

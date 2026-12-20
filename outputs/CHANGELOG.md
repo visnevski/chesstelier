@@ -1,5 +1,23 @@
 # Mudanças
 
+## 7.26.0-beta (20/12/2026) — Livros: diagramas em fonte de xadrez e testes ligados às soluções
+
+[Publicada e verificada](https://a535742f.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+Leitura de livros: diagramas feitos com fonte de xadrez.
+
+- **Decodificador de fonte de xadrez** (`src/leitor/fonte.js`), sem IA e sem rede: lê os glifos desenhados na página, acha as grades de 8 × 8 (com ou sem moldura, lado a lado, glifo de fundo mais glifo da peça) e traduz cada código em peça. O mapa fica guardado como dado por fonte (`src/leitor/fontes-xadrez.js`); para fonte nova, o app aprende sozinho comparando os glifos com a leitura da imagem do mesmo diagrama.
+- **Na leitura, o texto ilegível virou tabuleiro**: bloco “Teste 18 (jogam as brancas)” ou “Diagrama 28 (…)”, que abre grande ao tocar. Se a posição não for possível ou não decodificar, aparece o recorte da página. Caractere sem tradução não aparece mais no texto.
+- **“TESTE 17, 18, 19…”** ligam diagrama, enunciado e solução do fim do livro. Só fica “pronto” se a solução roda pelas regras; lance que o livro marca como erro (“??”) não vira resposta. “Conferir com o motor” confere a resposta impressa com o Stockfish e devolve para “conferir” quando o motor discorda.
+- Legenda lado a lado vai para o diagrama certo; “l.Bd4” e “1.Tdl” são lidos como 1; o “+” do xeque não aparece mais dobrado; capítulo só de prosa não gera exercício.
+- Backup: campos novos dos livros são validados antes de restaurar.
+
+Medido no livro “Xadrez Vitorioso: Táticas” (212 páginas, lido em 4 s no PC): 286 diagramas, 282 decodificados, 143 com solução legal; dos 131 testes, 113 com solução legal e 104 em que o Stockfish concorda com o livro. “A cravada”: 31 de 31 decodificados, 17 com solução legal; “Ataque duplo”: 19 de 19 e 7; “Garfo”: 22 de 22 e 9. Nenhum caractere ilegível sobrou no texto. Os 4 não decodificados: um cortado pela quebra de página e três com dois reis impressos no próprio livro.
+
+Livros já lidos continuam com o texto antigo: importe o PDF de novo.
+
+Sem testar: iPhone e Android de verdade, Safari, memória em 4 GB e livros com outras fontes de xadrez.
+
 ## 7.25.0-beta (20/12/2026) — Livros antigos: descritiva em português e OCR sujo
 
 [Publicada e verificada](https://fd7b0c69.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

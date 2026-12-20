@@ -293,7 +293,7 @@ let o={};await shelfTx('readonly',s=>{for(let n of shelfStores){let keys=s(n).ge
 function validPart(p){
 let pair=x=>Array.isArray(x)&&x.length===2&&x.every(Number.isInteger)
 requireData(typeof p.txt==='string'&&Array.isArray(p.nos)&&['bad','tits','marcas'].every(k=>Array.isArray(p[k])&&p[k].every(pair))&&['main','pars'].every(k=>Array.isArray(p[k])&&p[k].every(Number.isInteger))&&p.main.every(k=>p.nos[k])&&validateFen(p.fen).ok)
-p.nos.forEach((n,k)=>{requireData(Number.isInteger(n.pai)&&n.pai<k&&[n.i,n.f,n.ply].every(Number.isInteger)&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(n.uci)&&(n.com===undefined||typeof n.com==='string')&&(n.pai>=0||!n.de||validateFen(n.de).ok))
+p.nos.forEach((n,k)=>{requireData(Number.isInteger(n.pai)&&n.pai<k&&[n.i,n.f,n.ply].every(Number.isInteger)&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(n.uci)&&(n.com===undefined||typeof n.com==='string')&&(n.ecos===undefined||Array.isArray(n.ecos)&&n.ecos.every(pair))&&(n.pai>=0||!n.de||validateFen(n.de).ok))
 let m=new Chess(n.pai<0?n.de||p.fen:p.nos[n.pai].fen).move(n.uci);requireData(m.san===n.san&&m.after===n.fen)})}
 const boardText=s=>typeof s==='string'&&s.length<90&&/^([pnbrqk1-8]{1,8}\/){7}[pnbrqk1-8]{1,8}$/i.test(s)
 function validEx(x,k){
@@ -301,6 +301,7 @@ let opt=(v,f)=>v===undefined||v===null||f(v),str=v=>typeof v==='string',num=Numb
 requireData(/^d\d+\.\d+$/.test(x.id)&&k.endsWith('*'+x.id)&&['exercicio','posicao'].includes(x.tipo)&&[x.pag,x.i,x.cap].every(Number.isInteger)&&opt(x.placement,boardText)&&opt(x.fen,str)&&opt(x.vez,v=>/^[wb]$/.test(v))&&opt(x.texto,str)&&opt(x.sol,str)&&opt(x.antes,str)&&opt(x.duvidosas,squares)&&opt(x.motivos,words)&&[x.rotulo,x.mate,x.pagSol,x.no].every(v=>opt(v,num))&&opt(x.user,obj)&&opt(x.motor,m=>obj(m)&&Array.isArray(m.pv)&&m.pv.every(u=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))&&[m.cp,m.mate].every(v=>opt(v,num))))
 if(x.fen&&!positionProblem(x.fen)){let nos=x.nos||[];requireData(Array.isArray(nos)&&(x.main===undefined||Array.isArray(x.main)&&x.main.every(i=>nos[i])));nos.forEach((n,i)=>{requireData(Number.isInteger(n.pai)&&n.pai<i);let m=new Chess(n.pai<0?x.fen:nos[n.pai].fen).move(n.uci);requireData(m.san===n.san&&m.after===n.fen)})}
 else requireData(!x.nos?.length&&!x.user?.ok)}
+const validGrid=g=>!!g&&typeof g==='object'&&typeof g.n==='string'&&[g.x,g.y,g.w,g.h].every(Number.isFinite)&&Array.isArray(g.c)&&g.c.length===64&&g.c.every(c=>/^[\d+]{1,40}$/.test(c))
 function validBooks(x){
 let obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),ids=new Set()
 requireData(obj(x)&&shelfStores.every(n=>Array.isArray(x[n])))
@@ -312,7 +313,7 @@ for(let [k,p] of x.partes){
 requireData(typeof k==='string'&&ids.has(k.split(/[#\/*+]/)[0])&&/^\w+(?:[#\/]\d+|[*+]d\d+\.\d+)$/.test(k))
 if(k.includes('+')){requireData(isCrop(p));continue}
 requireData(obj(p));if(k.includes('*')){validEx(p,k);continue}
-if(k.includes('#')){requireData([p.n,p.w,p.h].every(Number.isFinite)&&Array.isArray(p.linhas)&&Array.isArray(p.diags)&&p.diags.every(d=>obj(d)&&boardText(d.placement)&&[d.x,d.y,d.w,d.h].every(Number.isFinite))&&p.linhas.every(l=>obj(l)&&typeof l.s==='string'&&[l.x,l.y,l.x2,l.h].every(Number.isFinite)));continue}
+if(k.includes('#')){requireData([p.n,p.w,p.h].every(Number.isFinite)&&Array.isArray(p.linhas)&&Array.isArray(p.diags)&&p.diags.every(d=>obj(d)&&(d.placement===null||boardText(d.placement))&&[d.x,d.y,d.w,d.h].every(Number.isFinite))&&(p.grades===undefined||Array.isArray(p.grades)&&p.grades.every(g=>validGrid(g)&&(!g.outra||validGrid(g.outra))))&&p.linhas.every(l=>obj(l)&&typeof l.s==='string'&&[l.x,l.y,l.x2,l.h].every(Number.isFinite)));continue}
 if(p.v===2){validPart(p);continue}
 requireData(typeof p.txt==='string'&&obj(p.cab)&&Object.entries(p.cab).every(([a,v])=>/^\w+$/.test(a)&&typeof v==='string'))}
 for(let [k,c] of x.cartoes)requireData(ids.has(k)&&obj(c)&&c.id===k&&obj(c.c)&&Object.values(c.c).every(v=>[v.box,v.seen,v.ok].every(Number.isInteger)&&/^\d{4}-\d\d-\d\d$/.test(v.due)))}

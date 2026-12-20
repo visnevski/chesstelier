@@ -2,6 +2,7 @@
 import {Chess,validateFen} from 'chess.js'
 import {Chessground} from 'chessground'
 import {capitulos,lerCapitulo,nomeDe,filhos,linhaMestra,paraPGN} from './leitor/estudo.js'
+import {suspeita,glifos,grades,aprende,mapaDe,decifraGrade,sabe,MAPAS} from './leitor/fonte.js'
 import {linhasDe,desvio,encaixa} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {IA_LIMITES,iaDados,iaPedido,iaResposta,iaModelo,iaTexto} from './ia-regras.js'

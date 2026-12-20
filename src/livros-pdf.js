@@ -18,9 +18,15 @@ function closeReader(){readerWorker?.terminate();readerWorker=null;for(let c of 
 
 const pageKey=(id,n)=>id+'#'+String(n).padStart(5,'0')
 const savedPages=id=>shelfTx('readonly',(s,out)=>out(s('partes').getAll(IDBKeyRange.bound(id+'#',id+'#\uffff'))))
+// Diagramas escritos com fonte de xadrez: guarda a grade de glifos e tira esse “texto” da leitura.
+const fontName=(p,f)=>{try{return p.commonObjs.get(f)?.name||f}catch{return f}}
+const fromGrid=(g,mapas)=>{let d=decifraGrade(g,mapas[g.n]||{});return {x:r2(g.x),y:r2(g.y),w:r2(g.w),h:r2(g.h),...(d?{x:r2(d.x),y:r2(d.y),placement:d.placement,conf:1,fonte:1,duvidosas:[]}:{placement:null})}},r2=x=>Math.round(x*10)/10
 async function readPage(doc,n,desl){
-let p=await doc.getPage(n),v=p.getViewport({scale:1}),c=await p.getTextContent(),linhas=linhasDe(c.items,v);p.cleanup()
-let pg={n,w:Math.round(v.width),h:Math.round(v.height),linhas,diags:[]};return desl===undefined?pg:encaixa(pg,desl)}
+let p=await doc.getPage(n),v=p.getViewport({scale:1}),c=await p.getTextContent(),gs=[],itens=c.items,fs=doc.xadrez||=new Set()
+if(suspeita(itens).length)try{gs=grades(glifos(await p.getOperatorList(),pdfLib.OPS,v)).map(g=>{fs.add(g.f);let nome=fontName(p,g.f);return {...g,n:nome,...(g.outra?{outra:{...g.outra,n:nome}}:{})}})}catch{}
+if(fs.size)itens=itens.filter(i=>!fs.has(i.fontName))
+let linhas=linhasDe(itens,v);p.cleanup()
+let pg={n,w:Math.round(v.width),h:Math.round(v.height),linhas,diags:gs.map(g=>fromGrid(g,MAPAS))};if(gs.length){pg.grades=gs;if(pg.diags.every(d=>d.placement))pg.dg=1}return desl===undefined?pg:encaixa(pg,desl)}
 async function outlineOf(doc){
 let out=[];try{for(let x of await doc.getOutline()||[]){
 let d=typeof x.dest==='string'?await doc.getDestination(x.dest):x.dest;if(!d||!x.title?.trim())continue
@@ -36,7 +42,7 @@ if(f.size>PDF_LIMITS.bytes)return toast(t('Arquivo grande demais. O limite é 25
 if(pdfJob?.ativo)return toast(t('Outro livro ainda está sendo lido. Espere ou cancele.|Otro libro aún se está leyendo. Espera o cancela.|Another book is still being read. Wait or cancel it.'))
 endPdf();let me=bk={view:'novo'},nome=f.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').trim().slice(0,120)||'PDF'
 bookSheet(esc(nome),'<p aria-live="polite">'+t('Olhando uma amostra do livro…|Mirando una muestra del libro…|Looking at a sample of the book…')+'</p>','estante')
-let doc;try{doc=await (await pdfReady()).getDocument({data:new Uint8Array(await f.arrayBuffer()),verbosity:0,isEvalSupported:false,wasmUrl:READER+'wasm/',standardFontDataUrl:READER+'fontes/'}).promise}
+let doc;try{doc=await (await pdfReady()).getDocument({data:new Uint8Array(await f.arrayBuffer()),verbosity:0,fontExtraProperties:true,isEvalSupported:false,wasmUrl:READER+'wasm/',standardFontDataUrl:READER+'fontes/'}).promise}
 catch(e){if(bk===me&&bkOpen()){shelf();toast(pdfTrouble(e))}return}
 if(bk!==me||!bkOpen()){doc.loadingTask.destroy();return}
 let total=Math.min(doc.numPages,PDF_LIMITS.pages),print=[doc.fingerprints?.[0]||'',doc.numPages,f.size].join(':')
@@ -100,20 +106,26 @@ const capName=(b,i)=>{let c=b.caps[i];if(!c)return '';let pg=c.pag?t('página |p
 function reportBox(b){
 let r=b.rel,s=r.partidas,ok=s.verde||0,half=s.amarelo||0,line=(a,c)=>'<div class="stat"><span>'+a+'</span><b>'+c+'</b></div>'
 detail(t('Relatório do livro|Informe del libro|Book report'),'<div class="bkFacts">'+line(t('Páginas lidas|Páginas leídas|Pages read'),r.paginas)+(r.vazias?line(t('Páginas sem texto|Páginas sin texto|Pages without text'),r.vazias):'')+line(t('Partidas inteiras|Partidas completas|Complete games'),ok)+line(t('Partidas lidas em parte|Partidas leídas en parte|Games read in part'),half)+line(t('Lances conferidos pelas regras|Jugadas comprobadas con las reglas|Moves checked against the rules'),r.lances)+line(t('Lances que não encaixaram|Jugadas que no encajaron|Moves that did not fit'),r.falhas)+(r.exercicios?.verde||r.exercicios?.amarelo||r.exercicios?.vermelho?line(t('Diagramas comprovados|Diagramas comprobados|Diagrams confirmed'),r.exercicios.verde||0)+line(t('Diagramas a conferir|Diagramas por comprobar|Diagrams to check'),(r.exercicios.amarelo||0)+(r.exercicios.vermelho||0)):'')+'</div><p class="mut">'+t('Um lance conferido é legal naquele ponto da partida. Ainda assim, confira com o livro se algo parecer estranho.|Una jugada comprobada es legal en ese punto de la partida. Aun así, compárala con el libro si algo parece raro.|A checked move is legal at that point of the game. Still, compare it with the book if something looks odd.')+'</p>')}
+// Tabuleiro pequeno, só para ver: as peças e o fundo são os do tema da pessoa.
+const MINI_PIECES={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
+function miniBoard(placement,cap=''){
+let o='';placement.split('/').forEach((r,y)=>{let x=0;for(let c of r)if(+c)x+=+c;else{o+='<piece class="'+(c<'a'?'white ':'black ')+MINI_PIECES[c.toLowerCase()]+'" style="left:'+x*12.5+'%;top:'+y*12.5+'%"></piece>';x++}})
+return '<span class="cg-wrap bkMini" role="img" aria-label="'+esc(cap||t('Diagrama do livro|Diagrama del libro|Diagram from the book'))+'"><cg-board>'+o+'</cg-board></span>'+(cap?'<small>'+esc(cap)+'</small>':'')}
+const diagWord=d=>d.rot?(d.tipo==='teste'?t('Teste |Test |Test |Тест '):t('Diagrama |Diagrama |Diagram '))+d.rot+(d.vez?' ('+(d.vez==='w'?t('jogam as brancas|juegan blancas|White to move|ход белых'):t('jogam as pretas|juegan negras|Black to move|ход чёрных'))+')':''):''
 // Texto do livro com os lances clicáveis no lugar em que foram impressos.
 function pageText(P){
 let s=P.txt,asBook=kept('paw.livros.nota')==='1',marks=[]
-P.nos.forEach((n,k)=>{if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id})}
+P.nos.forEach((n,k)=>{if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
 marks.sort((a,b)=>a.i-b.i||a.f-b.f);let end=0;marks=marks.filter(m=>m.i>=end&&(end=m.f,true))
 let inside=i=>marks.some(m=>i>m.i&&i<m.f),heads=new Map((P.tits||[]).filter(([a,z])=>!inside(a)&&!inside(z))),cuts=[...new Set([0,...(P.pars||[]),...[...heads].flat(),s.length])].filter(i=>!inside(i)).sort((a,b)=>a-b)
 let plain=x=>esc(x.replace(/\s*\n\s*/g,' ')),at=0,out=''
 for(let c=0;c+1<cuts.length;c++){
 let a=cuts[c],z=cuts[c+1],o='',i=a
 for(;at<marks.length&&(marks[at].i<z||marks[at].i===z&&marks[at].f>z);at++){let m=marks[at];o+=plain(s.slice(i,m.i));i=m.f
-if(m.dg)o+='<button class="bkDiag" data-bk="exercicio" data-ex="'+esc(m.dg)+'" title="'+t('Abrir esta posição|Abrir esta posición|Open this position')+'"><img data-crop="'+esc(m.dg)+'" alt="'+t('Diagrama do livro|Diagrama del libro|Diagram from the book')+'"></button>'
+if(m.dg)o+='<button class="bkDiag'+(m.tab?' bkTab':'')+'" data-bk="exercicio" data-ex="'+esc(m.dg)+'" title="'+t('Abrir esta posição|Abrir esta posición|Open this position')+'">'+(m.tab?miniBoard(m.tab,m.cap):'<img data-crop="'+esc(m.dg)+'" alt="'+t('Diagrama do livro|Diagrama del libro|Diagram from the book')+'">')+'</button>'
 else if(m.pag)o+='<small class="bkPg" title="'+t('Página|Página|Page')+'">'+m.pag+'</small>'
 else if(m.bad)o+='<span class="bkBad" title="'+t('Este lance não encaixou na posição.|Esta jugada no encajó en la posición.|This move did not fit the position.')+'">'+plain(s.slice(m.i,m.f))+'</span>'
-else{let n=P.nos[m.k],raw=plain(s.slice(m.i,m.f)),own=formatMove(n.san,beforeFen(P,m.k).split(' ')[1]);if(!asBook&&/[+#]/.test(n.san))i+=/^\s*(?:(?:dis|dbl)\.? ?)?(?:ch|check|mate|xeque|jaque)\b\.?/i.exec(s.slice(i,z))?.[0].length||0;o+='<button class="bkM'+(n.duvida?' duvida':'')+'" data-no="'+m.k+'" title="'+(asBook?esc(n.san):raw)+'">'+(asBook?raw:own)+'</button>'}}
+else{let n=P.nos[m.k],raw=plain(s.slice(m.i,m.f)),own=formatMove(n.san,beforeFen(P,m.k).split(' ')[1]);if(!asBook&&/[+#]/.test(n.san))i+=/^\s?(?:\+\+?|†|‡|#)(?![=\/\d])|^\s*(?:(?:dis|dbl)\.? ?)?(?:ch|check(?:mate)?|mate|xeque(?:[- ]*\n?mate)?|jaque(?:[- ]*\n?mate)?)\b\.?/i.exec(s.slice(i,z))?.[0].length||0;o+='<button class="bkM'+(n.duvida?' duvida':'')+'" data-no="'+m.k+'" title="'+(asBook?esc(n.san):raw)+'">'+(asBook?raw:own)+'</button>'}}
 o+=plain(s.slice(i,z));if(o.trim())out+=heads.get(a)===z?'<h4>'+o+'</h4>':'<p class="bkP">'+o+'</p>'}
 return out}
 const notationButton=()=>'<button class="bkSmall" data-bk="nota">'+(kept('paw.livros.nota')==='1'?t('Mostrar lances na sua notação|Mostrar jugadas en tu notación|Show moves in your notation'):t('Mostrar lances como no livro|Mostrar jugadas como en el libro|Show moves as printed'))+'</button>'

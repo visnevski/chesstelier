@@ -9,7 +9,24 @@ function installPanel(){
 let install=WEB_RELEASE&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches
 return install&&!appInstalled?'<section class="installPanel">'+'<h3>'+installTitle()+'</h3><p>'+t('iPhone no Safari → Compartilhar → Adicionar à Tela de Início. Android no Chrome → ⋮ → Adicionar à tela inicial → Instalar. Abra com internet. Se o histórico não aparecer no app, restaure seu backup.|En Safari para iPhone → Compartir → Añadir a pantalla de inicio. En Chrome para Android → ⋮ → Añadir a pantalla de inicio → Instalar. Abre con conexión. Si falta el historial, restaura la copia.|iPhone Safari → Share → Add to Home Screen. Android Chrome → ⋮ → Add to Home screen → Install. Open while online. If your history is missing in the app, restore your backup.')+'</p>'+(installRequest?'<button class="installApp">'+t('Instalar|Instalar|Install')+'</button>':'')+'</section>':''
 }
+let seenInstallVisit
+function installInvite(){
+if(!WEB_RELEASE||!$('#homeTabs'))return
+let key='paw.install.v1',state=kept(key)
+if(seenInstallVisit===undefined){
+seenInstallVisit=!!state
+if(!state)keep(key,'seen')}
+$('#installInvite')?.remove()
+if(!seenInstallVisit||state==='never'||Number(state)>Date.now()||appInstalled||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return
+let ua=navigator.userAgent,ios=(/iPad|iPhone|iPod/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&/Safari|CriOS/.test(ua)&&!/FxiOS|EdgiOS|OPiOS/.test(ua)
+if(!installRequest&&!ios)return
+let later=t('Agora não|Ahora no|Not now|Не сейчас'),never=t('Não perguntar mais|No volver a preguntar|Don’t ask again|Больше не спрашивать')
+let offer=ios?'<span><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v12h18V10h-4"/></svg> '+t('Compartilhar|Compartir|Share|Поделиться')+' → ⊞ '+installTitle()+'</span>':'<button class="installApp">'+t('Instalar PawChess|Instalar PawChess|Install PawChess|Установить PawChess')+'</button>'
+$('#homeTabs').insertAdjacentHTML('afterend','<aside id="installInvite" class="row">'+offer+'<button id="inviteLater">'+later+'</button><button id="inviteNever">'+never+'</button></aside>')
+$('#inviteLater').onclick=()=>{keep(key,String(Date.now()+14*86400000));$('#installInvite')?.remove()}
+$('#inviteNever').onclick=()=>{keep(key,'never');$('#installInvite')?.remove()}}
 function refreshInstall(){
+installInvite()
 for(let panel of document.querySelectorAll('.installPanel'))panel.outerHTML=installPanel()
 }
 function dataPanel(){

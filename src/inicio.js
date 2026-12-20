@@ -4,7 +4,7 @@ const planTitle=()=>t('Plano do dia|Plan del día|Today’s plan'),gamesTitle=()
 const ownNicks=site=>[...accounts].filter(([k,v])=>v==='yes'&&k.startsWith(site+':')).map(([k])=>k.slice(3))
 function setHomeTab(k){homeTab=k;keep('paw.homeTab',k);drawHomeTabs();if(k==='plano')drawPlan()}
 function drawHomeTabs(){
-$('#home').dataset.tab=homeTab
+$('#home').dataset.tab=homeTab;installInvite()
 html('#homeTabs',[['plano','paw',planTitle()],['partidas','games',gamesTitle()]].map(([k,i,n])=>'<button role="tab" data-home="'+k+'" aria-selected="'+(homeTab===k)+'" class="'+(homeTab===k?'active':'')+'">'+ico(i)+n+'</button>').join(''));markMenu()}
 
 // ---------- Partidas

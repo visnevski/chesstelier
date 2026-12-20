@@ -472,3 +472,8 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 .mateCells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);z-index:5}
 #mateBoard .mateCells button{border:0;border-radius:0;background:transparent;min-height:0;min-width:0;padding:0}
 #mateBoard .mateCells button:is(.chosen,:focus-visible){box-shadow:inset 0 0 0 4px #ffc640;background:#ffe34e40}
+
+#installInvite{grid-column:1/-1;border:1px solid #8885;border-radius:14px;padding:8px;gap:6px;flex-wrap:wrap}
+#installInvite svg{vertical-align:middle}
+#installInvite button{white-space:normal}
+#installInvite :is(#inviteLater,#inviteNever){background:transparent;color:inherit;font-size:.9rem}

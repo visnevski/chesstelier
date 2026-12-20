@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.27-beta (20/12/2026)
+
+- Convite de instalação a partir da segunda visita com pausa de 14 dias ou dispensa permanente.
+
 ## 7.28.26-beta (20/12/2026)
 
 - Pratique seis mates em um no tabuleiro com dicas e tentativas livres.

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.18-beta (20/12/2026)
+
+- Calculadora local de Elo em Ferramentas com variações por resultado e desempenho em torneios.
+
 ## 7.28.17-beta (20/12/2026)
 
 - Combine jogador, abertura e código ECO na busca de partidas com os filtros de resultado e ritmo.

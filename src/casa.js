@@ -13,20 +13,21 @@ quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão e
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
 livros:['shelf',booksTitle(),t('Livros em PDF, estudos e cursos, com tabuleiro ao lado e exercícios|Libros en PDF, estudios y cursos, con tablero al lado y ejercicios|PDF books, studies and courses, with a board beside the text and exercises'),'books'],
 livre:['board',freeTitle(),t('Jogue pelos dois lados com o motor, ou cole FEN e PGN|Juega con ambos bandos con el motor, o pega FEN y PGN|Play both sides with the engine, or paste FEN and PGN'),'freeBoard'],
+elo:['report',eloTitle(),t('Variação por partida e desempenho em torneios|Variación por partida y rendimiento en torneos|Rating change and tournament performance|Изменение рейтинга и результат турнира'),'eloTool'],
 editor:['build',editTitle(),t('Coloque as peças e analise a posição|Coloca las piezas y analiza la posición|Place the pieces and analyze the position'),'editBoard'],
 novidades:['news',newsTitle(),t('O que mudou em cada versão|Qué cambió en cada versión|What changed in each version'),'newsOpen'],
 config:['gear',settingsTitle(),t('Contas, backup, apagar dados, instalar, motor, sons, idioma e aparência|Cuentas, copia de seguridad, borrar datos, instalar, motor, sonidos, idioma y apariencia|Accounts, backup, delete data, install, engine, sounds, language and appearance'),'homeSettings']})
 function placeButton(k){let [icon,name,,id]=PLACES()[k];return '<button data-go="'+k+'" id="'+id+'" title="'+name+'">'+ico(icon)+'<span>'+name+'</span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}
 function drawMenu(){
 let group=(title,list)=>'<small class="menuGroup">'+title+'</small>'+list.map(placeButton).join('')
-html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas','livros'])+group(toolsTitle(),['livre','editor'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
+html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas','livros'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
 $('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Atalhos|Accesos|Shortcuts'))
 html('#dock',[['inicio','home',PLACES().inicio[1]],['partidas','games',gamesTitle()],['treinar','paw',trainTitle()],['caderno','user',t('Caderno|Cuaderno|Notebook')],['mais','more',t('Mais|Más|More')]].map(([k,i,n])=>'<button data-go="'+k+'">'+ico(i)+'<span>'+n+'</span>'+(k==='mais'?'<i class="newDot"></i>':'')+'</button>').join(''))
 html('#settingsOpen',ico('gear'));$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
 markMenu();newsDot();drawStreak();drawFace();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas','livros'].includes(now)?'treinar':['config','novidades'].includes(now)?'mais':now
+let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas','livros'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
 for(let b of document.querySelectorAll('#menu [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
 for(let b of document.querySelectorAll('#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===tab)}
 function foldMenu(on){document.body.classList.toggle('menuFold',on);keep('paw.menu',on?'1':'0')}
@@ -75,6 +76,7 @@ if(k==='caderno')showReport()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
 if(k==='livros')showBooks()
+if(k==='elo')showElo()
 if(k==='novidades')showNews()
 if(k==='config')settings()
 if(k==='livre'){closePage();resumeFree()}
@@ -82,7 +84,7 @@ if(k==='editor'){closePage();openEditor(START)}}
 // Trocar de lugar com algo em andamento pergunta antes, como a logo.
 function visit(k){
 if(k==='treinar')return detail(trainTitle(),placeList(['quintal','aberturas','livros']))
-if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
+if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','elo','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)
 if(busyWith()){goHome();wanted=k;return}
@@ -106,3 +108,34 @@ let at=NEWS.findIndex(x=>x[0]===kept(newsKey))
 sheet('novidades',newsTitle(),NEWS.map(([v,date,...items],i)=>'<section class="news"><h3>'+v.replace('-beta','')+' <small>'+new Date(date+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long'})+'</small>'+(at<0||i<at?' <b class="newTag">'+t('novo|nuevo|new')+'</b>':'')+'</h3><ul class="plain">'+items.map(x=>'<li>'+t(x)+'</li>').join('')+'</ul></section>').join(''))
 keep(newsKey,NEWS[0][0]);newsDot()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&spot&&!guide&&!document.querySelector('dialog[open]:not(.asPage)')){e.preventDefault();arrive('inicio')}},true)
+
+function eloTitle(){return t('Calculadora de Elo|Calculadora de Elo|Elo calculator|Калькулятор Эло')}
+function showElo(){
+let field=(name,id,value,step=1)=>'<label>'+t(name)+'<input id="'+id+'" type="number" required min="'+(step===1?1:0)+'" max="9999" step="'+step+'" value="'+value+'"></label>'
+sheet('elo',eloTitle(),'<div class="eloCalc"><section><h3>'+t('Uma partida|Una partida|One game|Одна партия')+'</h3>'+
+field('Seu Elo|Tu Elo|Your Elo|Ваш Эло','eloSelf',1500)+field('Elo do adversário|Elo del rival|Opponent Elo|Эло соперника','eloOther',1500)+field('K','eloK',20)+
+'<output id="eloChange"></output></section><section><h3>'+t('Desempenho no torneio|Rendimiento en el torneo|Tournament performance|Турнирный перформанс')+'</h3><label>'+t('Elo de cada adversário em ordem, um por partida|Elo de cada rival en orden, uno por partida|Opponent ratings in order, one per game|Рейтинги соперников по порядку, по одному на партию')+'<textarea id="eloList" rows="3" placeholder="1400 1500 1600"></textarea></label>'+
+field('Pontos obtidos|Puntos obtenidos|Points scored|Набранные очки','eloScore',1.5,0.5)+'<output id="eloPerformance"></output></section></div><p>'+t('Estimativas locais pelo modelo Elo. Os dados digitados não são salvos.|Estimaciones locales según el modelo Elo. Los datos no se guardan.|Local Elo estimates. Entries are never saved.|Локальная оценка по модели Эло. Введённые данные не сохраняются.')+'</p>')
+let expected=(a,b)=>1/(1+10**((b-a)/400)),fmt=(n,d=1)=>n.toLocaleString(locale(),{maximumFractionDigits:d,useGrouping:false}),bad=t('Confira os valores.|Revisa los valores.|Check the values.|Проверьте значения.')
+function update(){
+let fields=['#eloSelf','#eloOther','#eloK'].map(id=>$(id)),[a,b,k]=fields.map(f=>f.valueAsNumber),x=expected(a,b)
+$('#eloChange').textContent=fields.every(f=>f.validity.valid)?t('Pontuação esperada|Puntuación esperada|Expected score|Ожидаемый результат')+' '+fmt(x*100)+'%\n'+[1,.5,0].map((s,i)=>{
+let delta=k*(s-x)
+return [t('Vitória|Victoria|Win|Победа'),t('Empate|Tablas|Draw|Ничья'),t('Derrota|Derrota|Loss|Поражение')][i]+'   '+(delta>0?'+':'')+fmt(delta)+' → '+fmt(a+delta)
+}).join('\n'):bad
+let raw=$('#eloList').value.trim(),scores=raw.split(/[\s,;]+/),points=$('#eloScore'),total=points.valueAsNumber,out=$('#eloPerformance')
+if(!raw){out.textContent='—';return}
+if(!scores.every(v=>/^\d{1,4}$/.test(v)&&+v>0)||!points.validity.valid||total>scores.length){out.textContent=bad;return}
+let ratings=scores.map(Number)
+out.textContent=fmt(total)+' / '+ratings.length+' · '
+if(!total||total===ratings.length){out.textContent+=t('Sem estimativa finita|Sin estimación finita|No finite estimate|Нет конечной оценки');return}
+let lo=-10000,hi=20000
+for(let i=0;i<30;i++){
+let mid=(lo+hi)/2
+if(ratings.reduce((sum,r)=>sum+expected(mid,r),0)<total)lo=mid
+else hi=mid
+}
+out.textContent+='Elo ≈ '+fmt((lo+hi)/2,0)
+}
+$('.eloCalc').oninput=update
+update()}

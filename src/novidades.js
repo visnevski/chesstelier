@@ -1,5 +1,6 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.28.23-beta','2026-12-20',"Busque títulos, capítulos, textos e comentários em toda a estante.|Busca títulos, capítulos, textos y comentarios en toda la biblioteca.|Search titles, chapters, text and comments across all books.|Ищите названия, главы, текст и комментарии во всей библиотеке."],
 ['7.28.22-beta','2026-12-20',"Encontre o caminho mais curto do cavalo em dez posições no Treino de casas.|Encuentra la ruta más corta del caballo en diez posiciones.|Find the shortest knight path in ten Square drills positions.|Найдите кратчайший путь коня в десяти позициях."],
 ['7.28.21-beta','2026-12-20',"Treine coordenadas, cores e diagonais em dez desafios com recordes locais.|Practica coordenadas, colores y diagonales en diez retos con récords locales.|Practice coordinates, square colors and diagonals in ten challenges with local records.|Тренируйте координаты, цвета полей и диагонали в десяти заданиях с локальными рекордами."],
 ['7.28.20-beta','2026-12-20',"Exporte em PGN todas as partidas filtradas na lista de recentes ou analisadas.|Exporta en PGN todas las partidas filtradas de la lista reciente o analizada.|Export all filtered recent or analyzed games as PGN.|Экспортируйте все отфильтрованные недавние или разобранные партии в PGN."],

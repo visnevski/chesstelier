@@ -49,7 +49,36 @@ if(!list.length)return bookSheet(booksTitle(),'<div class="bkEmpty">'+dog(13,tru
 let last=list.find(b=>b.lido)
 let row=b=>{let c=Object.values(cards.find(x=>x.id===b.id)?.c||{}),firm=c.filter(x=>x.box>=4).length
 return '<button class="bkBook" data-bk="livro" data-id="'+b.id+'"><i style="--h:'+hue(b.nome)+'" aria-hidden="true">'+esc(initials(b.nome)||'♟')+'</i><span><b>'+esc(b.nome)+'</b><small>'+plural(b.caps.length,'capítulo/capítulos|capítulo/capítulos|chapter/chapters')+(c.length?' · '+plural(c.length,'lance treinado/lances treinados|jugada entrenada/jugadas entrenadas|move practiced/moves practiced')+(firm?', '+plural(firm,'firme/firmes|firme/firmes|solid/solid'):''):'')+(b.estado==='texto'?'<br>'+t('Leitura parada em |Lectura pausada en |Reading paused at ')+Math.round(100*b.feitas/b.paginas.length)+'%':b.lido?'<br>'+t('Parou em: |Te quedaste en: |You stopped at: ')+esc(capName(b,b.lido.cap)):'')+'</small></span></button>'}
-bookSheet(booksTitle(),'<div class="bkActs">'+(last?resumeButton(last):'')+(due?'<button class="'+(last?'':'main')+'" data-bk="revisar">'+ico('refresh')+t('Revisar hoje|Repasar hoy|Review today')+' ('+due+')</button>':'')+adds+how+'</div>'+input+'<div class="bkShelf">'+list.map(row).join('')+'</div><small>'+riskNote()+'</small>')}
+bookSheet(booksTitle(),'<div class="bkActs">'+(last?resumeButton(last):'')+(due?'<button class="'+(last?'':'main')+'" data-bk="revisar">'+ico('refresh')+t('Revisar hoje|Repasar hoy|Review today')+' ('+due+')</button>':'')+adds+how+'</div>'+input+'<input type="search" id="shelfQuery" style="width:100%;font-size:16px" aria-label="'+t('Buscar em todos os livros|Buscar en todos los libros|Search all books|Поиск по всем книгам')+'" placeholder="'+t('Buscar em todos os livros|Buscar en todos los libros|Search all books|Поиск по всем книгам')+'"><div id="shelfHits" aria-live="polite"></div><div class="bkShelf">'+list.map(row).join('')+'</div><small>'+riskNote()+'</small>')
+let query=$('#shelfQuery'),hits=$('#shelfHits'),books=$('.bkShelf'),timer
+query.oninput=()=>{
+clearTimeout(timer)
+let run=++bkSearch,q=plainText(query.value.trim())
+books.hidden=!!q;books.style.display=q?'none':''
+hits.textContent=q?t('Buscando…|Buscando…|Searching…|Поиск…'):''
+if(!q)return
+timer=setTimeout(async()=>{
+let out=[],failed=false,valid=()=>query.isConnected&&run===bkSearch&&bk===me
+for(let b of list){
+if(!valid())return
+let matches=new Set()
+if(plainText(b.nome).includes(q))out.push(row(b))
+b.caps.forEach((c,i)=>{if(plainText(capName(b,i)).includes(q))matches.add(i)})
+try{
+for(let [i,p] of await bookParts(b.id))if(b.caps[i]&&bookSearchText(p).includes(q))matches.add(i)
+}catch{failed=true}
+for(let i of [...matches].sort((a,b)=>a-b))out.push('<button class="bkCap" data-bk="ler" data-id="'+esc(b.id)+'" data-cap="'+i+'"><span>'+esc(b.nome)+' · '+esc(capName(b,i))+'</span></button>')
+}
+if(!valid())return
+hits.textContent=failed?t('Busca parcial|Búsqueda parcial|Partial results|Неполные результаты'):out.length?'':t('Nada encontrado.|Nada encontrado.|Nothing found.|Ничего не найдено.')
+let more=document.createElement('button'),offset=0
+more.textContent=t('Mostrar mais|Mostrar más|Show more|Показать ещё')
+more.onclick=()=>{
+more.remove();hits.insertAdjacentHTML('beforeend',out.slice(offset,offset+100).join(''));offset+=100
+if(offset<out.length)hits.append(more)}
+more.onclick()
+},200)}
+}
 function booksHow(){
 let step=(a,b)=>'<li><b>'+a+'</b> '+b+'</li>'
 detail(t('Como funcionam os Livros|Cómo funcionan los Libros|How Books work'),'<div class="bkWarn">'+dog(13,true)+'<ol>'+
@@ -86,12 +115,13 @@ bk={view:'livro',id,b,lista:b.caps.map((_,i)=>i),mostra:200}
 bookSheet(esc(b.nome),'<div class="bkActs">'+(b.lido?resumeButton(b):'')+(ex.length?'<button class="'+(b.lido?'':'main')+'" data-bk="exercicios">'+ico('paw')+t('Posições e exercícios|Posiciones y ejercicios|Positions and exercises')+' ('+ex.length+')</button>':'')+(more?'<button data-bk="diagramas">'+ico('upload')+t('Procurar diagramas|Buscar diagramas|Look for diagrams')+'</button><input type="file" hidden id="bkPdf" accept=".pdf,application/pdf">':'')+(b.rel?'<button data-bk="relatorio">'+t('Relatório|Informe|Report')+'</button>':'')+'<button data-bk="exportar">'+t('Exportar PGN|Exportar PGN|Export PGN')+'</button><button data-bk="nome">'+t('Mudar nome|Cambiar nombre|Rename')+'</button><button data-bk="apagar">'+t('Apagar livro|Borrar libro|Delete book')+'</button></div><div id="bkEyes"></div>'+(more?'<p class="mut">'+t('Para procurar diagramas, escolha o mesmo PDF. Ele não fica guardado aqui.|Para buscar diagramas, elige el mismo PDF. No queda guardado aquí.|To look for diagrams, choose the same PDF. It is not stored here.')+'</p>':'')+'<input type="search" id="bkFind" aria-label="'+t('Buscar no livro|Buscar en el libro|Search the book')+'" placeholder="'+t('Buscar capítulo, jogador ou comentário|Buscar capítulo, jugador o comentario|Search chapter, player or comment')+'" autocomplete="off">'+'<div id="bkCaps">'+(b.caps.length?capRows():'')+'</div>','estante');diagramProgress()}
 const capRows=()=>bk.lista.length?bk.lista.slice(0,bk.mostra).map(i=>'<button class="bkCap" data-bk="ler" data-id="'+bk.id+'" data-cap="'+i+'"'+(bk.b.lido?.cap===i?' aria-current="true"':'')+'><small>'+(bk.b.caps[i].pag||i+1)+'</small><span>'+esc(capName(bk.b,i))+'</span>'+(bk.b.caps[i].tipo==='partida'?'<em class="bkTag'+(bk.b.caps[i].sinal==='verde'?' ok':'')+'">'+(bk.b.caps[i].sinal==='verde'?t('partida|partida|game'):t('partida, em parte|partida, en parte|game, in part'))+'</em>':'')+'</button>').join('')+(bk.lista.length>bk.mostra?'<button data-bk="mais">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''):'<p class="mut">'+t('Nada encontrado.|Nada encontrado.|Nothing found.')+'</p>'
 const plainText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const bookSearchText=p=>plainText(p.v===2?p.txt.replace(/\s+/g,' '):(p.txt.match(/\{[^}]*\}/g)||[]).join(' ')+' '+Object.values(p.cab).join(' '))
 async function searchBook(q){
 let run=++bkSearch,me=bk,hit=new Set();q=plainText(q.trim())
 if(q){
 me.b.caps.forEach((c,i)=>{if(plainText(capName(me.b,i)).includes(q))hit.add(i)})
 // O texto dos comentários e cabeçalhos é lido uma vez por visita ao livro.
-me.texto??=bookParts(me.id).then(l=>l.map(([i,p])=>[i,plainText(p.v===2?p.txt.replace(/\s+/g,' '):(p.txt.match(/\{[^}]*\}/g)||[]).join(' ')+' '+Object.values(p.cab).join(' '))])).catch(()=>[])
+me.texto??=bookParts(me.id).then(l=>l.map(([i,p])=>[i,bookSearchText(p)])).catch(()=>[])
 for(let [i,s] of await me.texto)if(s.includes(q))hit.add(i)}
 if(run!==bkSearch||bk!==me||!bkOpen('livro'))return
 me.lista=q?[...hit].sort((a,b)=>a-b):me.b.caps.map((_,i)=>i);me.mostra=200;html('#bkCaps',capRows())}
@@ -299,7 +329,7 @@ if(spot!=='livros')return
 if(b.dataset.bk)return BOOK_ACTS[b.dataset.bk]?.(b.dataset)
 if(b.classList.contains('bkM')&&bk.view==='ler')bookGo(+b.dataset.no)})
 $('#details').addEventListener('change',e=>{if(e.target.id==='bkFile'){let f=[...e.target.files];e.target.value='';importStudy(f)}})
-$('#details').addEventListener('input',e=>{if(e.target.id==='bkFind'){clearTimeout(bkTyping);let q=e.target.value;bkTyping=setTimeout(()=>searchBook(q),180)}})
+$('#details').addEventListener('input',e=>{if(e.target.id==='bkFind'){clearTimeout(bkTyping);bkSearch++;let input=e.target;bkTyping=setTimeout(()=>{if(input.isConnected)searchBook(input.value)},180)}})
 addEventListener('keydown',e=>{
 if(!bkOpen()||guide||document.querySelector('dialog[open]:not(.asPage)')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return
 let k=e.key.length===1?e.key.toLowerCase():e.key,act

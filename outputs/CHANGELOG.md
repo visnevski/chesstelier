@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.23-beta (20/12/2026)
+
+- Busque títulos, capítulos, textos e comentários em toda a estante.
+
 ## 7.28.22-beta (20/12/2026)
 
 - Encontre o caminho mais curto do cavalo em dez posições no Treino de casas.

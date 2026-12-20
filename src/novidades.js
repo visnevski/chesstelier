@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.27.0-beta','2026-12-20',
+'Livros com a sua chave de IA: envie a foto de uma página difícil para montar diagramas, lances e ideias. E a IA agora diz por que falhou.|Libros con tu clave de IA: envía la foto de una página difícil para montar diagramas, jugadas e ideas. Y la IA ahora dice por qué falló.|Books with your own AI key: send a photo of a hard page to get its diagrams, moves and ideas. And AI now says why it failed.|Книги с вашим ключом ИИ: отправьте фото трудной страницы, чтобы получить диаграммы, ходы и идеи. И ИИ теперь объясняет причину сбоя.'],
 ['7.26.0-beta','2026-12-20',
 'Livros: diagramas feitos com fonte de xadrez viram tabuleiro na leitura, e os testes do livro se ligam às soluções do fim.|Libros: los diagramas hechos con fuente de ajedrez se ven como tablero en la lectura, y los tests del libro se unen a las soluciones del final.|Books: diagrams set in a chess font show as boards in the text, and the book’s tests link to the solutions at the end.|Книги: диаграммы, набранные шахматным шрифтом, показываются досками, а тесты книги связаны с решениями в конце.'],
 ['7.25.0-beta','2026-12-20',

@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.27.0-beta (20/12/2026) — Foto da página para a IA e motivo real dos erros
+
+[Publicada e verificada](https://39fb7af9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **"Ler a página com IA"**, só no modo "Minha chave": nos capítulos de PDF e na conferência de um diagrama. A pessoa escolhe a página, vê a foto, lê o aviso (a página sai do aparelho e vai para o Google) e a estimativa (KB, tokens, pedidos, quantos já fez hoje) e só então envia. O PDF não é guardado, então o app pede o mesmo arquivo de novo e recusa outro. A foto não é guardada. O modo compartilhado e o servidor recusam foto.
+- **A IA só propõe.** Posição impossível fica de fora; lance ilegal gera uma segunda tentativa com o motivo; só vira exercício a posição cuja solução roda pelas regras e em que o Stockfish concorda. O texto da página é tratado como dado. Tudo leva o rótulo "Gerada por IA". Com a ideia do texto, a posição pronta também vira cartão de ideias. Lances da página saem em PGN até o primeiro ilegal.
+- **Motivo real quando a IA falha**, em linguagem simples e com o que fazer: limite por minuto, cota do dia, chave recusada, chave sem permissão, país sem acesso, modelo indisponível, serviço sobrecarregado, demora, sem internet, navegador bloqueado (bloqueador, VPN, CORS), filtro do Google, resposta fora das regras. Uma linha curta de detalhe, sem a chave, ajuda no relato.
+- Se o Google recusar o formato do pedido, o app tenta uma vez em formato simples.
+- Privacidade atualizada na tela e no plano. Sem IA, nada muda.
+
+Testes: `foto.cjs` (Google simulado: sem confirmação nada sai, arquivo errado, lance ilegal, posição impossível, motor contra, dez motivos de erro; 1440 e 390 px), `ia.mjs`, `ia.cjs`, bateria e cliques aleatórios.
+
+**Não testado:** chave real do Google. A qualidade da leitura de uma foto de verdade, o consumo real de tokens e o motivo exato do erro que o Dudu viu só aparecem com a chave dele. iPhone, Android e Safari reais.
+
 ## 7.26.0-beta (20/12/2026) — Livros: diagramas em fonte de xadrez e testes ligados às soluções
 
 [Publicada e verificada](https://a535742f.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

@@ -111,7 +111,7 @@ const MINI_PIECES={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
 function miniBoard(placement,cap=''){
 let o='';placement.split('/').forEach((r,y)=>{let x=0;for(let c of r)if(+c)x+=+c;else{o+='<piece class="'+(c<'a'?'white ':'black ')+MINI_PIECES[c.toLowerCase()]+'" style="left:'+x*12.5+'%;top:'+y*12.5+'%"></piece>';x++}})
 return '<span class="cg-wrap bkMini" role="img" aria-label="'+esc(cap||t('Diagrama do livro|Diagrama del libro|Diagram from the book'))+'"><cg-board>'+o+'</cg-board></span>'+(cap?'<small>'+esc(cap)+'</small>':'')}
-const diagWord=d=>d.rot?(d.tipo==='teste'?t('Teste |Test |Test |Тест '):t('Diagrama |Diagrama |Diagram '))+d.rot+(d.vez?' ('+(d.vez==='w'?t('jogam as brancas|juegan blancas|White to move|ход белых'):t('jogam as pretas|juegan negras|Black to move|ход чёрных'))+')':''):''
+const diagWord=d=>d.rot?(d.tipo==='teste'?t('Teste |Test |Test |Тест '):t('Diagrama |Diagrama |Diagram |Диаграмма '))+d.rot+(d.vez?' ('+(d.vez==='w'?t('jogam as brancas|juegan blancas|White to move|ход белых'):t('jogam as pretas|juegan negras|Black to move|ход чёрных'))+')':''):''
 // Texto do livro com os lances clicáveis no lugar em que foram impressos.
 function pageText(P){
 let s=P.txt,asBook=kept('paw.livros.nota')==='1',marks=[]

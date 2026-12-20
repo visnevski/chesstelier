@@ -20,26 +20,47 @@ cota:t('A cota grátis do Google acabou por agora. Tente mais tarde.|La cuota gr
 desligado:t('O modo compartilhado está desligado.|El modo compartido está desactivado.|Shared mode is off.'),
 robo:t('A verificação contra robôs falhou. Tente de novo.|La verificación contra robots falló. Inténtalo de nuevo.|The robot check failed. Try again.'),
 saida:t('A resposta da IA trouxe algo que não está nos fatos, então não foi mostrada.|La respuesta de la IA traía algo que no está en los hechos, así que no se mostró.|The AI answer contained something that is not in the facts, so it was not shown.')
-})[e?.message]||t('IA indisponível agora. O resto do PawChess funciona normal.|IA no disponible ahora. El resto de PawChess funciona normal.|AI is unavailable right now. The rest of PawChess works as usual.')
+,
+offline:t('Você está sem internet. A IA precisa dela; o resto do PawChess, não.|No tienes internet. La IA la necesita; el resto de PawChess, no.|You are offline. AI needs the internet; the rest of PawChess does not.|Нет интернета. Он нужен ИИ, остальному PawChess — нет.'),
+bloqueio:t('O navegador não conseguiu falar com o Google. Costuma ser um bloqueador de anúncios, VPN, antivírus ou a rede da escola ou do trabalho. Desative o bloqueio para este site ou troque de rede.|El navegador no pudo hablar con Google. Suele ser un bloqueador de anuncios, VPN, antivirus o la red de la escuela o del trabajo. Desactiva el bloqueo para este sitio o cambia de red.|The browser could not reach Google. It is usually an ad blocker, VPN, antivirus, or a school or work network. Turn the blocker off for this site or change network.|Браузер не смог связаться с Google. Обычно мешает блокировщик рекламы, VPN, антивирус или сеть школы или работы. Отключите блокировку для сайта или смените сеть.'),
+demora:t('O Google demorou demais para responder. Tente de novo em um minuto.|Google tardó demasiado en responder. Inténtalo de nuevo en un minuto.|Google took too long to answer. Try again in a minute.|Google слишком долго отвечает. Повторите через минуту.'),
+ocupado:t('O serviço de IA está sobrecarregado agora. O problema não é no seu aparelho nem na chave. Tente de novo em alguns minutos.|El servicio de IA está sobrecargado ahora. El problema no es tu dispositivo ni la clave. Inténtalo de nuevo en unos minutos.|The AI service is overloaded right now. The problem is not your device or your key. Try again in a few minutes.|Сервис ИИ сейчас перегружен. Дело не в устройстве и не в ключе. Повторите через несколько минут.'),
+minuto:t('Você chegou ao limite grátis por minuto do Google. Espere um minuto e tente de novo.|Llegaste al límite gratuito por minuto de Google. Espera un minuto e inténtalo de nuevo.|You reached Google’s free per-minute limit. Wait a minute and try again.|Достигнут бесплатный лимит Google в минуту. Подождите минуту и повторите.'),
+permissao:t('A chave existe, mas não tem permissão para a API Gemini, ou está restrita a outros sites. Crie uma chave nova no Google AI Studio, sem restrição, e teste aqui.|La clave existe, pero no tiene permiso para la API Gemini, o está restringida a otros sitios. Crea una clave nueva en Google AI Studio, sin restricciones, y pruébala aquí.|The key exists but has no permission for the Gemini API, or is restricted to other sites. Create a new, unrestricted key in Google AI Studio and test it here.|Ключ существует, но не имеет доступа к Gemini API или ограничен другими сайтами. Создайте новый ключ без ограничений в Google AI Studio и проверьте его здесь.'),
+regiao:t('O Google não oferece a API Gemini grátis no país desta conexão. VPN também pode causar isso.|Google no ofrece la API Gemini gratuita en el país de esta conexión. Una VPN también puede causarlo.|Google does not offer the free Gemini API in this connection’s country. A VPN can cause this too.|Google не предоставляет бесплатный Gemini API в стране этого подключения. Причиной может быть и VPN.'),
+modelo:t('O modelo de IA não está disponível para esta chave. Abra “Opções da IA” e use “Testar chave” para achar outro.|El modelo de IA no está disponible para esta clave. Abre “Opciones de IA” y usa “Probar clave” para encontrar otro.|The AI model is not available for this key. Open “AI options” and use “Test key” to find another.|Модель ИИ недоступна для этого ключа. Откройте настройки ИИ и нажмите «Проверить ключ», чтобы найти другую.'),
+recusa:t('O Google não quis responder sobre este trecho (filtro dele). Tente outra página.|Google no quiso responder sobre este fragmento (su filtro). Prueba con otra página.|Google declined to answer about this passage (its own filter). Try another page.|Google отказался отвечать по этому фрагменту (его фильтр). Попробуйте другую страницу.'),
+pedido:t('O Google recusou o pedido. É um problema do PawChess, não seu: envie a linha de detalhe pelo formulário de feedback.|Google rechazó la consulta. Es un problema de PawChess, no tuyo: envía la línea de detalle por el formulario.|Google rejected the request. This is a PawChess problem, not yours: send the detail line through the feedback form.|Google отклонил запрос. Это ошибка PawChess, не ваша: отправьте строку с подробностями через форму отзыва.'),
+motor:t('O Stockfish não respondeu, e a IA só fala com os fatos dele. Feche outras abas e tente de novo.|Stockfish no respondió, y la IA solo habla con sus datos. Cierra otras pestañas e inténtalo de nuevo.|Stockfish did not answer, and AI only speaks from its facts. Close other tabs and try again.|Stockfish не ответил, а ИИ опирается только на его данные. Закройте другие вкладки и повторите.')
+})[e?.message]||t('A IA falhou por um motivo que não reconheci. O resto do PawChess funciona normal.|La IA falló por un motivo que no reconocí. El resto de PawChess funciona normal.|AI failed for a reason I did not recognise. The rest of PawChess works as usual.|ИИ дал сбой по неизвестной причине. Остальной PawChess работает как обычно.')
+// Linha técnica curta, sem a chave: serve para o relato de problema.
+const aiDetail=e=>{let s=e?.detalhe||(/^[a-z-]+$/.test(e?.message||'')?'':String(e?.message||''));return s?'<small class="mut aiDetail">'+t('Detalhe: |Detalle: |Detail: |Подробности: ')+esc(s.slice(0,200))+'</small>':''}
 
 // ---------- Chamadas
 let aiStop=null,aiCut=false
-const aiSignal=ms=>{let c=aiStop=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal},aiWait=()=>'<p class="aiWait" role="status">'+t('Pensando…|Pensando…|Thinking…')+' <button type="button" data-ai-stop>'+t('Cancelar|Cancelar|Cancel')+'</button></p>'
-const aiBroke=()=>Error(aiCut?'cancelada':'rede')
+const aiSignal=ms=>{let c=aiStop=new AbortController();setTimeout(()=>{c.tarde=true;c.abort()},ms);return c.signal},aiWait=()=>'<p class="aiWait" role="status">'+t('Pensando…|Pensando…|Thinking…')+' <button type="button" data-ai-stop>'+t('Cancelar|Cancelar|Cancel')+'</button></p>'
+const aiBroke=()=>Error(aiCut?'cancelada':aiStop?.tarde?'demora':navigator.onLine===false?'offline':'bloqueio')
 async function askGoogle(path,chave,body){
 if(aiCut)throw aiBroke()
-let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models'+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':chave,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:aiSignal(30000)})}catch{throw aiBroke()}
+let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models'+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':chave,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:aiSignal(body?.contents?.[0].parts.length>1?90000:30000)})}catch{throw aiBroke()}
 if(r.ok)return r.json()
-let s=await r.text().catch(()=>'');throw Error(r.status===429?'cota':r.status===401||r.status===403||/API_KEY_INVALID/.test(s)?'chave':r.status===404?'modelo':'rede')}
+// Motivo de verdade, a partir do código e do texto do Google; a chave nunca entra no detalhe.
+let s=await r.text().catch(()=>''),j={};try{j=JSON.parse(s).error||{}}catch{}
+let st=r.status,m=String(j.message||''),e=Error(st===429?/PerMinute/i.test(s)&&!/PerDay/i.test(s)?'minuto':'cota':/API_KEY_INVALID|API key not valid|API key expired/i.test(s)||st===401?'chave':/location is not supported/i.test(s)?'regiao':st===403?'permissao':st===404?'modelo':st>=500?'ocupado':'pedido')
+e.detalhe=(st+' '+(j.status||'')+' '+m).split(chave).join('••••').replace(/AIza[\w-]+|AQ\.[\w-]+/g,'••••').replace(/\s+/g,' ').trim().slice(0,200);throw e}
 async function findModel(chave){let r=await askGoogle('?pageSize=1000',chave),m=iaModelo((r.models||[]).filter(x=>!x.supportedGenerationMethods||x.supportedGenerationMethods.includes('generateContent')).map(x=>x.name||''));if(!m)throw Error('modelo');return m}
 async function askOwn(tarefa,d){
 if(!aiCfg.chave)throw Error('chave')
-let erro=''
+let erro='',simples=false;countUse()
 for(let vez=0;vez<2;vez++){
 if(!aiCfg.modelo)await saveAi({modelo:await findModel(aiCfg.chave)})
-let r;try{r=await askGoogle('/'+aiCfg.modelo+':generateContent',aiCfg.chave,iaPedido(tarefa,d,erro))}catch(e){if(e.message!=='modelo'||vez)throw e;await saveAi({modelo:''});continue}
-try{return iaResposta(tarefa,d,iaTexto(r))}catch(e){erro=e.message}}
-throw Error('saida')}
+let r;try{r=await askGoogle('/'+aiCfg.modelo+':generateContent',aiCfg.chave,iaPedido(tarefa,d,erro,simples))}catch(e){if(vez||!/^(?:modelo|pedido)$/.test(e.message))throw e;if(e.message==='modelo')await saveAi({modelo:''});else simples=true;countUse();continue}
+if(r.promptFeedback?.blockReason||/SAFETY|RECITATION|BLOCK|PROHIBITED/.test(r.candidates?.[0]?.finishReason||''))throw Error('recusa')
+try{let v=iaResposta(tarefa,d,iaTexto(r));if(tarefa!=='foto')return v;v=checkPhoto(v);if(!v.ruim||vez)return v;erro=v.ruim}catch(e){erro=e.message}
+if(!vez)countUse()}
+throw Object.assign(Error('saida'),{detalhe:erro})}
+// Conta de pedidos do dia, só neste aparelho.
+function countUse(){let h=dayKey(),u=aiCfg.usos;saveAi({usos:{dia:h,n:(u?.dia===h?u.n:0)+1}})}
 async function sharedState(){try{let r=await fetch('/api/ia',{cache:'no-store'});aiShared=r.ok?await r.json():{ligado:false}}catch{aiShared={ligado:false}}return aiShared}
 // Verificação do Cloudflare: o script só é baixado por quem usa o modo compartilhado.
 let robotReady
@@ -48,14 +69,14 @@ robotReady??=new Promise((ok,no)=>{let s=document.createElement('script');s.src=
 await robotReady
 return new Promise((ok,no)=>{let el=document.createElement('div');el.className='aiRobot';(document.querySelector('dialog[open]')||document.body).append(el);let end=(f,v)=>{clearTimeout(clock);try{turnstile.remove(id)}catch{}el.remove();f(v)},clock=setTimeout(()=>end(no,Error('robo')),60000),id=turnstile.render(el,{sitekey:aiShared.site,callback:x=>end(ok,x),'error-callback':()=>end(no,Error('robo'))})})}
 async function askShared(tarefa,d){
-if(tarefa==='resumo')throw Error('desligado')
+if(tarefa==='resumo'||tarefa==='foto')throw Error('desligado')
 if(!(aiShared||await sharedState()).ligado)throw Error('desligado')
 let prova=await robotProof(),r;if(aiCut)throw aiBroke();try{r=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tarefa,dados:d,prova}),signal:aiSignal(60000)})}catch{throw aiBroke()}
-let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.erro||'rede')
+let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.erro==='rede'||!j.erro?'ocupado':j.erro)
 return iaResposta(tarefa,d,JSON.stringify(j))}
 async function askAI(tarefa,dados){
 let cfg=await aiSettings();if(cfg.modo==='off')throw Error('off')
-let d=iaDados(tarefa,{idioma:lang,...dados}),k=tarefa==='conversa'?'':tarefa+JSON.stringify(d),old=k&&await aiStore('respostas',k).catch(()=>null);if(old)return old
+let d=iaDados(tarefa,{idioma:lang,...dados}),k=tarefa==='conversa'||tarefa==='foto'?'':tarefa+JSON.stringify(d),old=k&&await aiStore('respostas',k).catch(()=>null);if(old)return old
 let v=await(cfg.modo==='minha'?askOwn:askShared)(tarefa,d)
 if(k)aiStore('respostas',k,v).catch(()=>{})
 return v}
@@ -76,7 +97,7 @@ let cfg=await aiSettings();if(cfg.modo==='off')return openAI()
 if(box.dataset.busy)return
 aiCut=false;box.dataset.busy=1;box.innerHTML='<div class="aiBox">'+aiWait()+'</div>'
 try{let s=await work();if(box.isConnected)box.innerHTML='<div class="aiBox">'+s+'</div>'}
-catch(e){if(box.isConnected)box.innerHTML='<div class="aiBox"><p>'+aiTrouble(e)+'</p><button id="aiSetup">'+t('Opções da IA|Opciones de IA|AI options')+'</button></div>'}
+catch(e){if(box.isConnected)box.innerHTML='<div class="aiBox"><p>'+aiTrouble(e)+'</p>'+aiDetail(e)+'<button id="aiSetup">'+t('Opções da IA|Opciones de IA|AI options')+'</button></div>'}
 delete box.dataset.busy}
 const aiButton=(act,label)=>'<button data-bk="'+act+'">'+ico('bulb')+(label||t('Explicar com IA|Explicar con IA|Explain with AI'))+'</button>'
 async function explainFacts(fen,uci,livro,solucao){
@@ -118,7 +139,7 @@ e.preventDefault();let k=$('#aiKey').value.trim()||aiCfg.chave||'',say=$('#aiSay
 if(!/^[\x21-\x7e]{20,400}$/.test(k)){say.textContent=t('Isto não parece uma chave completa.|Esto no parece una clave completa.|This does not look like a full key.');return}
 aiCut=false;b.disabled=true;say.textContent=t('Testando…|Probando…|Testing…')
 try{let modelo=await findModel(k);await saveAi({chave:k,modelo,modo:'minha'});openAI(t('Chave funcionando. Modelo: |Clave funcionando. Modelo: |Key works. Model: ')+esc(modelo))}
-catch(x){if(say.isConnected){say.textContent=x.message==='modelo'?t('A chave vale, mas não achei um modelo Flash-Lite nela.|La clave vale, pero no encontré un modelo Flash-Lite en ella.|The key works, but no Flash-Lite model was found for it.'):aiTrouble(x);b.disabled=false}}})
+catch(x){if(say.isConnected){say.textContent=x.message==='modelo'?t('A chave vale, mas não achei um modelo Flash-Lite nela.|La clave vale, pero no encontré un modelo Flash-Lite en ella.|The key works, but no Flash-Lite model was found for it.'):aiTrouble(x);say.insertAdjacentHTML('beforeend',' '+aiDetail(x));b.disabled=false}}})
 document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return
 if(b.dataset.aiStop!=null){aiCut=true;aiStop?.abort();b.disabled=true}
 if(b.id==='aiSetup'||b.id==='aiOpen')openAI()

@@ -1,6 +1,15 @@
 // ---------- Livros: achar os diagramas do PDF em segundo plano, com o livro já aberto.
 const eyes=[],exKey=(id,x)=>id+'*'+x,cropKey=(id,x)=>id+'+'+x
-const exOf=async id=>(await shelfTx('readonly',(s,out)=>out(s('partes').getAll(IDBKeyRange.bound(id+'*',id+'*\uffff'))))).sort((a,b)=>a.pag-b.pag||(a.serie&&b.serie?a.rotulo-b.rotulo:a.i-b.i))
+const rawExercises=async id=>(await shelfTx('readonly',(s,out)=>out(s('partes').getAll(IDBKeyRange.bound(id+'*',id+'*\uffff'))))).sort((a,b)=>a.pag-b.pag||(a.serie&&b.serie?a.rotulo-b.rotulo:a.i-b.i))
+// Classificação de apresentação. As correções e os registros originais ficam intactos.
+function bookExamples(list){
+let numbered=new Set(list.filter(x=>x.serie).map(x=>x.pag))
+return list.map(x=>{
+if(x.tipo!=='exercicio'||x.serie||x.teste||x.ia||x.fonte||x.user?.fen||x.user?.ok||!x.placement)return x
+if(x.prosa||numbered.size&&!numbered.has(x.pag)&&!x.rotulo&&!x.mate&&x.motivos?.includes('semSolucao')&&!x.duvidosas?.length)return {...x,exemplo:true}
+return x})
+}
+const exOf=async id=>bookExamples(await rawExercises(id))
 const canSeeBoards=()=>typeof OffscreenCanvas==='function'&&!!OffscreenCanvas.prototype.convertToBlob
 function newEye(){
 let w=new Worker(READER+'diagramas.js'),calls=new Map(),seq=0;w.onmessage=({data:{id,ok,v}})=>{let c=calls.get(id);calls.delete(id);w.busy--;c?.[ok?0:1](ok?v:Error(v))}

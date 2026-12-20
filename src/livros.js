@@ -139,6 +139,9 @@ let P=lerCapitulo(p);P.f=filhos(P.nos);P.main=linhaMestra(P.nos);return P}
 async function openChapter(id,cap,no=-1){
 let b=await shelfGet('livros',id).catch(()=>null);if(isOld(b)){b=await freshBook(b);if(!bkOpen())return;cap=b.lido?.cap??0;no=b.lido?.no??-1}
 let P=b?.caps[cap]&&await loadPart(id,cap);if(!P)return shelf()
+if(P.v===2&&P.diags?.some(d=>!d.tab)){
+let index=new Map((await exOf(id)).map(x=>[x.id,x]))
+P={...P,diags:P.diags.map(d=>{let x=index.get(d.id);return x?.serie?{...d,seriesPage:x.pag,rot:x.rotulo}:d})}}
 bk={view:'ler',id,b,cap,P,no:P.nos[no]?no:-1,fora:[],vira:b.caps[cap].lado==='b'};bk.base=bk.no>=0?null:firstBase(P)
 showReading()}
 function showReading(ret){
@@ -160,6 +163,7 @@ const drawn=x=>[...(x?.setas||[]).map(([orig,dest,brush])=>({orig,dest,brush})),
 function bookBoard(fen,{last,shapes=[],play}){
 let c=new Chess(fen),dests=new Map(),turn=side(c.turn());if(play)for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
 let set={fen,orientation:bk.vira?'black':'white',turnColor:turn,check:c.inCheck(),lastMove:last,movable:{free:false,rookCastle:false,color:play?turn:undefined,dests,events:{after:play}},drawable:{enabled:true,visible:true,shapes:[]},premovable:{enabled:false},disableContextMenu:true,animation:{enabled:!calm(),duration:210}}
+if(bk.view==='treino'&&bk.P?.ex&&!bk.feito&&bk.k===bk.P.main[0])set.animation.enabled=false
 if(bkCg)bkCg.set(set);else bkCg=Chessground($('.bkCg'),set)
 bkCg.setAutoShapes(shapes)}
 function seatBook(sound,resuming){
@@ -231,7 +235,7 @@ let pk=it.id+'/'+it.cap;if(!me.parts.has(pk)){me.parts.set(pk,await loadPart(it.
 let P=me.parts.get(pk);if(P?.card){Object.assign(me,{P,k:-1,fen:P.fen,vez:P.fen.split(' ')[1]});return drawCard()}
 if(P?.ex)it.k=P.main[0];else if(P&&it.k==null){let e=k=>cardKey(it.cap,beforeFen(P,k))===it.key;it.k=P.main.find(e)??[...P.nos.keys()].find(e)}
 // O livro foi trocado: o cartão sai da fila sem contar.
-if(!P||it.k==null){try{let x=await shelfGet('cartoes',it.id);if(x){delete x.c[it.key];await shelfPut('cartoes',it.id,x)}}catch{}if(bk!==me)return;me.at++;return nextBookDrill()}
+if(!P||it.k==null){if(typeof it.cap==='string'){me.at++;return nextBookDrill()}try{let x=await shelfGet('cartoes',it.id);if(x){delete x.c[it.key];await shelfPut('cartoes',it.id,x)}}catch{}if(bk!==me)return;me.at++;return nextBookDrill()}
 let fen=beforeFen(P,it.k),prev=P.nos[P.nos[it.k].pai];Object.assign(me,{P,k:it.k,fen,vez:fen.split(' ')[1],erros:0,dica:false,visto:false,aviso:'',inicio:Date.now()});me.vira=me.vez==='b';me.trava=me.trocou=false
 if(prev&&!calm()){bookBoard(beforeFen(P,P.nos[it.k].pai),{});await new Promise(r=>setTimeout(r,320));if(bk!==me||me.k!==it.k||!bkOpen('treino'))return}
 drawBookDrill();if(prev)bookSound(prev.san)}
@@ -239,9 +243,13 @@ function drawBookDrill(){
 let me=bk,n=me.P.nos[me.k],prev=me.P.nos[n.pai],done=me.feito,chapterDrill=/capitulo|mestre/.test(me.tipo),ex=me.P.ex,guess=me.tipo==='mestre'
 bookBoard(done?n.fen:me.fen,{last:squaresOfMove(done?n.uci:prev?.uci),play:done?undefined:(a,b)=>promoting(me.fen,a,b,answerBook),shapes:done?drawn(n):me.dica?[{orig:n.uci.slice(0,2),brush:'green'}]:[]})
 let alt=me.P.nos.filter((x,i)=>x.pai===n.pai&&i!==me.k),before=prev?prev.com:me.P.intro,para=s=>s?'<p class="bkP">'+esc(s)+'</p>':''
-html('#bkSay','<p class="mut">'+(me.at+1)+' / '+me.fila.length+(guess?' · '+plural(me.pontos,'ponto/pontos|punto/puntos|point/points'):'')+'</p>'+(done
+html('#bkSay','<p class="mut">'+(me.at+1)+' / '+me.fila.length+(ex?' · '+esc(exName(ex)):'')+(guess?' · '+plural(me.pontos,'ponto/pontos|punto/puntos|point/points'):'')+'</p>'+(done
 ?'<h3>'+(me.visto||guess&&me.erros||me.trocou?t('O lance era |La jugada era |The move was '):t('Isso: |Eso es: |Yes: '))+moveNo(me.fen)+formatMove(n.san,me.vez)+nagText(n)+'</h3>'+(me.aviso?'<p>'+me.aviso+'</p>':'')+(ex?solutionBox(me.P):para(n.com))+(alt.length?'<p class="mut">'+t('O livro também comenta: |El libro también comenta: |The book also covers: ')+alt.map(x=>formatMove(x.san,me.vez)).join(', ')+'</p>':'')+'<div class="bkActs"><button class="main" data-bk="prox">'+nextWord()+ico('right')+'</button>'+(ex?'<button data-bk="errado">'+t('Isto parece errado?|¿Esto parece incorrecto?|Does this look wrong?')+'</button>'+aiButton('iaEx'):'')+'</div><div id="bkAi" aria-live="polite"></div>'
-:'<h3>'+(me.vez==='w'?t('Brancas jogam|Juegan blancas|White to move'):t('Pretas jogam|Juegan negras|Black to move'))+'</h3>'+(ex?'<p>'+(ex.mate?t('O livro anuncia mate em |El libro anuncia mate en |The book announces mate in ')+ +ex.mate+'.':t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.'))+'</p>':guess?para(before)+'<p>'+t('Uma tentativa por lance. Igual ao do mestre vale 2 pontos; outro que o motor avalia igual, com até 0,2 peão de diferença, vale 1.|Un intento por jugada. Igual a la del maestro vale 2 puntos; otra que el motor evalúa igual, con hasta 0,2 peones de diferencia, vale 1.|One try per move. The same move as the master is worth 2 points; another one the engine rates the same, within 0.2 pawns, is worth 1.')+'</p>':para(before)||'<p>'+t('Ache o próximo lance do livro.|Encuentra la siguiente jugada del libro.|Find the next move in the book.')+'</p>')+(me.aviso?'<p class="bkAlert">'+me.aviso+'</p>':'')+'<div class="bkActs"><button data-bk="dica">'+ico('bulb')+t('Dica|Pista|Hint')+'</button><button data-bk="mostra">'+t('Ver o lance|Ver la jugada|Show the move')+'</button>'+(chapterDrill?'<button data-bk="troca">'+ico('flip')+t('Treinar o outro lado|Entrenar el otro lado|Practice the other side')+'</button>':'')+'</div>'))
+:'<h3>'+(me.vez==='w'?t('Brancas jogam|Juegan blancas|White to move'):t('Pretas jogam|Juegan negras|Black to move'))+'</h3>'+(ex?'<p>'+(ex.mate?t('O livro anuncia mate em |El libro anuncia mate en |The book announces mate in ')+ +ex.mate+'.':ex.serie?t('Encontre o lance do exercício.|Encuentra la jugada del ejercicio.|Find the exercise move.|Найдите ход из упражнения.'):t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.'))+'</p>':guess?para(before)+'<p>'+t('Uma tentativa por lance. Igual ao do mestre vale 2 pontos; outro que o motor avalia igual, com até 0,2 peão de diferença, vale 1.|Un intento por jugada. Igual a la del maestro vale 2 puntos; otra que el motor evalúa igual, con hasta 0,2 peones de diferencia, vale 1.|One try per move. The same move as the master is worth 2 points; another one the engine rates the same, within 0.2 pawns, is worth 1.')+'</p>':para(before)||'<p>'+t('Ache o próximo lance do livro.|Encuentra la siguiente jugada del libro.|Find the next move in the book.')+'</p>')+(me.aviso?'<p class="bkAlert">'+me.aviso+'</p>':'')+'<div class="bkActs"><button data-bk="dica">'+ico('bulb')+t('Dica|Pista|Hint')+'</button><button data-bk="mostra">'+t('Ver o lance|Ver la jugada|Show the move')+'</button>'+(chapterDrill?'<button data-bk="troca">'+ico('flip')+t('Treinar o outro lado|Entrenar el otro lado|Practice the other side')+'</button>':'')+'</div>'))
+if(ex&&!me.P.motor&&me.fila[me.at]?.id){
+let box=$('#bkSay')
+box.insertAdjacentHTML('beforeend','<details class="bkSource"><summary>'+t('Comparar com o diagrama original|Comparar con el diagrama original|Compare with original diagram|Сравнить с исходной диаграммой')+'</summary>'+(ex.fonte?miniBoard(ex.placement):'<img data-crop="'+esc(ex.id)+'" alt="'+esc(exName(ex))+'">')+'</details>')
+if(!ex.fonte)fillCrops(me.fila[me.at].id)}
 if(done)$('[data-bk=prox]').focus({preventScroll:true})}
 function answerBook(u){
 let me=bk,n=me.P.nos[me.k];if(me.feito||me.trava)return

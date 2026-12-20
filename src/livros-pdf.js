@@ -97,7 +97,7 @@ bookSheet(esc(b.nome),'<p role="status">'+t('Atualizando a leitura deste livro c
 try{await buildBook(b);if(!pdfJob)closeReader();return await shelfGet('livros',b.id)||b}catch{if(!pdfJob)closeReader();return await shelfGet('livros',b.id).catch(()=>null)||b}}
 // Refaz os capítulos a partir das páginas salvas. Não precisa do PDF.
 async function buildBook(b){
-let pgs=await savedPages(b.id),velhos=new Map((await exOf(b.id)).map(x=>[x.id,x])),r=await askReader('monta',{pgs,opt:{...b.opt,sumario:b.sumario}}),capsAntes=b.caps||[],pagAntes=k=>capsAntes[k]?.pag||1
+let pgs=await savedPages(b.id),velhos=new Map((await rawExercises(b.id)).map(x=>[x.id,x])),r=await askReader('monta',{pgs,opt:{...b.opt,sumario:b.sumario}}),capsAntes=b.caps||[],pagAntes=k=>capsAntes[k]?.pag||1
 await verifySeries(r,b)
 b.leitor=READER_V;b.caps=r.partes.map(({nome,pag,tipo,sinal,falha})=>({nome,pag,tipo,...(sinal?{sinal}:{}),...(falha?{falha:String(falha).trim().slice(0,30)}:{})}));b.rel=r.relatorio;b.estado='pronto';b.bytes=JSON.stringify(r.partes).length+JSON.stringify(pgs).length+r.exercicios.length*9000
 let novo={...(await shelfGet('livros',b.id)||b),caps:b.caps,rel:b.rel,estado:b.estado,bytes:b.bytes,feitas:b.feitas,dg:b.dg,leitor:READER_V},lido=novo.lido,antes=lido&&(await shelfGet('partes',b.id+'/'+lido.cap))?.nos?.[lido.no]
@@ -112,10 +112,13 @@ function endPdf(){let j=pdfJob;pdfJob=null;if(!j)return;j.fim=true;j.ativo=false
 
 // ---------- Mostrar o livro lido
 const capName=(b,i)=>{let c=b.caps[i];if(!c)return '';if(b.tipo==='pdf'){c={...c,nome:limpaTitulo(c.nome)};if(!c.nome&&!i&&c.tipo!=='partida')return t('Início do livro|Comienzo del libro|Start of the book|Начало книги')}let pg=c.pag?t('página |página |page ')+c.pag:'';return c.nome||(c.tipo==='partida'?t('Partida|Partida|Game')+', '+pg:pg[0].toUpperCase()+pg.slice(1))}
-function reportBox(b){
+async function reportBox(b){
+let list=await exOf(b.id),examples=list.filter(EX_VIEWS.exemplo).length
+if(!bkOpen('livro')||bk.id!==b.id)return
+if(examples)b={...b,rel:{...b.rel,exercicios:{verde:list.filter(EX_VIEWS.pronto).length,amarelo:list.filter(EX_VIEWS.conferir).length}}}
 let r=b.rel,s=r.partidas,ok=s.verde||0,half=s.amarelo||0,line=(a,c)=>'<div class="stat"><span>'+a+'</span><b>'+c+'</b></div>'
 bk={...bk,view:'relatorio'}
-bookSheet(t('Relatório do livro|Informe del libro|Book report'),'<p>'+esc(b.nome)+'</p><div class="bkFacts">'+line(t('Páginas lidas|Páginas leídas|Pages read'),r.paginas)+(r.vazias?line(t('Páginas sem texto|Páginas sin texto|Pages without text'),r.vazias):'')+line(t('Partidas inteiras|Partidas completas|Complete games'),ok)+line(t('Partidas lidas em parte|Partidas leídas en parte|Games read in part'),half)+line(t('Lances conferidos pelas regras|Jugadas comprobadas con las reglas|Moves checked against the rules'),r.lances)+line(t('Lances que não encaixaram|Jugadas que no encajaron|Moves that did not fit'),r.falhas)+(r.pulados?line(t('Lances pulados, sem leitura segura|Jugadas omitidas, sin lectura segura|Moves skipped, no safe reading|Пропущенные ходы, без надёжного чтения'),r.pulados):'')+(r.outras?line(t('Lances de testes e exemplos, fora das partidas|Jugadas de pruebas y ejemplos, fuera de las partidas|Moves from tests and examples, outside the games|Ходы из тестов и примеров вне партий'),r.outras):'')+(r.exercicios?.verde||r.exercicios?.amarelo||r.exercicios?.vermelho?line(t('Diagramas comprovados|Diagramas comprobados|Diagrams confirmed'),r.exercicios.verde||0)+line(t('Diagramas a conferir|Diagramas por comprobar|Diagrams to check'),(r.exercicios.amarelo||0)+(r.exercicios.vermelho||0)):'')+'</div><p class="mut">'+t('Um lance conferido é legal naquele ponto da partida. Ainda assim, confira com o livro se algo parecer estranho.|Una jugada comprobada es legal en ese punto de la partida. Aun así, compárala con el libro si algo parece raro.|A checked move is legal at that point of the game. Still, compare it with the book if something looks odd.')+'</p>'+(r.antigo?'<p class="mut">'+t('Este livro foi importado numa versão antiga, que não lia os diagramas em fonte de xadrez. Para ter os diagramas, importe o mesmo PDF de novo.|Este libro se importó en una versión antigua, que no leía los diagramas en fuente de ajedrez. Para tener los diagramas, importa el mismo PDF otra vez.|This book was imported by an old version that could not read chess-font diagrams. To get the diagrams, import the same PDF again.|Книга импортирована старой версией, которая не читала диаграммы в шахматном шрифте. Чтобы получить диаграммы, импортируйте тот же PDF снова.')+'</p>':'')+'<div class="bkActs"><button class="main" data-bk="livro">'+t('Voltar ao livro|Volver al libro|Back to the book|Назад к книге')+'</button></div>','livro')}
+bookSheet(t('Relatório do livro|Informe del libro|Book report'),'<p>'+esc(b.nome)+'</p><div class="bkFacts">'+line(t('Páginas lidas|Páginas leídas|Pages read'),r.paginas)+(r.vazias?line(t('Páginas sem texto|Páginas sin texto|Pages without text'),r.vazias):'')+line(t('Partidas inteiras|Partidas completas|Complete games'),ok)+line(t('Partidas lidas em parte|Partidas leídas en parte|Games read in part'),half)+line(t('Lances conferidos pelas regras|Jugadas comprobadas con las reglas|Moves checked against the rules'),r.lances)+line(t('Lances que não encaixaram|Jugadas que no encajaron|Moves that did not fit'),r.falhas)+(r.pulados?line(t('Lances pulados, sem leitura segura|Jugadas omitidas, sin lectura segura|Moves skipped, no safe reading|Пропущенные ходы, без надёжного чтения'),r.pulados):'')+(r.outras?line(t('Lances de testes e exemplos, fora das partidas|Jugadas de pruebas y ejemplos, fuera de las partidas|Moves from tests and examples, outside the games|Ходы из тестов и примеров вне партий'),r.outras):'')+(examples?line(exViewName('exemplo'),examples):'')+(r.exercicios?.verde||r.exercicios?.amarelo||r.exercicios?.vermelho?line(t('Diagramas comprovados|Diagramas comprobados|Diagrams confirmed'),r.exercicios.verde||0)+line(t('Diagramas a conferir|Diagramas por comprobar|Diagrams to check'),(r.exercicios.amarelo||0)+(r.exercicios.vermelho||0)):'')+'</div><p class="mut">'+t('Um lance conferido é legal naquele ponto da partida. Ainda assim, confira com o livro se algo parecer estranho.|Una jugada comprobada es legal en ese punto de la partida. Aun así, compárala con el libro si algo parece raro.|A checked move is legal at that point of the game. Still, compare it with the book if something looks odd.')+'</p>'+(r.antigo?'<p class="mut">'+t('Este livro foi importado numa versão antiga, que não lia os diagramas em fonte de xadrez. Para ter os diagramas, importe o mesmo PDF de novo.|Este libro se importó en una versión antigua, que no leía los diagramas en fuente de ajedrez. Para tener los diagramas, importa el mismo PDF otra vez.|This book was imported by an old version that could not read chess-font diagrams. To get the diagrams, import the same PDF again.|Книга импортирована старой версией, которая не читала диаграммы в шахматном шрифте. Чтобы получить диаграммы, импортируйте тот же PDF снова.')+'</p>':'')+'<div class="bkActs"><button class="main" data-bk="livro">'+t('Voltar ao livro|Volver al libro|Back to the book|Назад к книге')+'</button></div>','livro')}
 // Tabuleiro pequeno, só para ver: as peças e o fundo são os do tema da pessoa.
 const MINI_PIECES={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
 function miniBoard(placement,cap=''){
@@ -126,14 +129,33 @@ const diagWord=d=>d.rot?(d.tipo==='teste'?t('Teste |Test |Test |Тест '):t('D
 function rootPDF(P,k){while(P.nos[k].pai>=0)k=P.nos[k].pai;return k}
 function pageText(P){
 let s=P.txt,asBook=kept('paw.livros.nota')==='1',marks=[]
-P.nos.forEach((n,k)=>{if(P.contexto!==2&&P.nos[rootPDF(P,k)].de)return;if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
-marks.sort((a,b)=>a.i-b.i||a.f-b.f);let end=0;marks=marks.filter(m=>m.i>=end&&(end=m.f,true))
+P.nos.forEach((n,k)=>{if(P.contexto!==2&&P.nos[rootPDF(P,k)].de)return;if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});let grids=new Map(),display=s
+for(let d of P.diags||[]){
+if(d.seriesPage){if(!grids.has(d.seriesPage))grids.set(d.seriesPage,[])
+grids.get(d.seriesPage).push(d);continue}
+let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
+for(let [pag,group] of grids){
+group.sort((a,b)=>a.rot-b.rot)
+let start=P.marcas?.find(m=>m[1]===pag)?.[0]??0,end=P.marcas?.find(m=>m[1]>pag)?.[0]??s.length
+let i=Math.min(...group.map(d=>d.i)),block=s.slice(start,end)
+let clean=block.replace(/^\d+(?:[ \t]+\d+){1,}\s*$/gm,(line,offset)=>{
+let nums=line.trim().split(/\s+/).map(Number)
+if(!nums.every((n,k)=>group.some(d=>d.rot===n)&&n===nums[0]+k))return line
+i=Math.min(i,start+offset)
+return line.replace(/[^\n]/g,' ')})
+display=display.slice(0,start)+clean+display.slice(end)
+if(clean.slice(0,i-start).trim()===''&&clean.trim().endsWith('?'))i=end
+i=Math.max(0,Math.min(s.length-1,i))
+marks.push({i,f:i,grid:group,pg:pag})}
+s=display
+marks.sort((a,b)=>a.i-b.i||a.f-b.f||((a.pg||Number(a.dg?.slice(1).split('.')[0])||a.pag||0)-(b.pg||Number(b.dg?.slice(1).split('.')[0])||b.pag||0)));let end=0;marks=marks.filter(m=>m.i>=end&&(end=m.f,true))
 let inside=i=>marks.some(m=>i>m.i&&i<m.f),heads=new Map((P.tits||[]).filter(([a,z])=>!inside(a)&&!inside(z))),cuts=[...new Set([0,...(P.pars||[]),...[...heads].flat(),s.length])].filter(i=>!inside(i)).sort((a,b)=>a-b)
 let plain=x=>esc(x.replace(/\s*\n\s*/g,' ')),at=0,out=''
 for(let c=0;c+1<cuts.length;c++){
 let a=cuts[c],z=cuts[c+1],o='',i=a
 for(;at<marks.length&&(marks[at].i<z||marks[at].i===z&&marks[at].f>z);at++){let m=marks[at];o+=plain(s.slice(i,m.i));i=m.f
-if(m.dg)o+='<button class="bkDiag'+(m.tab?' bkTab':'')+'" data-bk="exercicio" data-ex="'+esc(m.dg)+'" title="'+t('Abrir esta posição|Abrir esta posición|Open this position')+'">'+(m.tab?miniBoard(m.tab,m.cap):'<img data-crop="'+esc(m.dg)+'" alt="'+t('Diagrama do livro|Diagrama del libro|Diagram from the book|Диаграмма из книги')+'"><span class="bkImageCaption">'+esc(m.cap||t('Abrir no tabuleiro|Abrir en el tablero|Open on board|Открыть на доске'))+' '+ico('right')+'</span>')+'</button>'
+if(m.grid)o+='<span class="bkExerciseGrid">'+m.grid.map(d=>'<button type="button" class="bkDiag" data-bk="exercicio" data-ex="'+esc(d.id)+'"><img data-crop="'+esc(d.id)+'" alt=""><span class="bkImageCaption">'+esc(String(d.rot))+'</span></button>').join('')+'</span>'
+else if(m.dg)o+='<button class="bkDiag'+(m.tab?' bkTab':'')+'" data-bk="exercicio" data-ex="'+esc(m.dg)+'" title="'+t('Abrir esta posição|Abrir esta posición|Open this position')+'">'+(m.tab?miniBoard(m.tab,m.cap):'<img data-crop="'+esc(m.dg)+'" alt="'+t('Diagrama do livro|Diagrama del libro|Diagram from the book|Диаграмма из книги')+'"><span class="bkImageCaption">'+esc(m.cap||t('Abrir no tabuleiro|Abrir en el tablero|Open on board|Открыть на доске'))+' '+ico('right')+'</span>')+'</button>'
 else if(m.pag)o+='<small class="bkPg" title="'+t('Página|Página|Page')+'">'+m.pag+'</small>'
 else if(m.bad)o+='<span class="bkBad" title="'+t('Este lance não encaixou na posição.|Esta jugada no encajó en la posición.|This move did not fit the position.')+'">'+plain(s.slice(m.i,m.f))+'</span>'
 else{let n=P.nos[m.k],raw=plain(s.slice(m.i,m.f)),own=formatMove(n.san,beforeFen(P,m.k).split(' ')[1]);if(!asBook&&/[+#]/.test(n.san))i+=/^\s?(?:\+\+?|†|‡|#)(?![=\/\d])|^\s*(?:(?:dis|dbl)\.? ?)?(?:ch|check(?:mate)?|mate|xeque(?:[- ]*\n?mate)?|jaque(?:[- ]*\n?mate)?)\b\.?/i.exec(s.slice(i,z))?.[0].length||0;o+='<button class="bkM'+(n.duvida?' duvida':'')+'" data-no="'+m.k+'" title="'+(asBook?esc(n.san):raw)+'">'+(asBook?raw:own)+'</button>'}}

@@ -1,10 +1,10 @@
 // ---------- Livros: situação de cada posição lida, conferência, exercícios, cartões e finais.
-const exState=x=>x.user?.fora?'fora':x.serie&&(!x.motor?.livro||x.sinal!=='verde')?'conferir':x.de!=null&&x.contexto!==2&&!x.user?.editado?'conferir':x.user?.ok?'pronto':x.tipo==='posicao'?'partida':x.teste&&x.motor?.livro===false||x.ia&&!x.motor?.livro?'conferir':x.sinal==='verde'?'pronto':x.sinal==='vermelho'?'impossivel':'conferir'
-const exWord=k=>({pronto:t('pronto|listo|ready'),conferir:t('conferir|comprobar|check'),impossivel:t('posição impossível|posición imposible|impossible position'),partida:t('de uma partida|de una partida|from a game'),fora:t('ignorado|ignorado|ignored')})[k]
-const pageWord=()=>t('página |página |page '),exName=x=>(x.rotulo?(x.teste?t('Teste |Test |Test |Тест '):x.fonte?t('Diagrama |Diagrama |Diagram |Диаграмма '):t('Exercício |Ejercicio |Exercise '))+x.rotulo+' · ':'')+pageWord()+x.pag
+const exState=x=>x.user?.fora?'fora':x.exemplo?'exemplo':x.serie&&(!x.motor?.livro||x.sinal!=='verde'||!validDrill(x))?'conferir':x.de!=null&&x.contexto!==2&&!x.user?.editado?'conferir':x.user?.ok?'pronto':x.tipo==='posicao'?'partida':x.teste&&x.motor?.livro===false||x.ia&&!x.motor?.livro?'conferir':x.sinal==='verde'?'pronto':x.sinal==='vermelho'?'impossivel':'conferir'
+const exWord=k=>({exemplo:t('exemplo|ejemplo|example|пример'),pronto:t('pronto|listo|ready'),conferir:t('conferir|comprobar|check'),impossivel:t('posição impossível|posición imposible|impossible position'),partida:t('de uma partida|de una partida|from a game'),fora:t('ignorado|ignorado|ignored')})[k]
+const pageWord=()=>t('página |página |page '),exName=x=>(x.exemplo?t('Exemplo |Ejemplo |Example |Пример ')+(Number(x.id.split('.')[1])+1)+' · ':x.rotulo?(x.serie?t('Exercício |Ejercicio |Exercise |Упражнение '):x.teste?t('Teste |Test |Test |Тест '):x.fonte?t('Diagrama |Diagrama |Diagram |Диаграмма '):t('Exercício |Ejercicio |Exercise '))+x.rotulo+' · ':'')+pageWord()+x.pag
 const pieceCount=f=>(f.split(' ')[0].match(/[a-z]/gi)||[]).length
-const EX_VIEWS={todos:()=>true,pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora'}
-const exViewName=k=>({todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
+const EX_VIEWS={todos:()=>true,exemplo:x=>exState(x)==='exemplo',pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora'}
+const exViewName=k=>({exemplo:t('Exemplos|Ejemplos|Examples|Примеры'),todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
 const whyWords=()=>({
 motorPendente:t('Aguardando Stockfish.|Esperando a Stockfish.|Waiting for Stockfish.|Ожидается проверка Stockfish.'),
 discorda:t('O Stockfish discorda da linha impressa.|Stockfish discrepa de la línea impresa.|Stockfish disagrees with the printed line.|Stockfish не согласен с напечатанным вариантом.'),
@@ -13,11 +13,11 @@ impossivel:t('Lance impresso incompatível com o tabuleiro.|Jugada impresa incom
 const isCard=x=>(x.texto?.match(/\p{L}{3,}/gu)||[]).length>=15&&!!x.fen&&/pronto|partida/.test(exState(x))
 const isCrop=s=>typeof s==='string'&&s.length<400000&&/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+\/]+=*$/.test(s)
 async function fillCrops(id){
-let list=document.querySelector('.bkRead img[data-crop]')?new Map((await exOf(id)).map(x=>[x.id,x])):null
-if(bk?.id!==id)return
+let list=document.querySelector('.bkDiag img[data-crop]')?new Map((await exOf(id)).map(x=>[x.id,x])):null
+if(bk?.id!==id&&bk?.fila?.[bk.at]?.id!==id)return
 for(let el of document.querySelectorAll('img[data-crop]:not([src])')){let cap=el.closest('.bkDiag')?.querySelector('.bkImageCaption'),ex=list?.get(el.dataset.crop)
 if(cap&&ex){let status=exState(ex)
-cap.innerHTML=esc(exName(ex))+' · <em class="bkTag '+status+'">'+esc(exWord(status))+'</em> '+ico('right')}
+cap.innerHTML=esc(ex.serie?String(ex.rotulo):exName(ex))+' · <em class="bkTag '+status+'">'+esc(exWord(status))+'</em> '+ico('right')}
 let s=await shelfGet('partes',cropKey(id,el.dataset.crop)).catch(()=>null);if(isCrop(s))el.src=s;else if(el.closest('.bkDiag'))el.replaceWith(Object.assign(document.createElement('span'),{className:'mut',textContent:t('Diagrama não lido: veja a página no seu PDF|Diagrama no leído: mira la página en tu PDF|Diagram not read: see the page in your PDF|Диаграмма не прочитана: смотрите страницу в вашем PDF')}));else el.hidden=true}}
 async function openExercises(id,f='todos'){
 let b=await shelfGet('livros',id).catch(()=>null);if(!b)return shelf()
@@ -26,7 +26,7 @@ bk={view:'exercicios',id,b,l,f,mostra:60}
 let act=(k,s,on,main)=>on?'<button '+(main?'class="main" ':'')+'data-bk="'+k+'">'+s+'</button>':'',src='<a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a>'
 bookSheet(t('Posições do livro|Posiciones del libro|Positions from the book'),'<div class="bkActs">'+act('treinarEx',ico('paw')+t('Treinar|Entrenar|Practice')+' ('+ready+')',ready,true)+act('ciclo',t('Ciclos|Ciclos|Cycles'),ready)+act('conferir',t('Conferir|Comprobar|Check')+' ('+check+')',check,!ready)+act('cartoes',t('Cartões de ideias|Tarjetas de ideas|Idea cards'),l.some(isCard))+act('motorTodos',ico('graph')+'<span id="bkEngAll">'+t('Conferir com o motor|Comprobar con el motor|Check with the engine')+'</span>',l.some(exToEngine))+act('exPgn','PGN',ready)+act('exFen','FEN',ready)+'</div>'+
 (b.ciclos?.hist?.length?'<p class="mut">'+b.ciclos.hist.slice(-4).map(c=>t('Ciclo |Ciclo |Cycle ')+ +c.n+': '+ +c.ok+'/'+ +c.total+', '+Math.max(1,Math.round(c.ms/60000))+' min').join(' · ')+'</p>':'')+
-'<p class="mut">'+t('Só vira exercício a posição em que a solução impressa roda pelas regras, ou que você confirmou. O leitor de diagramas pode errar.|Solo es ejercicio la posición en la que la solución impresa funciona según las reglas, o la que tú confirmaste. El lector de diagramas puede fallar.|A position becomes an exercise only if the printed solution plays out by the rules, or if you confirmed it. The diagram reader can be wrong.')+'</p><div class="bkTabs" role="group">'+Object.keys(EX_VIEWS).filter(k=>k==='todos'||n(k)).map(k=>'<button data-bk="filtro" data-f="'+k+'" aria-pressed="'+(k===f)+'" class="'+(k===f?'on':'')+'">'+exViewName(k)+' '+n(k)+'</button>').join('')+'</div><div id="bkGrid"></div><p class="mut">'+t('Leitor de diagramas: |Lector de diagramas: |Diagram reader: ')+'chess-diagram-net, AGPL-3.0. '+src+'</p>','livro');drawGrid()}
+'<p class="mut">'+t('Os exemplos explicam o texto. Só os exercícios prontos entram no treino.|Los ejemplos ilustran el texto. Solo los ejercicios listos entran en el entrenamiento.|Examples illustrate the text. Only ready exercises enter practice.|Примеры поясняют текст. Для тренировки доступны только готовые упражнения.')+'</p><div class="bkTabs" role="group">'+Object.keys(EX_VIEWS).filter(k=>k==='todos'||n(k)).map(k=>'<button data-bk="filtro" data-f="'+k+'" aria-pressed="'+(k===f)+'" class="'+(k===f?'on':'')+'">'+exViewName(k)+' '+n(k)+'</button>').join('')+'</div><div id="bkGrid"></div><p class="mut">'+t('Leitor de diagramas: |Lector de diagramas: |Diagram reader: ')+'chess-diagram-net, AGPL-3.0. '+src+'</p>','livro');drawGrid()}
 function drawGrid(){
 let l=bk.l.filter(EX_VIEWS[bk.f]);html('#bkGrid',l.slice(0,bk.mostra).map(x=>{let k=exState(x);return '<button class="bkEx" data-bk="exercicio" data-ex="'+x.id+'">'+((x.fonte||x.ia||x.lido)&&boardText(x.placement)?miniBoard(x.placement):'<img alt="" data-crop="'+x.id+'">')+'<span>'+exName(x)+'</span><em class="bkTag '+k+'">'+exWord(k)+'</em>'+(x.motor?.ok||x.motor?.livro?'<small>'+t('o motor confirma|el motor confirma|engine agrees')+'</small>':'')+'</button>'}).join('')+(l.length>bk.mostra?'<button data-bk="maisEx">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''));fillCrops(bk.id)}
 const patchEx=(id,ex,d)=>shelfTx('readwrite',s=>{let r=s('partes').get(exKey(id,ex));r.onsuccess=()=>{if(r.result)s('partes').put({...r.result,...d},exKey(id,ex))}})
@@ -50,21 +50,41 @@ let offsets=[]
 for(let el=$('.bkText');el;el=el.parentElement)offsets.push(el.scrollTop)
 return {state:bk,offsets,y:window.scrollY}
 }
+// Usa a legenda da mesma coluna, ou o parágrafo ao lado da figura na página.
+function exampleText(page,x){
+if(!page||!x.caixa)return ''
+let [a,b,w,h]=x.caixa,rows=page.linhas.filter(l=>l.y<page.h*.95&&l.y>page.h*.06&&!/^\s*\d+(?:\s+\d+)*\s*$/.test(l.s))
+let beside=rows.filter(l=>l.y>=b&&l.y<b+h&& (l.x>=a+w-6||l.x2<=a+6))
+let above=rows.filter(l=>l.y<b&&l.y>=b-h*.6&&Math.min(l.x2,a+w)-Math.max(l.x,a)>0&&l.x2-l.x<w*1.8)
+let other=page.diags.some(d=>Math.abs(d.y-b)<h*.35&&Math.abs(d.x-a)>w*.6)
+let selected=other&&above.length?above:beside.length?beside:rows.filter(l=>l.y>=b-h*.75&&l.y<b||l.y>b+h&&l.y<b+h*1.55)
+return selected.map(l=>l.s).join(' ').replace(/(\p{Ll})-\s+(\p{Ll})/gu,'$1$2').trim()}
+function exampleStep(x,list){
+let peers=list.filter(y=>y.pag===x.pag&&y.exemplo),idx=peers.indexOf(x)
+for(let [first,last] of [[x,peers[idx+1]],[peers[idx-1],x]]){
+if(!first||!last)continue
+for(let color of ['w','b'])try{
+let c=new Chess(first.placement+' '+color+' - - 0 1')
+let move=c.moves({verbose:true}).find(m=>m.after.split(' ')[0]===last.placement)
+if(move)return (first===x?t('Antes de |Antes de |Before |До хода '):t('Depois de |Después de |After |После хода '))+formatMove(move.san,color)
+}catch{}}
+return ''}
 async function openCheck(id,ex,f){
 let reader=readerReturn()
 let b=await shelfGet('livros',id).catch(()=>null),l=b?await exOf(id):[],x=l.find(i=>i.id===ex);if(!x)return openExercises(id)
 let k=exState(x),img=await shelfGet('partes',cropKey(id,ex)).catch(()=>null);f=f&&EX_VIEWS[f]?.(x)?f:EX_VIEWS.conferir(x)?'conferir':'todos'
+let illustrative=k==='exemplo',caption=illustrative?exampleText(await shelfGet('partes',pageKey(id,x.pag)),x):'',step=illustrative?exampleStep(x,l):''
 if(!bkOpen())return
 let fila=l.filter(EX_VIEWS[f]),at=fila.indexOf(x),me=bk={view:'confere',reader,id,b,l,x,ex,f,fila,vira:false},good=!!x.fen&&!positionProblem(x.fen)
 let w=whyWords(),why=[...new Set(x.motivos||[])].map(m=>w[m]||t('A posição não é possível.|La posición no es posible.|The position is not possible.')),sol=x.main?.length?x.main:null,tab=(a,on,s)=>'<button '+a+' aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+s+'</button>'
-let state=x.user?.ok?'<p>'+t('Você confirmou esta posição.|Confirmaste esta posición.|You confirmed this position.')+'</p>':x.prova==='solucao'?'<p>'+t('A solução impressa roda inteira a partir daqui.|La solución impresa funciona completa desde aquí.|The printed solution plays out fully from here.')+'</p>':x.prova==='partida'?'<p>'+t('É uma posição de uma partida deste livro.|Es una posición de una partida de este libro.|This position is from a game in this book.')+'</p>':'<ul class="bkWhy">'+why.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
-let acts=x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><button class="main" data-bk="ler" data-id="'+id+'" data-cap="'+ +x.cap+'" data-no="'+ +x.no+'">'+ico('book')+t('Ver na partida|Ver en la partida|See it in the game')+'</button></div>':''):
+let state=illustrative?(step?'<h4>'+esc(step)+'</h4>':'')+(caption?'<p class="bkP">'+esc(caption)+'</p>':'')+'<p class="mut">'+t('Exemplo do texto. Não exige correção nem entra no treino.|Ejemplo del texto. No requiere corrección ni entra en el entrenamiento.|Illustration from the text. No correction needed. Excluded from practice.|Пример из текста. Исправлять не нужно. В тренировку не входит.')+'</p>':x.user?.ok?'<p>'+t('Você confirmou esta posição.|Confirmaste esta posición.|You confirmed this position.')+'</p>':x.prova==='solucao'?'<p>'+t('A solução impressa roda inteira a partir daqui.|La solución impresa funciona completa desde aquí.|The printed solution plays out fully from here.')+'</p>':x.prova==='partida'?'<p>'+t('É uma posição de uma partida deste livro.|Es una posición de una partida de este libro.|This position is from a game in this book.')+'</p>':'<ul class="bkWhy">'+why.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
+let acts=illustrative?'':x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><button class="main" data-bk="ler" data-id="'+id+'" data-cap="'+ +x.cap+'" data-no="'+ +x.no+'">'+ico('book')+t('Ver na partida|Ver en la partida|See it in the game')+'</button></div>':''):
 '<div class="bkTabs" role="group" aria-label="'+t('Quem joga|Quién juega|Side to move')+'">'+['w','b'].map(c=>tab('data-bk="vezEx" data-c="'+c+'"',c===x.vez,c==='w'?t('Brancas jogam|Juegan blancas|White to move'):t('Pretas jogam|Juegan negras|Black to move'))).join('')+'</div><div class="bkActs">'+(good&&!x.serie&&k!=='pronto'&&k!=='fora'?'<button class="main" data-bk="certo">'+t('Está certo|Está bien|It is right')+'</button>':'')+'<button data-bk="corrige">'+t('Corrigir|Corregir|Fix')+'</button>'+(k==='fora'?'<button data-bk="volta">'+t('Usar de novo|Usar de nuevo|Use again')+'</button>':'<button data-bk="ignora">'+t('Ignorar este exercício|Ignorar este ejercicio|Ignore this exercise')+'</button>')+'</div>'
-bookSheet(esc(exName(x)),'<div class="bkRead bkCheck"><div class="bkSide"><div class="bkCg"></div><div class="bkActs"><button data-bk="flipEx">'+ico('flip')+flipTitle()+'</button>'+(good?'<button data-bk="jogarEx">'+ico('play')+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button>':'')+'</div></div><div class="bkText">'+
-(isCrop(img)?'<figure class="bkCrop"><img src="'+img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"><figcaption>'+t('Como está no livro|Como está en el libro|As printed in the book')+'</figcaption></figure>':'')+'<p><em class="bkTag '+k+'">'+exWord(k)+'</em></p>'+(x.ia?aiLabel():'')+(x.lido?'<p class="mut">'+t('A imagem do livro tem casas borradas. A posição foi completada com a partida impressa ao lado.|La imagen del libro tiene casillas borrosas. La posición se completó con la partida impresa al lado.|The book image has blurred squares. The position was completed from the game printed beside it.|На изображении есть нечитаемые поля. Позиция восстановлена по партии рядом.')+'</p>':'')+state+(x.conflito?'<p>Stockfish · '+lineText(x.conflito.fen,x.conflito.best.pv,3)+' ('+engineNote(x.conflito.best,x.conflito.fen)+')</p>':'')+(x.serie?'<p>'+esc(x.sol)+(x.falha&&x.falha!==x.sol?' · <b>'+esc(x.falha)+'</b>':'')+'</p>':'')+acts+(k!=='pronto'&&x.tipo!=='posicao'?'<div class="bkActs">'+aiButton('iaFoto',photoLabel())+'</div>':'')+'<div id="bkAi" aria-live="polite"></div><div id="bkEng" aria-live="polite"></div>'+
-(sol?'<h4>'+t('Solução lida|Solución leída|Solution found')+(x.pagSol&&x.pagSol!==x.pag?' ('+pageWord()+ +x.pagSol+')':'')+'</h4><p class="bkP">'+lineText(beforeFen(x,sol[0]),sol.map(i=>x.nos[i].uci),40)+'</p>':'')+(x.texto?'<details class="bkPick"><summary>'+t('Texto do livro perto do diagrama|Texto del libro cerca del diagrama|Book text near the diagram')+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')+
+bookSheet(esc(exName(x)),'<div class="bkRead bkCheck"><div class="bkSide"><div class="bkCg"></div><div class="bkActs"><button data-bk="flipEx">'+ico('flip')+flipTitle()+'</button>'+(good&&!illustrative?'<button data-bk="jogarEx">'+ico('play')+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button>':'')+'</div></div><div class="bkText">'+
+(isCrop(img)?'<figure class="bkCrop"><img src="'+img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"><figcaption>'+t('Como está no livro|Como está en el libro|As printed in the book')+'</figcaption></figure>':'')+'<p><em class="bkTag '+k+'">'+exWord(k)+'</em></p>'+(x.ia?aiLabel():'')+(x.lido?'<p class="mut">'+t('A imagem do livro tem casas borradas. A posição foi completada com a partida impressa ao lado.|La imagen del libro tiene casillas borrosas. La posición se completó con la partida impresa al lado.|The book image has blurred squares. The position was completed from the game printed beside it.|На изображении есть нечитаемые поля. Позиция восстановлена по партии рядом.')+'</p>':'')+state+(x.conflito?'<p>Stockfish · '+lineText(x.conflito.fen,x.conflito.best.pv,3)+' ('+engineNote(x.conflito.best,x.conflito.fen)+')</p>':'')+(x.serie?'<p>'+esc(x.sol)+(x.falha&&x.falha!==x.sol?' · <b>'+esc(x.falha)+'</b>':'')+'</p>':'')+acts+(!illustrative&&k!=='pronto'&&x.tipo!=='posicao'?'<div class="bkActs">'+aiButton('iaFoto',photoLabel())+'</div>':'')+'<div id="bkAi" aria-live="polite"></div><div id="bkEng" aria-live="polite"></div>'+
+(sol?'<h4>'+(illustrative?t('Linha do exemplo|Línea del ejemplo|Example line|Вариант из примера'):t('Solução lida|Solución leída|Solution found'))+(x.pagSol&&x.pagSol!==x.pag?' ('+pageWord()+ +x.pagSol+')':'')+'</h4><p class="bkP">'+lineText(beforeFen(x,sol[0]),sol.map(i=>x.nos[i].uci),40)+'</p>':'')+(!illustrative&&x.texto?'<details class="bkPick"><summary>'+t('Texto do livro perto do diagrama|Texto del libro cerca del diagrama|Book text near the diagram')+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')+
 '<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>',reader?'retomarTexto':'exercicios')
-seatCheck();if(x.serie&&!x.nos?.length)return
+seatCheck();if(illustrative||x.serie&&!x.nos?.length)return
 let m=null;try{m=await engineLook(id,x)}catch{}
 if(bk!==me||!m||!bkOpen('confere'))return
 let livro=sol&&x.nos[sol[0]].uci,o='<b>'+t('Motor: |Motor: |Engine: ')+'</b>'+lineText(x.fen,m.pv)+' ('+engineNote(m,x.fen)+')'
@@ -103,10 +123,24 @@ return '<p>'+(d.diz?t('O texto do livro fala em |El texto del libro habla de |Th
 const bookReturn=()=>free?.livro?'<button id="bkReturn">'+ico('book')+t('Voltar ao livro|Volver al libro|Back to the book')+'</button>':''
 
 // ---------- Treinar posições, ciclos e cartões
+function validDrill(x){
+if(!x.main?.length)return false
+if(!x.motor?.livro||x.motivos?.length||x.duvidosas?.length)return false
+if(!x.fen||!x.user?.fen&&x.placement&&x.placement!==x.fen.split(' ')[0])return false
+try{
+let game=new Chess(x.fen),parent=-1
+if(x.vez&&game.turn()!==x.vez)return false
+for(let k of x.main){
+let node=x.nos[k]
+if(node.pai!==parent||game.move(node.uci).san!==node.san||game.fen()!==node.fen)return false
+parent=k}
+return true
+}catch{return false}}
 async function loadEx(id,key){
 let card=key[0]==='c',x=await shelfGet('partes',exKey(id,card?key.slice(1):key)).catch(()=>null);if(!x?.fen)return null
 if(card)return {card:true,x,fen:x.fen,nos:[],main:[],f:new Map()}
-if(exState(x)!=='pronto')return null
+if(!x.serie&&!x.fonte&&!x.ia&&x.tipo==='exercicio')x=(await exOf(id)).find(a=>a.id===x.id)
+if(!x||exState(x)!=='pronto')return null
 let P={ex:x,fen:x.fen,nos:x.nos||[],main:x.main||[],vez:x.vez||'w'}
 if(!P.main.length){// confirmada pela pessoa, sem solução impressa: o motor responde, e a tela diz isso
 let [l]=await askEngine(x.fen,{depth:16}).catch(()=>[]);if(!l)return null

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.3-beta (20/12/2026)
+
+- Lances incompatíveis com a cor, a captura ou o diagrama citado ficam a conferir.
+
 ## 7.28.2-beta (20/12/2026) — Partidas de livro lidas mais longe
 
 [Publicada e verificada](https://120c00a9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

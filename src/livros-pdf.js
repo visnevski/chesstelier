@@ -122,9 +122,10 @@ let o='';placement.split('/').forEach((r,y)=>{let x=0;for(let c of r)if(+c)x+=+c
 return '<span class="cg-wrap bkMini" role="img" aria-label="'+esc(cap||t('Diagrama do livro|Diagrama del libro|Diagram from the book'))+'"><cg-board>'+o+'</cg-board></span>'+(cap?'<small>'+esc(cap)+'</small>':'')}
 const diagWord=d=>d.rot?(d.tipo==='teste'?t('Teste |Test |Test |Тест '):t('Diagrama |Diagrama |Diagram |Диаграмма '))+d.rot+(d.vez?' ('+(d.vez==='w'?t('jogam as brancas|juegan blancas|White to move|ход белых'):t('jogam as pretas|juegan negras|Black to move|ход чёрных'))+')':''):''
 // Texto do livro com os lances clicáveis no lugar em que foram impressos.
+function rootPDF(P,k){while(P.nos[k].pai>=0)k=P.nos[k].pai;return k}
 function pageText(P){
 let s=P.txt,asBook=kept('paw.livros.nota')==='1',marks=[]
-P.nos.forEach((n,k)=>{if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
+P.nos.forEach((n,k)=>{if(!P.contexto&&P.nos[rootPDF(P,k)].de)return;if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});for(let d of P.diags||[]){let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
 marks.sort((a,b)=>a.i-b.i||a.f-b.f);let end=0;marks=marks.filter(m=>m.i>=end&&(end=m.f,true))
 let inside=i=>marks.some(m=>i>m.i&&i<m.f),heads=new Map((P.tits||[]).filter(([a,z])=>!inside(a)&&!inside(z))),cuts=[...new Set([0,...(P.pars||[]),...[...heads].flat(),s.length])].filter(i=>!inside(i)).sort((a,b)=>a-b)
 let plain=x=>esc(x.replace(/\s*\n\s*/g,' ')),at=0,out=''

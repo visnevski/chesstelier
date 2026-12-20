@@ -1,5 +1,6 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.28.3-beta','2026-12-20',"Lances incompatíveis com a cor, a captura ou o diagrama citado ficam a conferir.|Jugadas incompatibles con el color, la captura o el diagrama citado quedan pendientes.|Moves conflicting with the side to move, capture or cited diagram await review.|Ходы, не совпадающие с очередью хода, взятием или указанной диаграммой, требуют проверки."],
 ['7.28.2-beta','2026-12-20',
 'Livros em PDF: mais partidas lidas até o fim, mesmo com número de lance mal impresso, e o relatório conta os lances pulados.|Libros en PDF: más partidas leídas hasta el final, aun con números de jugada mal impresos, y el informe cuenta las jugadas omitidas.|PDF books: more games read to the end, even with misprinted move numbers, and the report counts skipped moves.|Книги PDF: больше партий читается до конца даже при опечатках в номерах ходов, а отчёт считает пропущенные ходы.'],
 ['7.28.1-beta','2026-12-20',

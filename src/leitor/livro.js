@@ -115,7 +115,7 @@ for(let v of turn?[turn]:['w','b']){if(problemas(placement,v).length)continue
 // Tabuleiro certo (veio da fonte): procura o primeiro “1.” do lado que joga, mesmo depois de outro lance citado.
 let k=toks.findIndex(t=>t.t==='num'&&(!certa||t.n===1&&!!t.negras===(v==='b')));if(k<0)continue
 // “1...” com as pretas; “1.” com as brancas. Sem número que sirva, não há prova.
-let f=toks[k];if(v==='b'&&!f.negras&&!/^1$/.test(String(f.n))||v==='w'&&f.negras)continue
+let f=toks[k];if(v==='b'&&!f.negras||v==='w'&&f.negras)continue
 let r=lerLinhas(texto,fenDe(placement,v),{...opts,fichas:toks.slice(k)}),linha=certa?linhaEx(r.nos).map(k=>r.nos[k]):principal(r.nos),cedo=r.erros.filter(e=>e.ply<linha.length&&e.ply<6).length;if(certa&&linha.length>=cedo)cedo=0
 let nota=linha.length*2+r.nos.length-r.erros.length*2-cedo*3
 if(!best||nota>best.nota)best={...r,vez:v,linha,cedo,nota}}
@@ -171,6 +171,12 @@ let cand=[...ditos];if(it.rotulo&&!eTeste)for(let s of sols.get(it.rotulo)||[])c
 cand.sort((a,b)=>(a.i<d.i)-(b.i<d.i)||Math.abs(a.i-d.i)-Math.abs(b.i-d.i))
 let r=null,onde=null;for(let s of cand.slice(0,eTeste||eDiag?6:4)){let x=resolve(d.placement,s.txt,opts,dito,eTeste&&d.fonte);if(x&&!x.cedo&&(!r||x.nota>r.nota)){r=x;onde=s}}
 if(!r){r=eTeste&&d.fonte?null:resolve(d.placement,depois,opts,dito);onde=r?{i:d.i,txt:depois}:ditos.at(-1)||{i:d.i,txt:depois}}
+if(r){
+let end=onde.i+r.nos.at(-1).f,ctx=T.s.slice(Math.max(0,onde.i-20),end)
+let refs=[...ctx.matchAll(/\b(diagrama?|teste?|диаграмма)\s+(\d+)/giu)]
+if(refs.some(m=>+m[2]!==it.rotulo||/^t/i.test(m[1])!==eTeste)||r.nos.some(n=>/[x×]/i.test(onde.txt.slice(n.i,n.f))&&!n.san.includes('x')))r=null
+else it.contexto=1
+}
 if(r){it.vez=r.vez;it.fen=fenDe(d.placement,r.vez);it.de=onde.i;it.nos=comenta(r.nos,onde.txt);it.main=eTeste&&d.fonte?linhaEx(r.nos):linhaDe(r.nos);it.linha=r.linha.length;it.pagSol=paginaDe(T.marcas,onde.i+r.nos[0].i);it.erros=r.erros.length;it.falha=r.erros[0]?.txt
 if(r.cedo)it.motivos.push('ilegal');if(r.duvidas)it.motivos.push('leitura');if(eTeste&&valor(r.linha[0])===0)it.motivos.push('pergunta');else if(r.linha.length<2&&!/#/.test(r.linha[0].san)&&!(eTeste&&d.fonte&&onde.i>d.i))it.motivos.push('curta')}
 else{it.vez=dito||'w';it.fen=fenDe(d.placement,it.vez);it.motivos.push('semSolucao');if(!dito)it.motivos.push('vez')}
@@ -223,7 +229,7 @@ else if(!comTitulo&&meio(g)>=20)cortes.push({i:ini(g.i),nome:'',ult:g.i})
 if(meio(g)>=20||linhas.length){k=dono(g.i);usados.add(k)}}
 cortes.sort((a,b)=>a.i-b.i);cortes=cortes.filter((c,k)=>!k||c.i-cortes[k-1].i>2)
 if(!cortes.length||S.slice(0,cortes[0].i).trim())cortes.unshift({i:0,nome:''})
-let soltos=r.exercicios.filter(x=>x.nos&&x.de!==undefined),segs=[]
+let soltos=r.exercicios.filter(x=>x.contexto&&x.sinal==="verde"&&x.nos&&x.de!==undefined),segs=[]
 // Capítulo comprido demais para a tela vira “(2)”, “(3)”, sem cortar partida nem solução no meio.
 cortes.forEach((c,k)=>{let a=k?c.i:0,z=cortes[k+1]?.i??S.length,n=1;while(z-a>45000){let alvo=a+30000,p=T.pars.findLast(x=>x>a+15000&&x<=alvo)??fim(alvo);for(let q=0;q<9;q++){let b=[...r.partidas.map(g=>[g.i,g.ate]),...soltos.map(x=>[x.de+x.nos[0].i,x.de+x.nos.at(-1).f])].find(([A,Z])=>p>A&&p<=Z&&Z-A<30000&&Z<z);if(!b)break;p=fim(b[1])}
 if(p>=z)break;segs.push({a,z:p,nome:c.nome,n:n++});a=p}if(S.slice(a,z).trim())segs.push({a,z,nome:c.nome,n})})
@@ -233,7 +239,7 @@ let dentro=i=>i>=a&&i<z,pag=paginaDe(T.marcas,a),nos=[],main=[],bad=[]
 let poe=(lista,de,desloca)=>{let novo=new Map();lista.forEach((n,k)=>{let {i,f,pai,duvida,sinal,solo,dupla,ecos,...x}=n;if(i+desloca<a||f+desloca>z||pai>=0&&!novo.has(pai))return;novo.set(k,nos.length);nos.push({...x,pai:pai<0?-1:novo.get(pai),i:i+desloca-a,f:f+desloca-a,...(ecos?{ecos:ecos.map(e=>[e[0]+desloca-a,e[1]+desloca-a]).filter(e=>e[0]>=0&&e[1]<=z-a)}:{}),...(pai<0&&de!==START?{de}:{}),...(duvida?{duvida}:{})})});return novo}
 for(let g of jogos){let novo=poe(g.nos,START,0);if(g===maior)main=[...tronco(g.nos)].sort((x,y)=>x-y).filter(k=>novo.has(k)).map(k=>novo.get(k));bad.push(...g.ruins.filter(e=>!e.outra&&dentro(e.i)).map(e=>[e.i-a,e.f-a]))}
 for(let x of soltos)if(dentro(x.de+x.nos[0].i)&&!nos.some(n=>n.i<x.de+x.nos.at(-1).f-a&&n.f>x.de+x.nos[0].i-a))poe(x.nos,x.fen,x.de)
-return {nome,pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id,...(x.fonte||x.lido?{tab:x.placement,rot:x.rotulo||0,vez:x.vez||x.fen?.split(' ')[1]||'',...(x.teste?{tipo:'teste'}:{})}:{})}))}}})
+return {nome,pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,contexto:1,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id,...(x.fonte||x.lido?{tab:x.placement,rot:x.rotulo||0,vez:x.vez||x.fen?.split(' ')[1]||'',...(x.teste?{tipo:'teste'}:{})}:{})}))}}})
 let cont=(l,k)=>l.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+1,o),{})
 return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,ecos,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),outras:r.partidas.reduce((n,g)=>n+g.outras,0),pulados:r.partidas.reduce((n,g)=>n+g.pulados,0),...(pgs.some(p=>p.linhas.filter(l=>/[\u0001-\u0008\u000b-\u001f]/.test(l.s)).length>6)?{antigo:1}:{}),exercicios:cont(r.exercicios,'sinal')}}}
 // Amostra de até 12 páginas: dá para ler? em que notação?

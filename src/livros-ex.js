@@ -1,5 +1,5 @@
 // ---------- Livros: situação de cada posição lida, conferência, exercícios, cartões e finais.
-const exState=x=>x.user?.fora?'fora':x.user?.ok?'pronto':x.tipo==='posicao'?'partida':x.teste&&x.motor?.livro===false||x.ia&&!x.motor?.livro?'conferir':x.sinal==='verde'?'pronto':x.sinal==='vermelho'?'impossivel':'conferir'
+const exState=x=>x.user?.fora?'fora':x.fonte&&x.de!=null&&!x.contexto?'conferir':x.user?.ok?'pronto':x.tipo==='posicao'?'partida':x.teste&&x.motor?.livro===false||x.ia&&!x.motor?.livro?'conferir':x.sinal==='verde'?'pronto':x.sinal==='vermelho'?'impossivel':'conferir'
 const exWord=k=>({pronto:t('pronto|listo|ready'),conferir:t('conferir|comprobar|check'),impossivel:t('posição impossível|posición imposible|impossible position'),partida:t('de uma partida|de una partida|from a game'),fora:t('ignorado|ignorado|ignored')})[k]
 const pageWord=()=>t('página |página |page '),exName=x=>(x.rotulo?(x.teste?t('Teste |Test |Test |Тест '):x.fonte?t('Diagrama |Diagrama |Diagram |Диаграмма '):t('Exercício |Ejercicio |Exercise '))+x.rotulo+' · ':'')+pageWord()+x.pag
 const pieceCount=f=>(f.split(' ')[0].match(/[a-z]/gi)||[]).length

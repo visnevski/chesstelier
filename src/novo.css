@@ -392,3 +392,4 @@ dialog.asPage>*,#home .card,#homeTabs{animation:page6 .2s ease-out}
 @media(max-width:760px){.book{grid-template-columns:minmax(0,1fr);gap:12px}.bk{padding:14px}.hero{grid-template-columns:minmax(0,1fr)}.bk .tiles{grid-template-columns:1fr}}
 @media(max-width:480px){#home .hello .pet,.pet .pup{width:84px;height:84px}.hero .notes{grid-template-columns:1fr}.quick button{flex:1 1 130px}.quick button:first-child{flex-basis:100%}}
 #noteTrend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}#noteTrend>div{max-width:620px}.bk .trend+small{margin-bottom:0}
+.planCard{margin:10px 16px;padding:13px 15px;border-radius:var(--buttonRadius,10px);background:var(--field);border-left:4px solid var(--mint)}.planCard p{margin:5px 0 0;line-height:1.5;font-size:14px}

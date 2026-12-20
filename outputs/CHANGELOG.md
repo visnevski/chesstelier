@@ -1,5 +1,22 @@
 # Mudanças
 
+## 7.16.0-beta (20/12/2026) — Fase 6, itens 6.29 a 6.36 — Treino de aberturas mais fundo
+
+[Publicada e verificada](https://9910f8f8.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **6.29 e 6.30:** 12 aberturas (Espanhola, Italiana, Escocesa, Siciliana, Francesa, Caro-Kann, Escandinava, Gambito da Dama Recusado, Eslava, Índia do Rei, Nimzoíndia e Londres) em 38 ramos de 20 a 30 meios-lances. O adversário sorteia o ramo e a tela mostra quais já foram treinados. Os ramos perto do que a pessoa joga vêm antes.
+- **6.31:** depois da teoria, 6 lances seus contra o motor, com comentário curto a cada lance e o plano da posição na tela.
+- **6.32:** lance errado mostra a resposta do adversário e o que ela consegue. No segundo erro, a seta e a ideia do lance certo. Na teoria, a linha com erro volta no dia seguinte.
+- **6.33:** planos originais, para os dois lados, em PT, ES e EN.
+- **6.34, em parte:** a tela já mostrava onde a pessoa sai da teoria e o sorteio prioriza esse caminho; não há um treino separado só desse ponto.
+- **6.35:** sem base externa nova. Os 710 pontos das linhas passaram pelo Stockfish; nenhuma posição final passa de 0,90 para um lado. Um lance perdeu mais de 0,55 na conferência rápida: 6...e5 na Sämisch, que é teoria conhecida.
+- O treino aceita lances até 1,50 pior que o melhor, com aviso acima de 0,60. São regras só deste treino; a classificação não mudou.
+- As variantes da base do Lichess continuam lá, com o progresso guardado.
+
+Testes: Espanhola, Siciliana e Italiana do começo ao fim, com lance errado na teoria e contra o motor, em 1440, 390 e 360 px e nos 3 idiomas; bateria anterior repetida.
+
+**Não testado:** iPhone e Android reais, Safari, som e voz de ouvido, instalação real como app. Os planos não foram revisados por um professor de xadrez.
+
 ## 7.15.0-beta (20/12/2026) — Fase 6B e 6C — Pibble com vida e Caderno novo
 
 [Publicada e verificada](https://cb68e7cb.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

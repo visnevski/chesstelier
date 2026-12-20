@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.16.0-beta','2026-12-20',
+'12 aberturas em 38 ramos, com linhas longas e respostas variadas do adversário.|12 aperturas en 38 ramas, con líneas largas y respuestas variadas del rival.|12 openings in 38 branches, with long lines and varied replies.',
+'Depois da teoria, você joga a posição contra o motor seguindo o plano.|Tras la teoría, juegas la posición contra el motor siguiendo el plan.|After theory, you play the position against the engine, following the plan.',
+'Errou? O Pibble mostra o que o adversário faria.|¿Fallaste? Pibble muestra lo que haría el rival.|Missed? Pibble shows what the opponent would do.'],
 ['7.15.0-beta','2026-12-20',
 'O Pibble fala com você na tela inicial, reage em todas as situações e gosta de carinho.|Pibble te habla en la pantalla inicial, reacciona en todas las situaciones y le gustan las caricias.|Pibble talks to you on the home screen, reacts to everything and likes being petted.',
 'Caderno novo, com cartão de nota geral de 0 a 99.|Cuaderno nuevo, con tarjeta de nota general de 0 a 99.|New Notebook, with an overall score card from 0 to 99.',

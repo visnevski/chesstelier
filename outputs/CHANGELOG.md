@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.6-beta (20/12/2026)
+
+- Um lance de abertura que perde por mate ou ultrapassa a faixa de imprecisão recebe a avaliação normal.
+
 ## 7.28.5-beta (20/12/2026)
 
 - Voltar de um diagrama restaura o capítulo, a rolagem e o tabuleiro.

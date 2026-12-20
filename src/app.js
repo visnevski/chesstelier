@@ -68,6 +68,8 @@ let miss=[!!prevError,before>=C.winning,loss>=C.missLoss,after<C.winning]
 if(great.every(Boolean))k=1
 if(brill.every(Boolean))k=0
 if(miss.every(Boolean))k=9
+// A teoria não encobre erro, capivarada ou mate contra quem jogou.
+if(mate||loss>C.inaccuracy)bookMove=false
 if(bookMove)k=5
 let drop=Math.max(0,win(x)-win(y))
 return {k,i,idea:k===9&&a.lines[0].seq[0]?new Chess(a.fen).move(a.lines[0].seq[0]):null,phase:phase(m,i),before,after,rank,loss:loss*100,peLoss:loss,x,y,unique:best&&unique,whiteBefore:x*sign,whiteAfter:y*sign,d:a.d,brill,great,miss,trade,mate,acpl:Math.max(0,cp(x)-cp(y)),acc:bookMove?100:clamp(C.accuracyScale*Math.exp(-C.accuracyDecay*drop)-C.accuracyOffset,0,100)}}

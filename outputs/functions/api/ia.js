@@ -32,8 +32,10 @@ const dia=new Date().toISOString().slice(0,10),quem='p:'+dia+':'+(await resumo(d
 try{
 const [a,b]=(await Promise.all([env.IA_KV.get(quem),env.IA_KV.get(todos)])).map(Number)
 if(b>=(+env.IA_LIMITE_DIA||200))return sai({erro:'cota-dia'},429)
-if(a>=(+env.IA_LIMITE_PESSOA||10))return sai({erro:'cota-pessoa'},429)
-const vence={expirationTtl:172800};await Promise.all([env.IA_KV.put(quem,String(a+1),vence),env.IA_KV.put(todos,String(b+1),vence)])
+// Conversa gasta dois pedidos da pessoa.
+const custo=tarefa==='conversa'?2:1
+if(a+custo>(+env.IA_LIMITE_PESSOA||10))return sai({erro:'cota-pessoa'},429)
+const vence={expirationTtl:172800};await Promise.all([env.IA_KV.put(quem,String(a+custo),vence),env.IA_KV.put(todos,String(b+1),vence)])
 }catch{return sai({erro:'ocupado'},503)}
 let erro=''
 for(let vez=0;vez<2;vez++){

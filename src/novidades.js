@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.23.0-beta','2026-12-20',
+'Converse com o treinador sobre um lance da sua partida ou do livro. Usa a IA que você escolheu e começa desligado.|Conversa con el entrenador sobre una jugada de tu partida o del libro. Usa la IA que elegiste y empieza desactivado.|Chat with the coach about a move from your game or your book. It uses the AI you chose and starts off.',
+'Pergunte “por que não Dh5?”: o Stockfish confere esse lance antes da resposta, e as linhas aparecem junto.|Pregunta “¿por qué no Dh5?”: Stockfish revisa esa jugada antes de responder, y las líneas aparecen al lado.|Ask “why not Qh5?”: Stockfish checks that move before the answer, and the lines are shown with it.'],
 ['7.22.0-beta','2026-12-20',
 'IA opcional nos Livros, desligada até você escolher. Com a sua chave grátis do Google, ela explica lances e exercícios e resume trechos.|IA opcional en Libros, desactivada hasta que la elijas. Con tu clave gratuita de Google, explica jugadas y ejercicios y resume fragmentos.|Optional AI in Books, off until you choose it. With your own free Google key, it explains moves and exercises and sums up passages.',
 'Ela só fala do que o Stockfish e o livro mostram. Resposta com lance ou número de fora é recusada.|Solo habla de lo que muestran Stockfish y el libro. Una respuesta con jugadas o números ajenos se rechaza.|It only talks about what Stockfish and the book show. An answer with other moves or numbers is refused.',

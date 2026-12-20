@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.23.0-beta (20/12/2026) — Fase 9, E8 — Conversa com o treinador
+
+[Publicada e verificada](https://706ca6e2.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Perguntar ao treinador** sobre um lance da partida analisada, do tabuleiro livre ou do livro. Usa a IA que a pessoa escolheu; sem IA ligada, o botão abre a tela de escolha.
+- **Só fatos do app:** linhas do Stockfish, lances jogados, classe do lance, abertura, os lances mais fracos da partida e, no livro, um trecho curto com a página. Nomes de jogadores não são enviados.
+- **Lance citado na pergunta** ("por que não Dh5?") é conferido pelas regras e calculado pelo motor antes da resposta. As linhas usadas aparecem junto de cada resposta.
+- Resposta com lance ou nota fora dos fatos é recusada, e a pergunta volta para o campo.
+- A conversa fica guardada só no aparelho, por partida ou livro, e pode ser apagada. "Apagar meus dados" também a apaga.
+- No modo compartilhado (ainda desligado), cada pergunta conta como dois pedidos do dia.
+
+Testes: Google simulado em partida e livro, pergunta com lance, resposta inventada, histórico, apagar, sigilo dos nomes; 1440 e 390 px, 3 idiomas, 3 temas. Bateria anterior repetida.
+
+**Não testado:** respostas de verdade do Gemini (falta chave real), opinião de jogador forte, iPhone e Android reais.
+
 ## 7.22.0-beta (20/12/2026) — Fase 9, E6 e E7 — IA opcional
 
 [Publicada e verificada](https://96bd39e9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

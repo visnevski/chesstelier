@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.25-beta (20/12/2026)
+
+- Ao voltar de um capítulo aberto pela busca geral, recupere a consulta e a posição nos resultados.
+
 ## 7.28.24-beta (20/12/2026)
 
 - A busca reutiliza os textos durante a visita à estante e mostra o total de resultados.

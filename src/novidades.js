@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.28.2-beta','2026-12-20',
+'Livros em PDF: mais partidas lidas até o fim, mesmo com número de lance mal impresso, e o relatório conta os lances pulados.|Libros en PDF: más partidas leídas hasta el final, aun con números de jugada mal impresos, y el informe cuenta las jugadas omitidas.|PDF books: more games read to the end, even with misprinted move numbers, and the report counts skipped moves.|Книги PDF: больше партий читается до конца даже при опечатках в номерах ходов, а отчёт считает пропущенные ходы.'],
 ['7.28.1-beta','2026-12-20',
 'Livros em PDF: capítulos com o título de verdade, partidas lidas até o fim e relatório que volta para o livro. Livro já lido se atualiza sozinho.|Libros en PDF: capítulos con su título real, partidas leídas hasta el final e informe que vuelve al libro. Los libros ya leídos se actualizan solos.|PDF books: chapters with their real titles, games read to the end, and a report that returns to the book. Books you already read update themselves.|Книги PDF: главы с настоящими названиями, партии читаются до конца, отчёт возвращает к книге. Уже прочитанные книги обновятся сами.'],
 ['7.28.0-beta','2026-12-20',

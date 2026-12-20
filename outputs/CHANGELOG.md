@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.28.2-beta (20/12/2026) — Partidas de livro lidas mais longe
+
+[Publicada e verificada](https://120c00a9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Número de lance mal impresso** não para mais a partida quando o número seguinte confirma a linha e os lances entre eles são legais (exemplo: "5.Bxf7+" seguido de "6...Rxf7").
+- **Comentário no meio da partida** atrapalha menos: a leitura volta à linha impressa, não à variante.
+- **Relatório** mostra os lances pulados: os escritos logo depois do ponto em que a leitura parou. É uma contagem aproximada.
+- Livros já lidos se atualizam sozinhos ao abrir.
+
+"Xadrez Vitorioso": lances legais 734 → 876; sem encaixe 7 → 8; testes e exemplos 22; pulados 273; partidas inteiras 17 → 16 e em parte 4 → 5. "Xadrez Básico": 6204 legais e 166 sem encaixe, iguais; pulados 1935.
+
+**Limite conhecido:** nem toda partida chega ao fim. No "Xadrez Vitorioso", as das páginas 152, 155, 161, 163 e 169 ainda param antes.
+
+Testes: livros, bateria e cliques aleatórios. **Não testado:** iPhone, Android e Safari reais.
+
 ## 7.28.1-beta (20/12/2026) — Títulos, capítulos e lances dos livros
 
 [Publicada e verificada](https://5699301e.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

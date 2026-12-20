@@ -120,7 +120,9 @@ const PERTO={'1':'lIr|','3':'8s','8':'3B','5':'S6','6':'5b','4':'A'}
 // Regras: o número manda. “3...” ou número já jogado abre variante naquele ponto; parêntese volta ao fim.
 export function lerLinhas(texto,fen=START,opts={}){
 let toks=opts.fichas||fichas(texto,opts),root;try{root=new Chess(fen)}catch{return {nos:[],erros:[],duvidas:0}}
-let velha=opts.notacao==='desc'&&!!IBERICA[opts.lang],nova=!velha&&!!opts.umaPartida,nos=[],erros=[],cur=-1,stack=[],first=opts.primeiro??null,base=null,expected=null,duvidas=0,lastEnd=0,cache=new Map(),quebrou=false,ultimo=0,outra=false,linha=-1,abriu=false
+let velha=opts.notacao==='desc'&&!!IBERICA[opts.lang],nova=!velha&&!!opts.umaPartida,nos=[],erros=[],cur=-1,stack=[],first=opts.primeiro??null,base=null,expected=null,duvidas=0,lastEnd=0,cache=new Map(),quebrou=false,ultimo=0,outra=false,linha=-1,abriu=false,pulados=0,salto=0,alvo=0
+// Conta só o que continua a partida de onde ela parou, não os testes do fim do livro.
+let pula=(ply,negras)=>{alvo=Math.max(alvo,ponta);if(!outra&&!stack.length&&ply>=alvo-1&&ply-alvo<4){salto=negras?1:2;alvo=ply+1}}
 let fenOf=k=>k<0?root.fen():nos[k].fen,plyOf=k=>k<0?0:nos[k].ply,legal=f=>{if(!cache.has(f)){let c=new Chess(f);cache.set(f,{c,m:legaisDe(f)})}return cache.get(f)}
 let startBlack=root.turn()==='b'
 // ply absoluto a partir do número impresso; o primeiro número do texto fixa a conta (livros recomeçam do 1 em diagramas)
@@ -133,26 +135,31 @@ let maxErr=opts.maxErros??4,bad=0,ponta=0,fio=-1
 for(let t=0;t<toks.length;t++){let o=toks[t]
 if(o.t==='abre'){stack.push({cur,expected});continue}
 if(o.t==='fecha'){let s=stack.pop();if(s)({cur,expected}=s);continue}
-if(o.t==='fim'){if(!stack.length){if(opts.umaPartida)return {nos,erros,duvidas,fim:o.r,ate:o.f,t};expected=null}continue}
+if(o.t==='fim'){if(!stack.length){if(opts.umaPartida)return {nos,erros,duvidas,pulados,fim:o.r,ate:o.f,t};expected=null}continue}
 if(o.t==='num'){
-if(velha&&opts.umaPartida&&t&&o.n===1&&!o.negras&&nos.length&&toks[t+1]?.t==='lance'&&so(toks[t+1]))return {nos,erros,duvidas,ate:o.i,t}
-if(opts.umaPartida&&o.n===1&&!o.negras&&!stack.length&&nos.length>3&&(velha?ponta>3:plyOf(cur)>3)&&!(velha&&retoma(toks,t,nos,ponta)))return {nos,erros,duvidas,ate:o.i,t}
+if(velha&&opts.umaPartida&&t&&o.n===1&&!o.negras&&nos.length&&toks[t+1]?.t==='lance'&&so(toks[t+1]))return {nos,erros,duvidas,pulados,ate:o.i,t}
+if(opts.umaPartida&&o.n===1&&!o.negras&&!stack.length&&nos.length>3&&(velha?ponta>3:plyOf(cur)>3)&&!(velha&&retoma(toks,t,nos,ponta)))return {nos,erros,duvidas,pulados,ate:o.i,t}
 if(nova&&o.n===1&&(ponta>3||/(?:teste?|dia?gr?ama?)\s*\d+[^\n]{0,70}$/i.test(texto.slice(Math.max(0,o.i-90),o.i))))outra=true
 let ply=plyFor(o.n,o.negras);if(outra&&ply>2&&ply>=ponta-1)outra=false
 // Número impresso errado (“3.Be2” depois do 7): se a linha segue legal de onde estava e não encaixa no número, segue.
 if(nova&&!stack.length&&nos.length&&ply!==plyOf(cur)&&(fenOf(cur).split(' ')[1]==='b')===!!o.negras&&adiante(fenOf(cur),toks,t+1,4)>2&&![-1,...nos.keys()].some(k=>plyOf(k)===ply&&adiante(fenOf(k),toks,t+1,1))){abriu=/(^|\n)\s*$/.test(texto.slice(Math.max(0,o.i-6),o.i));expected=2-(o.negras?1:0);lastEnd=o.f;ultimo=o.n;continue}
+// O número não bate, mas o seguinte bate com a linha da partida (“5.Bxf7+ / 6...Rxf7”, “10...Bh3! / 17.Bf3”): errado é o número.
+if(nova&&!stack.length&&nos.length){let s=seguinte(toks,t),depois=s&&s.n*2+(s.negras?1:0)-(base??0)-(startBlack?1:0),preta=!!o.negras
+if(s&&ply+s.m!==depois){let e=[cur,linha].find(k=>k>=0&&plyOf(k)!==ply&&plyOf(k)+s.m===depois&&(fenOf(k).split(' ')[1]==='b')===preta&&adiante(fenOf(k),toks,t+1,s.m)>=s.m)
+if(e!==undefined){abriu=/(^|\n)\s*$/.test(texto.slice(Math.max(0,o.i-6),o.i));cur=e;expected=2-(preta?1:0);lastEnd=o.f;ultimo=o.n;salto=0;continue}}}
+salto=0
 if(ply===-1&&startBlack&&!nos.length){expected=null;continue}
 if(ply<0||ply>plyOf(cur)+(bad?99:0)&&!nos.some(n=>n.ply===ply&&adiante(n.fen,toks,t+1,3)>1)){// número adiante do esperado: não dá para confirmar
-expected=null;if(ply>plyOf(cur)&&ply-plyOf(cur)<40)quebrou=true;continue}
+expected=null;if(ply>plyOf(cur)&&ply-plyOf(cur)<40){quebrou=true;pula(ply,o.negras)}continue}
 let at=up(cur,ply),novaLinha=/(^|\n)\s*$/.test(texto.slice(Math.max(0,o.i-6),o.i))
 // Vários pontos da árvore têm esse número: vale aquele em que os próximos lances escritos são legais.
-if(ply===0)at=-1;else{let alt=[...nos.keys()].filter(k=>nos[k].ply===ply);if(!alt.length){expected=null;continue}
-if(alt.length>1||plyOf(at)!==ply){let main=tronco(nos),nota=k=>adiante(nos[k].fen,toks,t+1,8)*4+(k===at?1:0)+(novaLinha&&!stack.length&&main.has(k)?2:0)+(nova&&novaLinha&&!stack.length&&linha>=0&&up(linha,ply)===k?3:0);at=alt.map(k=>[k,nota(k)]).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]}}
+if(ply===0)at=-1;else{let alt=[...nos.keys()].filter(k=>nos[k].ply===ply);if(!alt.length){expected=null;pula(ply,o.negras);continue}
+if(alt.length>1||plyOf(at)!==ply){let main=tronco(nos),nota=k=>adiante(nos[k].fen,toks,t+1,8)*4+(k===at?1:0)+(novaLinha&&!stack.length&&main.has(k)?2:0)+(nova&&novaLinha&&!stack.length&&linha>=0&&up(linha,ply)===k?5:0);at=alt.map(k=>[k,nota(k)]).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]}}
 // Número impresso sozinho na linha continua a partida, não a última explicação.
 if(velha&&fio>=0&&toks[t+1]?.t==='lance'&&so(toks[t+1])){let k=up(fio,ply);if(plyOf(k)===ply&&combina(legal(fenOf(k)).c,toks[t+1],legal(fenOf(k)).m).length)at=k}
-abriu=novaLinha&&!stack.length;cur=at;expected=2-(o.negras?1:0);lastEnd=o.f;ultimo=o.n;continue}
+abriu=!stack.length&&(novaLinha||abriu&&at===linha&&o.i-lastEnd<5);cur=at;expected=2-(o.negras?1:0);lastEnd=o.f;ultimo=o.n;continue}
 // lance
-if(expected===null||expected<=0)continue
+if(expected===null||expected<=0){if(salto>0){salto--;pulados++}continue}
 // “8. Dg3 / Bg4 seria melhor … 8… Bxf3”: o lance solto depois da quebra é comentário, não a resposta.
 if(expected===1&&!toks[t-1]?.negras&&/\n/.test(texto.slice(lastEnd,o.i))&&adianteTem(toks,t,ultimo)){expected=null;continue}
 let gap=limpa(texto.slice(lastEnd,o.i)).replace(/\b(ch|best|dis|dbl|mate|e\.?p)\b/g,'');if(velha)gap=gap.replace(/\([^)]*\)/g,'');if(expected===1&&(gap.match(/\p{L}/gu)||[]).length>(velha?3:12)||gap.length>120){expected=null;continue}
@@ -162,10 +169,12 @@ if(r.length>1){// duas peças servem: vale a que deixa os próximos lances legai
 let best=r.map(m=>[m,adiante(m.after,toks,t+1,6,m.color)]).sort((a,b)=>b[1]-a[1]);r=[best[0][0]];if(best[0][1]===best[1][1])q='duas peças'}
 if(!r.length&&nova&&!outra){let g=galho(nos,cur,o,toks,t);if(g){cur=add(g.pai,g.m,{i:nos[cur].i,f:nos[cur].f});r=[g.r]}
 else{let x=trocada(o,lm,toks,t);if(x){r=[x];q='leitura'}}}
-if(!r.length){erros.push({i:o.i,f:o.f,txt:texto.slice(o.i,o.f),fen:fenOf(cur),ply:plyOf(cur),...(outra?{outra}:{})});expected=null;bad++;if(!stack.length&&opts.umaPartida&&bad>=maxErr)return {nos,erros,duvidas,quebrou:true,ate:o.f,t};continue}
-cur=add(cur,r[0],o,q==='dupla'?'':q);if(q==='dupla'){nos[cur].dupla=true;delete nos[cur].duvida}if(nos[cur].solo&&plyOf(cur)>plyOf(fio))fio=cur;if(abriu&&!stack.length)linha=cur;if(!outra&&plyOf(cur)>ponta){ponta=plyOf(cur);if(velha)bad=0}expected--;lastEnd=o.f}
+if(!r.length){erros.push({i:o.i,f:o.f,txt:texto.slice(o.i,o.f),fen:fenOf(cur),ply:plyOf(cur),...(outra?{outra}:{})});expected=null;bad++;if(!stack.length&&opts.umaPartida&&bad>=maxErr)return {nos,erros,duvidas,pulados,quebrou:true,ate:o.f,t};continue}
+cur=add(cur,r[0],o,q==='dupla'?'':q);if(q==='dupla'){nos[cur].dupla=true;delete nos[cur].duvida}if(nos[cur].solo&&plyOf(cur)>plyOf(fio))fio=cur;if(abriu&&!stack.length){if(/^[!?]*,/.test(texto.slice(o.f,o.f+4)))abriu=false;else linha=cur}if(!outra&&plyOf(cur)>ponta){ponta=plyOf(cur);if(velha)bad=0}expected--;lastEnd=o.f}
 if(velha)certeza(nos)
-return {nos,erros,duvidas:nos.filter(n=>n.duvida).length,quebrou}}
+return {nos,erros,duvidas:nos.filter(n=>n.duvida).length,quebrou,pulados}}
+// Quantos lances até o próximo número impresso, e qual é ele.
+function seguinte(toks,t){let m=0;for(let k=t+1;k<toks.length&&m<3;k++){let o=toks[k];if(o.t==='lance')m++;else if(o.t==='num')return m&&m<3?{m,n:o.n,negras:o.negras}:null;else return null}return null}
 // O lance anterior serve em dois galhos da árvore e este só continua em um: era o outro galho.
 function galho(nos,cur,o,toks,t){
 let p=cur<0?-1:nos[cur].pai;if(p<0)return null;let l=[]

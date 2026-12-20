@@ -40,7 +40,7 @@ detail(chatTitle(),'<div class="chat"><p class="mut">'+t('Sobre o lance |Sobre l
 drawChat()}
 function drawChat(wait){
 let el=$('#chatLog');if(!el)return
-el.innerHTML=chat.m.map(x=>'<div class="say '+(x.quem==='u'?'mine':'')+'"><small>'+(x.quem==='u'?t('Você|Tú|You')+(x.sobre?' · '+esc(x.sobre):''):coachName())+'</small><p>'+(x.quem==='u'?esc(x.texto):aiMoves(x.texto))+'</p>'+(x.linhas?.length?factLines(x.fen,x.linhas):'')+'</div>').join('')+(wait?'<p class="mut" role="status">'+t('Pensando…|Pensando…|Thinking…')+'</p>':'')+(chat.m.some(x=>x.quem==='t')?aiLabel():'')
+el.innerHTML=chat.m.map(x=>'<div class="say '+(x.quem==='u'?'mine':'')+'"><small>'+(x.quem==='u'?t('Você|Tú|You')+(x.sobre?' · '+esc(x.sobre):''):coachName())+'</small><p>'+(x.quem==='u'?esc(x.texto):aiMoves(x.texto))+'</p>'+(x.linhas?.length?factLines(x.fen,x.linhas):'')+'</div>').join('')+(wait?aiWait():'')+(chat.m.some(x=>x.quem==='t')?aiLabel():'')
 $('#chatClear').hidden=!chat.m.length;$('#chatTips').style.display=chat.m.length?'none':'';el.lastElementChild?.scrollIntoView({block:'nearest'})}
 async function chatLines(c,q){
 let f=c.f,linhas=f.linhas.length?[...f.linhas]:await engineFacts(f.fen,new Chess(f.fen).move(f.lance).lan)
@@ -50,7 +50,7 @@ if(linhas.length===(f.linhas.length||linhas.length)&&f.depois)for(let u of asked
 return linhas.filter(l=>l.lances.length).slice(0,IA_LIMITES.linhas)}
 async function sendChat(q){
 let c=chat;q=q.trim().slice(0,IA_LIMITES.pergunta);if(!q||!c||c.busy)return
-c.busy=true;let old=c.m.slice(-(aiCfg.modo==='todos'?CHAT.compartilhado:CHAT.envia)).map(x=>({quem:x.quem,texto:x.texto.slice(0,IA_LIMITES.fala)})),mine={quem:'u',texto:q,sobre:c.rotulo.replace(/<[^>]*>/g,'')};c.m.push(mine);drawChat(true);$('#chatText').value=''
+aiCut=false;c.busy=true;let old=c.m.slice(-(aiCfg.modo==='todos'?CHAT.compartilhado:CHAT.envia)).map(x=>({quem:x.quem,texto:x.texto.slice(0,IA_LIMITES.fala)})),mine={quem:'u',texto:q,sobre:c.rotulo.replace(/<[^>]*>/g,'')};c.m.push(mine);drawChat(true);$('#chatText').value=''
 try{
 let f=c.f,linhas=await chatLines(c,q),r=await askAI('conversa',{fen:f.fen,lance:f.lance,linhas,fatos:f.fatos,...(f.partida?.length?{partida:f.partida}:{}),...(f.livro?{livro:f.livro}:{}),pergunta:q,historico:old})
 c.m.push({quem:'t',texto:r.texto,fen:f.fen,linhas});c.m=c.m.slice(-CHAT.guarda);saveChat(c);if(chat===c)drawChat()

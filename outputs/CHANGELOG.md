@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.24.2-beta (20/12/2026) — IA: cancelar resposta lenta
+
+[Publicada e verificada](https://5645d3c5.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Botão "Cancelar" enquanto a IA responde, nos Livros e na conversa com o treinador. A pergunta volta para o campo. Era o item do plano 9.15 que faltava.
+
+Conferido também no site publicado, sem mudar nada: chave inventada recusada pelo Google de verdade, com a mensagem certa nos quatro idiomas; 1.666 cliques e teclas aleatórios em quatro tamanhos e idiomas, sem erro de página.
+
+Testes: resposta que nunca chega, em 1440 e 390 px; IA, conversa, Livros, diagramas, russo e bateria repetidos.
+
 ## 7.24.1-beta (20/12/2026) — Livros: arquivo com vários estudos
 
 [Publicada e verificada](https://658863d9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

@@ -11,6 +11,7 @@ const saveAi=d=>aiStore('ajustes','cfg',Object.assign(aiCfg,d)).catch(bookError)
 const aiMask=k=>'••••'+k.slice(-4)
 const aiWarning=()=>t('Uso por sua conta e risco. O texto enviado vai para o Google, que pode usá-lo e revisá-lo. Não envie dados pessoais.|Uso bajo tu propio riesgo. El texto enviado va a Google, que puede usarlo y revisarlo. No envíes datos personales.|Use at your own risk. The text you send goes to Google, which may use and review it. Do not send personal data.')
 const aiTrouble=e=>({
+cancelada:t('Cancelado.|Cancelado.|Cancelled.|Отменено.'),
 off:t('A IA está desligada.|La IA está desactivada.|AI is off.'),
 chave:t('O Google recusou a chave. Confira se copiou inteira. Uma chave nova pode levar um minuto para valer.|Google rechazó la clave. Revisa que la copiaste completa. Una clave nueva puede tardar un minuto en activarse.|Google refused the key. Check that you copied all of it. A new key can take a minute to work.'),
 cota:t('A cota grátis do Google acabou por agora. Tente mais tarde.|La cuota gratuita de Google se agotó por ahora. Inténtalo más tarde.|Google’s free quota is used up for now. Try again later.'),
@@ -22,8 +23,12 @@ saida:t('A resposta da IA trouxe algo que não está nos fatos, então não foi 
 })[e?.message]||t('IA indisponível agora. O resto do PawChess funciona normal.|IA no disponible ahora. El resto de PawChess funciona normal.|AI is unavailable right now. The rest of PawChess works as usual.')
 
 // ---------- Chamadas
+let aiStop=null,aiCut=false
+const aiSignal=ms=>{let c=aiStop=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal},aiWait=()=>'<p class="aiWait" role="status">'+t('Pensando…|Pensando…|Thinking…')+' <button type="button" data-ai-stop>'+t('Cancelar|Cancelar|Cancel')+'</button></p>'
+const aiBroke=()=>Error(aiCut?'cancelada':'rede')
 async function askGoogle(path,chave,body){
-let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models'+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':chave,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(30000)})}catch{throw Error('rede')}
+if(aiCut)throw aiBroke()
+let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models'+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':chave,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:aiSignal(30000)})}catch{throw aiBroke()}
 if(r.ok)return r.json()
 let s=await r.text().catch(()=>'');throw Error(r.status===429?'cota':r.status===401||r.status===403||/API_KEY_INVALID/.test(s)?'chave':r.status===404?'modelo':'rede')}
 async function findModel(chave){let r=await askGoogle('?pageSize=1000',chave),m=iaModelo((r.models||[]).filter(x=>!x.supportedGenerationMethods||x.supportedGenerationMethods.includes('generateContent')).map(x=>x.name||''));if(!m)throw Error('modelo');return m}
@@ -45,7 +50,7 @@ return new Promise((ok,no)=>{let el=document.createElement('div');el.className='
 async function askShared(tarefa,d){
 if(tarefa==='resumo')throw Error('desligado')
 if(!(aiShared||await sharedState()).ligado)throw Error('desligado')
-let prova=await robotProof(),r;try{r=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tarefa,dados:d,prova}),signal:AbortSignal.timeout(60000)})}catch{throw Error('rede')}
+let prova=await robotProof(),r;if(aiCut)throw aiBroke();try{r=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tarefa,dados:d,prova}),signal:aiSignal(60000)})}catch{throw aiBroke()}
 let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.erro||'rede')
 return iaResposta(tarefa,d,JSON.stringify(j))}
 async function askAI(tarefa,dados){
@@ -69,7 +74,7 @@ const aiLabel=()=>'<small class="aiTag">'+t('Gerada por IA. Pode errar; confira 
 async function aiRun(box,work){
 let cfg=await aiSettings();if(cfg.modo==='off')return openAI()
 if(box.dataset.busy)return
-box.dataset.busy=1;box.innerHTML='<p class="aiBox" role="status">'+t('Pensando…|Pensando…|Thinking…')+'</p>'
+aiCut=false;box.dataset.busy=1;box.innerHTML='<div class="aiBox">'+aiWait()+'</div>'
 try{let s=await work();if(box.isConnected)box.innerHTML='<div class="aiBox">'+s+'</div>'}
 catch(e){if(box.isConnected)box.innerHTML='<div class="aiBox"><p>'+aiTrouble(e)+'</p><button id="aiSetup">'+t('Opções da IA|Opciones de IA|AI options')+'</button></div>'}
 delete box.dataset.busy}
@@ -111,9 +116,10 @@ document.addEventListener('change',async e=>{if(e.target.name!=='aiMode')return;
 document.addEventListener('submit',async e=>{if(e.target.id!=='aiForm')return
 e.preventDefault();let k=$('#aiKey').value.trim()||aiCfg.chave||'',say=$('#aiSay'),b=$('#aiTest')
 if(!/^[\x21-\x7e]{20,400}$/.test(k)){say.textContent=t('Isto não parece uma chave completa.|Esto no parece una clave completa.|This does not look like a full key.');return}
-b.disabled=true;say.textContent=t('Testando…|Probando…|Testing…')
+aiCut=false;b.disabled=true;say.textContent=t('Testando…|Probando…|Testing…')
 try{let modelo=await findModel(k);await saveAi({chave:k,modelo,modo:'minha'});openAI(t('Chave funcionando. Modelo: |Clave funcionando. Modelo: |Key works. Model: ')+esc(modelo))}
 catch(x){if(say.isConnected){say.textContent=x.message==='modelo'?t('A chave vale, mas não achei um modelo Flash-Lite nela.|La clave vale, pero no encontré un modelo Flash-Lite en ella.|The key works, but no Flash-Lite model was found for it.'):aiTrouble(x);b.disabled=false}}})
 document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return
+if(b.dataset.aiStop!=null){aiCut=true;aiStop?.abort();b.disabled=true}
 if(b.id==='aiSetup'||b.id==='aiOpen')openAI()
 if(b.id==='aiForget'){delete aiCfg.chave;await saveAi({modo:'off',modelo:''});openAI(t('Chave apagada deste aparelho.|Clave borrada de este dispositivo.|Key deleted from this device.'))}})

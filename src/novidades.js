@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.24.2-beta','2026-12-20',
+'IA: botão para cancelar quando a resposta demora.|IA: botón para cancelar cuando la respuesta tarda.|AI: a button to cancel when the answer is slow.|ИИ: кнопка отмены, если ответ задерживается.'],
 ['7.24.1-beta','2026-12-20',
 'Livros: um arquivo com vários estudos do Lichess agora vira um livro para cada estudo.|Libros: un archivo con varios estudios de Lichess ahora crea un libro por estudio.|Books: a file with several Lichess studies now becomes one book per study.|Книги: файл с несколькими студиями Lichess теперь превращается в отдельную книгу для каждой студии.'],
 ['7.24.0-beta','2026-12-20',

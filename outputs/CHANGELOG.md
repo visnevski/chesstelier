@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.8-beta (20/12/2026)
+
+- A busca aparece em todos os livros, inclusive nos de um capítulo.
+
 ## 7.28.7-beta (20/12/2026)
 
 - Menos palavras partidas, cabeçalhos e títulos falsos no OCR. O texto extraído original pode ser baixado.

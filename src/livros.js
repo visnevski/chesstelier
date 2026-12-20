@@ -59,7 +59,8 @@ for(let [i,p] of await bookParts(b.id)){
 if(!query.isConnected)return []
 if(b.caps[i])rows.push([i,bookSearchText(p)])
 if(rows.length%40===39)await new Promise(resolve=>setTimeout(resolve,0))}
-return rows}
+let notes=b.tipo==='pdf'?(await exOf(b.id)).filter(x=>x.noteV1).map(x=>({id:x.id,name:exName(x),text:plainText(x.noteV1)})):[]
+return {rows,notes}}
 query.oninput=()=>{
 clearTimeout(timer)
 let run=++bkSearch,q=plainText(query.value.trim())
@@ -75,7 +76,10 @@ if(plainText(b.nome).includes(q))out.push(row(b))
 b.caps.forEach((c,i)=>{if(plainText(capName(b,i)).includes(q))matches.add(i)})
 try{
 if(!index.has(b.id))index.set(b.id,indexBook(b))
-for(let [i,text] of await index.get(b.id))if(text.includes(q))matches.add(i)
+let indexed=await index.get(b.id)
+if(!valid())return
+for(let [i,text] of indexed.rows)if(text.includes(q))matches.add(i)
+for(let note of indexed.notes)if(note.text.includes(q))out.push('<button class="bkCap" data-bk="shelfNote" data-id="'+esc(b.id)+'" data-ex="'+esc(note.id)+'"><span>✎ '+esc(b.nome)+' · '+esc(note.name)+'</span></button>')
 }catch{index.delete(b.id);failed=true}
 for(let i of [...matches].sort((a,b)=>a-b))out.push('<button class="bkCap" data-bk="ler" data-id="'+esc(b.id)+'" data-cap="'+i+'"><span>'+esc(b.nome)+' · '+esc(capName(b,i))+'</span></button>')
 }

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.42-beta (20/12/2026)
+
+- A busca da estante encontra anotações de diagramas e abre a posição com a nota visível.
+
 ## 7.28.41-beta (20/12/2026)
 
 - Escolha um adversário no explorador e veja as respostas e resultados das suas partidas contra ele.

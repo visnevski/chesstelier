@@ -89,12 +89,12 @@ if(move)return (first===x?t('Antes de |Antes de |Before |До хода '):t('Dep
 return ''}
 const favText=x=>x.favoriteV1?'★ '+t('Remover dos favoritos|Quitar de favoritos|Remove from favorites|Убрать из избранного'):'☆ '+t('Favoritar|Añadir a favoritos|Add to favorites|В избранное')
 async function openCheck(id,ex,f){
-let reader=readerReturn()
+let reader=readerReturn(),shelfReturn=['estante','confere'].includes(bk.view)?bk.shelfReturn:null
 let b=await shelfGet('livros',id).catch(()=>null),l=b?await exOf(id):[],x=l.find(i=>i.id===ex);if(!x)return openExercises(id)
 let k=exState(x),img=await shelfGet('partes',cropKey(id,ex)).catch(()=>null);f=f&&EX_VIEWS[f]?.(x)?f:EX_VIEWS.conferir(x)?'conferir':'todos'
 let illustrative=k==='exemplo',caption=illustrative?exampleText(await shelfGet('partes',pageKey(id,x.pag)),x):'',step=illustrative?exampleStep(x,l):''
 if(!bkOpen())return
-let fila=l.filter(EX_VIEWS[f]),at=fila.indexOf(x),me=bk={view:'confere',reader,id,b,l,x,ex,f,fila,vira:false},good=!!x.fen&&!positionProblem(x.fen)
+let fila=l.filter(EX_VIEWS[f]),at=fila.indexOf(x),me=bk={view:'confere',reader,shelfReturn,id,b,l,x,ex,f,fila,vira:false},good=!!x.fen&&!positionProblem(x.fen)
 let w=whyWords(),why=[...new Set(x.motivos||[])].map(m=>w[m]||t('A posição não é possível.|La posición no es posible.|The position is not possible.')),sol=x.main?.length?x.main:null,tab=(a,on,s)=>'<button '+a+' aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+s+'</button>'
 let state=illustrative?(step?'<h4>'+esc(step)+'</h4>':'')+(caption?'<p class="bkP">'+esc(caption)+'</p>':'')+'<p class="mut">'+t('Exemplo do texto. Não exige correção nem entra no treino.|Ejemplo del texto. No requiere corrección ni entra en el entrenamiento.|Illustration from the text. No correction needed. Excluded from practice.|Пример из текста. Исправлять не нужно. В тренировку не входит.')+'</p>':x.user?.ok?'<p>'+t('Você confirmou esta posição.|Confirmaste esta posición.|You confirmed this position.')+'</p>':x.prova==='solucao'?'<p>'+t('A solução impressa roda inteira a partir daqui.|La solución impresa funciona completa desde aquí.|The printed solution plays out fully from here.')+'</p>':x.prova==='partida'?'<p>'+t('É uma posição de uma partida deste livro.|Es una posición de una partida de este libro.|This position is from a game in this book.')+'</p>':'<ul class="bkWhy">'+why.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
 let acts=illustrative?'':x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><button class="main" data-bk="ler" data-id="'+id+'" data-cap="'+ +x.cap+'" data-no="'+ +x.no+'">'+ico('book')+t('Ver na partida|Ver en la partida|See it in the game')+'</button></div>':''):
@@ -103,9 +103,10 @@ bookSheet(esc(exName(x)),'<div class="bkRead bkCheck"><div class="bkSide"><div c
 (isCrop(img)?'<figure class="bkCrop"><img src="'+img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"><figcaption>'+t('Como está no livro|Como está en el libro|As printed in the book')+'</figcaption></figure>':'')+'<p><em class="bkTag '+k+'">'+exWord(k)+'</em></p>'+(x.ia?aiLabel():'')+(x.lido?'<p class="mut">'+t('A imagem do livro tem casas borradas. A posição foi completada com a partida impressa ao lado.|La imagen del libro tiene casillas borrosas. La posición se completó con la partida impresa al lado.|The book image has blurred squares. The position was completed from the game printed beside it.|На изображении есть нечитаемые поля. Позиция восстановлена по партии рядом.')+'</p>':'')+state+(x.conflito?'<p>Stockfish · '+lineText(x.conflito.fen,x.conflito.best.pv,3)+' ('+engineNote(x.conflito.best,x.conflito.fen)+')</p>':'')+(x.serie?'<p>'+esc(x.sol)+(x.falha&&x.falha!==x.sol?' · <b>'+esc(x.falha)+'</b>':'')+'</p>':'')+acts+(!illustrative&&k!=='pronto'&&x.tipo!=='posicao'?'<div class="bkActs">'+aiButton('iaFoto',photoLabel())+'</div>':'')+'<div id="bkAi" aria-live="polite"></div><div id="bkEng" aria-live="polite"></div>'+
 (sol?'<h4>'+(illustrative?t('Linha do exemplo|Línea del ejemplo|Example line|Вариант из примера'):t('Solução lida|Solución leída|Solution found'))+(x.pagSol&&x.pagSol!==x.pag?' ('+pageWord()+ +x.pagSol+')':'')+'</h4><p class="bkP">'+lineText(beforeFen(x,sol[0]),sol.map(i=>x.nos[i].uci),40)+'</p>':'')+(!illustrative&&x.texto?'<details class="bkPick"><summary>'+t('Texto do livro perto do diagrama|Texto del libro cerca del diagrama|Book text near the diagram')+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')+
 '<details class="exMemo"><summary>✎ '+t('Minha anotação|Mi nota|My note|Моя заметка')+'</summary><textarea rows="4" maxlength="4000" aria-label="'+t('Minha anotação|Mi nota|My note|Моя заметка')+'"></textarea><button data-bk="saveMemo">'+t('Salvar anotação|Guardar nota|Save note|Сохранить заметку')+'</button><small role="status"></small></details>'+
-'<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>',reader?'retomarTexto':'exercicios')
+'<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>',reader?'retomarTexto':shelfReturn?'estante':'exercicios')
 let memo=$('.exMemo textarea')
 memo.value=x.noteV1||''
+if(shelfReturn)$('.exMemo').open=true
 memo.oninput=()=>{$('.exMemo small').textContent=memo.value===(x.noteV1||'')?'':t('Alterações não salvas|Cambios sin guardar|Unsaved changes|Изменения не сохранены')}
 seatCheck();if(illustrative||x.serie&&!x.nos?.length)return
 let m=null;try{m=await engineLook(id,x)}catch{}
@@ -223,7 +224,7 @@ x.favoriteV1=value
 button.textContent=favText(x);button.setAttribute('aria-pressed',String(value))
 }catch{button.textContent=t('Falha ao salvar. Tentar de novo|Error al guardar. Reintentar|Save failed. Retry|Ошибка записи. Повторить')}
 finally{button.disabled=false}},
-retomarTexto:()=>showReading(bk.reader),exercicios:d=>openExercises(d.id||bk.id,d.f||bk.f),maisEx(){bk.mostra+=120;drawGrid()},exercicio:d=>openCheck(bk.id,d.ex,d.f||bk.f),
+shelfNote:d=>openCheck(d.id,d.ex,'notas'),retomarTexto:()=>showReading(bk.reader),exercicios:d=>openExercises(d.id||bk.id,d.f||bk.f),maisEx(){bk.mostra+=120;drawGrid()},exercicio:d=>openCheck(bk.id,d.ex,d.f||bk.f),
 filtro(d){bk.mostra=60;bk.f=d.f;for(let b of document.querySelectorAll('[data-bk=filtro]')){let on=b.dataset.f===d.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}drawGrid()},
 conferir(){let x=bk.l.find(EX_VIEWS.conferir);if(x)openCheck(bk.id,x.id,'conferir')},motorTodos:checkAllEngine,treinarEx:()=>practiceEx(false),ciclo:()=>practiceEx(true),cartoes:practiceCards,exPgn:()=>exportEx('pgn'),exFen:()=>exportEx('fen'),
 flipEx(){bk.vira=!bk.vira;seatCheck()},jogarEx:playExercise,certo:()=>decide({ok:true,fora:undefined}),ignora:()=>decide({fora:true,ok:undefined}),volta:()=>decide({fora:undefined}),corrige:fixExercise,

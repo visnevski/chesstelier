@@ -1,5 +1,21 @@
 # Mudanças
 
+## 7.18.0-beta (20/12/2026) — Fase 7 — Fotos dos jogadores e treinadores
+
+[Publicada e verificada](https://67c1d6f9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **7.1:** foto pública dos jogadores do Chess.com no cabeçalho da análise e no Resumo. Sem foto, fica o ícone de peão de antes. Uma rota nova no proxy (`/api/avatar`) só aceita imagens do Chess.com, com cache de 1 hora no navegador; a foto não entra no histórico nem no backup. A API do Lichess não devolveu foto no teste feito, então lá fica o ícone. O aviso de privacidade explica a busca.
+- **7.2:** quatro treinadores novos, em SVG feito para o PawChess: Farofa (vira-lata caramelo), Mingau (gata), Íris (professora) e Nilo (jogador de praça), com as mesmas reações do Pibble. Escolha em Configurações, em Treinador. O Pibble continua o padrão, e o Caderno mantém o nome dele.
+- Muda a fala de abertura no Plano do dia e o elogio ou aviso no treino de aberturas. A explicação dos lances é a mesma para todos.
+- **7.3:** tom, velocidade e voz preferida por treinador, com a síntese do próprio aparelho. O resultado depende das vozes instaladas.
+- **7.4:** textos em PT, ES e EN. A escolha entra nos perfis e no tema exportado.
+- Corrigido: no tema Apple, o botão "Rever meus erros" ficava ilegível enquanto a partida era analisada.
+- Corrigido: em telas de 360 px com letra grande, a bolinha do domingo saía da borda.
+
+Testes: proxy com a API real (foto, usuário inexistente, pedido de outro site), os quatro treinadores em 1440, 430, 390 e 360 px, escolha e fonte mantidas depois de recarregar, voz com síntese simulada, bateria anterior repetida.
+
+**Não testado:** iPhone e Android reais, Safari, som e voz de ouvido, instalação real como app.
+
 ## 7.17.0-beta (20/12/2026) — Fase 6D — Tema Brasa (fim da Fase 6)
 
 [Publicada e verificada](https://0f325249.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

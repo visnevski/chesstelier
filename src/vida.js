@@ -2,7 +2,8 @@
 const pupSays=(k,text,more='')=>(custom.pibble===false?'<div class="pupSays">':'<div class="pupSays">'+dog(k,true))+'<p>'+text+'</p>'+more+'</div>'
 const pupWait=text=>pupSays(12,text||t('Farejando…|Olfateando…|Sniffing around…'))
 // A fala muda com o que a pessoa fez por último, com a hora e com o dia.
-function pupLine(done){
+function pupLine(done){return tone('hi')+dayLine(done)}
+function dayLine(done){
 let log=diary(),today=dayKey(),d=log[today]||{},last=Object.keys(log).filter(k=>k<today&&(log[k].games?.length||log[k].answers?.length)).sort().at(-1)
 let gap=last?Math.round((Date.parse(today)-Date.parse(last))/864e5):0,n=streak(),h=new Date().getHours(),day=Math.floor(Date.now()/864e5),say=(...a)=>t(a[day%a.length])
 if(done)return say('Treino de hoje completo. Agora é descansar ou jogar uma!|Entrenamiento de hoy completo. ¡Toca descansar o jugar una!|Today’s practice is done. Rest up or go play one!','Tudo feito por hoje. Até amanhã!|Todo listo por hoy. ¡Hasta mañana!|All done for today. See you tomorrow!')

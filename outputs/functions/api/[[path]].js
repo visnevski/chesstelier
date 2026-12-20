@@ -3,6 +3,21 @@ if(request.method!=='GET'||request.headers.get('sec-fetch-site')!=='same-origin'
 const path=new URL(request.url).pathname.slice(4)
 const response=(body,type)=>new Response(body,{headers:{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}})
 const fail=status=>new Response(null,{headers:{'X-Game-Error':String(status),'Cache-Control':'no-store'}})
+// Foto pública do Chess.com: só repassa a imagem, com cache curto no navegador.
+const photo=path.match(/^\/avatar\/([a-z0-9_-]{1,40})$/)
+if(photo){
+const headers={'User-Agent':'ChessReviewBeta/1.0'}
+try{
+const player=await fetch('https://api.chess.com/pub/player/'+photo[1],{redirect:'manual',headers})
+if(!player.ok)return fail(player.status)
+const avatar=(await player.json()).avatar
+if(!avatar)return fail(404)
+const link=new URL(avatar)
+if(link.protocol!=='https:'||link.hostname!=='images.chesscomfiles.com')return fail(404)
+const image=await fetch(link.href,{redirect:'manual',headers}),type=image.headers.get('content-type')||''
+if(!image.ok||!/^image\/(png|jpeg|gif|webp)$/.test(type)||+image.headers.get('content-length')>2e6)return fail(404)
+return new Response(image.body,{headers:{'Content-Type':type,'Cache-Control':'private, max-age=3600','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}})
+}catch{return fail(502)}}
 const direct=path.match(/^\/chess\/([0-9]{1,18}|[0-9a-fA-F-]{36})$/)
 if(direct){
 

@@ -13,6 +13,7 @@ O PawChess é software livre sob a [GNU GPL versão 3](LICENSE). · PawChess is 
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |
 | Peças · Pieces: Geométrica | PawChess | GPL-3.0 | `src/build.cjs` |
 | Fontes · Fonts: Nunito, Lora, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
+| Treinadores · Entrenadores · Coaches: Pibble, Farofa, Mingau, Íris, Nilo | PawChess | GPL-3.0 | Desenhos originais em SVG · Dibujos originales · Original drawings (`src/elenco.js`, `src/app.js`) |
 | Sons · Sounds | PawChess | GPL-3.0 | `src/som.js`, `src/app.js` |
 
 Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a do aparelho. · Sounds are synthesized in the browser; there are no audio files. The voice is the device's own.

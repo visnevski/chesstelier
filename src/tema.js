@@ -28,6 +28,7 @@ if([90,100,115,130].includes(+x.size))o.size=+x.size
 if(Number.isFinite(x.radius))o.radius=Math.round(clamp(x.radius,0,28))
 if(['compact','comfortable'].includes(x.density))o.density=x.density
 if(typeof x.pibble==='boolean')o.pibble=x.pibble
+if(typeof x.coach==='string'&&Object.hasOwn(CAST,x.coach)&&x.coach!=='pibble')o.coach=x.coach
 return o}
 const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
 function cleanFull(x){return {...cleanTheme(x),base:LOOKS.includes(x?.base)?x.base:'current',scheme:['auto','light','dark'].includes(x?.scheme)?x.scheme:'auto',board:cleanBoard(x?.board)}}
@@ -91,7 +92,7 @@ html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Te
 '<label>'+t('Arredondamento|Redondeo|Rounding')+'<input type="range" min="0" max="28" data-set="radius" value="'+(custom.radius??(parseInt(getComputedStyle(document.body).getPropertyValue('--radius'))||14))+'"></label>'+
 '<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+boardGallery()+colors(SQUARES)+'<h4>'+t('Peças|Piezas|Pieces')+'</h4>'+pieceGallery()+
 '<h4>'+t('Gráfico de avaliação|Gráfico de evaluación|Evaluation graph')+'</h4>'+colors(GRAPH_FIELDS)+
-'<h4>Pibble</h4><label>'+t('Mostrar o Pibble|Mostrar a Pibble|Show Pibble')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label>'+
+'<h4>'+t('Treinador|Entrenador|Coach')+'</h4><p class="mut">'+t('Muda o desenho, a voz e o jeito de falar. A análise é a mesma.|Cambia el dibujo, la voz y la forma de hablar. El análisis es el mismo.|Changes the drawing, the voice and the way of speaking. The analysis is the same.')+'</p><div class="cast">'+Object.entries(CAST).map(([k,x])=>'<button data-coach="'+k+'" aria-pressed="'+(coachId()===k)+'">'+dog(13,true,k)+'<b>'+x.name+'</b><small>'+t(x.about)+'</small></button>').join('')+'</div><label>'+t('Mostrar o treinador|Mostrar al entrenador|Show the coach')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label>'+
 '<h4>'+t('Perfis|Perfiles|Profiles')+'</h4><div class="row"><input type="text" id="profileName" class="sp" maxlength="40" placeholder="'+nameHint+'" aria-label="'+nameHint+'"><button id="saveProfile">'+t('Salvar|Guardar|Save')+'</button></div>'+
 [...profiles.keys()].map((n,i)=>'<div class="row profile"><b class="sp cut">'+esc(n)+'</b><button data-profile="'+i+'">'+t('Usar|Usar|Use')+'</button><button data-unprofile="'+i+'" aria-label="'+t('Excluir|Eliminar|Delete')+' '+esc(n)+'">×</button></div>').join('')+
 '<div class="row wrap"><button id="exportTheme">'+t('Exportar tema|Exportar tema|Export theme')+'</button><button id="importTheme">'+t('Importar tema|Importar tema|Import theme')+'</button><button id="resetTheme">'+t('Restaurar padrão|Restaurar valores|Restore defaults')+'</button></div>')
@@ -115,6 +116,7 @@ let b=e.target.closest('button');if(!b)return
 let d=b.dataset,names=[...profiles.keys()]
 if(d.board){if(d.board==='custom'&&boardChoice!=='custom')for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice=d.board}
 if(d.piece)custom.pieces=d.piece
+if(d.coach){custom.coach=d.coach;if(d.coach==='pibble')delete custom.coach;hush();saveTheme();drawCustomize();drawSounds();$('[data-coach="'+d.coach+'"]')?.focus();if(!home)paint()}
 if(d.board||d.piece){applyTheme();saveTheme();drawCustomize();cg.redrawAll()}
 if(d.look){appearance=d.look;for(let k of ['accent','bg','surface','text','radius',...Object.keys(GRAPH_FIELDS)])delete custom[k];chooseLook();saveTheme();drawCustomize()}
 if(d.fix){if(SQUARES[d.fix]&&boardChoice!=='custom'){for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice='custom'}custom[d.fix]=d.to;applyTheme();saveTheme();drawCustomize()}

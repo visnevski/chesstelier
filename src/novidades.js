@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.18.0-beta','2026-12-20',
+'Quatro treinadores novos além do Pibble: Farofa, Mingau, Íris e Nilo, cada um com a sua voz.|Cuatro entrenadores nuevos además de Pibble: Farofa, Mingau, Íris y Nilo, cada uno con su voz.|Four new coaches besides Pibble: Farofa, Mingau, Íris and Nilo, each with a voice.',
+'Foto dos jogadores nas partidas do Chess.com, quando eles têm uma.|Foto de los jugadores en las partidas de Chess.com, cuando la tienen.|Player photos in Chess.com games, when they have one.'],
 ['7.17.0-beta','2026-12-20',
 'Tema novo: Brasa, escuro com detalhes em âmbar. Escolha em Configurações, em Aparência.|Tema nuevo: Brasa, oscuro con detalles en ámbar. Elígelo en Configuración, en Apariencia.|New theme: Ember, dark with amber accents. Pick it in Settings, under Appearance.'],
 ['7.16.0-beta','2026-12-20',

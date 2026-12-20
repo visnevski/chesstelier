@@ -48,7 +48,7 @@ const voiceNotice=()=>t('Voz opcional. Se a voz for online, o navegador poderá 
 function soundRows(){
 let toggle=(key,title)=>'<label class="switch"><input type="checkbox" role="switch" id="audio-'+key+'" '+(prefs[key]?'checked':'')+'><span>'+title+'</span></label>',test=key=>'<button type="button" data-sound="'+key+'">'+t('Testar|Probar|Test')+'</button>'
 return soundKinds.map((key,i)=>'<div class="soundRow">'+toggle(key,soundTitles()[i])+test(key)+'<label class="own">'+t('Meu som|Mi sonido|My sound')+'<input type="file" accept="audio/*,.mp3,.wav,.ogg" data-own="'+key+'"></label>'+(ownNames[key]?'<small>'+esc(ownNames[key])+' <button type="button" data-default="'+key+'">'+t('Voltar ao padrão|Volver al original|Back to default')+'</button></small>':'')+'</div>').join('')+
-'<div class="soundRow">'+toggle('voice',t('Voz do Pibble|Voz de Pibble|Pibble’s voice'))+test('voice')+'<small>'+voiceNotice()+'</small>'+(bestVoice()?'':'<small>'+noVoice()+'</small>')+'</div>'}
+'<div class="soundRow">'+toggle('voice',t('Voz: |Voz: |Voice: ')+coachName())+test('voice')+'<small>'+voiceNotice()+'</small>'+(bestVoice()?'':'<small>'+noVoice()+'</small>')+'</div>'}
 function drawSounds(){if($('#soundRows'))html('#soundRows',soundRows())}
 function soundSettings(){
 return '<fieldset id="soundPrefs"><legend>'+t('Sons e voz|Sonidos y voz|Sounds and voice')+'</legend><button id="testAudioSettings">'+t('Testar som|Probar sonido|Test sound')+'</button><p id="audioStatus" aria-live="polite"></p><label>'+t('Pacote de sons|Paquete de sonidos|Sound pack')+'<select id="soundPack">'+t('Madeira (novo),Clássico|Madera (nuevo),Clásico|Wood (new),Classic').split(',').map((x,i)=>'<option value="'+['wood','classic'][i]+'" '+(prefs.pack===['wood','classic'][i]?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>'+t('Volume geral|Volumen general|Master volume')+'<input id="volume" type="range" min="0" max="100" value="'+prefs.volume+'"></label><p class="mut">'+t('Troque o pacote e toque em Testar para comparar. Seus arquivos ficam só neste navegador.|Cambia el paquete y pulsa Probar para comparar. Tus archivos quedan solo en este navegador.|Switch packs and press Test to compare. Your files stay in this browser only.')+(ios?' '+t('Sem som no iPhone? Aumente o volume e confira a chave de silêncio na lateral.|¿Sin sonido en el iPhone? Sube el volumen y revisa el interruptor de silencio lateral.|No sound on your iPhone? Turn the volume up and check the silent switch on the side.'):'')+'</p><div id="soundRows">'+soundRows()+'</div></fieldset>'}
@@ -82,7 +82,7 @@ function soundButtons(){
 if(home||!$('#topP .clock'))return
 $('#soundButton')?.remove();$('#voiceButton')?.remove()
 let on=prefs.volume&&!blocked&&soundKinds.some(k=>prefs[k]),label=blocked?t('Som bloqueado pelo navegador|Sonido bloqueado por el navegador|Sound blocked by the browser'):on?t('Configurar som|Configurar sonido|Sound settings'):t('Som desligado. Configurar|Sonido apagado. Configurar|Sound is off. Settings')
-let speak=prefs.voice&&prefs.volume,vlabel=!bestVoice()?noVoice():speak?t('Silenciar a voz do Pibble|Silenciar la voz de Pibble|Mute Pibble’s voice'):t('Ligar a voz do Pibble|Activar la voz de Pibble|Turn on Pibble’s voice')
+let speak=prefs.voice&&prefs.volume,vlabel=!bestVoice()?noVoice():speak?t('Silenciar a voz|Silenciar la voz|Mute the voice'):t('Ligar a voz|Activar la voz|Turn on the voice')
 let icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
 $('#topP').insertAdjacentHTML('beforeend',(custom.pibble===false?'':'<button id="voiceButton" aria-pressed="'+!!speak+'" title="'+vlabel+'" aria-label="'+vlabel+'">'+icon('<path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="'+(speak?'M8 10h.01M12 10h.01M16 10h.01':'M9 7.500l6 5M15 7.500l-6 5')+'"/>')+'</button>')+'<button id="soundButton" title="'+label+'" aria-label="'+label+'">'+icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="'+(on?'M16 9q3 3 0 6M19 6q6 6 0 12':'M16 10l5 5m0-5-5 5')+'"/>')+'</button>')}
 
@@ -90,7 +90,7 @@ $('#topP').insertAdjacentHTML('beforeend',(custom.pibble===false?'':'<button id=
 const speech=()=>window.speechSynthesis,noVoice=()=>t('Este aparelho não tem uma voz disponível em português.|Este dispositivo no tiene una voz disponible en español.|This device has no available English voice.')
 function bestVoice(){
 let code=['pt','es','en'][lang],region=['pt-BR','es-ES','en-US'][lang],list=[];try{list=speech()?.getVoices()||[]}catch{}
-let score=v=>(v.localService===false?2:0)+(v.lang.replace('_','-')===region?4:0)+(/premium|enhanced|natural|neural|online/i.test(v.name)?8:0)+(/daniel|antonio|felipe|luciano|jorge|diego|pablo|raul|david|mark|guy|aaron|reed|rocko|eddy/i.test(v.name)?1:0)-(/compact|eloquence|whisper|novelty/i.test(v.voiceURI+v.name)?1:0)
+let like=coachNow().voice.like,score=v=>(like?.test(v.name)?20:0)+(v.localService===false?2:0)+(v.lang.replace('_','-')===region?4:0)+(/premium|enhanced|natural|neural|online/i.test(v.name)?8:0)+(/daniel|antonio|felipe|luciano|jorge|diego|pablo|raul|david|mark|guy|aaron|reed|rocko|eddy/i.test(v.name)?1:0)-(/compact|eloquence|whisper|novelty/i.test(v.voiceURI+v.name)?1:0)
 return list.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===code).sort((a,b)=>score(b)-score(a))[0]}
 function hush(){
 clearTimeout(barkTimer);speechPlace=''
@@ -113,7 +113,7 @@ if(!voiceGesture||!voice||!text||!test&&(!prefs.voice||!prefs.volume)){speechPla
 if(test)hush()
 try{
 let u=utterance=new SpeechSynthesisUtterance(spoken(text))
-u.voice=voice;u.lang=voice.lang;u.pitch=.9;u.rate=1;u.volume=(test?+($('#volume')?.value||55):prefs.volume)/100
+u.voice=voice;u.lang=voice.lang;u.pitch=coachNow().voice.pitch;u.rate=coachNow().voice.rate;u.volume=(test?+($('#volume')?.value||55):prefs.volume)/100
 u.onend=u.onerror=()=>{if(utterance===u)utterance=null}
 speech().speak(u)
 }catch{hush()}}
@@ -123,4 +123,4 @@ function speakCoach(){say(coachText())}
 function celebrate(){
 let won=h.Result==='1-0'?'w':h.Result==='0-1'?'b':null
 if(!me||won!==me||celebrated===original||custom.pibble===false||!prefs.bark)return
-celebrated=original;playSound('bark')}
+celebrated=original;if(coachNow().bark)playSound('bark')}

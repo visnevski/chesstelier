@@ -1,5 +1,22 @@
 # Mudanças
 
+## 7.22.0-beta (20/12/2026) — Fase 9, E6 e E7 — IA opcional
+
+[Publicada e verificada](https://96bd39e9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **IA desligada por padrão.** Nada é enviado até a pessoa escolher um modo. Sem IA, tudo funciona igual.
+- **Minha chave:** os pedidos vão do navegador direto para o Google (Gemini Flash-Lite). A chave fica num banco próprio do aparelho, fora do backup, e pode ser apagada. Tela "Por que preciso de uma chave?", passo a passo e botão "Testar chave" em PT, ES e EN.
+- **Nos Livros:** "Explicar com IA" em lances e exercícios, com as linhas do Stockfish usadas; "Resumo com IA" de um trecho de até 4.000 letras, com página e perguntas; "Em outras palavras" nos cartões de ideias.
+- **Conferência em código:** resposta com lance, número ou página que não estava nos fatos enviados é recusada. Há uma nova tentativa com o motivo do erro; depois disso, nada é mostrado. O texto da IA aparece como texto puro, com o rótulo "Gerada por IA".
+- **Modo compartilhado (`/api/ia`):** pronto e desligado. Sem os segredos no Cloudflare, responde "modo compartilhado desligado". Tem limite por pessoa e por dia, verificação contra robôs e cache por posição e lance. O IP não é guardado.
+- Privacidade atualizada nos três idiomas.
+
+Páginas em foto: a imagem não é enviada à IA, porque a regra atual é mandar só texto curto.
+
+Testes: Google, Turnstile e contador simulados; chave curta, errada e certa; resposta inventada, cota, queda; sigilo da chave no endereço, no backup e nos pedidos ao site; 1440 e 390 px, 3 idiomas, 3 temas. Bateria anterior repetida.
+
+**Não testado:** chave real do Google, modo compartilhado com segredos reais, iPhone e Android reais, Safari.
+
 ## 7.21.1-beta (20/12/2026) — Fase 9, E4 e E5 — Diagramas, conferência e exercícios
 
 [Publicada e verificada](https://64dbb85f.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

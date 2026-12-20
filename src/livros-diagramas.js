@@ -55,7 +55,7 @@ function closeBookEngine(){bkSf?.terminate();bkSf=null}
 function askEngine(fen,{depth=15,multi=1,moves}={}){
 let run=()=>new Promise((ok,no)=>{
 let first=!bkSf,w=bkSf||=new Worker(workerURL(true)),out=[],clock=setTimeout(()=>{closeBookEngine();no(Error('motor'))},30000)
-let go=()=>{w.postMessage('setoption name MultiPV value '+multi);w.postMessage('position fen '+fen);w.postMessage('go depth '+depth+(moves?' searchmoves '+moves.join(' '):''))}
+let go=()=>{w.postMessage('ucinewgame');w.postMessage('setoption name MultiPV value '+multi);w.postMessage('position fen '+fen);w.postMessage('go depth '+depth+(moves?' searchmoves '+moves.join(' '):''))}
 w.onerror=()=>{clearTimeout(clock);closeBookEngine();no(Error('motor'))}
 w.onmessage=({data:s})=>{if(typeof s!=='string')return
 if(s==='uciok')return go()

@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.22.0-beta','2026-12-20',
+'IA opcional nos Livros, desligada até você escolher. Com a sua chave grátis do Google, ela explica lances e exercícios e resume trechos.|IA opcional en Libros, desactivada hasta que la elijas. Con tu clave gratuita de Google, explica jugadas y ejercicios y resume fragmentos.|Optional AI in Books, off until you choose it. With your own free Google key, it explains moves and exercises and sums up passages.',
+'Ela só fala do que o Stockfish e o livro mostram. Resposta com lance ou número de fora é recusada.|Solo habla de lo que muestran Stockfish y el libro. Una respuesta con jugadas o números ajenos se rechaza.|It only talks about what Stockfish and the book show. An answer with other moves or numbers is refused.',
+'A chave fica só no seu aparelho. Tudo continua funcionando sem IA.|La clave queda solo en tu dispositivo. Todo sigue funcionando sin IA.|The key stays on your device. Everything still works without AI.'],
 ['7.21.1-beta','2026-12-20',
 'Os diagramas do livro viram posições e exercícios. Só entra no treino o que a solução impressa comprova, ou o que você confirmar.|Los diagramas del libro se vuelven posiciones y ejercicios. Solo entra al entrenamiento lo que la solución impresa comprueba, o lo que tú confirmes.|Diagrams in the book become positions and exercises. Only what the printed solution proves, or what you confirm, goes into practice.',
 'Conferência com o diagrama da página ao lado do tabuleiro: confirme, corrija ou ignore. O Stockfish mostra se concorda com o livro.|Comprobación con el diagrama de la página junto al tablero: confirma, corrige o ignora. Stockfish muestra si coincide con el libro.|Check each one with the printed diagram beside the board: confirm, fix or ignore. Stockfish shows whether it agrees with the book.',

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.38-beta (20/12/2026)
+
+- Filtre partidas por imprecisões, erros, capivaradas ou chances perdidas nos seus próprios lances analisados.
+
 ## 7.28.37-beta (20/12/2026)
 
 - Organize partidas analisadas em pastas, procure etiquetas com # e exporte a pasta filtrada em PGN.

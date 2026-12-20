@@ -28,12 +28,12 @@ if([...el.options].some(o=>o.value===before))el.value=before}
 function listHeader(){
 shownGames=30
 let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Jogador, abertura ou ECO|Jugador, apertura o ECO|Player, opening or ECO|Игрок, дебют или ECO')
-html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+'<select hidden id="gameFolder" aria-label="'+t('Pasta|Carpeta|Folder|Папка')+'"></select><button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
+html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+pick('myMistake','Meus erros|Mis errores|My mistakes|Мои ошибки',[6,7,8,9],k=>labels()[k])+'<select hidden id="gameFolder" aria-label="'+t('Pasta|Carpeta|Folder|Папка')+'"></select><button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
 updateFolders()
 $('#clearGames').onclick=()=>{
 for(let el of document.querySelectorAll('#filters input,#filters select'))el.value=''
 $('#foe').oninput();$('#foe').focus()}
-$('#gameFolder').onchange=$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
+$('#myMistake').onchange=$('#gameFolder').onchange=$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
 const factCache=new Map()
 // Abertura e número de lances lidos direto do texto, sem refazer a partida.
 function pgnFacts(pgn){
@@ -57,9 +57,12 @@ let more=proView?[g.when&&d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'
 let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i><b>'+esc(g.opp||'—')+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':''):'<b>'+esc(g.both)+'</b>'
 return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
 const filtered=list=>{
-let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value,folder=$('#gameFolder')?.value
+let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value,folder=$('#gameFolder')?.value,mistake=$('#myMistake')?.value
 return list.filter(g=>{
 if(color&&color!==g.side||r&&g.speed!==r||o&&(!g.side||g.result!==o))return false
+if(mistake){
+let game=g.row,data=game?.analyses?.[game.review]||Object.values(game?.analyses||{})[0],side=game&&ownedSide(game)
+if(!side||!data?.moves?.some(m=>m.color===side&&labelSets.some(labels=>labels[+mistake]===m.classification)))return false}
 let group=(folder||words.length)&&g.row?gameFolder(g.pgn):null
 if(folder&&group?.folder!==folder)return false
 if(!words.length)return true

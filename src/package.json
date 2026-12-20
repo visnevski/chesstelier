@@ -1,6 +1,6 @@
 {
   "name": "pawchess",
-  "version": "7.19.0-beta",
+  "version": "7.20.0-beta",
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {
@@ -8,14 +8,15 @@
     "start": "node ../outputs/server.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "chess.js": "^1.4.0",
     "chessground": "^9.2.1",
     "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.5.438",
     "playwright-core": "^1.66.1",
     "stockfish": "^19.0.2",
-    "wrangler": "4.176.0",
-    "@fontsource-variable/nunito": "^5.3.1",
-    "@fontsource-variable/lora": "^5.3.1",
-    "@fontsource/atkinson-hyperlegible": "^5.3.1"
+    "wrangler": "4.176.0"
   }
 }

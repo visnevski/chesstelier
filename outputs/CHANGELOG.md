@@ -1,5 +1,26 @@
 # Mudanças
 
+## 7.20.0-beta (20/12/2026) — Fase 9, E3 — Livros em PDF
+
+[Publicada e verificada](https://0087febf.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Livros abre PDF com texto.** Antes de ler, mostra uma amostra: páginas, se há texto, notação e sumário. Dá para escolher páginas, capítulos e notação.
+- **Lances lidos e conferidos pelas regras:** algébrica em inglês, português, espanhol, francês, alemão e russo, figurinos e a descritiva inglesa (P-K4). Nada vira botão sem ser legal na posição; o que não encaixa fica sublinhado.
+- **Texto com tabuleiro:** o texto do autor aparece corrido, com os lances clicáveis no lugar em que foram impressos, na sua notação ou como no livro. O número da página fica no texto.
+- Cada partida do livro vira um capítulo, com treino "ache o próximo lance". Etiqueta "partida" ou "partida, em parte".
+- Pausar, cancelar e continuar depois: como o PDF não fica guardado, o PawChess pede o mesmo arquivo e confere se é ele.
+- Relatório do livro: páginas, partidas inteiras e em parte, lances que encaixaram e que não encaixaram.
+- Exportar em PGN e incluir no backup. Na restauração, cada lance é conferido de novo.
+- **O PDF não sai do aparelho.** O leitor (pdf.js, 1,9 MB) só é baixado por quem abre um PDF, do próprio site.
+
+Medido no PC: Chess Fundamentals, de Capablanca (199 páginas), fica pronto em cerca de 3 s, com 23 partidas e 1.327 lances; Chess Strategy, de Edward Lasker (347 páginas), em 7 s, com 58 partidas e 2.607 lances. Das partidas, 13 de 23 e 24 de 58 foram lidas inteiras.
+
+Testes: PDFs gerados em português, inglês descritivo e russo; arquivo quebrado, cortado e só com imagem; pausa, recarga e retomada; arquivo errado na retomada; cancelar; exportar; backup e backup adulterado. 1440 e 390 px. Telas novas em 4 temas. Bateria anterior repetida.
+
+**Limites:** PDF escaneado sem texto ainda não é lido, e diagramas ainda não viram posição. PDF com senha é recusado.
+
+**Não testado:** iPhone e Android reais, Safari, um livro comercial moderno, um livro real em português ou russo.
+
 ## 7.19.0-beta (20/12/2026) — Fase 9, E2 — Livros: estudos em PGN
 
 [Publicada e verificada](https://8c3f6c9d.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

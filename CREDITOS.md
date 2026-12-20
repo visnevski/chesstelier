@@ -8,6 +8,8 @@ O PawChess é software livre sob a [GNU GPL versão 3](LICENSE). · PawChess is 
 | Stockfish.js 19.0.2 (WebAssembly) | Nathan Rugg, Chess.com e colaboradores | GPL-3.0 | <https://github.com/nmrugg/stockfish.js> |
 | Chessground 9.2.1 | Lichess | GPL-3.0-or-later | <https://github.com/lichess-org/chessground> |
 | chess.js 1.4.0 | Jeff Hlywa | BSD-2-Clause | <https://github.com/jhlywa/chess.js> |
+| pdf.js 6.5.438 (leitura de PDF, com OpenJPEG, PDFium JBIG2 e qcms) | Mozilla e colaboradores | Apache-2.0 (módulos: BSD, Apache-2.0, MIT; textos em `leitor/wasm/`) | <https://github.com/mozilla/pdf.js> |
+| Fontes do pdf.js · pdf.js fonts: Liberation, Foxit | Red Hat; Foxit e autores do PDFium | SIL OFL 1.1; BSD-3-Clause | `leitor/fontes/` |
 | Aberturas · Openings (`src/*.tsv`) | Lichess chess-openings | CC0-1.0 | <https://github.com/lichess-org/chess-openings> |
 | Peças · Pieces: Cburnett | Colin M. L. Burnett | GPL-2.0-or-later | Chessground |
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |

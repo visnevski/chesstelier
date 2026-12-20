@@ -34,5 +34,6 @@ DIAGNOSTICO-*.md
 /outputs/dist/
 /outputs/index.html
 /outputs/openings.json
+/outputs/leitor/
 /outputs/stockfish-19.js
 /outputs/stockfish-19.wasm

@@ -11,7 +11,7 @@ partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, anal
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
-livros:['shelf',booksTitle(),t('Estudos e cursos em PGN, com tabuleiro ao lado e exercícios|Estudios y cursos en PGN, con tablero al lado y ejercicios|Studies and courses in PGN, with a board beside the text and exercises'),'books'],
+livros:['shelf',booksTitle(),t('Livros em PDF, estudos e cursos, com tabuleiro ao lado e exercícios|Libros en PDF, estudios y cursos, con tablero al lado y ejercicios|PDF books, studies and courses, with a board beside the text and exercises'),'books'],
 livre:['board',freeTitle(),t('Jogue pelos dois lados com o motor, ou cole FEN e PGN|Juega con ambos bandos con el motor, o pega FEN y PGN|Play both sides with the engine, or paste FEN and PGN'),'freeBoard'],
 editor:['build',editTitle(),t('Coloque as peças e analise a posição|Coloca las piezas y analiza la posición|Place the pieces and analyze the position'),'editBoard'],
 novidades:['news',newsTitle(),t('O que mudou em cada versão|Qué cambió en cada versión|What changed in each version'),'newsOpen'],

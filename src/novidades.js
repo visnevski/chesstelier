@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.20.0-beta','2026-12-20',
+'Livros agora abre PDF com texto: os lances viram botões, com tabuleiro ao lado, e cada partida vira um capítulo para treinar.|Libros ahora abre PDF con texto: las jugadas son botones, con tablero al lado, y cada partida es un capítulo para entrenar.|Books now opens PDFs with text: moves become buttons, with a board beside them, and each game becomes a chapter to practice.',
+'Lê notação em português, espanhol, inglês, francês, alemão, russo e a descritiva dos livros antigos (P-K4).|Lee notación en español, portugués, inglés, francés, alemán, ruso y la descriptiva inglesa de los libros antiguos (P-K4).|Reads notation in English, Spanish, Portuguese, French, German, Russian and the descriptive style of old books (P-K4).',
+'O PDF não sai do seu aparelho. Só o texto e os lances ficam guardados nele.|El PDF no sale de tu dispositivo. Solo el texto y las jugadas quedan guardados en él.|The PDF never leaves your device. Only the text and the moves are stored on it.'],
 ['7.19.0-beta','2026-12-20',
 'Área nova: Livros. Traga um estudo do Lichess ou um curso em PGN e leia com o tabuleiro ao lado.|Área nueva: Libros. Trae un estudio de Lichess o un curso en PGN y lee con el tablero al lado.|New area: Books. Bring a Lichess study or a PGN course and read with a board beside the text.',
 'Nos Livros, treine achando o próximo lance do autor. Cada lance volta em dias, como no Quintal.|En Libros, entrena encontrando la siguiente jugada del autor. Cada jugada vuelve en días, como en el Patio.|In Books, practice by finding the author’s next move. Each move returns over days, like in the Training yard.',

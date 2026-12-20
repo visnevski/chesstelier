@@ -24,6 +24,9 @@ let meta='<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-tou
 let pub=html.replace(/<link rel="icon".*?<\/title>/,()=>meta).replace('const WEB_RELEASE = null;',()=> 'const WEB_RELEASE = '+JSON.stringify(release)+';')
 if(!pub.includes(release.engine)||!pub.includes('noindex')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
 files.set('index.html',pub)
+// Leitor de PDF, em pasta própria.
+let reader=path.join(root,'leitor'),walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)])
+for(let f of walk(reader))files.set('leitor/'+path.relative(reader,f).replaceAll('\\','/'),fs.readFileSync(f))
 files.set('robots.txt','User-agent: *\nDisallow: /\n')
 files.set('_routes.json',JSON.stringify({version:1,include:['/api/*'],exclude:[]}))
 files.set('_headers',`/*
@@ -52,10 +55,10 @@ files.set('paw-'+px+'.png',await p.screenshot())}}finally{await b.close()}
 fs.mkdirSync(dist,{recursive:true})
 if(fs.lstatSync(dist).isSymbolicLink())throw Error('dist inválida')
 for(let f of fs.readdirSync(dist))if(/^share-[\w.-]+\.png$/.test(f)&&!files.has(f))fs.unlinkSync(path.join(dist,f))
-for(let f of fs.readdirSync(dist))if(!files.has(f))throw Error('Arquivo fora da lista de publicação: '+f)
+let old=walk(dist).map(f=>path.relative(dist,f).replaceAll('\\','/'));for(let f of old)if(f.startsWith('leitor/')&&!files.has(f))fs.unlinkSync(path.join(dist,f));else if(!files.has(f))throw Error('Arquivo fora da lista de publicação: '+f)
 for(let [f,data] of files){let target=path.join(dist,f);if(fs.existsSync(target)&&!fs.lstatSync(target).isFile())throw Error(f)
 if(Buffer.byteLength(data)>25*1024*1024)throw Error('Arquivo maior que 25 MiB: '+f)
-fs.writeFileSync(target,data);console.log(f,Buffer.byteLength(data))}
+fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,data);console.log(f,Buffer.byteLength(data))}
 console.log(url)}
 module.exports={tools,root,dist,name,slug,url,version,chrome,build}
 if(require.main===module)build().catch(e=>{console.error(e);process.exitCode=1})

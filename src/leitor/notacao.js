@@ -10,7 +10,7 @@ export const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 // Hífens, sinais de vezes, espaços especiais e casas em cirílico viram uma forma só, sem mudar o tamanho do texto.
 const CIR={'а':'a','в':'b','с':'c','е':'e','д':'d','ф':'f','г':'g','х':'x'}
-export function limpa(s){return s.replace(/[\u2010-\u2015\u2212\u00ad]/g,'-').replace(/[×✕✖]/g,'x').replace(/[\u00a0\u2000-\u200a\u202f]/g,' ').replace(/[\u200b\ufeff]/g,' ').replace(/[авсе](?=[1-8])/g,c=>CIR[c])}
+export function limpa(s){return s.replace(/[\u2010-\u2015\u2212\u00ad]/g,'-').replace(/([-x×])\n/g,'$1 ').replace(/[×✕✖]/g,'x').replace(/[\u00a0\u2000-\u200a\u202f]/g,' ').replace(/[\u200b\ufeff]/g,' ').replace(/[авсе](?=[1-8])/g,c=>CIR[c])}
 
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 function algebrica(lang,extra){
@@ -101,7 +101,7 @@ if(o.t==='fim'){if(!stack.length){if(opts.umaPartida)return {nos,erros,duvidas,f
 if(o.t==='num'){
 if(opts.umaPartida&&o.n===1&&!o.negras&&!stack.length&&nos.length>3&&plyOf(cur)>3)return {nos,erros,duvidas,ate:o.i,t}
 let ply=plyFor(o.n,o.negras);if(ply===-1&&startBlack&&!nos.length){expected=null;continue}
-if(ply<0||ply>plyOf(cur)+ (bad?99:0)){// número adiante do esperado: não dá para confirmar
+if(ply<0||ply>plyOf(cur)+(bad?99:0)&&!nos.some(n=>n.ply===ply&&adiante(n.fen,toks,t+1,3)>1)){// número adiante do esperado: não dá para confirmar
 expected=null;if(ply>plyOf(cur)&&ply-plyOf(cur)<40)quebrou=true;continue}
 let at=up(cur,ply),novaLinha=/(^|\n)\s*$/.test(texto.slice(Math.max(0,o.i-6),o.i))
 // Vários pontos da árvore têm esse número: vale aquele em que os próximos lances escritos são legais.

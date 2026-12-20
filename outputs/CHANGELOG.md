@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.12-beta (20/12/2026)
+
+- Sequências legais ao lado de diagramas aceitam pontuação, comentários e variantes separadas da linha principal.
+
 ## 7.28.11-beta (20/12/2026)
 
 - Gabaritos numerados seguem o bloco anterior. O treino exige a linha legal e a confirmação do Stockfish.

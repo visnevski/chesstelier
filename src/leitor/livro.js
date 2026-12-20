@@ -77,6 +77,10 @@ for(let l of p.linhas){let best=null;for(let d of D){if(l.x>d.x+d.w||l.x2<d.x)co
 for(let d of D){let mid=d.x+d.w/2,j=L.findIndex(l=>l.y>d.y+d.h*.5&&l.x<d.x+d.w&&l.x2>d.x);if(j<0)j=L.findIndex(l=>l.y>d.y+d.h*.5&&Math.abs((l.x+l.x2)/2-mid)<d.w*2);if(j<0)j=L.length;put.set(j,[...put.get(j)||[],d])}
 let junto=false;for(let j=0;j<=L.length;j++){for(let d of (put.get(j)||[]).sort((a,b)=>a.y-b.y||a.x-b.x)){d.i=s.length;diags.push(d)}
 if(L[j]){
+let ln=L[j],near=D.filter(d=>!d.fonte&&ln.y>=d.y&&ln.y<=d.y+d.h*1.65)
+if(near.some(d=>ln.y<=d.y+d.h))near=near.filter(d=>ln.y<=d.y+d.h)
+if(near.length>1)near=near.filter(d=>ln.x<d.x+d.w&&ln.x2>d.x)
+if(near.length===1)(near[0].prose??=[]).push({i:s.length,f:s.length+ln.s.length})
 let line=L[j],owners=D.filter(d=>line.y>=d.y+d.h-2&&line.y<=d.y+d.h+Math.max(60,d.h)&&line.x<d.x+d.w&&line.x2>d.x)
 for(let d of D)if(d.i!=null&&d.stop==null&&(owners.length!==1||owners[0]!==d))d.stop=s.length
 let x=L[j].s;if(!junto&&novoParagrafo(L,j))pars.push(s.length);junto=/[a-zà-ÿа-я]-$/.test(x)&&/^[a-zà-ÿа-я]/.test(L[j+1]?.s||'');if(!junto&&!(sujo&&/\p{Ll}/u.test(x)&&(/(?:\S+\s+){6}/.test(x)||/^(?:O|A|As|Os|Um|Uma|Este|Esta|É|E)\s.+\s(?:deve[m]?|permite|e|é|foi|com|para|que)\s/i.test(x)))&&(!/^\p{Ll}/u.test(L[j+1]?.s||'')||!sujo&&L[j].h>med*1.2&&Math.abs(L[j+1].h-L[j].h)<.6)&&!(sujo&&(/^\p{Ll}/u.test(x)||/[~_]/.test(x)||/,/.test(x)&&/(?:\S+ ){7}/.test(x)))&&!(/[.,;]$/.test(x)&&/(?:\S+ ){4}/.test(x))&&x.length<90&&/\p{L}{3}/u.test(x)&&(L[j].h>med*1.2||!/\p{Ll}/u.test(x)&&(x.match(/\p{Lu}/gu)||[]).length>7))tits.push([s.length,s.length+x.length]);s+=junto?x.slice(0,-1):x+'\n'}}}
@@ -208,12 +212,13 @@ if(id){keys.set(id,{n,txt:m[2],pag:p.n});active.delete(n)}
 return keys}
 export function printedLine(board,turn,txt,lang,issue={}){
 let pieces=LETRAS[lang]||LETRAS.en
-let tokens=txt.replace(/\([^()]*\)/g,' ').replace(/\d+\s*\.(?:\.\.)?/g,' ').trim().split(/[\s,;]+/).filter(Boolean)
+let tokens=txt.replace(/\([^()]*\)/g,' ').replace(/\d+\s*(?:…|\.(?:\.\.)?)/g,' ').trim().split(/[\s,;]+/).filter(Boolean)
 if(!tokens.length)return null
 return uniqueSide(board,turn,(fen,c)=>{
 let game=new Chess(fen),nos=[]
 for(let raw of tokens){
 let key=Object.keys(pieces).find(k=>raw.startsWith(k))
+raw=raw.replace('×','x')
 let san=(key?pieces[key].toUpperCase()+raw.slice(key.length):raw).replace(/\+\+$/,'#')
 let options=game.moves({verbose:true}).filter(m=>{
 let code=m.san
@@ -227,6 +232,49 @@ game.move(move.san)
 nos.push({san:move.san,uci:move.lan,fen:game.fen(),pai:nos.length-1,ply:(c==='b'?1:0)+nos.length})}
 return {fen,nos,main:nos.map((_,i)=>i)}
 })}
+// Uma sequência contínua pertence somente ao tabuleiro vizinho. Mantém índices no texto.
+const moveWord=/(?:Кр|[A-ZКФЛС])?[a-h1-8]?[x×]?[a-h][1-8](?:=[A-Z])?[+#]{0,2}(?![\p{L}\d])/gu
+export function readProse(board,turn,s,lang){
+let clean=s.replace(/\([^()]*\)/g,m=>' '.repeat(m.length))
+let words=[...clean.matchAll(moveWord)]
+let groups=[]
+for(let m of words){
+let g=groups.at(-1),prev=g?.at(-1)
+if(!prev||!/^[\s,;:.!?]*(?:(?:y|e|and|и)\s+|(?:\d+\s*\.{1,3}\s*))?$/.test(clean.slice(prev.index+prev[0].length,m.index)))groups.push(g=[])
+g.push(m)}
+let found=[]
+for(let g of groups){
+if(g.length<2)continue
+let first=g[0].index,end=g.at(-1).index+g.at(-1)[0].length
+let prior=clean.slice(0,first),n=prior.match(/(\d+)\s*\.\s*$/)
+if(!n&&!/\d+\s*(?:…|\.\.\.)\s*$/.test(prior)&&!/\d+\s*\./.test(clean.slice(first,end)))continue
+if(/(?:\bsi|\bse|\bif|если)\s*(?:\d+\.)?\s*$/iu.test(prior))continue
+let prefix=[]
+if(n&&+n[1]>1){
+let prev=groups[groups.indexOf(g)-1]
+if(prev?.length===2&&first-prev.at(-1).index<180)prefix=prev}
+let black=/\d+\s*(?:…|\.\.\.)\s*$/.test(prior)
+if(black&&turn==='w')continue
+let all=prefix.concat(g),r=printedLine(board,black?'b':turn,all.map(m=>m[0]).join(' '),lang)
+if(!r||r.ambigua)continue
+r.nos.forEach((node,k)=>Object.assign(node,{i:all[k].index,f:all[k].index+all[k][0].length}))
+for(let m of s.slice(first,end).matchAll(/\((?:[^()]*?\s)?(?:si|se|if|если)\s+([^()]+)\)/giu)){
+let pos=first+m.index,at=r.nos.slice(0,all.length).findLastIndex(node=>node.f<=pos)
+if(at<0)continue
+let base=at?r.nos[at-1].fen:r.fen,body=m[1],offset=pos+m[0].indexOf(body)
+let branch=printedLine(base.split(' ')[0],base.split(' ')[1],body,lang),tokens=[...body.matchAll(moveWord)]
+if(!branch||tokens.length!==branch.nos.length)continue
+let game=new Chess(base),parent=at-1,extra=[]
+for(let [i,node] of branch.nos.entries()){
+let move=game.moves({verbose:true}).find(a=>a.lan===node.uci)
+if(!move)break
+game.move(move.san)
+let start=offset+tokens[i].index
+extra.push({...node,fen:game.fen(),pai:parent,i:start,f:start+tokens[i][0].length,ply:r.nos[at].ply+i})
+parent=r.nos.length+extra.length-1}
+if(extra.length===tokens.length)r.nos.push(...extra)}
+found.push({...r,sol:s.slice(all[0].index,end)})}
+return found.length===1?found[0]:null}
 export function estrutura(pgs,opt={}){
 let keys=numberedKeys(pgs)
 let turns=blockTurns(pgs)
@@ -253,6 +301,14 @@ Object.assign(it,result);it.motivos.push(it.duvidosas.length?'casas':'motorPende
 it.vez=result?.ambigua?null:color||'w';it.fen=fenDe(d.placement,it.vez||"w")
 it.falha=issue.raw;it.motivos.push(result?.ambigua?'ambigua':issue.reason||'ilegal')}
 out.push(it);continue}
+if(!d.fonte&&d.prose?.length&&d.placement&&!eTeste&&opts.notacao==='alg'){
+let start=d.prose[0].i,end=d.prose.at(-1).f,excerpt=T.s.slice(start,end)
+if(!d.prose.some((a,i)=>i&&a.i>d.prose[i-1].f+2)&&!/(?:soluciones|soluções|solutions|решения|testes?|ejercicios)\s*:/iu.test(excerpt)){
+let line=readProse(d.placement,sideText(d.leg)||turns.get(d.pag)||sideText(excerpt),excerpt,opts.lang)
+if(line&&!it.duvidosas.length){
+Object.assign(it,line,{contexto:2,de:start,linha:line.main.length,pagSol:d.pag,sinal:'verde',prova:'solucao',prosa:1})
+out.push(it);continue}
+if(/\d+\s*\.\s*\p{L}/u.test(excerpt))d.noLoose=true}}
 let vistos=d.placement&&porPos.get(d.placement)
 if(!vistos&&d.placement&&!d.fonte&&(d.cegas?.length||d.duvidosas?.length)){vistos=quaseIgual(d,jogos);if(vistos){it.lido=d.placement;it.placement=vistos.g.nos[vistos.j].fen.split(' ')[0];it.duvidosas=[]}}
 if(vistos){// o diagrama é a posição de uma partida do livro: leitura provada
@@ -267,7 +323,7 @@ let local=T.s.slice(d.i,Math.min(ate,d.stop??Infinity,T.marcas.find(m=>m.n>d.pag
 let cand=eTeste?ditos.filter(s=>s.i>d.i&&testes.t.get(it.rotulo)?.length>1):[]
 cand.sort((a,b)=>(a.i<d.i)-(b.i<d.i)||Math.abs(a.i-d.i)-Math.abs(b.i-d.i))
 let r=null,onde=null;for(let s of cand.slice(0,eTeste||eDiag?6:4)){let x=resolve(d.placement,s.txt,opts,dito,eTeste&&d.fonte);if(x&&!x.cedo&&(!r||x.nota>r.nota)){r=x;onde=s}}
-if(!r){r=eTeste?null:resolve(d.placement,local,opts,dito);onde={i:d.i,txt:local}}
+if(!r){r=eTeste||d.noLoose?null:resolve(d.placement,local,opts,dito);onde={i:d.i,txt:local}}
 if(r){
 let end=onde.i+r.nos.at(-1).f,ctx=T.s.slice(Math.max(0,onde.i-20),end)
 let refs=[...ctx.matchAll(/\b(diagrama?|teste?|диаграмма)\s+(\d+)/giu)]
@@ -338,7 +394,7 @@ for(let g of jogos){let novo=poe(g.nos,START,0);if(g===maior)main=[...tronco(g.n
 for(let x of soltos)if(dentro(x.de+x.nos[0].i)&&!nos.some(n=>n.i<x.de+x.nos.at(-1).f-a&&n.f>x.de+x.nos[0].i-a))poe(x.nos,x.fen,x.de)
 return {nome,pag,tipo:jogo?'partida':'texto',...(jogo?{sinal:jogo.sinal,motivos:jogo.motivos,falha:jogo.falha}:{}),parte:{v:2,contexto:2,txt:S.slice(a,z),fen:START,nos,main,bad,pars:T.pars.filter(dentro).map(x=>x-a),tits:T.tits.filter(x=>dentro(x[0])).map(x=>[x[0]-a,x[1]-a]),marcas:T.marcas.filter(m=>dentro(m.i)&&m.i>a).map(m=>[m.i-a,m.n]),diags:r.exercicios.filter(x=>dentro(x.i)).map(x=>({i:x.i-a,id:x.id,...(x.fonte||x.lido?{tab:x.placement,rot:x.rotulo||0,vez:x.vez||x.fen?.split(' ')[1]||'',...(x.teste?{tipo:'teste'}:{})}:{})}))}}})
 let cont=(l,k)=>l.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+1,o),{})
-return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,ecos,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),outras:r.partidas.reduce((n,g)=>n+g.outras,0),pulados:r.partidas.reduce((n,g)=>n+g.pulados,0),...(pgs.some(p=>p.linhas.filter(l=>/[\u0001-\u0008\u000b-\u001f]/.test(l.s)).length>6)?{antigo:1}:{}),exercicios:cont(r.exercicios,'sinal')}}}
+return {notacao:r.notacao,lang:r.lang,partes,exercicios:r.exercicios.map(({nos,...x})=>({...x,nos:nos?.map(({i,f,ecos,...n})=>n)})),relatorio:{paginas:pgs.length,vazias:pgs.filter(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)<40).length,partidas:cont(r.partidas,'sinal'),lances:r.partidas.reduce((n,g)=>n+g.nos.length,0)+r.exercicios.reduce((n,x)=>n+(x.prosa?x.nos.length:0),0),falhas:r.partidas.reduce((n,g)=>n+g.erros,0),outras:r.partidas.reduce((n,g)=>n+g.outras,0),pulados:r.partidas.reduce((n,g)=>n+g.pulados,0),...(pgs.some(p=>p.linhas.filter(l=>/[\u0001-\u0008\u000b-\u001f]/.test(l.s)).length>6)?{antigo:1}:{}),exercicios:cont(r.exercicios,'sinal')}}}
 // Amostra de até 12 páginas: dá para ler? em que notação?
 export function diagnostico(pgs){
 let chars=pgs.map(p=>p.linhas.reduce((n,l)=>n+l.s.length,0)),com=chars.filter(n=>n>150).length,txt=pgs.map(p=>p.linhas.map(l=>l.s).join('\n')),d=com?detecta(txt):null

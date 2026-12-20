@@ -935,7 +935,7 @@ function tagsOf(pgn){return Object.fromEntries([...pgn.matchAll(/^\[(\w+) "(.+)"
 async function historyList(){
 let rows=(await storage('history')||[]).sort((a,b)=>b.time-a.time),seen=new Set()
 historyRows=rows.filter(x=>{let key=histID(x.pgn);if(seen.has(key))return false;seen.add(key);return true})
-return historyHtml()}
+updateFolders();return historyHtml()}
 function precisionInfo(r){
 let data=r.analyses[r.review],tags=tagsOf(r.pgn),s=data.appSummary
 let rows=['white','black'].map((k,i)=>{

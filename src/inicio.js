@@ -11,14 +11,29 @@ html('#homeTabs',[['plano','paw',planTitle()],['partidas','games',gamesTitle()]]
 function pickList(k){
 listTab=k;$('#results').hidden=k!=='recentes';$('#historyList').hidden=k!=='analisadas'
 html('#listTabs',[['recentes',t('Recentes|Recientes|Recent')],['analisadas',t('Analisadas|Analizadas|Analyzed')+(historyRows.length?' ('+historyRows.length+')':'')]].map(([i,n])=>'<button role="tab" data-list="'+i+'" aria-selected="'+(i===k)+'" class="'+(i===k?'active':'')+'">'+n+'</button>').join(''))}
+const folderKey=pgn=>'paw.library.v1.'+histID(pgn)
+function gameFolder(pgn){
+try{let value=JSON.parse(kept(folderKey(pgn)))
+if(typeof value?.folder==='string'&&Array.isArray(value.tags)&&value.tags.every(x=>typeof x==='string'))return value}catch{}
+return {folder:'',tags:[]}}
+function folderOptions(){
+return [...new Set(historyRows.map(r=>gameFolder(r.pgn).folder).filter(Boolean))].sort((a,b)=>a.localeCompare(b,locale())).map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('')}
+function updateFolders(){
+let el=$('#gameFolder')
+if(!el)return
+let before=el.value,options=folderOptions()
+el.innerHTML='<option value="">'+t('Todas as pastas|Todas las carpetas|All folders|Все папки')+'</option>'+options
+el.hidden=!options
+if([...el.options].some(o=>o.value===before))el.value=before}
 function listHeader(){
 shownGames=30
 let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Jogador, abertura ou ECO|Jugador, apertura o ECO|Player, opening or ECO|Игрок, дебют или ECO')
-html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+'<button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
+html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+'<select hidden id="gameFolder" aria-label="'+t('Pasta|Carpeta|Folder|Папка')+'"></select><button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
+updateFolders()
 $('#clearGames').onclick=()=>{
 for(let el of document.querySelectorAll('#filters input,#filters select'))el.value=''
 $('#foe').oninput();$('#foe').focus()}
-$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
+$('#gameFolder').onchange=$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
 const factCache=new Map()
 // Abertura e número de lances lidos direto do texto, sem refazer a partida.
 function pgnFacts(pgn){
@@ -35,16 +50,21 @@ if(!g.row)right='<span class="gmGo">'+t('Analisar|Analizar|Analyze')+'</span>'
 else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+mine.toFixed(1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
 else right='<span class="gmAcc"><b>'+(w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
 let meta=[speedName(g.speed)+' '+tcText(g.rate),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
+let group=g.row&&gameFolder(g.pgn)
+if(group?.folder)meta.push('▸ '+group.folder)
+if(group?.tags.length)meta.push(group.tags.map(x=>'#'+x).join(' '))
 let more=proView?[g.when&&d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}),f.op.slice(0,3),g.side&&g.elo2&&t('seu rating |tu rating |your rating ')+g.elo2,g.side&&foe!=null&&t('adversário |rival |opponent ')+foe.toFixed(1)+'%'].filter(Boolean):[]
 let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i><b>'+esc(g.opp||'—')+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':''):'<b>'+esc(g.both)+'</b>'
 return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
 const filtered=list=>{
-let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value
+let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value,folder=$('#gameFolder')?.value
 return list.filter(g=>{
 if(color&&color!==g.side||r&&g.speed!==r||o&&(!g.side||g.result!==o))return false
+let group=(folder||words.length)&&g.row?gameFolder(g.pgn):null
+if(folder&&group?.folder!==folder)return false
 if(!words.length)return true
 let h=tagsOf(g.pgn),op=pgnFacts(g.pgn).op
-let terms=plain([g.both,g.opp,h.White,h.Black,h.Opening,h.Variation,h.ECO,op,op&&translateOpening(op.replace(/^[A-E]\d\d · /,''))].filter(Boolean).join(' '))
+let terms=plain([group?.folder,...(group?.tags||[]).map(x=>'#'+x),g.both,g.opp,h.White,h.Black,h.Opening,h.Variation,h.ECO,op,op&&translateOpening(op.replace(/^[A-E]\d\d · /,''))].filter(Boolean).join(' '))
 return words.every(word=>terms.includes(word))
 })}
 function dayList(list){
@@ -82,7 +102,18 @@ function drawLists(){showList();html('#historyList',historyHtml())}
 function gameMenu(i){
 let r=historyRows[i];if(!r)return
 let h=tagsOf(r.pgn),title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
-detail(esc([h.White||'—',h.Black||'—'].join(' × ')),'<div class="gameMenu"><button class="main" data-history="'+i+'">'+t('Abrir análise|Abrir análisis|Open analysis')+'</button><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>')}
+detail(esc([h.White||'—',h.Black||'—'].join(' × ')),'<div class="gameMenu"><button class="main" data-history="'+i+'">'+t('Abrir análise|Abrir análisis|Open analysis')+'</button><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button id="organizeGame">'+t('Pasta e etiquetas|Carpeta y etiquetas|Folder and tags|Папка и метки')+'</button><button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>')
+$('#organizeGame').onclick=()=>organizeGame(r)}
+function organizeGame(r){
+let key=folderKey(r.pgn),before=kept(key),group=gameFolder(r.pgn)
+detail(t('Organizar partida|Organizar partida|Organize game|Организовать партию'),'<div class="gameMenu"><label>'+t('Pasta|Carpeta|Folder|Папка')+'<input id="folderName" maxlength="80" list="existingFolders"></label><datalist id="existingFolders">'+folderOptions()+'</datalist><label>'+t('Etiquetas separadas por vírgula|Etiquetas separadas por comas|Comma-separated tags|Метки через запятую')+'<input id="gameTags" maxlength="240"></label><button id="saveGroup">'+t('Salvar|Guardar|Save|Сохранить')+'</button><small id="groupMsg" role="status"></small></div>')
+$('#folderName').value=group.folder;$('#gameTags').value=group.tags.join(', ')
+$('#saveGroup').onclick=()=>{
+let value=JSON.stringify({folder:$('#folderName').value.trim(),tags:[...new Set($('#gameTags').value.split(',').map(v=>v.trim().replace(/^#+/,'')).filter(Boolean))]})
+if(kept(key)!==before){$('#groupMsg').textContent=t('A partida mudou. Reabra as opções.|La partida cambió. Vuelve a abrir las opciones.|Game changed. Reopen the options.|Партия изменилась. Откройте настройки заново.');return}
+keep(key,value)
+if(kept(key)!==value){$('#groupMsg').textContent=t('Erro ao salvar|Error al guardar|Could not save|Ошибка сохранения');return}
+$('#details').close();updateFolders();drawLists()}}
 // O campo começa com a conta da pessoa, não com o último nick pesquisado.
 function fillOwnNick(){for(let s of ['cc','li']){let own=ownNicks(s);if(own.length&&!own.includes(nick(s)))keep('paw.'+s,own[0])}}
 function nickChips(){

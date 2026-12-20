@@ -507,3 +507,6 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 #memoryBoard .mateCells button.miss{box-shadow:inset 0 0 0 3px #d04141}
 #memoryPieces [data-icon]{font:28px serif;min-width:44px;min-height:44px;background:#f6ead3;color:#23242a;padding:4px}
 #memoryPieces [aria-pressed=true]{box-shadow:inset 0 0 0 4px #008265}
+
+.gameMenu input{width:100%;min-width:0;display:block;margin-top:4px;box-sizing:border-box;font-size:16px}
+#filters #gameFolder[hidden]{display:none}

@@ -110,7 +110,9 @@ html('#streakCard','<span><b>'+n+'</b> <small>'+daysWord(n)+'</small></span><spa
 const photoOk=s=>typeof s==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<200000
 function me1(){try{let x=JSON.parse(kept('paw.me'))||{};return {name:String(x.name||'').slice(0,30),photo:photoOk(x.photo)?x.photo:''}}catch{return {name:'',photo:''}}}
 const myName=()=>me1().name||ownNicks('cc')[0]||ownNicks('li')[0]||''
-function face(){let {photo}=me1(),name=myName();return photo?'<img class="face" alt="" src="'+photo+'">':'<span class="face" aria-hidden="true">'+(name?esc(name.slice(0,2).toUpperCase()):ico('user'))+'</span>'}
+// “I-Fulano” vira IF, não “I-”. Sem letras nem números, fica o ícone.
+function initials(name){let parts=String(name||'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);return (parts.length>1?[...parts[0]][0]+[...parts[1]][0]:[...(parts[0]||'')].slice(0,2).join('')).toUpperCase()}
+function face(){let {photo}=me1(),name=myName();return photo?'<img class="face" alt="" src="'+photo+'">':'<span class="face" aria-hidden="true">'+(esc(initials(name))||ico('user'))+'</span>'}
 const profileTitle=()=>t('Seu perfil|Tu perfil|Your profile')
 function drawFace(){for(let q of ['#meMenu','#meTop'])if($(q)){html(q,face()+'<span class="cut">'+esc(myName()||profileTitle())+'</span>');$(q).title=profileTitle();$(q).setAttribute('aria-label',profileTitle())}}
 function saveMe(x){keep('paw.me',JSON.stringify({...me1(),...x}));drawFace()}

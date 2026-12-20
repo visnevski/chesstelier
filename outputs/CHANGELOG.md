@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.18.1-beta (20/12/2026) — Pendências curtas (6.18, 6.33 e iniciais)
+
+[Publicada e verificada](https://c2b3e0b9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **6.18, "+20" de material:** a conta sempre deu 2 na posição descrita (torre, cavalo e 3 peões contra dama). Até a 7.12.1 o número ficava colado ao relógio no texto da página: "+2" e "0:04" eram lidos como "+20:04". O espaço entrou na 7.13.0. Agora há um teste com essa posição e mais 4.758 posições sorteadas, comparadas com a contagem das peças. É a explicação mais provável; não tenho a tela original para confirmar.
+- **6.33:** Ataque Índio do Rei e Abertura Réti entram nas aberturas com plano, com 4 ramos cada, conferidos no Stockfish. São 14 aberturas e 46 ramos.
+- Iniciais do perfil sem foto: "I-Came-Back" mostra "IC", não "I-". Nome só com símbolos mostra o ícone.
+
+Testes: as duas aberturas novas do começo ao fim (1440 e 390 px) e bateria anterior.
+
+**Não testado:** iPhone e Android reais, Safari, voz de ouvido, instalação como app. Os planos não foram revisados por um professor.
+
 ## 7.18.0-beta (20/12/2026) — Fase 7 — Fotos dos jogadores e treinadores
 
 [Publicada e verificada](https://67c1d6f9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

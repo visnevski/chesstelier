@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.18.1-beta','2026-12-20',
+'Duas aberturas novas com plano: Ataque Índio do Rei e Abertura Réti, com 4 ramos cada.|Dos aperturas nuevas con plan: Ataque indio de rey y Apertura Réti, con 4 ramas cada una.|Two new openings with a plan: King’s Indian Attack and Réti Opening, with 4 branches each.'],
 ['7.18.0-beta','2026-12-20',
 'Quatro treinadores novos além do Pibble: Farofa, Mingau, Íris e Nilo, cada um com a sua voz.|Cuatro entrenadores nuevos además de Pibble: Farofa, Mingau, Íris y Nilo, cada uno con su voz.|Four new coaches besides Pibble: Farofa, Mingau, Íris and Nilo, each with a voice.',
 'Foto dos jogadores nas partidas do Chess.com, quando eles têm uma.|Foto de los jugadores en las partidas de Chess.com, cuando la tienen.|Player photos in Chess.com games, when they have one.'],

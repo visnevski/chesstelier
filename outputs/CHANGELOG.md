@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.13-beta (20/12/2026)
+
+- Capa e páginas do índice deixam de gerar capítulos falsos.
+
 ## 7.28.12-beta (20/12/2026)
 
 - Sequências legais ao lado de diagramas aceitam pontuação, comentários e variantes separadas da linha principal.

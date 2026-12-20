@@ -367,12 +367,22 @@ return true}
 export function montaLivro(pgs,{sumario=[],...opt}={}){
 let r=estrutura(pgs,opt),T=r.texto,S=T.s,ini=i=>S.lastIndexOf('\n',i-1)+1,fim=i=>{let k=S.indexOf('\n',i);return k<0?S.length:k+1},nexo=s=>s.toLowerCase().replace(/[^\p{L}\d]+/gu,'')
 // Só o sumário ou um título de verdade abre capítulo; página sem título segue no capítulo anterior.
+// Evita títulos da capa e do sumário, preservando as páginas extraídas originais.
+let front=0
+for(let [idx,p] of pgs.slice(0,Math.min(12,Math.ceil(pgs.length*.2))).entries()){
+if(p.diags?.length)break
+let lines=p.linhas.map(l=>l.s.trim()).filter(Boolean)
+let nums=lines.filter(s=>/^\d{1,4}$/.test(s)).map(Number)
+let inline=lines.filter(s=>/^\p{L}[^.!?]{2,75}(?:\.{2,}|\s+)\d{1,4}$/u.test(s))
+let toc=lines.some(s=>INDICE.test(s.replace(/[:.]$/,'')))||inline.length>=3||nums.length>=3&&nums.every((n,i)=>!i||n>=nums[i-1])&&lines.filter(s=>/^\p{L}.{2,65}$/u.test(s)).length>=nums.length
+if(toc||idx===0&&lines.length<=6&&lines.every(s=>s.length<=85&&!/[.!?]$/.test(s))&&pgs.length>2)front=T.marcas[idx+1]?.i||front
+else if(idx>0)break}
 let cortes=[],T0=S.length,poe1=(i,nome)=>{let u=cortes.at(-1);if(u&&S.slice(u.ult,i).trim().length<3){u.nome=(u.nome+(/^\p{Ll}/u.test(nome)?' ':' · ')+nome).slice(0,160);u.ult=fim(i)}else cortes.push({i,nome,ult:fim(i)})}
-for(let x of sumario){let k=T.marcas.findIndex(m=>m.n>=x.pag);if(k<0||CAPA.test(x.nome.trim()))continue;let a=T.marcas[k].i,z=T.marcas[k+1]?.i??S.length,q=nexo(x.nome),at=a
+for(let x of sumario){let k=T.marcas.findIndex(m=>m.n>=x.pag);if(k<0||T.marcas[k].i<front||INDICE.test(x.nome.trim())||CAPA.test(x.nome.trim()))continue;let a=T.marcas[k].i,z=T.marcas[k+1]?.i??S.length,q=nexo(x.nome),at=a
 for(let i=a;i<z&&q;i=fim(i))if(nexo(S.slice(i,fim(i))).startsWith(q.slice(0,24))){at=i;break}
 let u=cortes.at(-1),nome=limpaTitulo(x.nome).slice(0,120);if(u&&at>=u.i&&S.slice(u.ult,at).trim().length<60){u.nome+=' · '+nome;u.ult=fim(at)}else cortes.push({i:at,nome,ult:fim(at)})}
 if(!cortes.length){// as páginas antes do sumário impresso são capa e ficha do livro
-let lista=T.tits.map(([a,z])=>({i:a,nome:limpaTitulo(S.slice(a,z))})),ind=lista.findLastIndex(x=>INDICE.test(x.nome)&&x.i<S.length*.2);for(let x of lista.slice(ind+1))if(tituloReal(x.nome))poe1(x.i,x.nome)}
+let lista=T.tits.map(([a,z])=>({i:a,nome:limpaTitulo(S.slice(a,z))})),ind=lista.findLastIndex(x=>INDICE.test(x.nome)&&x.i<S.length*.2);for(let x of lista.slice(ind+1))if(x.i>=front&&!CAPA.test(x.nome)&&tituloReal(x.nome))poe1(x.i,x.nome)}
 let comTitulo=cortes.length>0,dono=i=>{let k=-1;cortes.forEach((c,j)=>{if(c.i<=i&&(k<0||c.i>=cortes[k].i))k=j});return k},usados=new Set(),meio=g=>g.nos.reduce((m,n)=>Math.max(m,n.ply),0)
 for(let g of [...r.partidas].sort((a,b)=>a.i-b.i)){// a partida com cabeçalho próprio abre capítulo; a outra fica no capítulo onde está impressa
 let i=ini(g.i),linhas=[],at=i;for(let q=0;q<4&&i>0;q++){let p=ini(i-1),l=S.slice(p,i).trim();if(l&&(l.length>=72||/[a-zà-ÿ,;]$/.test(l)&&l.length>50))break;i=p;if(l&&JOGO.test(l)&&!/^\p{Ll}/u.test(l)&&!/\p{Ll}{3,} \p{Ll}{3,}/u.test(l)&&tituloReal(limpaTitulo(l))){linhas.unshift(limpaTitulo(l));at=p}}
@@ -381,10 +391,10 @@ if(linhas.length&&!perto)cortes.push({i:at,nome:linhas.join(' · ').slice(0,160)
 else if(!comTitulo&&meio(g)>=20)cortes.push({i:ini(g.i),nome:'',ult:g.i})
 if(meio(g)>=20||linhas.length){k=dono(g.i);usados.add(k)}}
 cortes.sort((a,b)=>a.i-b.i);cortes=cortes.filter((c,k)=>!k||c.i-cortes[k-1].i>2)
-if(!cortes.length||S.slice(0,cortes[0].i).trim())cortes.unshift({i:0,nome:''})
+if(!cortes.length||!front&&S.slice(0,cortes[0].i).trim())cortes.unshift({i:0,nome:''})
 let soltos=r.exercicios.filter(x=>x.contexto&&x.sinal==="verde"&&x.nos&&x.de!==undefined),segs=[]
 // Capítulo comprido demais para a tela vira “(2)”, “(3)”, sem cortar partida nem solução no meio.
-cortes.forEach((c,k)=>{let a=k?c.i:0,z=cortes[k+1]?.i??S.length,n=1;while(z-a>45000){let alvo=a+30000,p=T.pars.findLast(x=>x>a+15000&&x<=alvo)??fim(alvo);for(let q=0;q<9;q++){let b=[...r.partidas.map(g=>[g.i,g.ate]),...soltos.map(x=>[x.de+x.nos[0].i,x.de+x.nos.at(-1).f])].find(([A,Z])=>p>A&&p<=Z&&Z-A<30000&&Z<z);if(!b)break;p=fim(b[1])}
+cortes.forEach((c,k)=>{let a=k?c.i:Math.min(front,c.i),z=cortes[k+1]?.i??S.length,n=1;while(z-a>45000){let alvo=a+30000,p=T.pars.findLast(x=>x>a+15000&&x<=alvo)??fim(alvo);for(let q=0;q<9;q++){let b=[...r.partidas.map(g=>[g.i,g.ate]),...soltos.map(x=>[x.de+x.nos[0].i,x.de+x.nos.at(-1).f])].find(([A,Z])=>p>A&&p<=Z&&Z-A<30000&&Z<z);if(!b)break;p=fim(b[1])}
 if(p>=z)break;segs.push({a,z:p,nome:c.nome,n:n++});a=p}if(S.slice(a,z).trim())segs.push({a,z,nome:c.nome,n})})
 for(let s of segs){if(s.n>1&&s.nome)s.nome+=' ('+s.n+')';s.jogos=r.partidas.filter(g=>g.i>=s.a&&g.i<s.z);let g=[...s.jogos].sort((a,b)=>meio(b)-meio(a))[0];s.maior=g;if(g&&(meio(g)>=20||JOGO.test(s.nome)))s.jogo=g}
 let partes=segs.map(({a,z,nome,jogo,jogos,maior})=>{

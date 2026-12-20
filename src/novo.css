@@ -517,3 +517,5 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 #gameDates>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;align-items:end}
 #gameDates label{min-width:0}
 #gameDates input,#gameDates select{box-sizing:border-box;display:block;min-width:0;width:100%;font-size:16px}
+
+#monthOpen,#monthSpeed,#monthSide{max-width:100%;min-width:0}#monthPhases summary{cursor:pointer;margin-bottom:12px}

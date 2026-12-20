@@ -116,20 +116,23 @@ monthlyPanel(games)+'<section class="bk wide">'+'<h4>'+t('Rating e tempo por rit
 document.addEventListener('click',e=>{let b=e.target.closest('[data-rhythm]');if(b){bookSpeed=b.dataset.rhythm;noteShown=-1;drawHero()}})
 
 function monthlyPanel(games){
-return '<section class="bk wide"><h4>'+t('Por mês|Por mes|By month|По месяцам')+'</h4><div class="row"><select id="monthSide" aria-label="'+t('Minha cor|Mi color|My color|Мой цвет')+'"><option value="">'+t('Ambas as cores|Ambos colores|Both colors|Оба цвета')+'</option><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="monthSpeed" aria-label="'+t('Ritmo|Ritmo|Time control|Контроль времени')+'"><option value="">'+t('Todos os ritmos|Todos los ritmos|All time controls|Все контроли')+'</option>'+[...new Set(games.map(g=>g.speed))].map(k=>'<option value="'+esc(k)+'">'+rhythmName(k)+'</option>').join('')+'</select></div><p class="mut">'+t('Precisão média por partida e capivaradas por 100 lances seus. Até 150 partidas do Caderno.|Precisión media por partida y errores graves por 100 jugadas propias. Hasta 150 partidas del Cuaderno.|Mean game accuracy and blunders per 100 of your moves. Up to 150 Notebook games.|Средняя точность партий и зевки на 100 ваших ходов. До 150 партий из дневника.')+'</p><div id="monthData" aria-live="polite"></div></section>'}
+return '<section class="bk wide"><h4>'+t('Por mês|Por mes|By month|По месяцам')+'</h4><div class="row"><select id="monthSide" aria-label="'+t('Minha cor|Mi color|My color|Мой цвет')+'"><option value="">'+t('Ambas as cores|Ambos colores|Both colors|Оба цвета')+'</option><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="monthSpeed" aria-label="'+t('Ritmo|Ritmo|Time control|Контроль времени')+'"><option value="">'+t('Todos os ritmos|Todos los ritmos|All time controls|Все контроли')+'</option>'+[...new Set(games.map(g=>g.speed))].map(k=>'<option value="'+esc(k)+'">'+rhythmName(k)+'</option>').join('')+'</select><select id="monthOpen" aria-label="'+t('Abertura|Apertura|Opening|Дебют')+'"><option value="">'+t('Todas as aberturas|Todas las aperturas|All openings|Все дебюты')+'</option>'+[...new Set(games.map(g=>g.op).filter(Boolean))].sort((a,b)=>translateOpening(a).localeCompare(translateOpening(b),locale())).map(op=>'<option value="'+esc(op)+'">'+esc(translateOpening(op))+'</option>').join('')+'</select></div><p class="mut">'+t('Precisão média por partida e capivaradas por 100 lances seus. Até 150 partidas do Caderno.|Precisión media por partida y errores graves por 100 jugadas propias. Hasta 150 partidas del Cuaderno.|Mean game accuracy and blunders per 100 of your moves. Up to 150 Notebook games.|Средняя точность партий и зевки на 100 ваших ходов. До 150 партий из дневника.')+'</p><div id="monthPhases"></div><div id="monthData" aria-live="polite"></div></section>'}
 function monthlyDraw(games){
-let sidePick=$('#monthSide'),speedPick=$('#monthSpeed')
+let sidePick=$('#monthSide'),speedPick=$('#monthSpeed'),openingPick=$('#monthOpen')
 function update(){
-let months=new Map()
+let months=new Map(),byPhase=phaseNames().map(name=>({name,n:0,bad:0})),results={w:0,d:0,l:0}
 for(let g of games){
-if(sidePick.value&&g.side!==sidePick.value||speedPick.value&&g.speed!==speedPick.value)continue
+if(openingPick.value&&g.op!==openingPick.value||sidePick.value&&g.side!==sidePick.value||speedPick.value&&g.speed!==speedPick.value)continue
 let date=new Date(g.when)
 if(!Number.isFinite(date.getTime())||!g.when)continue
+if(Object.hasOwn(results,g.res))results[g.res]++
+for(let m of g.mine){let phase=byPhase[m.ph];if(phase){phase.n++;if(m.k===8)phase.bad++}}
 let key=date.getFullYear()*12+date.getMonth(),row=months.get(key)||{date,n:0,acc:0,blunders:0,moves:0}
 row.n++;row.acc+=g.acc;row.moves+=g.mine.length;row.blunders+=g.mine.filter(m=>m.k===8).length
 months.set(key,row)}
 let fmt=n=>n.toLocaleString(locale(),{maximumFractionDigits:1})
+html('#monthPhases',months.size?'<p>'+outcomeName('w')+' × '+results.w+' · '+outcomeName('d')+' × '+results.d+' · '+outcomeName('l')+' × '+results.l+'</p><details><summary>'+t('Capivaradas por fase nos meses exibidos|Errores graves por fase en los meses mostrados|Blunders by phase across displayed months|Зевки по стадиям за показанные месяцы')+'</summary>'+byPhase.map(p=>'<p>'+esc(p.name)+' · '+p.bad+' / '+p.n+' '+t('lances|jugadas|moves|ходов')+(p.n?' · '+fmt(p.bad*100/p.n)+'%':'')+'</p>').join('')+'</details>':'')
 html('#monthData',[...months.values()].reverse().map(x=>{
 let a=x.acc/x.n,b=x.moves?x.blunders*100/x.moves:0
 return '<div class="monthStat"><b>'+x.date.toLocaleDateString(locale(),{month:'short',year:'numeric'})+' × '+x.n+'</b><div><span>'+fmt(a)+'%</span><i style="width:'+Math.min(100,Math.max(a,0))+'%"></i></div><div><span>'+labels()[8]+' · '+(x.moves?fmt(b):'—')+'</span><i style="width:'+b+'%"></i></div></div>'}).join('')||t('Sem partidas neste filtro.|Sin partidas para este filtro.|No games for this filter.|Нет партий с этим фильтром.'))}
-sidePick.onchange=speedPick.onchange=update;update()}
+openingPick.onchange=sidePick.onchange=speedPick.onchange=update;update()}

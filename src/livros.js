@@ -51,6 +51,15 @@ let row=b=>{let c=Object.values(cards.find(x=>x.id===b.id)?.c||{}),firm=c.filter
 return '<button class="bkBook" data-bk="livro" data-id="'+b.id+'"><i style="--h:'+hue(b.nome)+'" aria-hidden="true">'+esc(initials(b.nome)||'♟')+'</i><span><b>'+esc(b.nome)+'</b><small>'+plural(b.caps.length,'capítulo/capítulos|capítulo/capítulos|chapter/chapters')+(c.length?' · '+plural(c.length,'lance treinado/lances treinados|jugada entrenada/jugadas entrenadas|move practiced/moves practiced')+(firm?', '+plural(firm,'firme/firmes|firme/firmes|solid/solid'):''):'')+(b.estado==='texto'?'<br>'+t('Leitura parada em |Lectura pausada en |Reading paused at ')+Math.round(100*b.feitas/b.paginas.length)+'%':b.lido?'<br>'+t('Parou em: |Te quedaste en: |You stopped at: ')+esc(capName(b,b.lido.cap)):'')+'</small></span></button>'}
 bookSheet(booksTitle(),'<div class="bkActs">'+(last?resumeButton(last):'')+(due?'<button class="'+(last?'':'main')+'" data-bk="revisar">'+ico('refresh')+t('Revisar hoje|Repasar hoy|Review today')+' ('+due+')</button>':'')+adds+how+'</div>'+input+'<input type="search" id="shelfQuery" style="width:100%;font-size:16px" aria-label="'+t('Buscar em todos os livros|Buscar en todos los libros|Search all books|Поиск по всем книгам')+'" placeholder="'+t('Buscar em todos os livros|Buscar en todos los libros|Search all books|Поиск по всем книгам')+'"><div id="shelfHits" aria-live="polite"></div><div class="bkShelf">'+list.map(row).join('')+'</div><small>'+riskNote()+'</small>')
 let query=$('#shelfQuery'),hits=$('#shelfHits'),books=$('.bkShelf'),timer
+// Índice temporário por visita. Reutiliza livros já processados se a consulta mudar.
+let index=new Map()
+async function indexBook(b){
+let rows=[]
+for(let [i,p] of await bookParts(b.id)){
+if(!query.isConnected)return []
+if(b.caps[i])rows.push([i,bookSearchText(p)])
+if(rows.length%40===39)await new Promise(resolve=>setTimeout(resolve,0))}
+return rows}
 query.oninput=()=>{
 clearTimeout(timer)
 let run=++bkSearch,q=plainText(query.value.trim())
@@ -65,17 +74,19 @@ let matches=new Set()
 if(plainText(b.nome).includes(q))out.push(row(b))
 b.caps.forEach((c,i)=>{if(plainText(capName(b,i)).includes(q))matches.add(i)})
 try{
-for(let [i,p] of await bookParts(b.id))if(b.caps[i]&&bookSearchText(p).includes(q))matches.add(i)
-}catch{failed=true}
+if(!index.has(b.id))index.set(b.id,indexBook(b))
+for(let [i,text] of await index.get(b.id))if(text.includes(q))matches.add(i)
+}catch{index.delete(b.id);failed=true}
 for(let i of [...matches].sort((a,b)=>a-b))out.push('<button class="bkCap" data-bk="ler" data-id="'+esc(b.id)+'" data-cap="'+i+'"><span>'+esc(b.nome)+' · '+esc(capName(b,i))+'</span></button>')
 }
 if(!valid())return
-hits.textContent=failed?t('Busca parcial|Búsqueda parcial|Partial results|Неполные результаты'):out.length?'':t('Nada encontrado.|Nada encontrado.|Nothing found.|Ничего не найдено.')
+let total=out.length
+hits.textContent=failed?t('Busca parcial|Búsqueda parcial|Partial results|Неполные результаты'):out.length?t('Resultados|Resultados|Results|Результаты')+' · '+total:t('Nada encontrado.|Nada encontrado.|Nothing found.|Ничего не найдено.')
 let more=document.createElement('button'),offset=0
 more.textContent=t('Mostrar mais|Mostrar más|Show more|Показать ещё')
 more.onclick=()=>{
 more.remove();hits.insertAdjacentHTML('beforeend',out.slice(offset,offset+100).join(''));offset+=100
-if(offset<out.length)hits.append(more)}
+if(offset<out.length){more.textContent=t('Mostrar mais|Mostrar más|Show more|Показать ещё')+' ('+(total-offset)+')';hits.append(more)}}
 more.onclick()
 },200)}
 }

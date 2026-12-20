@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.24-beta (20/12/2026)
+
+- A busca reutiliza os textos durante a visita à estante e mostra o total de resultados.
+
 ## 7.28.23-beta (20/12/2026)
 
 - Busque títulos, capítulos, textos e comentários em toda a estante.

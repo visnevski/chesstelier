@@ -14,8 +14,11 @@ html('#listTabs',[['recentes',t('Recentes|Recientes|Recent')],['analisadas',t('A
 function listHeader(){
 shownGames=30
 let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Jogador, abertura ou ECO|Jugador, apertura o ECO|Player, opening or ECO|Игрок, дебют или ECO')
-html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+'<button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
-$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
+html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+'<button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
+$('#clearGames').onclick=()=>{
+for(let el of document.querySelectorAll('#filters input,#filters select'))el.value=''
+$('#foe').oninput();$('#foe').focus()}
+$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
 const factCache=new Map()
 // Abertura e número de lances lidos direto do texto, sem refazer a partida.
 function pgnFacts(pgn){
@@ -36,9 +39,9 @@ let more=proView?[g.when&&d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'
 let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i><b>'+esc(g.opp||'—')+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':''):'<b>'+esc(g.both)+'</b>'
 return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
 const filtered=list=>{
-let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value
+let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value
 return list.filter(g=>{
-if(r&&g.speed!==r||o&&(!g.side||g.result!==o))return false
+if(color&&color!==g.side||r&&g.speed!==r||o&&(!g.side||g.result!==o))return false
 if(!words.length)return true
 let h=tagsOf(g.pgn),op=pgnFacts(g.pgn).op
 let terms=plain([g.both,g.opp,h.White,h.Black,h.Opening,h.Variation,h.ECO,op,op&&translateOpening(op.replace(/^[A-E]\d\d · /,''))].filter(Boolean).join(' '))
@@ -49,7 +52,7 @@ let out='',day='',keyOf=g=>g.when?new Date(g.when).toDateString():'?',score={},t
 for(let g of list)if(g.side&&g.result!=='*'){let s=score[keyOf(g)]??={w:0,d:0,l:0};s[g.result]++}
 for(let g of list.slice(0,shownGames)){
 let key=keyOf(g),s=score[key]
-if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}):'—')+'</span>'+(s?'<b>'+s.w+winsLetter()+' '+s.l+lossLetter()+' '+s.d+drawsLetter()+'</b>':'')+'</h3>'}
+if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'—')+'</span>'+(s?'<b>'+s.w+winsLetter()+' '+s.l+lossLetter()+' '+s.d+drawsLetter()+'</b>':'')+'</h3>'}
 out+=gameRow(g)}
 if(list.length>shownGames)out+='<button id="moreGames">'+t('Mostrar mais|Mostrar más|Show more')+' ('+(list.length-shownGames)+')</button>'
 return out}

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.19-beta (20/12/2026)
+
+- Filtre pela sua cor, limpe todos os filtros e veja o ano das partidas antigas.
+
 ## 7.28.18-beta (20/12/2026)
 
 - Calculadora local de Elo em Ferramentas com variações por resultado e desempenho em torneios.

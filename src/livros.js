@@ -1,0 +1,268 @@
+// ---------- Livros: estudos em PGN, leitura com tabuleiro e exercícios. Tudo num banco próprio, só neste aparelho.
+const booksTitle=()=>t('Livros|Libros|Books'),shelfStores=['livros','partes','cartoes']
+const shelfDb=new Promise(ok=>{try{let r=indexedDB.open('pawchess-livros',1);r.onupgradeneeded=()=>{for(let n of shelfStores)if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=r.onblocked=()=>ok(null)}catch{ok(null)}})
+// Uma transação só: ou grava tudo, ou nada.
+async function shelfTx(mode,run){
+let d=await shelfDb;if(!d)throw Error('db')
+return new Promise((ok,no)=>{
+let tx=d.transaction(shelfStores,mode),v
+tx.oncomplete=()=>ok(v);tx.onabort=tx.onerror=()=>no(tx.error||Error('db'))
+try{run(n=>tx.objectStore(n),r=>r.onsuccess=()=>v=r.result)}catch(e){try{tx.abort()}catch{}no(e)}})}
+const shelfGet=(store,k)=>shelfTx('readonly',(s,out)=>out(k===undefined?s(store).getAll():s(store).get(k)))
+const shelfPut=(store,k,v)=>shelfTx('readwrite',s=>s(store).put(v,k))
+const partsOf=id=>IDBKeyRange.bound(id+'/',id+'/\uffff')
+const dropBook=id=>shelfTx('readwrite',s=>{s('livros').delete(id);s('cartoes').delete(id);s('partes').delete(partsOf(id))})
+const BOOK_LIMITS={bytes:30*1024*1024,caps:8000,round:20}
+
+// bk: o que está aberto. view: estante, livro, ler, treino. volta: reabrir ao retornar do tabuleiro livre.
+let bk={view:'estante'},bkCg=null,bkSearch=0,bkTyping
+const bkOpen=v=>spot==='livros'&&!away('livros')&&(!v||bk.view===v)
+const smallDevice=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900
+const pawWarn=()=>t('Esta parte exige um computador potente. Se o seu aparelho não for, evite usar aqui: pode travar ou ficar lento.|Esta parte exige un ordenador potente. Si tu dispositivo no lo es, evita usarla aquí: puede bloquearse o ir lento.|This part needs a powerful computer. If your device is not one, avoid using it here: it may freeze or run slowly.')
+const backWord=()=>t('Voltar|Volver|Back'),readOn=()=>t('Continuar lendo|Seguir leyendo|Keep reading'),nextWord=()=>t('Próximo|Siguiente|Next')
+function showBooks(){
+if(smallDevice()&&kept('paw.livros.ok')!=='1')return sheet('livros',booksTitle(),'<div class="bkWarn">'+dog(2,true)+'<div><p>'+pawWarn()+'</p><div class="bkActs"><button class="main" id="bkBack">'+backWord()+'</button><button id="bkGo">'+t('Continuar mesmo assim|Continuar de todos modos|Continue anyway')+'</button></div></div></div>')
+if(bk.volta&&bk.cap!=null)return openChapter(bk.id,bk.cap,bk.no)
+shelf()}
+function bookSheet(title,body,back){
+bkCg?.destroy?.();bkCg=null
+sheet('livros',title,body);window.scrollTo(0,0)
+if(back)$('#details .pageHead').insertAdjacentHTML('afterbegin','<button class="bkUp" data-bk="'+back+'" title="'+backWord()+'" aria-label="'+backWord()+'">'+ico('left')+'</button>')}
+const bookError=()=>toast(t('Não foi possível gravar. Confira o espaço livre do aparelho.|No se pudo guardar. Revisa el espacio libre del dispositivo.|Could not save. Check the free space on this device.'))
+
+// ---------- Estante
+const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)
+const riskNote=()=>t('Use só material que você pode usar. Tudo fica neste aparelho. Uso por sua conta e risco.|Usa solo material que puedas usar. Todo queda en este dispositivo. Úsalo bajo tu responsabilidad.|Only use material you are allowed to use. Everything stays on this device. Use at your own risk.')
+const resumeButton=b=>'<button class="main" data-bk="ler" data-id="'+b.id+'" data-cap="'+b.lido.cap+'" data-no="'+b.lido.no+'">'+ico('play')+readOn()+'</button>'
+async function shelf(){
+bk={view:'estante'};bookSheet(booksTitle(),'<p class="mut">'+t('Abrindo…|Abriendo…|Opening…')+'</p>')
+let me=bk,list,cards
+try{list=await shelfGet('livros');cards=await shelfGet('cartoes')}
+catch{if(bk===me&&bkOpen())bookSheet(booksTitle(),'<p>'+t('Este navegador não deixou guardar livros. Saia da navegação privada e tente de novo.|Este navegador no permitió guardar libros. Sal de la navegación privada e inténtalo de nuevo.|This browser did not allow saving books. Leave private browsing and try again.')+'</p>');return}
+if(bk!==me||!bkOpen())return
+list.sort((a,b)=>(b.lido?.em||b.data)-(a.lido?.em||a.data))
+let due=dueCards(cards).length,adds='<button class="'+(list.length?'':'main')+'" data-bk="pgn">'+ico('upload')+t('Importar estudo (PGN)|Importar estudio (PGN)|Import study (PGN)')+'</button>',how='<button data-bk="como">'+ico('bulb')+t('Como funciona|Cómo funciona|How it works')+'</button>'
+let input='<input type="file" hidden id="bkFile" accept=".pgn,.txt" multiple>'
+if(!list.length)return bookSheet(booksTitle(),'<div class="bkEmpty">'+dog(13,true)+'<h3>'+t('Leia com o tabuleiro do lado|Lee con el tablero al lado|Read with the board beside you')+'</h3><p>'+t('Traga um estudo do Lichess, um curso ou as suas partidas em PGN. Você lê, clica nos lances e treina achando o lance seguinte.|Trae un estudio de Lichess, un curso o tus partidas en PGN. Lees, haces clic en las jugadas y entrenas encontrando la siguiente.|Bring a Lichess study, a course or your games as PGN. Read, click the moves and practice by finding the next one.')+'</p><div class="bkActs">'+adds+how+'</div>'+input+'<small>'+riskNote()+'</small></div>')
+let last=list.find(b=>b.lido)
+let row=b=>{let c=Object.values(cards.find(x=>x.id===b.id)?.c||{}),firm=c.filter(x=>x.box>=4).length
+return '<button class="bkBook" data-bk="livro" data-id="'+b.id+'"><i style="--h:'+hue(b.nome)+'" aria-hidden="true">'+esc(initials(b.nome)||'♟')+'</i><span><b>'+esc(b.nome)+'</b><small>'+plural(b.caps.length,'capítulo/capítulos|capítulo/capítulos|chapter/chapters')+(c.length?' · '+plural(c.length,'lance treinado/lances treinados|jugada entrenada/jugadas entrenadas|move practiced/moves practiced')+(firm?', '+plural(firm,'firme/firmes|firme/firmes|solid/solid'):''):'')+(b.lido?'<br>'+t('Parou em: |Te quedaste en: |You stopped at: ')+esc(b.caps[b.lido.cap]?.nome||''):'')+'</small></span></button>'}
+bookSheet(booksTitle(),'<div class="bkActs">'+(last?resumeButton(last):'')+(due?'<button class="'+(last?'':'main')+'" data-bk="revisar">'+ico('refresh')+t('Revisar hoje|Repasar hoy|Review today')+' ('+due+')</button>':'')+adds+how+'</div>'+input+'<div class="bkShelf">'+list.map(row).join('')+'</div><small>'+riskNote()+'</small>')}
+function booksHow(){
+let step=(a,b)=>'<li><b>'+a+'</b> '+b+'</li>'
+detail(t('Como funcionam os Livros|Cómo funcionan los Libros|How Books work'),'<div class="bkWarn">'+dog(13,true)+'<ol>'+
+step(t('Traga.|Trae.|Bring it.'),t('No Lichess, abra o estudo e baixe o PGN. Cursos e partidas salvas também servem.|En Lichess, abre el estudio y descarga el PGN. También sirven cursos y partidas guardadas.|On Lichess, open the study and download the PGN. Courses and saved games work too.'))+
+step(t('Leia.|Lee.|Read it.'),t('O texto fica de um lado e o tabuleiro do outro. Clique num lance ou use as setas do teclado.|El texto queda a un lado y el tablero al otro. Haz clic en una jugada o usa las flechas del teclado.|Text on one side, board on the other. Click a move or use the arrow keys.'))+
+step(t('Saia da linha.|Sal de la línea.|Leave the line.'),t('Mexa as peças para testar a sua ideia e jogue contra o motor dali.|Mueve las piezas para probar tu idea y juega contra el motor desde ahí.|Move the pieces to test your idea and play the engine from there.'))+
+step(t('Treine.|Entrena.|Practice.'),t('Ache o próximo lance. O comentário do autor aparece depois, e o lance volta em 1, 3, 7, 16, 35 e 90 dias.|Encuentra la siguiente jugada. El comentario del autor aparece después, y la jugada vuelve en 1, 3, 7, 16, 35 y 90 días.|Find the next move. The author’s comment shows afterwards, and the move returns after 1, 3, 7, 16, 35 and 90 days.'))+'</ol></div><p class="mut">'+riskNote()+'</p>')}
+
+// ---------- Importar PGN
+async function importStudy(files){
+let last=null
+for(let f of files){
+if(f.size>BOOK_LIMITS.bytes){toast(t('Arquivo grande demais. O limite é 30 MB.|Archivo demasiado grande. El límite es 30 MB.|File too large. The limit is 30 MB.'));continue}
+let caps=capitulos(await f.text()).slice(0,BOOK_LIMITS.caps)
+if(!caps.some(c=>c.cab.FEN||/(^|[\s.])([KQRBN][a-h1-8]{0,2}x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/.test(c.txt))){toast(t('Este arquivo não tem partidas em PGN.|Este archivo no tiene partidas en PGN.|This file has no PGN games.'));continue}
+let cab=caps[0].cab,ev=cab.Event||'',cut=ev.indexOf(': '),pre=cut>0?ev.slice(0,cut):'',id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
+let nome=cab.StudyName||(pre&&caps.every(c=>(c.cab.Event||'').startsWith(pre+': '))?pre:f.name.replace(/\.(pgn|txt)$/i,'').replace(/_/g,' '))
+let b={id,tipo:'pgn',nome:(nome||'PGN').slice(0,120),data:Date.now(),bytes:f.size,caps:caps.map((c,i)=>{let n=nomeDe(c.cab,i+1);if(pre&&n.startsWith(pre+': '))n=n.slice(pre.length+2);return {nome:(n===''+(i+1)?t('Capítulo |Capítulo |Chapter ')+n:n).slice(0,160),...(/^black$/i.test(c.cab.Orientation||'')?{lado:'b'}:{})}})}
+try{await shelfTx('readwrite',s=>{s('livros').put(b,id);caps.forEach((c,i)=>s('partes').put(c,id+'/'+i))});last=id}catch{bookError()}}
+if(!last||!bkOpen())return
+files.length===1?openBook(last):shelf()}
+
+// ---------- Livro: capítulos e busca
+async function openBook(id){
+let b=await shelfGet('livros',id).catch(()=>null);if(!b)return shelf()
+bk={view:'livro',id,b,lista:b.caps.map((_,i)=>i),mostra:200}
+bookSheet(esc(b.nome),'<div class="bkActs">'+(b.lido?resumeButton(b):'')+'<button data-bk="exportar">'+t('Exportar PGN|Exportar PGN|Export PGN')+'</button><button data-bk="nome">'+t('Mudar nome|Cambiar nombre|Rename')+'</button><button data-bk="apagar">'+t('Apagar livro|Borrar libro|Delete book')+'</button></div>'+(b.caps.length>3?'<input type="search" id="bkFind" aria-label="'+t('Buscar no livro|Buscar en el libro|Search the book')+'" placeholder="'+t('Buscar capítulo, jogador ou comentário|Buscar capítulo, jugador o comentario|Search chapter, player or comment')+'" autocomplete="off">':'')+'<div id="bkCaps">'+capRows()+'</div>','estante')}
+const capRows=()=>bk.lista.length?bk.lista.slice(0,bk.mostra).map(i=>'<button class="bkCap" data-bk="ler" data-id="'+bk.id+'" data-cap="'+i+'"'+(bk.b.lido?.cap===i?' aria-current="true"':'')+'><small>'+(i+1)+'</small><span>'+esc(bk.b.caps[i].nome)+'</span></button>').join('')+(bk.lista.length>bk.mostra?'<button data-bk="mais">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''):'<p class="mut">'+t('Nada encontrado.|Nada encontrado.|Nothing found.')+'</p>'
+const plainText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+async function searchBook(q){
+let run=++bkSearch,me=bk,hit=new Set();q=plainText(q.trim())
+if(q){
+me.b.caps.forEach((c,i)=>{if(plainText(c.nome).includes(q))hit.add(i)})
+// O texto dos comentários e cabeçalhos é lido uma vez por visita ao livro.
+me.texto??=bookParts(me.id).then(l=>l.map(([i,p])=>[i,plainText((p.txt.match(/\{[^}]*\}/g)||[]).join(' ')+' '+Object.values(p.cab).join(' '))])).catch(()=>[])
+for(let [i,s] of await me.texto)if(s.includes(q))hit.add(i)}
+if(run!==bkSearch||bk!==me||!bkOpen('livro'))return
+me.lista=q?[...hit].sort((a,b)=>a-b):me.b.caps.map((_,i)=>i);me.mostra=200;html('#bkCaps',capRows())}
+async function bookParts(id){
+let keys=await shelfTx('readonly',(s,out)=>out(s('partes').getAllKeys(partsOf(id)))),vals=await shelfTx('readonly',(s,out)=>out(s('partes').getAll(partsOf(id))))
+return keys.map((k,i)=>[+k.slice(id.length+1),vals[i]]).sort((a,b)=>a[0]-b[0])}
+async function exportBook(){
+let b=bk.b,q=s=>s.replace(/\\/g,'\\\\').replace(/"/g,'\\"')
+try{download((await bookParts(bk.id)).map(([,p])=>Object.entries(p.cab).map(([k,v])=>'['+k+' "'+q(v)+'"]').join('\n')+'\n\n'+p.txt+'\n').join('\n'),b.nome.replace(/[\\/:*?"<>|]/g,'')+'.pgn')}catch{bookError()}}
+
+// ---------- Ler com tabuleiro
+const NAGS={1:'!',2:'?',3:'!!',4:'??',5:'!?',6:'?!',7:'□',10:'=',13:'∞',14:'⩲',15:'⩱',16:'±',17:'∓',18:'+−',19:'−+',22:'⨀',23:'⨀',32:'⟳',33:'⟳',36:'→',37:'→',40:'↑',41:'↑',44:'=∞',132:'⇆',133:'⇆',138:'⊕',139:'⊕',140:'∆',146:'N'}
+const nagText=n=>(n.nag||[]).map(g=>NAGS[g]||'').join('')
+const beforeFen=(P,k)=>P.nos[k].pai<0?P.fen:P.nos[P.nos[k].pai].fen
+const moveNo=(fen,force=true)=>{let x=fen.split(' ');return x[1]==='w'?x[5]+'. ':force?x[5]+'… ':''}
+function moveChip(P,k,force){
+let n=P.nos[k],fen=beforeFen(P,k)
+return '<button class="bkM" data-no="'+k+'">'+moveNo(fen,force)+formatMove(n.san,fen.split(' ')[1])+(n.nag?'<em>'+nagText(n)+'</em>':'')+'</button> '}
+// Linha do autor em blocos; variantes recuadas, com as subvariantes entre parênteses.
+function chapterText(P){
+let f=P.f,note=s=>s?'<span class="bkC">'+esc(s)+'</span> ':'',para=s=>s?'<p class="bkP">'+esc(s)+'</p>':''
+let one=(k,force)=>{let n=P.nos[k];return note(n.antes)+moveChip(P,k,force||!!n.antes)+note(n.com)}
+let tail=(k,force)=>{let o='',l;while(l=f.get(k)){
+o+=one(l[0],force);force=!!P.nos[l[0]].com
+for(let v of l.slice(1)){o+='<span class="bkSub">('+(one(v,true)+tail(v,!!P.nos[v].com)).trim()+')</span> ';force=true}
+k=l[0]}return o}
+let o=para(P.intro),line='',k=-1,force=true,l,flush=()=>{if(line)o+='<div class="bkLine">'+line+'</div>';line=''}
+while(l=f.get(k)){
+let n=P.nos[l[0]];if(n.antes){flush();o+=para(n.antes);force=true}
+line+=moveChip(P,l[0],force);force=false
+if(n.com||l.length>1){flush();force=true;o+=para(n.com);for(let v of l.slice(1))o+='<div class="bkVar">'+one(v,true)+tail(v,!!P.nos[v].com)+'</div>'}
+k=l[0]}
+flush()
+return o||'<p class="mut">'+t('Este capítulo não tem lances.|Este capítulo no tiene jugadas.|This chapter has no moves.')+'</p>'}
+function chapterWarn(P){
+let e=P.erros[0];if(!e)return ''
+return '<p class="bkAlert">'+(e.variante?t('Este capítulo é de uma variante que o PawChess não joga: |Este capítulo es de una variante que PawChess no juega: |This chapter uses a variant PawChess does not play: ')+esc(e.variante)+'.':e.fen?t('A posição inicial deste capítulo está errada no arquivo.|La posición inicial de este capítulo está mal en el archivo.|The starting position of this chapter is wrong in the file.'):t('Lance impossível no arquivo: |Jugada imposible en el archivo: |Impossible move in the file: ')+esc(e.lance)+(P.erros.length>1?' (+'+(P.erros.length-1)+')':'')+t('. A leitura segue até o lance anterior.|. La lectura sigue hasta la jugada anterior.|. Reading goes up to the move before it.'))+'</p>'}
+const boardTools=()=>'<div class="bkNav">'+[['home','first',t('Início|Inicio|Start')],['prev','left',t('Lance anterior|Jugada anterior|Previous move')],['next','right',t('Próximo lance|Siguiente jugada|Next move')],['end','last',t('Fim|Final|End')],['flip','flip',flipTitle()]].map(([k,i,n])=>'<button data-bk="'+k+'" title="'+n+'" aria-label="'+n+'">'+ico(i)+'</button>').join('')+'</div>'
+async function loadPart(id,cap){let p=await shelfGet('partes',id+'/'+cap).catch(()=>null);if(!p)return null;let P=lerCapitulo(p);P.f=filhos(P.nos);return P}
+async function openChapter(id,cap,no=-1){
+let b=await shelfGet('livros',id).catch(()=>null),P=b?.caps[cap]&&await loadPart(id,cap);if(!P)return shelf()
+bk={view:'ler',id,b,cap,P,no:P.nos[no]?no:-1,fora:[],vira:b.caps[cap].lado==='b'}
+let nav=(d,l)=>b.caps[cap+d]?'<button data-bk="ler" data-id="'+id+'" data-cap="'+(cap+d)+'">'+l+'</button>':''
+bookSheet(esc(b.caps[cap].nome),'<div class="bkRead"><div class="bkSide"><div class="bkCg"></div>'+boardTools()+'<div id="bkSay" aria-live="polite"></div></div><div class="bkText">'+chapterWarn(P)+chapterText(P)+'<div class="bkActs">'+(P.nos.length?'<button class="main" data-bk="treinar">'+ico('paw')+t('Treinar este capítulo|Entrenar este capítulo|Practice this chapter')+'</button>':'')+nav(-1,ico('left')+t('Anterior|Anterior|Previous'))+nav(1,nextWord()+ico('right'))+'</div></div></div>','livro')
+seatBook()}
+const bkFen=()=>bk.fora.length?bk.fora.at(-1).fen:bk.no<0?bk.P.fen:bk.P.nos[bk.no].fen
+const squaresOfMove=u=>u?[u.slice(0,2),u.slice(2,4)]:undefined
+const drawn=x=>[...(x?.setas||[]).map(([orig,dest,brush])=>({orig,dest,brush})),...(x?.casas||[]).map(([orig,brush])=>({orig,brush}))]
+function bookBoard(fen,{last,shapes=[],play}){
+let c=new Chess(fen),dests=new Map(),turn=side(c.turn());if(play)for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
+let set={fen,orientation:bk.vira?'black':'white',turnColor:turn,check:c.inCheck(),lastMove:last,movable:{free:false,rookCastle:false,color:play?turn:undefined,dests,events:{after:play}},drawable:{enabled:true,visible:true,shapes:[]},premovable:{enabled:false},disableContextMenu:true,animation:{enabled:!calm(),duration:210}}
+if(bkCg)bkCg.set(set);else bkCg=Chessground($('.bkCg'),set)
+bkCg.setAutoShapes(shapes)}
+function seatBook(sound){
+if(!bkOpen('ler'))return
+let n=bk.fora.at(-1)||bk.P.nos[bk.no],out=bk.fora.length
+bookBoard(bkFen(),{last:squaresOfMove(n?.uci),shapes:drawn(out?null:n||bk.P),play:bookPlay})
+document.querySelector('.bkM.on')?.classList.remove('on')
+let chip=bk.no>=0&&document.querySelector('.bkM[data-no="'+bk.no+'"]')
+if(chip){chip.classList.add('on');let box=$('.bkText')
+if(getComputedStyle(box).overflowY==='auto'){let r=chip.getBoundingClientRect(),q=box.getBoundingClientRect();if(r.top<q.top+40||r.bottom>q.bottom-60)box.scrollTo({top:box.scrollTop+r.top-q.top-q.height/3,behavior:calm()?'auto':'smooth'})}}
+let c=new Chess(bkFen()),end=c.isCheckmate()?t('Xeque-mate.|Jaque mate.|Checkmate.'):c.isDraw()?t('Empate.|Tablas.|Draw.'):''
+html('#bkSay',(out?'<p><b>'+t('Fora do livro: |Fuera del libro: |Outside the book: ')+'</b>'+bk.fora.map((x,i)=>moveNo(x.antes,!i)+formatMove(x.san,x.antes.split(' ')[1])).join(' ')+'</p>':'')+(end?'<p>'+end+'</p>':'')+'<div class="bkActs">'+(out?'<button class="main" data-bk="livroLinha">'+t('Voltar ao livro|Volver al libro|Back to the book')+'</button>':'')+'<button data-bk="motor">'+ico('graph')+t('Ver com o motor|Ver con el motor|Check with the engine')+'</button>'+(c.isGameOver()?'':'<button data-bk="jogar">'+ico('play')+t('Jogar daqui|Jugar desde aquí|Play from here')+'</button>')+'</div>')
+if(sound&&n)bookSound(n.san)
+let me=bk;clearTimeout(bk.grava);bk.grava=setTimeout(()=>savePlace(me),500)}
+function bookSound(san){let k=san.includes('#')?'end':san.includes('+')?'check':san[0]==='O'?'castle':san.includes('=')?'promotion':san.includes('x')?'capture':'move';if(prefs.volume&&prefs[k])playSound(k,true)}
+async function savePlace(x){try{let b=await shelfGet('livros',x.id);if(b){b.lido={cap:x.cap,no:x.no,em:Date.now()};await shelfPut('livros',x.id,b)}}catch{}}
+function bookGo(n){if(n<-1||n>=bk.P.nos.length)return;let sound=n>bk.no&&!bk.fora.length;bk.fora=[];bk.no=n;seatBook(sound)}
+function bookStep(d){
+if(d<0){if(bk.fora.length){bk.fora.pop();return seatBook()}if(bk.no>=0)bookGo(bk.P.nos[bk.no].pai);return}
+let l=!bk.fora.length&&bk.P.f.get(bk.no);if(l)bookGo(l[0])}
+function bookEnd(){let k=bk.no,l;while(l=bk.P.f.get(k))k=l[0];bookGo(k)}
+// Muda entre as alternativas do mesmo lance.
+function bookSibling(d){if(bk.fora.length||bk.no<0)return;let l=bk.P.f.get(bk.P.nos[bk.no].pai),to=l[l.indexOf(bk.no)+d];if(to!=null)bookGo(to)}
+// Promoção: as quatro peças aparecem no lugar do texto.
+function promoting(fen,a,b,run){
+let c=new Chess(fen);if(c.get(a)?.type!=='p'||!/[18]/.test(b))return run(a+b)
+bk.promo=run;bk.promoU=a+b
+html('#bkSay','<p>'+t('Promover a|Promover a|Promote to')+'</p><div class="bkActs">'+[['q','queen','Dama|Dama|Queen'],['r','rook','Torre|Torre|Rook'],['b','bishop','Bispo|Alfil|Bishop'],['n','knight','Cavalo|Caballo|Knight']].map(([p,k,n])=>'<button data-bk="promo" data-p="'+p+'"><span class="cg-wrap mini"><piece class="'+side(c.turn())+' '+k+'"></piece></span>'+t(n)+'</button>').join('')+'</div>')}
+const bookPlay=(a,b)=>promoting(bkFen(),a,b,u=>{
+let fen=bkFen(),c=new Chess(fen),m=c.move(u),k=bk.fora.length?undefined:bk.P.f.get(bk.no)?.find(i=>bk.P.nos[i].uci===u)
+if(k!==undefined)return bookGo(k)
+bk.fora.push({uci:u,san:m.san,fen:c.fen(),antes:fen});seatBook(true)})
+// Do livro para o tabuleiro livre, que já tem motor e partida. Ao voltar para Livros, a leitura reabre no mesmo lance.
+function bookEngine(play){
+let line=bk.fora.map(x=>x.uci),me=bk;for(let k=bk.no;k>=0;k=bk.P.nos[k].pai)line.unshift(bk.P.nos[k].uci)
+clearTimeout(me.grava);savePlace(me);me.volta=true;closePage();openFree({fen:me.P.fen,line,side:me.vira?'b':'w'});if(play)chooseMatch()}
+
+// ---------- Exercícios: ache o próximo lance, com revisão em dias
+const cardKey=(cap,fen)=>cap+'|'+place(fen)
+const dueCards=list=>{let today=dayKey();return list.flatMap(x=>Object.entries(x.c).filter(([,c])=>c.due<=today).map(([key,c])=>({id:x.id,key,due:c.due,cap:+key.split('|')[0]})))}
+async function markCard(id,key,ok){
+try{let x=await shelfGet('cartoes',id)||{id,c:{}},today=dayKey(),c=x.c[key]??={box:0,first:today,seen:0,ok:0}
+c.seen++;if(ok)c.ok++;c.box=ok?Math.min(YARD.steps.length,c.box+1):0;c.last=today;c.due=addDays(today,ok?YARD.steps[c.box-1]:1);await shelfPut('cartoes',id,x)}catch{bookError()}}
+// Começa no lance que está sendo lido, do lado que está embaixo.
+function drillBook({id,cap,P,no,nome},lado){
+let main=linhaMestra(P.nos),of=c=>main.filter(k=>beforeFen(P,k).split(' ')[1]===c);if(!of(lado).length)lado=lado==='w'?'b':'w'
+let all=of(lado),at=main.indexOf(no),fila=all.filter(k=>main.indexOf(k)>at);if(!fila.length)fila=all
+startBookDrill({tipo:'capitulo',id,cap,no,lado,nome,P0:P,fila:fila.map(k=>({id,cap,k}))})}
+async function reviewBooks(){
+let due=dueCards(await shelfGet('cartoes').catch(()=>[])).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,BOOK_LIMITS.round)
+due.length?startBookDrill({tipo:'revisao',fila:due,nome:t('Revisão de hoje|Repaso de hoy|Today’s review')}):shelf()}
+function startBookDrill(x){
+bk={view:'treino',...x,at:0,certos:0,feitos:0,parts:new Map(),vira:x.lado==='b'};if(x.P0)bk.parts.set(x.id+'/'+x.cap,x.P0)
+bookSheet(esc(x.nome),'<div class="bkRead"><div class="bkSide"><div class="bkCg"></div></div><div class="bkText"><div id="bkSay" aria-live="polite"></div></div></div>',x.tipo==='capitulo'?'lerVolta':'estante');nextBookDrill()}
+async function nextBookDrill(){
+let me=bk,it=me.fila[me.at];me.feito=false;if(!it)return endBookDrill()
+let pk=it.id+'/'+it.cap;if(!me.parts.has(pk)){me.parts.set(pk,await loadPart(it.id,it.cap));if(bk!==me||!bkOpen('treino'))return}
+let P=me.parts.get(pk);if(P&&it.k==null)it.k=linhaMestra(P.nos).find(k=>cardKey(it.cap,beforeFen(P,k))===it.key)
+// O livro foi trocado: o cartão sai da fila sem contar.
+if(!P||it.k==null){try{let x=await shelfGet('cartoes',it.id);if(x){delete x.c[it.key];await shelfPut('cartoes',it.id,x)}}catch{}if(bk!==me)return;me.at++;return nextBookDrill()}
+let fen=beforeFen(P,it.k),prev=P.nos[P.nos[it.k].pai];Object.assign(me,{P,k:it.k,fen,vez:fen.split(' ')[1],erros:0,dica:false,visto:false,aviso:''});me.vira=me.vez==='b'
+if(prev&&!calm()){bookBoard(beforeFen(P,P.nos[it.k].pai),{});await new Promise(r=>setTimeout(r,320));if(bk!==me||me.k!==it.k||!bkOpen('treino'))return}
+drawBookDrill();if(prev)bookSound(prev.san)}
+function drawBookDrill(){
+let me=bk,n=me.P.nos[me.k],prev=me.P.nos[n.pai],done=me.feito
+bookBoard(done?n.fen:me.fen,{last:squaresOfMove(done?n.uci:prev?.uci),play:done?undefined:(a,b)=>promoting(me.fen,a,b,answerBook),shapes:done?drawn(n):me.dica?[{orig:n.uci.slice(0,2),brush:'green'}]:[]})
+let alt=me.P.nos.filter((x,i)=>x.pai===n.pai&&i!==me.k),before=prev?prev.com:me.P.intro,para=s=>s?'<p class="bkP">'+esc(s)+'</p>':''
+html('#bkSay','<p class="mut">'+(me.at+1)+' / '+me.fila.length+'</p>'+(done
+?'<h3>'+(me.visto?t('O lance era |La jugada era |The move was '):t('Isso: |Eso es: |Yes: '))+moveNo(me.fen)+formatMove(n.san,me.vez)+nagText(n)+'</h3>'+para(n.com)+(alt.length?'<p class="mut">'+t('O livro também comenta: |El libro también comenta: |The book also covers: ')+alt.map(x=>formatMove(x.san,me.vez)).join(', ')+'</p>':'')+'<div class="bkActs"><button class="main" data-bk="prox">'+nextWord()+ico('right')+'</button></div>'
+:'<h3>'+(me.vez==='w'?t('Brancas jogam|Juegan blancas|White to move'):t('Pretas jogam|Juegan negras|Black to move'))+'</h3>'+(para(before)||'<p>'+t('Ache o próximo lance do livro.|Encuentra la siguiente jugada del libro.|Find the next move in the book.')+'</p>')+(me.aviso?'<p class="bkAlert">'+me.aviso+'</p>':'')+'<div class="bkActs"><button data-bk="dica">'+ico('bulb')+t('Dica|Pista|Hint')+'</button><button data-bk="mostra">'+t('Ver o lance|Ver la jugada|Show the move')+'</button>'+(me.tipo==='capitulo'?'<button data-bk="troca">'+ico('flip')+t('Treinar o outro lado|Entrenar el otro lado|Practice the other side')+'</button>':'')+'</div>'))
+if(done)$('[data-bk=prox]').focus({preventScroll:true})}
+function answerBook(u){
+let me=bk,n=me.P.nos[me.k];if(me.feito)return
+if(u===n.uci)return doneBook(false)
+let m=formatMove(new Chess(me.fen).move(u).san,me.vez)
+if(me.P.nos.some(x=>x.pai===n.pai&&x.uci===u))me.aviso=m+t(' aparece no livro como variante. Procure o lance principal.| aparece en el libro como variante. Busca la jugada principal.| is in the book as a side line. Look for the main move.')
+else{me.erros++;me.aviso=t('O autor não jogou |El autor no jugó |The author did not play ')+m+t('. Tente outro.|. Prueba otra.|. Try another.')}
+drawBookDrill()}
+function doneBook(visto){
+let me=bk,it=me.fila[me.at],ok=!visto&&!me.erros&&!me.dica;if(me.feito)return
+me.feito=true;me.visto=visto;me.feitos++;if(ok)me.certos++
+bookSound(me.P.nos[me.k].san);me.salva=(me.salva||Promise.resolve()).then(()=>markCard(it.id,cardKey(it.cap,me.fen),ok));drawBookDrill()}
+async function endBookDrill(){
+let me=bk;await me.salva;if(bk!==me||!bkOpen('treino'))return
+if(!me.feitos)return shelf()
+let chapter=me.tipo==='capitulo'
+bookSheet(esc(me.nome),'<div class="bkEmpty">'+dog(me.certos===me.feitos?13:1,true)+'<h3>'+me.certos+' / '+me.feitos+t(' de primeira| a la primera| first try')+'</h3><p>'+t('O que falhou volta amanhã. O resto volta em dias cada vez mais espaçados.|Lo que falló vuelve mañana. El resto vuelve en días cada vez más espaciados.|What you missed returns tomorrow. The rest returns at growing intervals.')+'</p><div class="bkActs">'+(chapter?'<button class="main" data-bk="lerVolta">'+t('Voltar ao texto|Volver al texto|Back to the text')+'</button>':'')+'<button class="'+(chapter?'':'main')+'" data-bk="estante">'+booksTitle()+'</button></div></div>','estante')}
+
+// ---------- Cliques, teclas, arquivos
+const BOOK_ACTS={
+estante:()=>shelf(),livro:d=>openBook(d.id||bk.id),pgn:()=>$('#bkFile').click(),como:booksHow,ler:d=>openChapter(d.id,+d.cap,d.no===undefined?-1:+d.no),
+lerVolta:()=>openChapter(bk.id,bk.cap,bk.no),revisar:reviewBooks,mais(){bk.mostra+=400;html('#bkCaps',capRows())},exportar:exportBook,
+nome(){let s=prompt(t('Nome do livro|Nombre del libro|Book name'),bk.b.nome)?.trim();if(s){bk.b.nome=s.slice(0,120);shelfPut('livros',bk.id,bk.b).then(()=>openBook(bk.id),bookError)}},
+apagar(){if(confirm(t('Apagar este livro e os treinos dele? Não dá para desfazer.|¿Borrar este libro y sus entrenamientos? Es irreversible.|Delete this book and its practice? This cannot be undone.')))dropBook(bk.id).then(shelf,bookError)},
+home:()=>bookGo(-1),prev:()=>bookStep(-1),next:()=>bookStep(1),end:bookEnd,flip(){bk.vira=!bk.vira;bk.view==='ler'?seatBook():drawBookDrill()},livroLinha(){bk.fora=[];seatBook()},
+motor:()=>bookEngine(false),jogar:()=>bookEngine(true),treinar:()=>drillBook({id:bk.id,cap:bk.cap,P:bk.P,no:bk.no,nome:bk.b.caps[bk.cap].nome},bk.vira?'b':'w'),
+troca:()=>drillBook({id:bk.id,cap:bk.cap,P:bk.P0,no:bk.no,nome:bk.nome},bk.lado==='w'?'b':'w'),promo(d){let run=bk.promo;bk.promo=null;run?.(bk.promoU+d.p)},
+dica(){if(!bk.feito){bk.dica=true;drawBookDrill()}},mostra:()=>doneBook(true),prox(){if(bk.feito){bk.at++;nextBookDrill()}}}
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');if(!b)return
+if(b.id==='bkBack')return arrive('inicio')
+if(b.id==='bkGo'){keep('paw.livros.ok','1');return showBooks()}
+if(spot!=='livros')return
+if(b.dataset.bk)return BOOK_ACTS[b.dataset.bk]?.(b.dataset)
+if(b.classList.contains('bkM')&&bk.view==='ler')bookGo(+b.dataset.no)})
+$('#details').addEventListener('change',e=>{if(e.target.id==='bkFile'){let f=[...e.target.files];e.target.value='';importStudy(f)}})
+$('#details').addEventListener('input',e=>{if(e.target.id==='bkFind'){clearTimeout(bkTyping);let q=e.target.value;bkTyping=setTimeout(()=>searchBook(q),180)}})
+addEventListener('keydown',e=>{
+if(!bkOpen()||guide||document.querySelector('dialog[open]:not(.asPage)')||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return
+let k=e.key.length===1?e.key.toLowerCase():e.key,act
+if(bk.view==='ler')act={ArrowLeft:()=>bookStep(-1),ArrowRight:()=>bookStep(1),ArrowUp:()=>bookSibling(-1),ArrowDown:()=>bookSibling(1),Home:()=>bookGo(-1),End:bookEnd,f:BOOK_ACTS.flip}[k]
+if(bk.view==='treino'&&bk.P&&bkCg)act={' ':()=>bk.feito?BOOK_ACTS.prox():BOOK_ACTS.dica(),ArrowRight:BOOK_ACTS.prox,f:BOOK_ACTS.flip}[k]
+if(act){e.preventDefault();e.stopPropagation();if(!(e.repeat&&k===' '))act()}},true)
+for(let ev of ['dragover','drop'])addEventListener(ev,e=>{
+if(!bkOpen('estante')&&!bkOpen('livro')||![...e.dataTransfer?.types||[]].includes('Files'))return
+e.preventDefault();if(ev==='drop')importStudy([...e.dataTransfer.files])})
+
+// ---------- Backup: os livros só entram se a pessoa quiser
+async function offerBooks(){
+let l=await shelfGet('livros').catch(()=>[]),row=$('#backupBooksRow');if(!row||!l.length)return
+row.hidden=false;row.querySelector('span').textContent=t('Incluir livros|Incluir libros|Include books')+' ('+l.length+', '+Math.max(.1,l.reduce((s,b)=>s+(b.bytes||0),0)/1048576).toLocaleString(locale(),{maximumFractionDigits:1})+' MB)'}
+async function booksDump(){
+let o={};await shelfTx('readonly',s=>{for(let n of shelfStores){let keys=s(n).getAllKeys(),vals=s(n).getAll();vals.onsuccess=()=>o[n]=keys.result.map((k,i)=>[k,vals.result[i]])}});return o}
+function validBooks(x){
+let obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),ids=new Set()
+requireData(obj(x)&&shelfStores.every(n=>Array.isArray(x[n])))
+for(let [k,b] of x.livros){
+requireData(typeof k==='string'&&/^b[a-z0-9]{4,24}$/.test(k)&&!ids.has(k)&&obj(b)&&b.id===k&&b.tipo==='pgn'&&typeof b.nome==='string'&&Number.isFinite(b.data)&&Array.isArray(b.caps)&&b.caps.every(c=>obj(c)&&typeof c.nome==='string'));ids.add(k)
+if(b.lido)requireData(Number.isInteger(b.lido.cap)&&Number.isInteger(b.lido.no))}
+for(let [k,p] of x.partes)requireData(typeof k==='string'&&ids.has(k.split('/')[0])&&/^\d+$/.test(k.split('/')[1])&&obj(p)&&typeof p.txt==='string'&&obj(p.cab)&&Object.entries(p.cab).every(([a,v])=>/^\w+$/.test(a)&&typeof v==='string'))
+for(let [k,c] of x.cartoes)requireData(ids.has(k)&&obj(c)&&c.id===k&&obj(c.c)&&Object.values(c.c).every(v=>[v.box,v.seen,v.ok].every(Number.isInteger)&&/^\d{4}-\d\d-\d\d$/.test(v.due)))}
+const booksRestore=x=>shelfTx('readwrite',s=>{for(let n of shelfStores){s(n).clear();for(let [k,v] of x[n])s(n).put(v,k)}})

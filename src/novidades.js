@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.19.0-beta','2026-12-20',
+'Área nova: Livros. Traga um estudo do Lichess ou um curso em PGN e leia com o tabuleiro ao lado.|Área nueva: Libros. Trae un estudio de Lichess o un curso en PGN y lee con el tablero al lado.|New area: Books. Bring a Lichess study or a PGN course and read with a board beside the text.',
+'Nos Livros, treine achando o próximo lance do autor. Cada lance volta em dias, como no Quintal.|En Libros, entrena encontrando la siguiente jugada del autor. Cada jugada vuelve en días, como en el Patio.|In Books, practice by finding the author’s next move. Each move returns over days, like in the Training yard.',
+'O backup pode incluir os livros, se você marcar.|La copia puede incluir los libros, si lo marcas.|The backup can include your books, if you tick it.'],
 ['7.18.1-beta','2026-12-20',
 'Duas aberturas novas com plano: Ataque Índio do Rei e Abertura Réti, com 4 ramos cada.|Dos aperturas nuevas con plan: Ataque indio de rey y Apertura Réti, con 4 ramas cada una.|Two new openings with a plan: King’s Indian Attack and Réti Opening, with 4 branches each.'],
 ['7.18.0-beta','2026-12-20',

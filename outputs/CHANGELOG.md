@@ -1,5 +1,22 @@
 # Mudanças
 
+## 7.19.0-beta (20/12/2026) — Fase 9, E2 — Livros: estudos em PGN
+
+[Publicada e verificada](https://8c3f6c9d.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Área nova "Livros"** no menu, em Treinar. Aceita PGN de estudos do Lichess, cursos e partidas próprias, por botão ou arrastando o arquivo (até 30 MB). PDF ainda não entra.
+- **Ler com tabuleiro:** texto numa coluna, tabuleiro na outra, lances clicáveis, variantes e subvariantes, setas e casas marcadas pelo autor. Setas do teclado andam, para cima e para baixo trocam de variante, F vira.
+- **Sair da linha:** mexer as peças mostra "Fora do livro", com volta num clique. Dali dá para ver com o motor ou jogar contra ele; ao retornar, a leitura reabre no mesmo lance.
+- **Exercícios:** "ache o próximo lance", dos dois lados. O comentário do autor aparece depois. Outro lance do livro é reconhecido como variante, sem contar erro. Cada lance volta em 1, 3, 7, 16, 35 e 90 dias.
+- Busca por capítulo, jogador e comentário; continuar de onde parou; mudar nome, exportar e apagar.
+- **Guardado só no aparelho**, num banco separado do histórico. O backup inclui os livros se a pessoa marcar, com o tamanho à vista. Restaurar um backup sem livros mantém os livros que já estão no aparelho. Apagar todos os dados apaga também os livros.
+- No celular, aviso de que a área pede um computador potente, com "Voltar" e "Continuar mesmo assim". A escolha fica lembrada.
+- Lance impossível, posição errada ou variante que o PawChess não joga aparecem com aviso, sem travar o capítulo.
+
+Testes: importar, buscar, ler, sair da linha, ir ao motor e voltar, exercícios, promoção, revisão, backup com livros, apagar, restaurar, backup adulterado recusado e 1.500 partidas de uma vez, no PC e no iPhone 12 emulado (390 e 360 px). 226 telas em 6 temas e 3 idiomas sem texto cortado nem ilegível. Bateria anterior repetida.
+
+**Não testado:** iPhone e Android reais, Safari, um estudo baixado do Lichess de verdade (o teste usa o mesmo formato), instalação como app.
+
 ## 7.18.1-beta (20/12/2026) — Pendências curtas (6.18, 6.33 e iniciais)
 
 [Publicada e verificada](https://c2b3e0b9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

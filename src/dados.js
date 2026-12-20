@@ -6,7 +6,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequ
 window.addEventListener('appinstalled',()=>{installRequest=null;$('#installApp')?.remove()})
 function dataPanel(){
 let install=WEB_RELEASE&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches
-return '<section class="localData"><h3>'+t('Meus dados|Mis datos|My data')+'</h3><p>'+t('Partidas, contas, treinos e preferências ficam só neste navegador, neste aparelho. Limpar os dados do site apaga tudo. Guarde o arquivo em local seguro. O backup não é enviado ao servidor.|Partidas, cuentas, entrenamientos y preferencias solo se guardan en este navegador y dispositivo. Borrar los datos del sitio elimina todo. Guarda el archivo en un lugar seguro. La copia no se envía al servidor.|Games, accounts, practice and preferences stay in this browser on this device. Clearing site data erases everything. Keep the file safe. Backups are never uploaded.')+'</p><div class="row"><button id="saveData">'+t('Exportar backup JSON|Exportar copia JSON|Export JSON backup')+'</button><button id="loadData">'+t('Restaurar backup|Restaurar copia|Restore backup')+'</button><input type="file" hidden id="backupFile" accept=".json,application/json"></div><p id="backupStatus" aria-live="polite"></p><button id="eraseData">'+eraseTitle()+'</button>'+
+return '<section class="localData"><h3>'+t('Meus dados|Mis datos|My data')+'</h3><p>'+t('Partidas, contas, treinos e preferências ficam só neste navegador, neste aparelho. Limpar os dados do site apaga tudo. Guarde o arquivo em local seguro. O backup não é enviado ao servidor.|Partidas, cuentas, entrenamientos y preferencias solo se guardan en este navegador y dispositivo. Borrar los datos del sitio elimina todo. Guarda el archivo en un lugar seguro. La copia no se envía al servidor.|Games, accounts, practice and preferences stay in this browser on this device. Clearing site data erases everything. Keep the file safe. Backups are never uploaded.')+'</p><div class="row"><button id="saveData">'+t('Exportar backup JSON|Exportar copia JSON|Export JSON backup')+'</button><button id="loadData">'+t('Restaurar backup|Restaurar copia|Restore backup')+'</button><input type="file" hidden id="backupFile" accept=".json,application/json"></div><label class="row" id="backupBooksRow" hidden><input type="checkbox" id="backupBooks"><span></span></label><p id="backupStatus" aria-live="polite"></p><button id="eraseData">'+eraseTitle()+'</button>'+
 (install?'<h3>'+installTitle()+'</h3><p>'+t('iPhone no Safari → Compartilhar → Adicionar à Tela de Início. Android no Chrome → ⋮ → Adicionar à tela inicial → Instalar. Abra com internet. Se o histórico não aparecer no app, restaure seu backup.|En Safari para iPhone → Compartir → Añadir a pantalla de inicio. En Chrome para Android → ⋮ → Añadir a pantalla de inicio → Instalar. Abre con conexión. Si falta el historial, restaura la copia.|iPhone Safari → Share → Add to Home Screen. Android Chrome → ⋮ → Add to Home screen → Install. Open while online. If your history is missing in the app, restore your backup.')+'</p>'+(installRequest?'<button id="installApp">'+t('Instalar|Instalar|Install')+'</button>':''):'')+'</section>'}
 function audioBase64(buffer){
 let bytes=new Uint8Array(buffer),parts=[]
@@ -29,6 +29,7 @@ values.onsuccess=()=>{stores[name]=keys.result.map((k,i)=>[k,values.result[i]])}
 tx.onabort=()=>no(tx.error)
 tx.oncomplete=()=>ok({local:localPrefs(),stores})})
 for(let [k,v] of payload.stores.meta)if(k.startsWith('sound:'))v.data=audioBase64(v.data)
+if($('#backupBooks')?.checked)payload.livros=await booksDump()
 let file={type:'pawchess-backup',format:1,version:C.version,date:new Date().toISOString(),payload,sha256:await backupHash(payload)}
 download(JSON.stringify(file),APP_NAME+'-backup-'+dayKey()+'.json')}
 function requireData(ok){if(!ok)throw Error('backup')}
@@ -64,6 +65,7 @@ requireData(!day.plan||Array.isArray(day.plan)&&day.plan.every(x=>['round','open
 if(k==='paw.me'){let x=JSON.parse(v);requireData(typeof (x.name??'')==='string'&&(!x.photo||photoOk(x.photo)))}
 if(k.startsWith('paw.sound')){let x=JSON.parse(v);requireData(Number.isFinite(x.volume)&&x.volume>=0&&x.volume<=100)}
 if(k.startsWith('paw.recent.'))requireData(JSON.parse(v).rows.every(x=>typeof x.pgn==='string'&&['w','l','d','*'].includes(x.result)))}
+if(p.livros!==undefined)validBooks(p.livros)
 for(let name of backupStores){
 let entries=p.stores[name],seen=new Set()
 requireData(Array.isArray(entries))
@@ -87,6 +89,7 @@ let p=await parseBackup(file)
 if(!confirm(t('Substituir todos os dados do PawChess neste navegador? A sessão atual será fechada. Partidas no backup: |¿Reemplazar todos los datos de PawChess de este navegador? Se cerrará la sesión actual. Partidas en la copia: |Replace all PawChess data in this browser? This closes the current session. Games in backup: ')+p.stores.history.length))return
 entrance()
 await replaceData(p)
+if(p.livros)await booksRestore(p.livros)
 location.replace(location.pathname)}
 let managingData=false
 async function manageData(run){

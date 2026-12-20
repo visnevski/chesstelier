@@ -22,6 +22,7 @@ node_modules/
 /CLAUDE.md
 CONTEXTO.md
 PLANO.md
+PROGRESSO.md
 DIAGNOSTICO-*.md
 /outputs/PawChess-*.json
 /outputs/Relatorio-*.html

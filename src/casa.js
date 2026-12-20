@@ -11,6 +11,7 @@ partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, anal
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
+livros:['shelf',booksTitle(),t('Estudos e cursos em PGN, com tabuleiro ao lado e exercícios|Estudios y cursos en PGN, con tablero al lado y ejercicios|Studies and courses in PGN, with a board beside the text and exercises'),'books'],
 livre:['board',freeTitle(),t('Jogue pelos dois lados com o motor, ou cole FEN e PGN|Juega con ambos bandos con el motor, o pega FEN y PGN|Play both sides with the engine, or paste FEN and PGN'),'freeBoard'],
 editor:['build',editTitle(),t('Coloque as peças e analise a posição|Coloca las piezas y analiza la posición|Place the pieces and analyze the position'),'editBoard'],
 novidades:['news',newsTitle(),t('O que mudou em cada versão|Qué cambió en cada versión|What changed in each version'),'newsOpen'],
@@ -18,14 +19,14 @@ config:['gear',settingsTitle(),t('Contas, backup, apagar dados, instalar, motor,
 function placeButton(k){let [icon,name,,id]=PLACES()[k];return '<button data-go="'+k+'" id="'+id+'" title="'+name+'">'+ico(icon)+'<span>'+name+'</span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}
 function drawMenu(){
 let group=(title,list)=>'<small class="menuGroup">'+title+'</small>'+list.map(placeButton).join('')
-html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas'])+group(toolsTitle(),['livre','editor'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
+html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas','livros'])+group(toolsTitle(),['livre','editor'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
 $('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Atalhos|Accesos|Shortcuts'))
 html('#dock',[['inicio','home',PLACES().inicio[1]],['partidas','games',gamesTitle()],['treinar','paw',trainTitle()],['caderno','user',t('Caderno|Cuaderno|Notebook')],['mais','more',t('Mais|Más|More')]].map(([k,i,n])=>'<button data-go="'+k+'">'+ico(i)+'<span>'+n+'</span>'+(k==='mais'?'<i class="newDot"></i>':'')+'</button>').join(''))
 html('#settingsOpen',ico('gear'));$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
 markMenu();newsDot();drawStreak();drawFace();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas'].includes(now)?'treinar':['config','novidades'].includes(now)?'mais':now
+let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas','livros'].includes(now)?'treinar':['config','novidades'].includes(now)?'mais':now
 for(let b of document.querySelectorAll('#menu [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
 for(let b of document.querySelectorAll('#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===tab)}
 function foldMenu(on){document.body.classList.toggle('menuFold',on);keep('paw.menu',on?'1':'0')}
@@ -73,13 +74,14 @@ if(k==='partidas'){closePage();setHomeTab('partidas');window.scrollTo(0,0)}
 if(k==='caderno')showReport()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
+if(k==='livros')showBooks()
 if(k==='novidades')showNews()
 if(k==='config')settings()
 if(k==='livre'){closePage();resumeFree()}
 if(k==='editor'){closePage();openEditor(START)}}
 // Trocar de lugar com algo em andamento pergunta antes, como a logo.
 function visit(k){
-if(k==='treinar')return detail(trainTitle(),placeList(['quintal','aberturas']))
+if(k==='treinar')return detail(trainTitle(),placeList(['quintal','aberturas','livros']))
 if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)

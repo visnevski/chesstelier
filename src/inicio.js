@@ -28,12 +28,12 @@ if([...el.options].some(o=>o.value===before))el.value=before}
 function listHeader(){
 shownGames=30
 let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Jogador, abertura ou ECO|Jugador, apertura o ECO|Player, opening or ECO|Игрок, дебют или ECO')
-html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+pick('myMistake','Meus erros|Mis errores|My mistakes|Мои ошибки',[6,7,8,9],k=>labels()[k])+'<select hidden id="gameFolder" aria-label="'+t('Pasta|Carpeta|Folder|Папка')+'"></select><button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
+html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+pick('gameColor','Minha cor|Mi color|My color|Мой цвет',['w','b'],colorWord)+pick('myMistake','Meus erros|Mis errores|My mistakes|Мои ошибки',[6,7,8,9],k=>labels()[k])+'<select hidden id="gameFolder" aria-label="'+t('Pasta|Carpeta|Folder|Папка')+'"></select><details id="gameDates"><summary>'+t('Período e ordem|Período y orden|Date range and order|Период и порядок')+'</summary><div><label>'+t('De|Desde|From|С')+'<input type="date" id="fromGame"></label><label>'+t('Até|Hasta|Through|По')+'<input type="date" id="toGame"></label><select id="sortGame" aria-label="'+t('Ordem|Orden|Order|Порядок')+'"><option value="">'+t('Mais recentes|Más recientes|Newest first|Сначала новые')+'</option><option value="asc">'+t('Mais antigas|Más antiguas|Oldest first|Сначала старые')+'</option></select></div><small id="dateWarning" role="status"></small></details><button id="clearGames">'+t('Limpar filtros|Limpiar filtros|Clear filters|Сбросить фильтры')+'</button><button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
 updateFolders()
 $('#clearGames').onclick=()=>{
 for(let el of document.querySelectorAll('#filters input,#filters select'))el.value=''
 $('#foe').oninput();$('#foe').focus()}
-$('#myMistake').onchange=$('#gameFolder').onchange=$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
+$('#sortGame').onchange=$('#fromGame').onchange=$('#toGame').onchange=$('#myMistake').onchange=$('#gameFolder').onchange=$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
 const factCache=new Map()
 // Abertura e número de lances lidos direto do texto, sem refazer a partida.
 function pgnFacts(pgn){
@@ -58,7 +58,15 @@ let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i
 return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
 const filtered=list=>{
 let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value,folder=$('#gameFolder')?.value,mistake=$('#myMistake')?.value
-return list.filter(g=>{
+let start=$('#fromGame')?.value,end=$('#toGame')?.value,warning=$('#dateWarning')
+if(warning){
+warning.textContent=start&&end&&end<start?t('Datas invertidas|Fechas invertidas|End precedes start|Конец раньше начала'):''
+$('#gameDates').classList.toggle('active',!!(start||end||$('#sortGame').value))}
+let found=list.filter(g=>{
+if(start||end){
+if(!g.when)return false
+let key=dayKey(g.when)
+if(start&&key<start||end&&key>end)return false}
 if(color&&color!==g.side||r&&g.speed!==r||o&&(!g.side||g.result!==o))return false
 if(mistake){
 let game=g.row,data=game?.analyses?.[game.review]||Object.values(game?.analyses||{})[0],side=game&&ownedSide(game)
@@ -69,7 +77,9 @@ if(!words.length)return true
 let h=tagsOf(g.pgn),op=pgnFacts(g.pgn).op
 let terms=plain([group?.folder,...(group?.tags||[]).map(x=>'#'+x),g.both,g.opp,h.White,h.Black,h.Opening,h.Variation,h.ECO,op,op&&translateOpening(op.replace(/^[A-E]\d\d · /,''))].filter(Boolean).join(' '))
 return words.every(word=>terms.includes(word))
-})}
+})
+let sign=$('#sortGame')?.value==='asc'?1:-1
+return found.sort((a,b)=>!a.when||!b.when?Number(!!b.when)-Number(!!a.when):sign*(a.when-b.when))}
 function dayList(list){
 if(!list.length)return ''
 let exportLabel=t('Exportar PGN|Exportar PGN|Export PGN|Экспорт PGN')

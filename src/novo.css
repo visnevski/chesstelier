@@ -510,3 +510,10 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 
 .gameMenu input{width:100%;min-width:0;display:block;margin-top:4px;box-sizing:border-box;font-size:16px}
 #filters #gameFolder[hidden]{display:none}
+
+#gameDates{grid-column:1/-1;min-width:0}
+#gameDates summary{cursor:pointer;min-height:40px;line-height:40px}
+#gameDates.active summary{font-weight:bold;text-decoration:underline}
+#gameDates>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;align-items:end}
+#gameDates label{min-width:0}
+#gameDates input,#gameDates select{box-sizing:border-box;display:block;min-width:0;width:100%;font-size:16px}

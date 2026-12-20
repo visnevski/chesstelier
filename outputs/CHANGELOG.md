@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.39-beta (20/12/2026)
+
+- Escolha datas inclusivas e ordene partidas e exportações da mais antiga à mais recente ou ao contrário.
+
 ## 7.28.38-beta (20/12/2026)
 
 - Filtre partidas por imprecisões, erros, capivaradas ou chances perdidas nos seus próprios lances analisados.

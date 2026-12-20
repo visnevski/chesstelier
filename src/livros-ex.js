@@ -34,11 +34,18 @@ if(bk!==me||!bkOpen('exercicios'))return
 let ok=me.l.filter(x=>x.motor?.ok).length,ts=me.l.filter(x=>x.motor&&x.motor.livro!==undefined),tb=ts.filter(x=>x.motor.livro).length;await openExercises(me.id,'conferir');toast(ts.length?t('Testes em que o motor concorda com o livro: |Tests en los que el motor coincide con el libro: |Tests where the engine agrees with the book: |Тесты, где движок согласен с книгой: ')+tb+' / '+ts.length:t('Mates anunciados no livro e confirmados pelo motor: |Mates anunciados en el libro y confirmados por el motor: |Mates announced in the book and confirmed by the engine: ')+ok)}
 
 // ---------- Conferência: o recorte da página ao lado do tabuleiro
+function readerReturn(){
+if(bk?.view!=='ler')return bk?.view==='confere'?bk.reader:null
+let offsets=[]
+for(let el=$('.bkText');el;el=el.parentElement)offsets.push(el.scrollTop)
+return {state:bk,offsets,y:window.scrollY}
+}
 async function openCheck(id,ex,f){
+let reader=readerReturn()
 let b=await shelfGet('livros',id).catch(()=>null),l=b?await exOf(id):[],x=l.find(i=>i.id===ex);if(!x)return openExercises(id)
 let k=exState(x),img=await shelfGet('partes',cropKey(id,ex)).catch(()=>null);f=f&&EX_VIEWS[f]?.(x)?f:EX_VIEWS.conferir(x)?'conferir':'todos'
 if(!bkOpen())return
-let fila=l.filter(EX_VIEWS[f]),at=fila.indexOf(x),me=bk={view:'confere',id,b,l,x,ex,f,fila,vira:false},good=!!x.fen&&!positionProblem(x.fen)
+let fila=l.filter(EX_VIEWS[f]),at=fila.indexOf(x),me=bk={view:'confere',reader,id,b,l,x,ex,f,fila,vira:false},good=!!x.fen&&!positionProblem(x.fen)
 let w=whyWords(),why=[...new Set(x.motivos||[])].map(m=>w[m]||t('A posição não é possível.|La posición no es posible.|The position is not possible.')),sol=x.main?.length?x.main:null,tab=(a,on,s)=>'<button '+a+' aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+s+'</button>'
 let state=x.user?.ok?'<p>'+t('Você confirmou esta posição.|Confirmaste esta posición.|You confirmed this position.')+'</p>':x.prova==='solucao'?'<p>'+t('A solução impressa roda inteira a partir daqui.|La solución impresa funciona completa desde aquí.|The printed solution plays out fully from here.')+'</p>':x.prova==='partida'?'<p>'+t('É uma posição de uma partida deste livro.|Es una posición de una partida de este libro.|This position is from a game in this book.')+'</p>':'<ul class="bkWhy">'+why.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
 let acts=x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><button class="main" data-bk="ler" data-id="'+id+'" data-cap="'+ +x.cap+'" data-no="'+ +x.no+'">'+ico('book')+t('Ver na partida|Ver en la partida|See it in the game')+'</button></div>':''):
@@ -46,7 +53,7 @@ let acts=x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><button class="main" d
 bookSheet(esc(exName(x)),'<div class="bkRead bkCheck"><div class="bkSide"><div class="bkCg"></div><div class="bkActs"><button data-bk="flipEx">'+ico('flip')+flipTitle()+'</button>'+(good?'<button data-bk="jogarEx">'+ico('play')+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button>':'')+'</div></div><div class="bkText">'+
 (isCrop(img)?'<figure class="bkCrop"><img src="'+img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"><figcaption>'+t('Como está no livro|Como está en el libro|As printed in the book')+'</figcaption></figure>':'')+'<p><em class="bkTag '+k+'">'+exWord(k)+'</em></p>'+(x.ia?aiLabel():'')+(x.lido?'<p class="mut">'+t('A imagem do livro tem casas borradas. A posição foi completada com a partida impressa ao lado.|La imagen del libro tiene casillas borrosas. La posición se completó con la partida impresa al lado.|The book image has blurred squares. The position was completed from the game printed beside it.|На изображении есть нечитаемые поля. Позиция восстановлена по партии рядом.')+'</p>':'')+state+acts+(k!=='pronto'&&x.tipo!=='posicao'?'<div class="bkActs">'+aiButton('iaFoto',photoLabel())+'</div>':'')+'<div id="bkAi" aria-live="polite"></div><div id="bkEng" aria-live="polite"></div>'+
 (sol?'<h4>'+t('Solução lida|Solución leída|Solution found')+(x.pagSol&&x.pagSol!==x.pag?' ('+pageWord()+ +x.pagSol+')':'')+'</h4><p class="bkP">'+lineText(beforeFen(x,sol[0]),sol.map(i=>x.nos[i].uci),40)+'</p>':'')+(x.texto?'<details class="bkPick"><summary>'+t('Texto do livro perto do diagrama|Texto del libro cerca del diagrama|Book text near the diagram')+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')+
-'<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>','exercicios')
+'<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>',reader?'retomarTexto':'exercicios')
 seatCheck();let m=null;try{m=await engineLook(id,x)}catch{}
 if(bk!==me||!m||!bkOpen('confere'))return
 let livro=sol&&x.nos[sol[0]].uci,o='<b>'+t('Motor: |Motor: |Engine: ')+'</b>'+lineText(x.fen,m.pv)+' ('+engineNote(m,x.fen)+')'
@@ -122,7 +129,7 @@ let l=bk.l.filter(EX_VIEWS.pronto),nome=bk.b.nome.replace(/[\\/:*?"<>|]/g,'')
 if(tipo==='fen')return download(l.map(x=>x.fen).join('\n')+'\n',nome+'-FEN.txt')
 download(l.map(x=>paraPGN({cab:{Event:bk.b.nome,White:exName(x),Black:'?'},fen:x.fen,nos:x.nos||[]})).join('\n'),nome+'-'+t('exercicios|ejercicios|exercises')+'.pgn')}
 Object.assign(BOOK_ACTS,{
-exercicios:d=>openExercises(d.id||bk.id,d.f||bk.f),maisEx(){bk.mostra+=120;drawGrid()},exercicio:d=>openCheck(bk.id,d.ex,d.f||bk.f),
+retomarTexto:()=>showReading(bk.reader),exercicios:d=>openExercises(d.id||bk.id,d.f||bk.f),maisEx(){bk.mostra+=120;drawGrid()},exercicio:d=>openCheck(bk.id,d.ex,d.f||bk.f),
 filtro(d){bk.mostra=60;bk.f=d.f;for(let b of document.querySelectorAll('[data-bk=filtro]')){let on=b.dataset.f===d.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}drawGrid()},
 conferir(){let x=bk.l.find(EX_VIEWS.conferir);if(x)openCheck(bk.id,x.id,'conferir')},motorTodos:checkAllEngine,treinarEx:()=>practiceEx(false),ciclo:()=>practiceEx(true),cartoes:practiceCards,exPgn:()=>exportEx('pgn'),exFen:()=>exportEx('fen'),
 flipEx(){bk.vira=!bk.vira;seatCheck()},jogarEx:playExercise,certo:()=>decide({ok:true,fora:undefined}),ignora:()=>decide({fora:true,ok:undefined}),volta:()=>decide({fora:undefined}),corrige:fixExercise,

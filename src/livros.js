@@ -140,9 +140,19 @@ async function openChapter(id,cap,no=-1){
 let b=await shelfGet('livros',id).catch(()=>null);if(isOld(b)){b=await freshBook(b);if(!bkOpen())return;cap=b.lido?.cap??0;no=b.lido?.no??-1}
 let P=b?.caps[cap]&&await loadPart(id,cap);if(!P)return shelf()
 bk={view:'ler',id,b,cap,P,no:P.nos[no]?no:-1,fora:[],vira:b.caps[cap].lado==='b'};bk.base=bk.no>=0?null:firstBase(P)
+showReading()}
+function showReading(ret){
+if(ret)bk=ret.state
+let {id,b,cap,P}=bk
 let nav=(d,l)=>b.caps[cap+d]?'<button data-bk="ler" data-id="'+id+'" data-cap="'+(cap+d)+'">'+l+'</button>':''
 bookSheet(esc(capName(b,cap)),'<div class="bkRead"><div class="bkSide"><div class="bkCg"></div>'+boardTools()+'<div id="bkSay" aria-live="polite"></div></div><div class="bkText">'+chapterWarn(P)+(P.v===2?(P.nos.length?notationButton():'')+pageText(P):chapterText(P))+'<div class="bkActs">'+(P.main.length?'<button class="main" data-bk="treinar">'+ico('paw')+t('Treinar este capítulo|Entrenar este capítulo|Practice this chapter')+'</button>':'')+(P.main.length>9?'<button data-bk="mestre">'+t('Adivinhe os lances|Adivina las jugadas|Guess the moves')+'</button>':'')+(P.v===2?aiButton('iaResumo',t('Resumo com IA|Resumen con IA|Summary with AI'))+(b.tipo==='pdf'?aiButton('iaFoto',photoLabel()):''):'')+nav(-1,ico('left')+t('Anterior|Anterior|Previous'))+nav(1,nextWord()+ico('right'))+'</div></div></div>','livro')
-seatBook();fillCrops(id)}
+seatBook(false,!!ret);fillCrops(id)
+if(ret){
+let restore=()=>{if(bk!==ret.state)return
+let i=0;for(let el=$('.bkText');el;el=el.parentElement)el.scrollTop=ret.offsets[i++]||0
+window.scrollTo({top:ret.y,behavior:'instant'})}
+restore();requestAnimationFrame(restore)
+}}
 const firstBase=P=>P.nos.length?beforeFen(P,0):P.fen
 const bkFen=()=>bk.fora.length?bk.fora.at(-1).fen:bk.no<0?bk.base||bk.P.fen:bk.P.nos[bk.no].fen
 const squaresOfMove=u=>u?[u.slice(0,2),u.slice(2,4)]:undefined
@@ -152,14 +162,14 @@ let c=new Chess(fen),dests=new Map(),turn=side(c.turn());if(play)for(let m of c.
 let set={fen,orientation:bk.vira?'black':'white',turnColor:turn,check:c.inCheck(),lastMove:last,movable:{free:false,rookCastle:false,color:play?turn:undefined,dests,events:{after:play}},drawable:{enabled:true,visible:true,shapes:[]},premovable:{enabled:false},disableContextMenu:true,animation:{enabled:!calm(),duration:210}}
 if(bkCg)bkCg.set(set);else bkCg=Chessground($('.bkCg'),set)
 bkCg.setAutoShapes(shapes)}
-function seatBook(sound){
+function seatBook(sound,resuming){
 if(!bkOpen('ler'))return
 let n=bk.fora.at(-1)||bk.P.nos[bk.no],out=bk.fora.length
 bookBoard(bkFen(),{last:squaresOfMove(n?.uci),shapes:drawn(out?null:n||bk.P),play:bookPlay})
 document.querySelector('.bkM.on')?.classList.remove('on')
 let chip=bk.no>=0&&document.querySelector('.bkM[data-no="'+bk.no+'"]')
 if(chip){chip.classList.add('on');let box=$('.bkText')
-if(getComputedStyle(box).overflowY==='auto'){let r=chip.getBoundingClientRect(),q=box.getBoundingClientRect();if(r.top<q.top+40||r.bottom>q.bottom-60)box.scrollTo({top:box.scrollTop+r.top-q.top-q.height/3,behavior:calm()?'auto':'smooth'})}}
+if(!resuming&&getComputedStyle(box).overflowY==='auto'){let r=chip.getBoundingClientRect(),q=box.getBoundingClientRect();if(r.top<q.top+40||r.bottom>q.bottom-60)box.scrollTo({top:box.scrollTop+r.top-q.top-q.height/3,behavior:calm()?'auto':'smooth'})}}
 let c=new Chess(bkFen()),end=c.isCheckmate()?t('Xeque-mate.|Jaque mate.|Checkmate.'):c.isDraw()?t('Empate.|Tablas.|Draw.'):''
 html('#bkSay',(out?'<p><b>'+t('Fora do livro: |Fuera del libro: |Outside the book: ')+'</b>'+bk.fora.map((x,i)=>moveNo(x.antes,!i)+formatMove(x.san,x.antes.split(' ')[1])).join(' ')+'</p>':'')+(end?'<p>'+end+'</p>':'')+'<div class="bkActs">'+(out?'<button class="main" data-bk="livroLinha">'+t('Voltar ao livro|Volver al libro|Back to the book')+'</button>':'')+'<button data-bk="motor">'+ico('graph')+t('Ver com o motor|Ver con el motor|Check with the engine')+'</button>'+(c.isGameOver()?'':'<button data-bk="jogar">'+ico('play')+t('Jogar daqui|Jugar desde aquí|Play from here')+'</button>')+(!out&&bk.no>=0?aiButton('iaLance')+'<button data-bk="iaConversa">'+t('Perguntar|Preguntar|Ask')+'</button>':'')+'</div>')
 if(sound&&n)bookSound(n.san)

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.5-beta (20/12/2026)
+
+- Voltar de um diagrama restaura o capítulo, a rolagem e o tabuleiro.
+
 ## 7.28.4-beta (20/12/2026)
 
 - A solução local termina na borda da região do diagrama ou no próximo teste. Enunciados não viram gabarito.

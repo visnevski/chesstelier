@@ -1,5 +1,6 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.28.5-beta','2026-12-20',"Voltar de um diagrama restaura o capítulo, a rolagem e o tabuleiro.|Volver desde un diagrama restaura el capítulo, el desplazamiento y el tablero.|Going back from a diagram restores the chapter, scroll position and board.|При возврате из диаграммы восстанавливаются глава, прокрутка и доска."],
 ['7.28.4-beta','2026-12-20',"A solução local termina na borda da região do diagrama ou no próximo teste. Enunciados não viram gabarito.|La solución local termina en el borde de la región del diagrama o al empezar otro ejercicio. Los enunciados no son respuestas.|Local solutions stop at the diagram region boundary or the next test. Prompts are excluded from answer keys.|Поиск решения ограничен областью диаграммы и началом следующего теста. Условия исключены из ответов."],
 ['7.28.3-beta','2026-12-20',"Lances incompatíveis com a cor, a captura ou o diagrama citado ficam a conferir.|Jugadas incompatibles con el color, la captura o el diagrama citado quedan pendientes.|Moves conflicting with the side to move, capture or cited diagram await review.|Ходы, не совпадающие с очередью хода, взятием или указанной диаграммой, требуют проверки."],
 ['7.28.2-beta','2026-12-20',

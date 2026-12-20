@@ -5,7 +5,7 @@ const caixa=(de,x)=>/^\p{Lu}\p{Lu}/u.test(de)?x.toUpperCase():/^\p{Lu}/u.test(de
 // Sinais que só aparecem quando o OCR errou: “0” no lugar do artigo, “urn”, “;:” no lugar do cê-cedilha.
 export const ocrSujo=s=>{let n=(s.match(/(?<=\p{Ll}[,;]? )0(?= \p{Ll})|\burna?\b|\p{L}[;<][;:]\p{L}|\p{L}[a-z]?;:\p{L}|\p{Ll}6es\b/gu)||[]).length;return n>Math.max(3,s.length/4000)}
 export function limpaOCR(s){
-return s.replace(/\b([Aa])9ao\b/g,'$1ção')
+return s.replace(/\bcompenSa9aO\b/g,'compensação').replace(/\b([Aa])9ao\b/g,'$1ção')
 .replace(/\b(?:bran cas|pre tas|colo car|ca valo|bis po|ta buleiro|jo gada|par tida)\b/gi,m=>m.replace(' ','') )
 // cê-cedilha: “ac;:ao”, “intenr;:6es”, “pe<;:a”, “as;ao”, “avan90”
 .replace(/(\p{L}) ?(?:[rcsp]|<)?;:(?=[aouãõ06])/gu,'$1ç').replace(/(\p{Ll})[rcs];(?=(?:[aãoõu]|6e|5e)\p{L}{0,2}\b)/gu,'$1ç').replace(/(\p{Ll}{2})9(?=[ao0u])/gu,'$1ç').replace(/(\p{Ll})<(?=[ao])/gu,'$1ç')

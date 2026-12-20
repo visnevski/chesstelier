@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.9-beta (20/12/2026)
+
+- O OCR reconhece também a grafia corrompida de “compensação” no Xadrez Básico.
+
 ## 7.28.8-beta (20/12/2026)
 
 - A busca aparece em todos os livros, inclusive nos de um capítulo.

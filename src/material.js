@@ -19,4 +19,4 @@ kinds=Object.entries(mine).filter(([,n])=>n)}
 if(!kinds.length&&up<=0)return '<span class="taken" hidden></span>'
 let one=t('peão,cavalo,bispo,torre,dama|peón,caballo,alfil,torre,dama|pawn,knight,bishop,rook,queen').split(','),say=kinds.map(([k,n])=>n+' '+(n>1?many(k):one['pnbrq'.indexOf(k)])).join(', ')
 let text=(say?t('Capturou: |Capturó: |Captured: ')+say+'. ':'')+(up>0?t('Vantagem de material: |Ventaja de material: |Material lead: ')+'+'+up+'.':'')
-return '<button class="taken" data-tip="'+text.trim()+'" title="'+text.trim()+'" aria-label="'+text.trim()+'">'+kinds.map(([k,n])=>'<span class="cg-wrap mini">'+('<piece class="'+side(other(c))+' '+{p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'}[k]+'"></piece>').repeat(n)+'</span>').join('')+(up>0?'<b>+'+up+'</b>':'')+'</button>'}
+return '<button class="taken" data-tip="'+text.trim()+'" title="'+text.trim()+'" aria-label="'+text.trim()+'">'+kinds.map(([k,n])=>'<span class="cg-wrap mini">'+('<piece class="'+side(other(c))+' '+{p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'}[k]+'"></piece>').repeat(n)+'</span>').join('')+(up>0?'<b>+'+up+'</b> ':'')+'</button>'}

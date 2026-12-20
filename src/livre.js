@@ -3,7 +3,6 @@ const START=new Chess().fen(),freeKey='paw.free'
 let free=null,editing=null
 const freeTitle=()=>t('Tabuleiro livre|Tablero libre|Free board')
 const editTitle=()=>t('Montar posição|Crear posición|Set up position')
-function homeTools(){html('#boardTools','<button id="openings">'+ico('book')+openingsTitle()+'</button>'+'<button id="freeBoard">'+ico('review')+freeTitle()+'</button><button id="editBoard">'+ico('flip')+editTitle()+'</button>')}
 
 // Motivo pelo qual a posição não pode ser analisada, ou vazio.
 function positionProblem(fen){
@@ -73,13 +72,13 @@ let old=$('.freeLine')?.scrollTop||0
 html('#content','<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small></div>'+lineControls()+'<div id="lines"></div></div>'+'<small role="status" class="notice" id="freeStatus" '+(failed||freeWaiting()?'':'hidden')+'>'+(failed?statusText():freeWaiting()?downloadText():'')+'</small>'+'<div class="freeLine">'+freeMoves()+'</div><div class="row freeTools"><button id="freeText">FEN / PGN</button><button id="freeEdit">'+editTitle()+'</button><button id="fen">'+t('Copiar FEN|Copiar FEN|Copy FEN')+'</button><button id="playHere" '+(cur().end?'disabled':'')+'>'+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button><button id="freeClear" '+(free.line.length||free.fen!==START?'':'disabled')+'>'+t('Posição inicial|Posición inicial|Starting position')+'</button></div>')
 $('.freeLine').scrollTop=old
 coach()
-drawNav(['first','left','right','last','flip'].map((n,i)=>'<button data-nav="'+[0,1,3,4,5][i]+'" title="'+t('Início,Anterior,Próximo,Fim,Virar|Inicio,Anterior,Siguiente,Fin,Girar|Start,Previous,Next,End,Flip').split(',')[i]+'">'+ico(n)+'</button>').join(''))
+drawNav(['first','left','right','last','flip'].map((n,i)=>'<button data-nav="'+[0,1,3,4,5][i]+'" title="'+t('Início,Anterior,Próximo,Fim,Virar tabuleiro|Inicio,Anterior,Siguiente,Fin,Girar tablero|Start,Previous,Next,End,Flip board').split(',')[i]+'">'+ico(n)+(n==='flip'?'<span>'+t('Virar|Girar|Flip')+'</span>':'')+'</button>').join(''))
 html('.bottom','<button class="main" id="freeReview" '+(free.line.length?'':'disabled')+'>'+t('Analisar esta linha|Analizar esta línea|Review this line')+'</button>')
 html('footer','← → Home End · F &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
 updateLive();$('.freeLine .on')?.scrollIntoView({block:'nearest'});talk()}
 function textDialog(error='',value=''){
 if(!$('#freeInput'))detail(t('Abrir FEN ou PGN|Abrir FEN o PGN|Open FEN or PGN'),'<textarea id="freeInput" rows="5" spellcheck="false" aria-label="FEN / PGN"></textarea><p id="freeError" role="alert"></p><button class="main" id="freeOpen">'+t('Abrir|Abrir|Open')+'</button>')
-else if(!$('#details').open)$('#details').showModal()
+else if(!$('#details').open)showDetail()
 $('#freeInput').value=value;$('#freeError').textContent=error;$('#freeInput').focus()}
 function reviewFree(){
 let c=new Chess(free.fen);for(let p of free.line)c.move(p.m.lan)
@@ -117,7 +116,7 @@ html('#content','<div id="editor"><p>'+t('Arraste as peças, ou escolha uma na l
 '<div class="row">'+btn('',t('Mover|Mover|Move'),t('Mover peças|Mover piezas|Move pieces'))+btn('x',t('Borracha|Borrador|Eraser'),t('Remover peças|Quitar piezas|Remove pieces'))+'<button id="editStart">'+t('Posição inicial|Posición inicial|Starting position')+'</button><button id="editEmpty">'+t('Só os reis|Solo los reyes|Kings only')+'</button></div>'+
 '<div class="row"><span>'+t('Vez|Turno|To move')+'</span>'+['w','b'].map(c=>'<button data-turn="'+c+'" aria-pressed="'+(editing.turn===c)+'" class="'+(editing.turn===c?'on':'')+'">'+colorWord(c)+'</button>').join('')+'</div><div class="row"><span>'+t('Roque|Enroque|Castling')+'</span>'+[['K','w','O-O'],['Q','w','O-O-O'],['k','b','O-O'],['q','b','O-O-O']].map(([k,c,s])=>'<button data-castle="'+k+'">'+colorWord(c)+' '+s+'</button>').join('')+'</div>'+
 '<label>FEN<input id="editFen" spellcheck="false" autocomplete="off"></label><p id="editStatus" role="status"></p></div>')
-drawNav('<button id="editCancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button class="main" id="editDone">'+t('Analisar posição|Analizar posición|Analyze position')+'</button><button class="flip" data-nav="5" aria-label="'+t('Virar|Girar|Flip')+'">'+ico('flip')+'</button>')
+drawNav('<button id="editCancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button class="main" id="editDone">'+t('Analisar posição|Analizar posición|Analyze position')+'</button><button class="flip" data-nav="5" title="'+flipTitle()+'">'+ico('flip')+'<span>'+t('Virar|Girar|Flip')+'</span></button>')
 html('.bottom','');html('footer','');html('#badge','')
 $('#editFen').onchange=e=>{let x=e.target.value;if(/^([pnbrqk1-8]{1,8}\/){7}[pnbrqk1-8]{1,8}(\s|$)/i.test(x.trim())){let [rows,turn,castle]=tidyFen(x).split(' ');Object.assign(editing,{rows,turn,castle});render()}else editorStatus()}
 editorStatus()}
@@ -125,8 +124,6 @@ $('#details').addEventListener('close',()=>{if($('#freeInput'))html('#details','
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
-if(b.id==='freeBoard')resumeFree()
-if(b.id==='editBoard')openEditor(START)
 if(b.id==='freeText')textDialog()
 if(b.id==='freeOpen'){let text=$('#freeInput').value;try{let x=readBoardText(text);$('#details').close();openFree({...x,at:0})}catch(err){textDialog(err.message,text)}}
 if(b.id==='freeEdit')openEditor(cur().fen)

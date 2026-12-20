@@ -1,7 +1,7 @@
 // A busca não identifica o dono. A escolha explícita por partida tem prioridade.
 const accountTitle=()=>t('Minhas contas|Mis cuentas|My accounts')
 const otherGame=()=>t('Partida de outra pessoa|Partida de otra persona|Someone else’s game')
-const accountHelp=()=>'<p>'+t('Adicione seu nick em Configurações → Minhas contas ou indique seu lado em Partidas analisadas.|Añade tu usuario en Configuración → Mis cuentas o indica tu color en Partidas analizadas.|Add your username in Settings → My accounts or choose your side in Analyzed games.')+'</p><button id="manageUsers">'+accountTitle()+'</button>'
+const accountHelp=()=>'<p>'+t('Adicione seu nick em Minhas contas ou indique seu lado em Partidas analisadas, no Início.|Añade tu usuario en Mis cuentas o indica tu color en Partidas analizadas, en Inicio.|Add your username in My accounts or choose your side in Analyzed games, on Home.')+'</p><button id="manageUsers">'+accountTitle()+'</button>'
 const siteName=s=>s==='cc'?'Chess.com':'Lichess'
 const accountKey=(site,user)=>site+':'+(user||'').trim().toLowerCase()
 const accounts=new Map()
@@ -49,8 +49,7 @@ try{identity={site:x.site,pick:x.pick,checked:true};load(x.pgn,false,x.item,owne
 catch{$('#err').textContent=friendly('pgn')}}
 async function refreshHistory(){
 html('#historyList',await historyList())
-html('#continue',historyRows.length?'<button data-history="0">'+t('Continuar a última partida|Continuar la última partida|Continue last game')+' →</button>':'')
-$('#report').hidden=$('#yard').hidden=false}
+html('#continue',historyRows.length?'<button data-history="0">'+t('Continuar a última partida|Continuar la última partida|Continue last game')+' →</button>':'')}
 function historyActions(i,r){
 let title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
 return '<div class="row ownership"><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>'}
@@ -91,7 +90,7 @@ location.replace(location.pathname)}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
-if(b.id==='manageUsers'||b.id==='homeSettings'){$('#details').close();settings();$('#accounts').scrollIntoView({block:'start'})}
+if(b.id==='manageUsers'){if(!spot)$('#details').close();settings();$('#accounts').scrollIntoView({block:'start'})}
 if(b.id==='addAccount'){
 let u=$('#accountNick').value.trim()
 if(!/^[\w-]{1,40}$/.test(u))return $('#accountNick').focus()

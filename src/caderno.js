@@ -69,18 +69,18 @@ function noteTiles(games){return '<div class="notes">'+noteNames().map((n,k)=>{l
 let notebook=[]
 function pickNote(k){noteShown=noteShown===k?-1:k;for(let b of document.querySelectorAll('[data-note]'))b.setAttribute('aria-pressed',+b.dataset.note===noteShown);html('#noteTrend',trendOf(notebook,noteShown))}
 async function showReport(){
-detail(bookName(),'<p>…</p>');await new Promise(r=>setTimeout(r,30))
+sheet('caderno',bookName(),'<p>…</p>');await new Promise(r=>setTimeout(r,30))
 let games=notebook=myGames();noteShown=-1
-if(!$('#details').open)return
+if(away('caderno'))return
 let local='<p class="mut">'+t('Calculado só com as suas partidas analisadas neste navegador. Nada é enviado.|Calculado solo con tus partidas analizadas en este navegador. No se envía nada.|Built only from your games analyzed in this browser. Nothing is sent.')+'</p>'
-if(!games.length)return detail(bookName(),local+accountHelp())
+if(!games.length)return sheet('caderno',bookName(),local+accountHelp())
 let avg=a=>a.reduce((x,y)=>x+y,0)/a.length,score=l=>['w','d','l'].map((k,i)=>l.filter(g=>g.res===k).length+[winsLetter,drawsLetter,lossLetter][i]()).join(' ')
 let names=phaseNames(),sum=(p,k)=>games.reduce((s,g)=>s+g.errs[p][k],0),moves=p=>games.reduce((s,g)=>s+g.count[p],0)
 let rate=p=>moves(p)?100*(sum(p,1)+sum(p,2)+sum(p,3))/moves(p):0,worst=[0,1,2].sort((a,b)=>rate(b)-rate(a))[0]
 let ops=new Map();for(let g of games)ops.set(g.op,[...ops.get(g.op)||[],g])
 let top=[...ops].sort((a,b)=>b[1].length-a[1].length).slice(0,6)
 let tile=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>'
-detail(bookName(),local+'<div class="tiles">'+tile(t('Partidas|Partidas|Games'),games.length,score(games))+tile(t('Precisão média|Precisión media|Average accuracy'),avg(games.map(g=>g.acc)).toFixed(1)+'%',t('estimada|estimada|estimated'))+tile(t('Onde mais erra|Dónde más falla|Weakest phase'),rate(worst)?names[worst]:'—',rate(worst).toFixed(1)+t(' erros a cada 100 lances| errores cada 100 jugadas| mistakes per 100 moves'))+'</div>'+
+sheet('caderno',bookName(),local+'<div class="tiles">'+tile(t('Partidas|Partidas|Games'),games.length,score(games))+tile(t('Precisão média|Precisión media|Average accuracy'),avg(games.map(g=>g.acc)).toFixed(1)+'%',t('estimada|estimada|estimated'))+tile(t('Onde mais erra|Dónde más falla|Weakest phase'),rate(worst)?names[worst]:'—',rate(worst).toFixed(1)+t(' erros a cada 100 lances| errores cada 100 jugadas| mistakes per 100 moves'))+'</div>'+
 '<h4>'+t('Suas cinco notas|Tus cinco notas|Your five scores')+'</h4>'+noteTiles(games)+'<details class="how"><summary>'+t('Como cada nota é calculada|Cómo se calcula cada nota|How each score works')+'</summary><p>'+t('Todas usam a mesma conta: 100 × acertos ÷ oportunidades, nas suas últimas 30 partidas. O que conta como acerto:|Todas usan la misma cuenta: 100 × aciertos ÷ oportunidades, en tus últimas 30 partidas. Qué cuenta como acierto:|All use the same sum: 100 × successes ÷ opportunities, over your last 30 games. What counts as a success:')+'</p><ul class="plain">'+noteNames().map((n,k)=>'<li><b>'+n+':</b> '+noteHelp()[k]+'</li>').join('')+'</ul></details>'+
 '<h4>'+t('Evolução|Evolución|Progress')+'</h4><div id="noteTrend">'+trendOf(games,-1)+'</div>'+
 '<h4>'+t('Atividade por dia|Actividad por día|Activity by day')+'</h4>'+activity()+

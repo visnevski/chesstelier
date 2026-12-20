@@ -1,5 +1,28 @@
 # Mudanças
 
+## 7.13.0-beta (19/12/2026) — Fase 6A — Estrutura do site (primeira parte)
+
+[Publicada e verificada](https://a301d5c9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **6.18, material:** o "+20" não foi reproduzido. O número bateu com as peças do tabuleiro em 56 leituras no Quintal e em posições montadas no tabuleiro livre; torre, cavalo e 3 peões contra dama dá +2. Hipótese, não confirmada: em texto, o "+2" ficava grudado no relógio ("+2" e "0:45"). Agora há separação, e o relógio some quando não há tempo.
+- **6.20, menu:** lateral no computador (recolhível, estreito durante a partida) e barra fixa embaixo no celular, com Início, Treinar, Caderno e Mais. Caderno, Quintal, Aberturas, Novidades e Configurações viraram páginas. Voltar do navegador e Esc levam ao início. Sair no meio de algo pergunta antes.
+- **6.4 e 6.23, Configurações:** engrenagem no topo em todas as telas e uma página só: contas, dados, instalar, idioma, sons e voz, aparência (com galerias de tabuleiro e peças), motor e notação. "Personalizar" e o seletor de idioma saíram do cabeçalho e moram aí.
+- **6.25, Novidades:** lista por versão, com ponto de aviso até ser lida. Não abre sozinha. O build recusa publicar sem a entrada da versão.
+- **6.5 e 6.16, guias:** buscar, analisar, treinar e onde ficam as configurações. O "?" lista onde fica cada função e dicas. O balão não cobre mais o alvo.
+- **6.17, Insights:** "Erros decisivos" e "Bons momentos" no lugar de "Momentos críticos".
+- **6.26, virar o tabuleiro:** um ícone só, com texto e dica, na análise, no tabuleiro livre, no editor, no treino de aberturas e contra o motor.
+- Corrigido antes de publicar: abrir uma janela enquanto o Quintal carregava fazia a página tomar o lugar dela.
+- Código novo em `casa.js` e `novidades.js`. Nenhum dado guardado mudou de formato. Limiares, fórmulas e calibração preservados.
+
+Testes: caminhos novos com o guia ligado em 360, 390, 430 e 1440 px; telas novas e da partida em 5 temas e 3 idiomas, sem transbordo nem contraste baixo; backup, 3 contas, tabuleiro livre, aberturas, navegação e download lento repetidos.
+
+**Não testado:** iPhone e Android reais, Safari, som e voz de ouvido, instalação real como app. Desempenho não foi medido de novo.
+
+**Parado aqui pelo limite de uso da janela de 5 horas. Falta, nesta ordem:**
+1. Resto da 6A e 6A2: 6.15 (nick da conta marcada), 6.19 (quanto falta para cada nota), 6.21 (abas Plano do dia e Partidas), 6.22 (lista de partidas nova, com menu "⋯"), 6.24 (sequência de dias e foto de perfil), 6.27 (busca de adversário), e em 6.23 o botão de animações.
+2. 6B (Pibble com vida), 6C (Caderno novo e nota geral), 6D (tema novo).
+3. Fase 7 inteira.
+
 ## 7.12.1-beta (19/12/2026) — Correção do tabuleiro livre
 
 [Publicada e verificada](https://5b83b69e.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

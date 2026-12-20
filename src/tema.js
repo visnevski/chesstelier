@@ -66,45 +66,56 @@ html('#contrast',fixes.length?'<b>'+t('Contraste baixo: ajustado para continuar 
 function saveTheme(){try{localStorage.setItem('paw.custom',JSON.stringify(custom));localStorage.setItem('paw.board',boardChoice);localStorage.setItem('paw.profiles',JSON.stringify([...profiles]))}catch{}}
 function currentTheme(){return {...custom,base:appearance,scheme,board:boardChoice}}
 function useTheme(x){x=cleanFull(x);appearance=x.base;scheme=x.scheme;boardChoice=x.board;custom=cleanTheme(x);chooseLook();saveTheme();drawCustomize();if(!home)paint()}
-function customizeLabels(){
-let title=t('Personalizar|Personalizar|Customize')
-html('#customizeOpen',ico('brush')+'<span>'+title+'</span>');$('#customizeOpen').setAttribute('aria-label',title);html('#customizeTitle',title)
-html('#schemeText',t('Modo do tema Apple|Modo del tema Apple|Apple theme mode'));applyTheme();if($('#customize').open)drawCustomize()}
-function openCustomize(){drawCustomize();$('#customize').showModal();$('#customizeBody').scrollTop=0}
+function customizeLabels(){applyTheme();if($('#customizeBody'))drawCustomize()}
+// Galerias: o automático segue o tema escolhido.
+const squaresOf=k=>k==='custom'?[custom.light||cssColor('--light'),custom.dark||cssColor('--dark')]:BOARDS[k==='auto'?LOOK_BOARD[appearance]:k].slice(1)
+function boardGallery(){
+let names=[['auto','Automático|Automático|Automatic'],...Object.entries(BOARDS).map(([k,b])=>[k,b[0]]),['custom','Cores livres|Colores libres|Custom colors']]
+return '<div class="gallery">'+names.map(([k,n])=>{let [a,b]=squaresOf(k);return '<button data-board="'+k+'" aria-pressed="'+(boardChoice===k)+'"><i style="background:conic-gradient('+b+' 25%,'+a+' 0 50%,'+b+' 0 75%,'+a+' 0) 0 0/50% 50%"></i><span>'+t(n)+'</span></button>'}).join('')+'</div>'}
+function pieceGallery(){
+let [a,b]=squaresOf(boardChoice),auto=boardChoice==='green'||boardChoice==='auto'&&appearance==='chess'?'chessnut':'cburnett'
+return '<div class="gallery">'+Object.entries(PIECES).map(([k,n])=>'<button data-piece="'+k+'" aria-pressed="'+((custom.pieces||'auto')===k)+'"><i class="duo" style="background:linear-gradient(90deg,'+b+' 50%,'+a+' 0)">'+pieceArt(k==='auto'?auto:k,'white king')+pieceArt(k==='auto'?auto:k,'black queen')+'</i><span>'+t(n)+'</span></button>').join('')+'</div>'}
+// O desenho da peça vem da folha de estilo do conjunto, sem trocar o tabuleiro da página.
+function pieceArt(set,kind){
+if(!artCache){artCache=new Map()
+for(let r of [...document.styleSheets].flatMap(s=>[...s.cssRules]))if(r.style?.backgroundImage&&r.selectorText?.includes('piece.')){let [,pack='cburnett']=r.selectorText.match(/data-pieces="?(\w+)/)||[];artCache.set(pack+r.selectorText.match(/piece\.([\w.]+)/)[1].split('.').sort().join(' '),r.style.backgroundImage)}}
+return '<b style="background-image:'+esc(artCache.get(set+kind.split(' ').sort().join(' '))||'none')+'"></b>'}
+let artCache
 function drawCustomize(){
 let pick=(k,title,entries,value)=>'<label>'+t(title)+'<select data-set="'+k+'">'+entries.map(([v,n])=>'<option value="'+v+'" '+(String(v)===String(value)?'selected':'')+'>'+t(n)+'</option>').join('')+'</select></label>'
 let colors=set=>'<div class="swatches">'+Object.entries(set).map(([k,[title,v]])=>'<label class="swatch"><input type="color" data-color="'+k+'" value="'+(custom[k]||cssColor(v))+'"><span>'+t(title)+'</span></label>').join('')+'</div>'
-let top=$('#customizeBody').scrollTop,lookNames={current:t('Atual|Actual|Current'),apple:'Apple',chess:'Chess.com',mare:t('Maré|Marea|Tide')},nameHint=t('Nome do perfil|Nombre del perfil|Profile name')
-html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Temas prontos|Temas listos|Ready themes')+'</h4><div class="themes">'+LOOKS.map(l=>'<button data-look="'+l+'" aria-pressed="'+(l===appearance)+'" class="'+(l===appearance?'on':'')+'"><i class="sample s-'+l+'"></i>'+lookNames[l]+'</button>').join('')+'</div>'+
+let lookNames={current:t('Atual|Actual|Current'),apple:'Apple',chess:'Chess.com',mare:t('Maré|Marea|Tide')},nameHint=t('Nome do perfil|Nombre del perfil|Profile name')
+html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Temas prontos|Temas listos|Ready themes')+'</h4><div class="themes">'+LOOKS.map(l=>'<button data-look="'+l+'" aria-pressed="'+(l===appearance)+'" class="'+(l===appearance?'on':'')+'"><i class="sample s-'+l+'"></i>'+lookNames[l]+'</button>').join('')+'</div>'+(appearance==='apple'?pick('scheme','Modo do tema Apple|Modo del tema Apple|Apple theme mode',[['auto','Sistema|Sistema|System'],['light','Claro|Claro|Light'],['dark','Escuro|Oscuro|Dark']],scheme):'')+
 '<h4>'+t('Cores|Colores|Colors')+'</h4>'+colors(COLOR_FIELDS)+
 '<h4>'+t('Texto e espaço|Texto y espacio|Text and spacing')+'</h4>'+pick('font','Fonte|Fuente|Font',Object.entries(FONTS).map(([k,f])=>[k,f[0]]),custom.font||'system')+pick('size','Tamanho do texto|Tamaño del texto|Text size',[[90,'Pequeno|Pequeño|Small'],[100,'Normal'],[115,'Grande|Grande|Large'],[130,'Muito grande|Muy grande|Extra large']],custom.size||100)+pick('density','Densidade|Densidad|Density',[['comfortable','Confortável|Cómoda|Comfortable'],['compact','Compacta|Compacta|Compact']],custom.density||'comfortable')+
 '<label>'+t('Arredondamento|Redondeo|Rounding')+'<input type="range" min="0" max="28" data-set="radius" value="'+(custom.radius??(parseInt(getComputedStyle(document.body).getPropertyValue('--radius'))||14))+'"></label>'+
-'<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+pick('board','Casas|Casillas|Squares',[['auto','Automático (do tema)|Automático (del tema)|Automatic (from theme)'],...Object.entries(BOARDS).map(([k,b])=>[k,b[0]]),['custom','Cores livres|Colores libres|Custom colors']],boardChoice)+colors(SQUARES)+pick('pieces','Peças|Piezas|Pieces',Object.entries(PIECES),custom.pieces||'auto')+
+'<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+boardGallery()+colors(SQUARES)+'<h4>'+t('Peças|Piezas|Pieces')+'</h4>'+pieceGallery()+
 '<h4>'+t('Gráfico de avaliação|Gráfico de evaluación|Evaluation graph')+'</h4>'+colors(GRAPH_FIELDS)+
 '<h4>Pibble</h4><label>'+t('Mostrar o Pibble|Mostrar a Pibble|Show Pibble')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label>'+
 '<h4>'+t('Perfis|Perfiles|Profiles')+'</h4><div class="row"><input type="text" id="profileName" class="sp" maxlength="40" placeholder="'+nameHint+'" aria-label="'+nameHint+'"><button id="saveProfile">'+t('Salvar|Guardar|Save')+'</button></div>'+
 [...profiles.keys()].map((n,i)=>'<div class="row profile"><b class="sp cut">'+esc(n)+'</b><button data-profile="'+i+'">'+t('Usar|Usar|Use')+'</button><button data-unprofile="'+i+'" aria-label="'+t('Excluir|Eliminar|Delete')+' '+esc(n)+'">×</button></div>').join('')+
 '<div class="row wrap"><button id="exportTheme">'+t('Exportar tema|Exportar tema|Export theme')+'</button><button id="importTheme">'+t('Importar tema|Importar tema|Import theme')+'</button><button id="resetTheme">'+t('Restaurar padrão|Restaurar valores|Restore defaults')+'</button></div>')
-applyTheme();$('#customizeBody').scrollTop=top}
-$('#customizeBody').addEventListener('input',e=>{
-let el=e.target,{color,set}=el.dataset
+applyTheme()}
+$('#settings').addEventListener('input',e=>{
+let el=e.target,{color,set}=el.dataset;if(!el.closest('#customizeBody'))return
 if(color){
-if(SQUARES[color]&&boardChoice!=='custom'){for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice='custom';$('[data-set=board]').value='custom'}
+if(SQUARES[color]&&boardChoice!=='custom'){for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice='custom';for(let x of document.querySelectorAll('[data-board]'))x.setAttribute('aria-pressed',x.dataset.board==='custom')}
 custom[color]=el.value}
 else if(set==='radius')custom.radius=+el.value
 else if(set==='size')custom.size=+el.value
 else if(set==='pibble')custom.pibble=el.checked
-else if(set==='board')boardChoice=el.value
+else if(set==='scheme'){scheme=el.value;chooseLook()}
 else if(set)custom[set]=el.value
 else return
 custom=cleanTheme(custom);applyTheme();saveTheme()
 for(let x of document.querySelectorAll('#customizeBody [data-color]'))if(!custom[x.dataset.color]||SQUARES[x.dataset.color]&&boardChoice!=='custom')x.value=cssColor({...COLOR_FIELDS,...SQUARES,...GRAPH_FIELDS}[x.dataset.color][1])
 if(!home){if(set==='pibble')paint();cg.redrawAll()}})
-$('#customize').addEventListener('click',e=>{
-if(e.target===$('#customize'))return $('#customize').close()
+$('#settings').addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset,names=[...profiles.keys()]
-if(b.id==='customizeClose')$('#customize').close()
+if(d.board){if(d.board==='custom'&&boardChoice!=='custom')for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice=d.board}
+if(d.piece)custom.pieces=d.piece
+if(d.board||d.piece){applyTheme();saveTheme();drawCustomize();cg.redrawAll()}
 if(d.look){appearance=d.look;for(let k of ['accent','bg','surface','text','radius',...Object.keys(GRAPH_FIELDS)])delete custom[k];chooseLook();saveTheme();drawCustomize()}
 if(d.fix){if(SQUARES[d.fix]&&boardChoice!=='custom'){for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice='custom'}custom[d.fix]=d.to;applyTheme();saveTheme();drawCustomize()}
 if(b.id==='saveProfile'){let n=$('#profileName').value.trim();if(!n)return $('#profileName').focus()

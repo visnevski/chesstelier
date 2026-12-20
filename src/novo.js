@@ -51,11 +51,10 @@ html('#online',['cc','li'].map(s=>nickField(s).replace('<label>','<label data-fo
 for(let input of document.querySelectorAll('#online [data-site]')){
 input.oninput=()=>{try{localStorage.setItem('paw.'+input.dataset.site,input.value.trim())}catch{}}
 input.onkeydown=e=>{if(e.key==='Enter')$('#search').click()}}
-setSource(fonte);homeTools()
+setSource(fonte)
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
 html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))
-html('#homeSettings',accountTitle());html('#testAudio',t('Testar som|Probar sonido|Test sound'));html('#report',ico('user')+bookName());html('#yard',ico('retry')+yardName())
 html('#historyList','…');html('#continue','')
 await refreshHistory()}
 
@@ -64,9 +63,11 @@ const phaseNames=()=>t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Open
 function insights(){
 let groups=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color===c))
 let phases='<div class="insight"><h4>'+t('Precisão por fase|Precisión por fase|Accuracy by phase')+provTag()+'</h4><div class="phase head"><span></span><b>'+name('w')+'</b><b>'+name('b')+'</b></div>'+phaseNames().map((n,i)=>'<div class="phase"><span>'+n+'</span>'+groups.map(z=>{let x=z.filter(s=>s.phase===i),v=x.length?accuracy(x,true):null;return '<b>'+(v==null?'—':v.toFixed(1)+'%')+'<i class="meter"><i style="width:'+(v||0)+'%"></i></i></b>'}).join('')+'</div>').join('')+'</div>'
-let weight=s=>s.k<2?1:s.peLoss,key=stats.filter(s=>s&&(s.peLoss>=C.inaccuracy||s.k<2)).sort((a,b)=>weight(b)-weight(a)).slice(0,8).sort((a,b)=>a.i-b.i)
+let row=s=>{let m=game[s.i].m;return '<button class="moment" data-moment="'+s.i+'">'+markAt(s.i)+'<b>'+m.before.split(' ')[5]+(m.color==='b'?'...':'.')+' '+formatMove(m)+'</b><span>'+labels()[s.k]+'</span><small>'+fmt(v(game[s.i-1]))+' → '+fmt(v(game[s.i]))+'</small></button>'}
+let six=a=>a.slice(0,6).sort((a,b)=>a.i-b.i),all=stats.filter(Boolean),bad=six(all.filter(s=>s.peLoss>=C.inaccuracy).sort((a,b)=>b.peLoss-a.peLoss)),good=six(all.filter(s=>s.k<2).sort((a,b)=>a.k-b.k))
+let block=(title,list,none)=>'<div class="insight"><h4>'+title+provTag()+'</h4>'+(list.map(row).join('')||'<p class="mut">'+none+'</p>')+'</div>'
 return '<div class="insight"><h4>'+t('Abertura|Apertura|Opening')+'</h4>'+openingCard()+'</div>'+phases+
-'<div class="insight"><h4>'+t('Momentos críticos|Momentos críticos|Critical moments')+provTag()+'</h4>'+(key.map(s=>{let m=game[s.i].m;return '<button class="moment" data-moment="'+s.i+'">'+markAt(s.i)+'<b>'+m.before.split(' ')[5]+(m.color==='b'?'...':'.')+' '+formatMove(m)+'</b><span>'+labels()[s.k]+'</span><small>'+fmt(v(game[s.i-1]))+' → '+fmt(v(game[s.i]))+'</small></button>'}).join('')||'<p class="mut">'+t('Nenhuma virada grande.|Ningún cambio grande.|No big swings.')+'</p>')+'</div>'}
+block(t('Erros decisivos|Errores decisivos|Decisive mistakes'),bad,t('Nenhuma virada grande.|Ningún cambio grande.|No big swings.'))+block(t('Bons momentos|Buenos momentos|Good moments'),good,t('Nenhum lance brilhante ou excelente desta vez.|Ninguna jugada brillante o excelente esta vez.|No brilliant or great moves this time.'))}
 
 // ---------- Imagem do resumo
 async function shareImage(){

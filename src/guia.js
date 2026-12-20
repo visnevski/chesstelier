@@ -16,7 +16,9 @@ else{lang=found;langBarOpen=true;keep('paw.lang',LANGS[lang]);keep('paw.langBy',
 $('#lang').selectedIndex=lang;if(!new URLSearchParams(location.search).get('game'))document.body.classList.add('barSeen')}
 function setLang(i,by='manual'){
 lang=i;langUnknown=false;langBarOpen=false;keep('paw.lang',LANGS[i]);keep('paw.langBy',by);keep('paw.langBar','1')
-$('#lang').selectedIndex=i;language();if(home)onlineForm();else paint();drawGuide()}
+$('#lang').selectedIndex=i;language();if(home)onlineForm();else paint()
+if(spot)arrive(spot);else if($('#settings').open)settings()
+drawGuide()}
 function langLabels(){
 $('#langCode').textContent=LANGS[lang].toUpperCase();$('#langBar').hidden=!langBarOpen
 if(langBarOpen)html('#langBar','<span>'+t('Detectamos português.|Detectamos español.|We detected English.')+'</span>'+[0,1,2].filter(i=>i!==lang).map(i=>'<button data-lang="'+i+'" lang="'+LANGS[i]+'">'+LANG_NAMES[i]+'</button>').join('')+'<button id="langBarClose" aria-label="'+t('Fechar|Cerrar|Close')+'">×</button>')}
@@ -28,15 +30,16 @@ document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 if(b.dataset.lang){let picked=$('#langPick').open;if(picked)$('#langPick').close();setLang(+b.dataset.lang);if(picked)autoGuide()}
 if(b.id==='langBarClose'){langBarOpen=false;keep('paw.langBar','1');langLabels();placeGuide()}
-if(b.id==='guideHome'){$('#details').close();if(!home)entrance();startGuide('home',true)}
+if(b.id==='guideHome'){$('#details').close();if(!home)entrance();closePage();startGuide('home',true)}
 if(b.id==='guideGame'){$('#details').close();startGuide('game',true)}})
 
 // ---------- Guias: balão não modal que aponta para os elementos reais
 const GUIDES={
 home:[
-{on:['#sources','#online label:not([hidden]) input[data-site]','#search'],text:'Digite seu nick e busque suas partidas.|Escribe tu usuario y busca tus partidas.|Type your username and find your games.'},
-{on:['#results h3.day','#results [data-game]'],empty:'#results',text:'Clique numa partida para analisar. A análise roda no seu navegador.|Haz clic en una partida para analizarla. El análisis se ejecuta en tu navegador.|Click a game to analyze it. The analysis runs in your browser.'},
-{on:['[data-source=pgn]'],text:'Também dá para colar um PGN ou o link de uma partida.|También puedes pegar un PGN o el enlace de una partida.|You can also paste a PGN or a game link.'}],
+{on:['#sources','#online label:not([hidden]) input[data-site]','#search'],text:'1. Busque: digite seu nick do Chess.com ou Lichess, ou cole um PGN.|1. Busca: escribe tu usuario de Chess.com o Lichess, o pega un PGN.|1. Find: type your Chess.com or Lichess username, or paste a PGN.'},
+{on:['#results h3.day','#results [data-game]'],empty:'#results',text:'2. Analise: clique numa partida. A análise roda no seu navegador e fica guardada aqui.|2. Analiza: haz clic en una partida. El análisis se ejecuta en tu navegador y queda guardado aquí.|2. Analyze: click a game. The analysis runs in your browser and is kept here.'},
+{on:['#menu #yard','#menu #openings','#dock [data-go=treinar]'],text:'3. Treine: o Quintal usa os seus próprios erros, e o treino de aberturas, as linhas que você joga.|3. Entrena: el Patio usa tus propios errores, y el entrenamiento de aperturas, las líneas que juegas.|3. Practice: the Yard uses your own mistakes, and opening practice uses the lines you play.'},
+{on:['#menu #homeSettings','#dock [data-go=mais]'],text:'Em Configurações ficam suas contas, o backup, a instalação como app, os sons e a aparência.|En Configuración están tus cuentas, la copia de seguridad, la instalación como app, los sonidos y la apariencia.|Settings holds your accounts, backup, app install, sounds and appearance.'}],
 game:[
 {on:['.summary .accuracy','.summary .rating'],text:'A precisão e o rating provisórios podem mudar. “Refinando” significa que o motor está conferindo lances duvidosos.|La precisión y el rating provisionales pueden cambiar. “Afinando” significa que el motor está revisando jugadas dudosas.|Provisional accuracy and rating can change. “Refining” means the engine is double-checking uncertain moves.'},
 {on:['[data-tab="0"]','[data-tab="2"]'],text:'Em Análise, veja os lances e as melhores linhas. Em Insights, as fases, os momentos críticos e o tempo.|En Análisis, mira las jugadas y las mejores líneas. En Insights, las fases, los momentos críticos y el tiempo.|Analysis shows the moves and best lines. Insights shows phases, critical moments and time.'},
@@ -46,7 +49,7 @@ let guide=null
 // O guia da partida fala do resumo; nestas telas ele trocaria a aba e pararia o motor.
 const noGameGuide=()=>!!(match||free||editing||lesson||drill)
 function autoGuide(){setTimeout(()=>{
-let k=home?'home':'game';if(guide||langUnknown||noGameGuide()||kept('paw.guide.'+k)||document.querySelector('dialog[open]'))return
+let k=home?'home':'game';if(guide||spot||langUnknown||noGameGuide()||kept('paw.guide.'+k)||document.querySelector('dialog[open]:not(.asPage)'))return
 startGuide(k)},300)}
 function startGuide(name,focus=false){
 keep('paw.guide.'+name,'1');closeGuide()
@@ -86,7 +89,7 @@ if(r.y<top||r.y+r.h>view||r.y+r.h+need>view&&r.y-need<top)scrollBy(0,r.y-top)}
 function placeGuide(){
 if(!guide)return
 if(home!==(guide.name==='home')||match)return closeGuide()
-let el=$('#guide'),ring=$('#guideRing'),r=guideRect(),hidden=!!document.querySelector('dialog[open]')
+let el=$('#guide'),ring=$('#guideRing'),r=guideRect(),hidden=!!document.querySelector('dialog[open]:not(.asPage)')
 el.style.visibility=ring.style.visibility=hidden?'hidden':'visible'
 if(guide.name==='home'&&guide.step===0&&!guide.games&&$('#results [data-game]')){guide.games=true;guide.step=1;return drawGuide()}
 let w=el.offsetWidth,h=el.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,gap=16
@@ -106,7 +109,8 @@ if(a==='skip')return closeGuide()
 guide.step+=a==='next'?1:-1;drawGuide(true)}
 // teclas usadas dentro do balão não podem virar atalhos do tabuleiro
 $('#guide').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.stopPropagation()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopPropagation();closeGuide()}},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide&&!document.querySelector('dialog[open]:not(.asPage)')){e.preventDefault();e.stopPropagation();closeGuide()}},true)
 addEventListener('scroll',placeGuide,{capture:true,passive:true});addEventListener('resize',()=>{if(guide){showTarget();placeGuide()}})
 function guideButtons(){
 return '<div class="row wrap" id="guides"><button class="main" id="guideHome">'+t('Guia da tela inicial|Guía de la pantalla inicial|Home screen guide')+'</button><button class="main" id="guideGame" '+(home||noGameGuide()?'disabled':'')+'>'+t('Guia da partida|Guía de la partida|Game guide')+'</button></div>'+(home?'<p class="mut">'+t('Abra uma partida para ver o guia da partida.|Abre una partida para ver la guía de la partida.|Open a game to see the game guide.')+'</p>':'')}
+const tips=()=>'<h4>'+t('Dicas rápidas|Consejos rápidos|Quick tips')+'</h4><ul class="plain">'+t('Segure o botão ou a seta de próximo lance para avançar rápido.;Faça um backup antes de trocar de aparelho ou limpar o navegador: Configurações, Meus dados.;Para instalar como app: Configurações, Adicionar à tela inicial.;Em Minhas contas, adicione seus nicks para as partidas entrarem no Caderno e nos treinos.|Mantén pulsado el botón o la flecha de siguiente jugada para avanzar rápido.;Haz una copia de seguridad antes de cambiar de dispositivo o limpiar el navegador: Configuración, Mis datos.;Para instalar como app: Configuración, Añadir a la pantalla de inicio.;En Mis cuentas, añade tus usuarios para que las partidas cuenten en el Cuaderno y los entrenamientos.|Hold the next-move button or arrow key to fast-forward.;Make a backup before changing devices or clearing your browser: Settings, My data.;To install as an app: Settings, Add to Home Screen.;In My accounts, add your usernames so your games count in the Notebook and practice.').split(';').map(x=>'<li>'+x+'</li>').join('')+'</ul>'

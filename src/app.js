@@ -386,15 +386,17 @@ accent(k);talk()}
 $('#settings').addEventListener('close',()=>{if(!home)talk();if(output)output.gain.value=prefs.volume/100})
 function settings(){
 const sel=(id,title,options,value)=>'<label>'+title+'<select id="'+id+'">'+options.map(n=>'<option value="'+n+'" '+(n==value?'selected':'')+'>'+(n||'∞')+'</option>').join('')+'</select></label>'
-html('#settings','<h3>Stockfish 19.0.2'+(full?'':' Lite')+'</h3>'+sel('reviewDepth',t('Revisão|Revisión|Review'),C.reviewOptions,review)+sel('depth',t('Exploração|Exploración|Exploration'),exploreDepths,depth)+sel('multi',t('Linhas|Líneas|Lines'),[0,1,2,3,4,5],lines)+sel('threads',t('Threads|Hilos|Threads'),Array.from({length:fallback?1:maxThreads},(_,i)=>i+1),full?threads:1)+sel('hash',t('Memória|Memoria|Hash')+' (MB)',[16,32,64,128,256,512].filter(m=>m<=(fallback?16:maxHash)),hash)+sel('method',t('Precisão|Precisión|Accuracy'),['chesscom','lichess'],method)+options('notationStyle','Estilo|Estilo|Style','Letras,Figurinas|Letras,Figuritas|Letters,Figurines',style)+options('notationLang','Notação|Notación|Notation','Automático,Português,Español,English|Automático,Português,Español,English|Automatic,Português,Español,English',notation)+options('coords','Coordenadas|Coordenadas|Coordinates','Dentro das casas,Fora do tabuleiro,Ocultas|Dentro,Fuera,Ocultas|Inside,Outside,Hidden',coords)+'<p class="mut">'+t('A revisão usa no mínimo 2 linhas. ∞ continua após a revisão.|La revisión usa al menos 2 líneas. ∞ continúa después de la revisión.|Review uses at least 2 lines. ∞ continues after review.')+(!isolated&&!liteOnly?' '+t('Abra Iniciar.cmd para usar mais threads.|Abre Iniciar.cmd para usar más hilos.|Open Iniciar.cmd for more threads.'):'')+'</p><div class="row"><button id="cancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button id="apply" class="main sp">'+t('Aplicar|Aplicar|Apply')+'</button></div>')
+html('#settings','<div class="row pageHead"><h2 class="sp">'+settingsTitle()+'</h2><button id="cancel" aria-label="'+t('Fechar|Cerrar|Close')+'">×</button></div><section id="accounts">'+accountPanel()+'</section>'+dataPanel()+'<section id="prefs"><h3>'+t('Idioma|Idioma|Language')+'</h3><div class="row wrap">'+LANG_NAMES.map((n,i)=>'<button data-lang="'+i+'" lang="'+LANGS[i]+'" aria-pressed="'+(i===lang)+'" class="'+(i===lang?'on':'')+'">'+n+'</button>').join('')+'</div>'+soundSettings()+'</section><section id="look"><h3>'+t('Aparência|Apariencia|Appearance')+'</h3><div id="customizeBody"></div><button id="previewPibble">'+t('Pré-visualizar reações do Pibble|Explorar reacciones de Pibble|Preview Pibble reactions')+'</button></section><section id="engineBox"><h3>'+t('Motor e notação|Motor y notación|Engine and notation')+'</h3><p class="mut">Stockfish 19.0.2'+(full?'':' Lite')+'</p>'+sel('reviewDepth',t('Revisão|Revisión|Review'),C.reviewOptions,review)+sel('depth',t('Exploração|Exploración|Exploration'),exploreDepths,depth)+sel('multi',t('Linhas|Líneas|Lines'),[0,1,2,3,4,5],lines)+sel('threads',t('Threads|Hilos|Threads'),Array.from({length:fallback?1:maxThreads},(_,i)=>i+1),full?threads:1)+sel('hash',t('Memória|Memoria|Hash')+' (MB)',[16,32,64,128,256,512].filter(m=>m<=(fallback?16:maxHash)),hash)+sel('method',t('Precisão|Precisión|Accuracy'),['chesscom','lichess'],method)+options('notationStyle','Estilo|Estilo|Style','Letras,Figurinas|Letras,Figuritas|Letters,Figurines',style)+options('notationLang','Notação|Notación|Notation','Automático,Português,Español,English|Automático,Português,Español,English|Automatic,Português,Español,English',notation)+options('coords','Coordenadas|Coordenadas|Coordinates','Dentro das casas,Fora do tabuleiro,Ocultas|Dentro,Fuera,Ocultas|Inside,Outside,Hidden',coords)+'<p class="mut">'+t('A revisão usa no mínimo 2 linhas. ∞ continua após a revisão.|La revisión usa al menos 2 líneas. ∞ continúa después de la revisión.|Review uses at least 2 lines. ∞ continues after review.')+(!isolated&&!liteOnly?' '+t('Abra Iniciar.cmd para usar mais threads.|Abre Iniciar.cmd para usar más hilos.|Open Iniciar.cmd for more threads.'):'')+'</p><div class="row"><button id="apply" class="main sp">'+t('Aplicar ao motor e à notação|Aplicar al motor y a la notación|Apply engine and notation')+'</button></div></section>')
 $('#reviewDepth').parentNode.insertAdjacentHTML('afterend','<label><span>'+t('Modo reproduzível|Modo reproducible|Reproducible mode')+'</span><input type="checkbox" id="repro" aria-describedby="reproHint" '+(reproducible?'checked':'')+'></label><small id="reproHint">'+t('Limpa o Hash a cada posição para repetir os resultados. A conferência completa pode levar cerca de 24% a mais.|Borra el Hash en cada posición para repetir los resultados. La verificación completa puede tardar alrededor de un 24% más.|Clears the hash before each position for repeatable results. The full check may take about 24% longer.')+'</small>')
-$('#settings .row').insertAdjacentHTML('beforebegin','<button id="previewPibble">'+t('Pré-visualizar reações do Pibble|Explorar reacciones de Pibble|Preview Pibble reactions')+'</button>'+soundSettings());Array.from($('#reviewDepth').options).forEach((o,i)=>o.textContent=t('Rápido,Padrão,Profundo|Rápido,Estándar,Profundo|Quick,Standard,Deep').split(',')[i]+' · '+o.value)
-$('#settings').insertAdjacentHTML('afterbegin','<section id="accounts">'+accountPanel()+'</section>')
-$('#accounts').insertAdjacentHTML('afterend',dataPanel())
-$('#method').options[0].textContent=t('Chess.com estimado|Chess.com estimado|Chess.com estimate');$('#method').options[1].textContent='Lichess';$('#settings').showModal()}
+Array.from($('#reviewDepth').options).forEach((o,i)=>o.textContent=t('Rápido,Padrão,Profundo|Rápido,Estándar,Profundo|Quick,Standard,Deep').split(',')[i]+' · '+o.value)
+$('#method').options[0].textContent=t('Chess.com estimado|Chess.com estimado|Chess.com estimate');$('#method').options[1].textContent='Lichess';drawCustomize()
+let el=$('#settings');if(home)return openPage(el,'config')
+if(el.classList.contains('asPage'))closePage()
+if(!el.open)el.showModal()
+el.scrollTop=0}
 function apply(){saveSounds();
 let values=['reviewDepth','depth','multi','threads','hash'].map(id=>+$('#'+id).value)
-style=+$('#notationStyle').value;notation=+$('#notationLang').value;coords=+$('#coords').value;$('.board').className='board coord'+coords;cg.redrawAll();method=$('#method').value;$('#settings').close();paint()
+style=+$('#notationStyle').value;notation=+$('#notationLang').value;coords=+$('#coords').value;$('.board').className='board coord'+coords;cg.redrawAll();method=$('#method').value;if(spot)toast(t('Salvo|Guardado|Saved'));else $('#settings').close();paint()
 let modeChanged=reproducible!==$('#repro').checked
 if(modeChanged){reproducible=$('#repro').checked;keep('paw.repro',reproducible?'1':'0')}
 if(!modeChanged&&values.join()==[review,depth,lines,full?threads:1,hash].join())return
@@ -810,7 +812,7 @@ let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
 let msg=match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
 html('.tabs','<b style="padding:16px">Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level+'</b>')
 html('#content','<div id="coach">'+dog()+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
-drawNav('<button data-nav="5">'+ico('flip')+'</button>')
+drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
 html('.bottom','<button class="main" id="leaveMatch">'+t('Voltar à revisão|Volver a la revisión|Return to review')+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
 for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
@@ -1007,9 +1009,9 @@ t('Primeira escolha do motor.|Primera opción del motor.|Top engine choice.'),
 '> '+pct(C.good)+' – '+pct(C.inaccuracy),'> '+pct(C.inaccuracy)+' – '+pct(C.mistake)+t(' ou perda maior sem material ou mate.| o pérdida mayor sin material ni mate.| or a larger loss without material loss or mate.'),
 '> '+pct(C.mistake)+t(' com perda de material ou mate forçado.| con pérdida de material o mate forzado.| with material loss or forced mate.'),
 t('Após erro do rival ≥ |Tras error del rival ≥ |After an opponent mistake ≥ ')+pct(C.miss)+t(', deixa escapar |, deja escapar |, drops below ')+pct(C.winning)+t(' e perde ao menos | y pierde al menos | and loses at least ')+pct(C.missLoss)]}
-function detail(title,body){html('#details','<div class="row"><strong class="sp">'+title+'</strong><button id="dismiss">×</button></div>'+body);$('#details').showModal();$('#details').scrollTop=0}
+function detail(title,body){html('#details','<div class="row"><strong class="sp">'+title+'</strong><button id="dismiss">×</button></div>'+body);showDetail()}
 function help(){
-detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>')}
+detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<h4>'+t('Onde fica cada coisa|Dónde está cada cosa|Where everything is')+'</h4>'+placeList(Object.keys(PLACES()))+tips()+'<h4>'+t('Classes de lance|Clases de jugada|Move categories')+'</h4><p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>')}
 function why(g){
 if(!g)return
 let pct=x=>(x*100).toFixed(1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]
@@ -1084,7 +1086,7 @@ stats=computeStats();errors=stats.filter(s=>s&&me&&game[s.i].m.color==me&&(s.k>=
 let old=$('.scroll')?.scrollTop||0,pc=scanning?Math.floor(100*completed/game.length):100
 for(let c of ['w','b']){
 let m=game[idx].m,tm=!timed?null:m?.times[c]??(!m&&/^\d+/.test(h.TimeControl)?parseInt(h.TimeControl):null)
-html((c=='w')!=flip?'#botP':'#topP','<div class="avatar '+(c=='w'?'whiteA':'')+'">♟</div><div class="who2"><div><b class="cut">'+name(c)+'</b><small>'+(rating(c)||'')+'</small></div>'+takenBy(c)+'</div><div class="sp"></div><div class="clock '+(tm!=null&&tm<parseInt(h.TimeControl)*C.lowClockFraction?'low':'')+'">'+ico('clock')+clock(tm)+'</div>')}
+html((c=='w')!=flip?'#botP':'#topP','<div class="avatar '+(c=='w'?'whiteA':'')+'">♟</div><div class="who2"><div><b class="cut">'+name(c)+'</b><small>'+(rating(c)||'')+'</small></div>'+takenBy(c)+' </div><div class="sp"></div><div '+(tm==null?'hidden ':'')+'class="clock '+(tm!=null&&tm<parseInt(h.TimeControl)*C.lowClockFraction?'low':'')+'">'+ico('clock')+clock(tm)+'</div>')}
 soundButtons()
 working()
 if(match){matchView();return}if(editing){editorView();return}if(free){freeView();return}if(lesson){lessonView();return}
@@ -1100,7 +1102,7 @@ if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida
 if(tab===0&&!training)$('#opening').insertAdjacentHTML('afterend','<div id="keys" class="row"><button id="nextKey">'+t('Próximo lance-chave|Siguiente jugada clave|Next key move')+'</button>'+options('focusSide','Destacar|Destacar|Highlight','Eu,Adversário,Ambos|Yo,Rival,Ambos|Me,Opponent,Both',focusSide)+'</div>')
 $('.scroll').scrollTop=old
 let on=$('.turn .on');if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paintedTab=tab;if(jump&&on&&!tab)$('.scroll').scrollTop=on.offsetTop-$('.scroll').clientHeight/2+20
-drawNav(['first','left',timer?'pause':'play','right','last','flip'].map((n,i)=>'<button data-nav="'+i+'" title="'+t('Início,Anterior,Reprodução,Próximo,Fim,Virar|Inicio,Anterior,Reproducción,Siguiente,Fin,Girar|Start,Previous,Playback,Next,End,Flip').split(',')[i]+'">'+ico(n)+(i===5&&!me?t('Virar|Girar|Flip'):'')+'</button>').join(''))
+drawNav(['first','left',timer?'pause':'play','right','last','flip'].map((n,i)=>'<button data-nav="'+i+'" title="'+t('Início,Anterior,Reprodução,Próximo,Fim,Virar tabuleiro|Inicio,Anterior,Reproducción,Siguiente,Fin,Girar tablero|Start,Previous,Playback,Next,End,Flip board').split(',')[i]+'">'+ico(n)+(i===5?'<span>'+t('Virar|Girar|Flip')+'</span>':'')+'</button>').join(''))
 html('.bottom',(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="train" '+(!errors.length||failed||scanning||training&&attempt&&!attempt.ready?'disabled':'')+'>'+ico('retry')+(training?shown?t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
 if(drill){$('#engine').style.display=drill.answered?'':'none';html('.tabs',drillTop());html('.bottom',drillBar());$('#coach>div')?.insertAdjacentHTML('beforeend','<small class="drillStory">'+drillStory()+'</small>')}
 if(!tab&&!training)$('#keys').insertAdjacentHTML('beforeend','<button id="playHere" '+(cur().end||scanning?'disabled':'')+'>'+t('Jogar a partir daqui|Jugar desde aquí|Play from here')+'</button>')
@@ -1123,21 +1125,11 @@ try{boardChoice=localStorage.getItem('paw.board')||'auto'}catch{}
 function chooseLook(){
 if(!LOOKS.includes(appearance))appearance='current'
 if(!['auto','light','dark'].includes(scheme))scheme='auto'
-$('#appearance').value=appearance;$('#scheme').value=scheme;$('#schemeLabel').hidden=appearance!='apple'
 try{localStorage.setItem('paw.appearance',appearance);localStorage.setItem('paw.scheme',scheme)}catch{}
 applyTheme();if(!home)requestAnimationFrame(()=>cg.redrawAll())}
-function lookLabels(){
-let title=t('Aparência|Apariencia|Appearance')
-html('#appearance','<option value="current">'+t('Atual|Actual|Current')+'</option><option value="apple">Apple</option><option value="chess">Chess.com</option><option value="mare">'+t('Maré|Marea|Tide')+'</option>')
-$('#appearance').setAttribute('aria-label',title);$('#appearance').title=title
-html('#scheme',['auto','light','dark'].map((x,i)=>'<option value="'+x+'">'+t('Sistema,Claro,Escuro|Sistema,Claro,Oscuro|System,Light,Dark').split(',')[i]+'</option>').join(''))
-$('#scheme').setAttribute('aria-label',t('Modo de cor|Modo de color|Color mode'));chooseLook()}
-$('#appearance').onchange=e=>{appearance=e.target.value;chooseLook()}
-$('#scheme').onchange=e=>{scheme=e.target.value;chooseLook()}
-
-function language(){lookLabels();betaText();
+function language(){chooseLook();betaText();
 document.documentElement.lang=['pt-BR','es','en'][lang]
-customizeLabels();langLabels();logoLabel()
+customizeLabels();langLabels();logoLabel();drawMenu()
 $('#help').title=t('Como funciona|Cómo funciona|How it works');html('#open',ico('upload')+t('Nova partida|Nueva partida|New game'))
 html('#upload',ico('upload')+t('Arquivo|Archivo|File'));html('#load',t('Analisar|Analizar|Analyze'))
 $('textarea').placeholder=t('Cole PGN, link ou ID de partida…|Pega PGN, enlace o ID de partida…|Paste PGN, game link or ID…')}
@@ -1162,9 +1154,7 @@ if(b.id=='search'||b.id=='refresh')search(false,null,true)
 if(b.id=='searchMonth')search()
 if(d.source)setSource(d.source)
 if(b.id=='moreGames'){shownGames+=30;showList()}
-if(b.id=='report')showReport()
 if(d.note)pickNote(+d.note)
-if(b.id=='customizeOpen')openCustomize()
 if(d.game!=null)importNow(remote[+d.game].pgn,null,remote[+d.game])
 if(b.id=='lastGame')search(true)
 if(b.id=='history')showHistory()
@@ -1173,7 +1163,7 @@ if(d.lines!=null){lines=+d.lines;extra=null;hover=-1;paint();pump()}
 if(b.id=='quitQuiz'){go(idx);return}
 if(b.id=='nextDrill')return nextDrill()
 if(b.id=='quitDrill')return quitDrill()
-if(b.id=='yard'||b.id=='yardBack')return openYard()
+if(b.id=='yardBack')return visit('quintal')
 if(d.walk)return startStep(+d.walk)
 if(d.yard)return yardAction(d.yard)
 if(b.id=='retry'||b.id=='best'){stop();lastAttempt=b.id=='best'?attempt:null;if(lastAttempt)lastAttempt.ref=null;attempt=null;branch=[];extra=null;wrong=solved=false;shown=b.id=='best';if(shown)drillAnswer(false);render();talk()}

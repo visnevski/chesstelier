@@ -12,7 +12,8 @@ if(verifying&&!deepDone)return t('O resultado está pronto, mas a conferência f
 return ''}
 function leaveForHome(){raceEnd(false);for(let d of document.querySelectorAll('dialog[open]'))d.close();if(deepDone)conclude();entrance()}
 function goHome(){
-if(home)return window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+wanted=''
+if(home)return arrive('inicio')
 raceEnd()
 let why=busyWith()
 if(!why)return leaveForHome()
@@ -21,13 +22,13 @@ $('#leaveNo').focus()}
 $('#goHome').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();goHome()})
 document.addEventListener('click',e=>{
 let id=e.target.closest('button')?.id
-if(id==='leaveYes')leaveForHome()
+if(id==='leaveYes'){let k=wanted;leaveForHome();if(k)arrive(k)}
 if(id==='leaveNo')$('#details').close()})
 // O botão voltar do navegador sai da partida para a tela inicial, com a mesma pergunta.
 function markPlace(){if(!history.state?.paw)history.pushState({paw:1},'')}
 addEventListener('popstate',()=>{
 if(history.state?.paw)return
-if(home)return history.back()
+if(home)return spot?arrive('inicio'):history.back()
 if(busyWith()){markPlace();goHome()}else leaveForHome()})
 
 // Um só contador para botão e teclado. Enquanto corre, só tabuleiro, lista, gráfico e relógios mudam.

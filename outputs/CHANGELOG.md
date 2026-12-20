@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.34-beta (20/12/2026)
+
+- Pratique os seis padrões de mate também com as pretas, com tabuleiro e dicas ajustados.
+
 ## 7.28.33-beta (20/12/2026)
 
 - Treinar respeita o filtro de posições. Favoritos, notas e finais usam somente soluções verificadas.

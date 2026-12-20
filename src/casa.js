@@ -232,23 +232,28 @@ let lessons=[
 ['7k/8/8/8/8/8/R7/4K1R1','Escada|Escalera|Ladder|Линейный мат','A torre de g1 corta a fuga. Use a outra torre.|La torre de g1 corta la fuga. Usa la otra torre.|The g1 rook cuts off escape. Use the other rook.|Ладья g1 отрезает путь к бегству. Используйте вторую ладью.'],
 ['7k/5K2/7B/8/8/3B4/8/8','Dois bispos|Dos alfiles|Two bishops|Два слона','O bispo de d3 controla h7. Dê xeque com o outro.|El alfil de d3 controla h7. Da jaque con el otro.|The d3 bishop covers h7. Give check with the other bishop.|Слон d3 держит h7. Дайте шах вторым слоном.'],
 ['6rk/6pp/8/4N3/8/8/8/4K3','Mate abafado|Mate de la coz|Smothered mate|Спёртый мат','O rei está cercado pelas próprias peças. O cavalo pode saltar.|El rey está rodeado por sus piezas. El caballo puede saltar.|The king is boxed in by its own pieces. A knight can jump over them.|Король окружён своими фигурами. Конь может перепрыгнуть через них.']]
-sheet('mates',mateLabTitle(),'<section id="mateLab"><div class="row"><select id="matePick" aria-label="'+mateLabTitle()+'">'+lessons.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / 6 · '+t(l[1])+'</option>').join('')+'</select><button id="mateHint">'+t('Dica|Pista|Hint|Подсказка')+'</button></div><p id="mateHelp"></p><div id="mateBoard"></div><p id="mateMsg" role="status"></p><button id="mateNext" hidden></button></section>')
-let pos,i,from,done,pick=$('#matePick'),msg=$('#mateMsg')
+sheet('mates',mateLabTitle(),'<section id="mateLab"><div class="row"><select id="mateSide" aria-label="'+t('Quem joga|Quién juega|Side to move|Чей ход')+'"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="matePick" aria-label="'+mateLabTitle()+'">'+lessons.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / 6 · '+t(l[1])+'</option>').join('')+'</select><button id="mateHint">'+t('Dica|Pista|Hint|Подсказка')+'</button></div><p id="mateHelp"></p><div id="mateBoard"></div><p id="mateMsg" role="status"></p><button id="mateNext" hidden></button></section>')
+let pos,i,from,done,black,pick=$('#matePick'),msg=$('#mateMsg')
 function reset(){
-i=+pick.value;from=null;done=false;pos=new Chess(lessons[i][0]+' w - - 0 1')
-$('#mateHelp').textContent=t('Brancas jogam. Toque na peça e depois no destino.|Juegan blancas. Toca la pieza y luego el destino.|White to move. Tap a piece, then its destination.|Ход белых. Выберите фигуру и поле назначения.')
+i=+pick.value;from=null;done=false;black=$('#mateSide').value==='b'
+let placement=lessons[i][0]
+if(black)placement=placement.split('/').reverse().join('/').replace(/[A-Za-z]/g,c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase())
+pos=new Chess(placement+(black?' b':' w')+' - - 0 1')
+$('#mateBoard').classList.toggle('blackLesson',black)
+$('#mateHelp').textContent=black?t('Pretas jogam. Toque na peça e depois no destino.|Juegan negras. Toca la pieza y luego el destino.|Black to move. Tap a piece, then its destination.|Ход чёрных. Выберите фигуру и поле назначения.'):t('Brancas jogam. Toque na peça e depois no destino.|Juegan blancas. Toca la pieza y luego el destino.|White to move. Tap a piece, then its destination.|Ход белых. Выберите фигуру и поле назначения.')
 msg.textContent='';$('#mateNext').hidden=true;$('#mateHint').disabled=false
 html('#mateBoard',miniBoard(pos.fen().split(' ')[0],mateLabTitle()).split('<small>')[0]+'<div class="mateCells">'+Array.from({length:64},(_,k)=>{
 let sq='abcdefgh'[k%8]+(8-(k>>3)),piece=pos.get(sq)
 return '<button data-square="'+sq+'" aria-label="'+sq+(piece?' '+colorWord(piece.color)+' '+piece.type.toUpperCase():'')+'"></button>'}).join('')+'</div>')}
-pick.onchange=reset
-$('#mateHint').onclick=()=>{$('#mateHelp').textContent=t(lessons[i][2])}
+function lessonHint(){return t(lessons[i][2]).replace(/([a-h])([1-8])/g,(s,file,rank)=>black?file+(9-rank):s)}
+$('#mateSide').onchange=pick.onchange=reset
+$('#mateHint').onclick=()=>{$('#mateHelp').textContent=lessonHint()}
 $('#mateNext').onclick=()=>{pick.value=(i+1)%lessons.length;reset()}
 $('#mateBoard').onclick=e=>{
 let b=e.target.closest('[data-square]')
 if(!b||done)return
 let to=b.dataset.square
-if(pos.get(to)?.color==='w'){
+if(pos.get(to)?.color===pos.turn()){
 from=to
 for(let el of document.querySelectorAll('.mateCells button'))el.classList.toggle('chosen',el===b)
 msg.textContent=from;return}
@@ -260,8 +265,8 @@ if(!pos.isCheckmate()){
 pos.undo();msg.textContent=t('Ainda não é mate. Tente de novo.|No es mate. Vuelve a intentarlo.|No mate yet. Try again.|Это не мат. Попробуйте ещё раз.');return}
 done=true
 html('#mateBoard',miniBoard(pos.fen().split(' ')[0],t(lessons[i][1])))
-html('#mateMsg','✓ '+formatMove(move.san,'w'))
-$('#mateHelp').textContent=t(lessons[i][2]);$('#mateHint').disabled=true
+html('#mateMsg','✓ '+formatMove(move.san,move.color))
+$('#mateHelp').textContent=lessonHint();$('#mateHint').disabled=true
 $('#mateNext').textContent=i===lessons.length-1?t('Recomeçar|Reiniciar|Restart|Заново'):nextWord()
 $('#mateNext').hidden=false}
 reset()}

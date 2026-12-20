@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.28.1-beta','2026-12-20',
+'Livros em PDF: capítulos com o título de verdade, partidas lidas até o fim e relatório que volta para o livro. Livro já lido se atualiza sozinho.|Libros en PDF: capítulos con su título real, partidas leídas hasta el final e informe que vuelve al libro. Los libros ya leídos se actualizan solos.|PDF books: chapters with their real titles, games read to the end, and a report that returns to the book. Books you already read update themselves.|Книги PDF: главы с настоящими названиями, партии читаются до конца, отчёт возвращает к книге. Уже прочитанные книги обновятся сами.'],
 ['7.28.0-beta','2026-12-20',
 'Livros escaneados: diagrama com casas borradas de preto é completado com a partida impressa ao lado, ou marcado para você conferir.|Libros escaneados: el diagrama con casillas tapadas de negro se completa con la partida impresa al lado, o se marca para que lo compruebes.|Scanned books: a diagram with blacked-out squares is completed from the game printed beside it, or marked for you to check.|Сканы книг: диаграмма с залитыми чёрным полями восстанавливается по партии рядом или помечается для проверки.'],
 ['7.27.0-beta','2026-12-20',

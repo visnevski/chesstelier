@@ -80,6 +80,7 @@ made===1?openBook(last):shelf()}
 async function openBook(id){
 let b=await shelfGet('livros',id).catch(()=>null);if(!b)return shelf()
 if(b.estado==='texto')return pausedBook(b)
+if(isOld(b)){b=await freshBook(b);if(!bkOpen())return}
 let ex=b.tipo==='pdf'?await exOf(id).catch(()=>[]):[],more=b.tipo==='pdf'&&!b.dg&&pdfJob?.livro?.id!==id&&canSeeBoards();if(!bkOpen())return
 bk={view:'livro',id,b,lista:b.caps.map((_,i)=>i),mostra:200}
 bookSheet(esc(b.nome),'<div class="bkActs">'+(b.lido?resumeButton(b):'')+(ex.length?'<button class="'+(b.lido?'':'main')+'" data-bk="exercicios">'+ico('paw')+t('Posições e exercícios|Posiciones y ejercicios|Positions and exercises')+' ('+ex.length+')</button>':'')+(more?'<button data-bk="diagramas">'+ico('upload')+t('Procurar diagramas|Buscar diagramas|Look for diagrams')+'</button><input type="file" hidden id="bkPdf" accept=".pdf,application/pdf">':'')+(b.rel?'<button data-bk="relatorio">'+t('Relatório|Informe|Report')+'</button>':'')+'<button data-bk="exportar">'+t('Exportar PGN|Exportar PGN|Export PGN')+'</button><button data-bk="nome">'+t('Mudar nome|Cambiar nombre|Rename')+'</button><button data-bk="apagar">'+t('Apagar livro|Borrar libro|Delete book')+'</button></div><div id="bkEyes"></div>'+(more?'<p class="mut">'+t('Para procurar diagramas, escolha o mesmo PDF. Ele não fica guardado aqui.|Para buscar diagramas, elige el mismo PDF. No queda guardado aquí.|To look for diagrams, choose the same PDF. It is not stored here.')+'</p>':'')+(b.caps.length>3?'<input type="search" id="bkFind" aria-label="'+t('Buscar no livro|Buscar en el libro|Search the book')+'" placeholder="'+t('Buscar capítulo, jogador ou comentário|Buscar capítulo, jugador o comentario|Search chapter, player or comment')+'" autocomplete="off">':'')+'<div id="bkCaps">'+(b.caps.length?capRows():'')+'</div>','estante');diagramProgress()}
@@ -136,7 +137,8 @@ let p=await shelfGet('partes',id+'/'+cap).catch(()=>null);if(!p)return null
 if(p.v===2){let m=new Set(p.main),f=filhos(p.nos);for(let l of f.values())l.sort((a,b)=>m.has(b)-m.has(a)||a-b);return {...p,erros:[],f}}
 let P=lerCapitulo(p);P.f=filhos(P.nos);P.main=linhaMestra(P.nos);return P}
 async function openChapter(id,cap,no=-1){
-let b=await shelfGet('livros',id).catch(()=>null),P=b?.caps[cap]&&await loadPart(id,cap);if(!P)return shelf()
+let b=await shelfGet('livros',id).catch(()=>null);if(isOld(b)){b=await freshBook(b);if(!bkOpen())return;cap=b.lido?.cap??0;no=b.lido?.no??-1}
+let P=b?.caps[cap]&&await loadPart(id,cap);if(!P)return shelf()
 bk={view:'ler',id,b,cap,P,no:P.nos[no]?no:-1,fora:[],vira:b.caps[cap].lado==='b'};bk.base=bk.no>=0?null:firstBase(P)
 let nav=(d,l)=>b.caps[cap+d]?'<button data-bk="ler" data-id="'+id+'" data-cap="'+(cap+d)+'">'+l+'</button>':''
 bookSheet(esc(capName(b,cap)),'<div class="bkRead"><div class="bkSide"><div class="bkCg"></div>'+boardTools()+'<div id="bkSay" aria-live="polite"></div></div><div class="bkText">'+chapterWarn(P)+(P.v===2?(P.nos.length?notationButton():'')+pageText(P):chapterText(P))+'<div class="bkActs">'+(P.main.length?'<button class="main" data-bk="treinar">'+ico('paw')+t('Treinar este capítulo|Entrenar este capítulo|Practice this chapter')+'</button>':'')+(P.main.length>9?'<button data-bk="mestre">'+t('Adivinhe os lances|Adivina las jugadas|Guess the moves')+'</button>':'')+(P.v===2?aiButton('iaResumo',t('Resumo com IA|Resumen con IA|Summary with AI'))+(b.tipo==='pdf'?aiButton('iaFoto',photoLabel()):''):'')+nav(-1,ico('left')+t('Anterior|Anterior|Previous'))+nav(1,nextWord()+ico('right'))+'</div></div></div>','livro')
@@ -193,12 +195,21 @@ const dueCards=list=>{let today=dayKey();return list.flatMap(x=>Object.entries(x
 async function markCard(id,key,ok){
 try{let x=await shelfGet('cartoes',id)||{id,c:{}},today=dayKey(),c=x.c[key]??={box:0,first:today,seen:0,ok:0}
 c.seen++;if(ok)c.ok++;c.box=ok?Math.min(YARD.steps.length,c.box+1):0;c.last=today;c.due=addDays(today,ok?YARD.steps[c.box-1]:1);await shelfPut('cartoes',id,x)}catch{bookError()}}
+// Um capítulo pode ter várias partidas: treina a que está sendo lida, do primeiro lance até o fim dela.
+function gameAt(P,no){
+if(P.v!==2||!(no>=0)||!P.nos[no]||P.main.includes(no))return P
+let fundo=P.nos.map(()=>0);for(let k=P.nos.length-1;k>=0;k--){fundo[k]++;let p=P.nos[k].pai;if(p>=0)fundo[p]=Math.max(fundo[p],fundo[k])}
+let main=[];for(let k=no;k>=0;k=P.nos[k].pai)main.unshift(k)
+for(let k=no;;){let f=-1;P.nos.forEach((n,j)=>{if(n.pai===k&&(f<0||fundo[j]>fundo[f]))f=j});if(f<0)break;main.push(f);k=f}
+return {...P,main}}
 // Começa no lance que está sendo lido, do lado que está embaixo.
 function drillBook({id,cap,P,no,nome},lado,tipo='capitulo'){
+P=gameAt(P,no)
 let main=P.main,of=c=>main.filter(k=>beforeFen(P,k).split(' ')[1]===c);if(!of(lado).length)lado=lado==='w'?'b':'w'
 let all=of(lado),at=main.indexOf(no),fila=all.filter(k=>main.indexOf(k)>at);if(!fila.length)fila=all
 startBookDrill({tipo,id,cap,no,lado,nome,P0:P,fila:fila.map(k=>({id,cap,k}))})}
 async function reviewBooks(){
+let comTreino=new Set(dueCards(await shelfGet('cartoes').catch(()=>[])).map(x=>x.id));for(let b of await shelfGet('livros').catch(()=>[]))if(comTreino.has(b.id)&&isOld(b)){await freshBook(b);if(!bkOpen())return}
 let due=dueCards(await shelfGet('cartoes').catch(()=>[])).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,BOOK_LIMITS.round)
 due.length?startBookDrill({tipo:'revisao',fila:due,nome:t('Revisão de hoje|Repaso de hoy|Today’s review')}):shelf()}
 function startBookDrill(x){
@@ -208,7 +219,7 @@ async function nextBookDrill(){
 let me=bk,it=me.fila[me.at];me.feito=false;if(!it)return endBookDrill()
 let pk=it.id+'/'+it.cap;if(!me.parts.has(pk)){me.parts.set(pk,await loadPart(it.id,it.cap));if(bk!==me||!bkOpen('treino'))return}
 let P=me.parts.get(pk);if(P?.card){Object.assign(me,{P,k:-1,fen:P.fen,vez:P.fen.split(' ')[1]});return drawCard()}
-if(P?.ex)it.k=P.main[0];else if(P&&it.k==null)it.k=P.main.find(k=>cardKey(it.cap,beforeFen(P,k))===it.key)
+if(P?.ex)it.k=P.main[0];else if(P&&it.k==null){let e=k=>cardKey(it.cap,beforeFen(P,k))===it.key;it.k=P.main.find(e)??[...P.nos.keys()].find(e)}
 // O livro foi trocado: o cartão sai da fila sem contar.
 if(!P||it.k==null){try{let x=await shelfGet('cartoes',it.id);if(x){delete x.c[it.key];await shelfPut('cartoes',it.id,x)}}catch{}if(bk!==me)return;me.at++;return nextBookDrill()}
 let fen=beforeFen(P,it.k),prev=P.nos[P.nos[it.k].pai];Object.assign(me,{P,k:it.k,fen,vez:fen.split(' ')[1],erros:0,dica:false,visto:false,aviso:'',inicio:Date.now()});me.vira=me.vez==='b';me.trava=me.trocou=false

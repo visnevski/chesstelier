@@ -120,7 +120,7 @@ const PERTO={'1':'lIr|','3':'8s','8':'3B','5':'S6','6':'5b','4':'A'}
 // Regras: o número manda. “3...” ou número já jogado abre variante naquele ponto; parêntese volta ao fim.
 export function lerLinhas(texto,fen=START,opts={}){
 let toks=opts.fichas||fichas(texto,opts),root;try{root=new Chess(fen)}catch{return {nos:[],erros:[],duvidas:0}}
-let velha=opts.notacao==='desc'&&!!IBERICA[opts.lang],nos=[],erros=[],cur=-1,stack=[],first=opts.primeiro??null,base=null,expected=null,duvidas=0,lastEnd=0,cache=new Map(),quebrou=false,ultimo=0
+let velha=opts.notacao==='desc'&&!!IBERICA[opts.lang],nova=!velha&&!!opts.umaPartida,nos=[],erros=[],cur=-1,stack=[],first=opts.primeiro??null,base=null,expected=null,duvidas=0,lastEnd=0,cache=new Map(),quebrou=false,ultimo=0,outra=false,linha=-1,abriu=false
 let fenOf=k=>k<0?root.fen():nos[k].fen,plyOf=k=>k<0?0:nos[k].ply,legal=f=>{if(!cache.has(f)){let c=new Chess(f);cache.set(f,{c,m:legaisDe(f)})}return cache.get(f)}
 let startBlack=root.turn()==='b'
 // ply absoluto a partir do número impresso; o primeiro número do texto fixa a conta (livros recomeçam do 1 em diagramas)
@@ -137,16 +137,20 @@ if(o.t==='fim'){if(!stack.length){if(opts.umaPartida)return {nos,erros,duvidas,f
 if(o.t==='num'){
 if(velha&&opts.umaPartida&&t&&o.n===1&&!o.negras&&nos.length&&toks[t+1]?.t==='lance'&&so(toks[t+1]))return {nos,erros,duvidas,ate:o.i,t}
 if(opts.umaPartida&&o.n===1&&!o.negras&&!stack.length&&nos.length>3&&(velha?ponta>3:plyOf(cur)>3)&&!(velha&&retoma(toks,t,nos,ponta)))return {nos,erros,duvidas,ate:o.i,t}
-let ply=plyFor(o.n,o.negras);if(ply===-1&&startBlack&&!nos.length){expected=null;continue}
+if(nova&&o.n===1&&(ponta>3||/(?:teste?|dia?gr?ama?)\s*\d+[^\n]{0,70}$/i.test(texto.slice(Math.max(0,o.i-90),o.i))))outra=true
+let ply=plyFor(o.n,o.negras);if(outra&&ply>2&&ply>=ponta-1)outra=false
+// Número impresso errado (“3.Be2” depois do 7): se a linha segue legal de onde estava e não encaixa no número, segue.
+if(nova&&!stack.length&&nos.length&&ply!==plyOf(cur)&&(fenOf(cur).split(' ')[1]==='b')===!!o.negras&&adiante(fenOf(cur),toks,t+1,4)>2&&![-1,...nos.keys()].some(k=>plyOf(k)===ply&&adiante(fenOf(k),toks,t+1,1))){abriu=/(^|\n)\s*$/.test(texto.slice(Math.max(0,o.i-6),o.i));expected=2-(o.negras?1:0);lastEnd=o.f;ultimo=o.n;continue}
+if(ply===-1&&startBlack&&!nos.length){expected=null;continue}
 if(ply<0||ply>plyOf(cur)+(bad?99:0)&&!nos.some(n=>n.ply===ply&&adiante(n.fen,toks,t+1,3)>1)){// número adiante do esperado: não dá para confirmar
 expected=null;if(ply>plyOf(cur)&&ply-plyOf(cur)<40)quebrou=true;continue}
 let at=up(cur,ply),novaLinha=/(^|\n)\s*$/.test(texto.slice(Math.max(0,o.i-6),o.i))
 // Vários pontos da árvore têm esse número: vale aquele em que os próximos lances escritos são legais.
 if(ply===0)at=-1;else{let alt=[...nos.keys()].filter(k=>nos[k].ply===ply);if(!alt.length){expected=null;continue}
-if(alt.length>1||plyOf(at)!==ply){let main=tronco(nos),nota=k=>adiante(nos[k].fen,toks,t+1,8)*4+(k===at?1:0)+(novaLinha&&!stack.length&&main.has(k)?2:0);at=alt.map(k=>[k,nota(k)]).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]}}
+if(alt.length>1||plyOf(at)!==ply){let main=tronco(nos),nota=k=>adiante(nos[k].fen,toks,t+1,8)*4+(k===at?1:0)+(novaLinha&&!stack.length&&main.has(k)?2:0)+(nova&&novaLinha&&!stack.length&&linha>=0&&up(linha,ply)===k?3:0);at=alt.map(k=>[k,nota(k)]).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]}}
 // Número impresso sozinho na linha continua a partida, não a última explicação.
 if(velha&&fio>=0&&toks[t+1]?.t==='lance'&&so(toks[t+1])){let k=up(fio,ply);if(plyOf(k)===ply&&combina(legal(fenOf(k)).c,toks[t+1],legal(fenOf(k)).m).length)at=k}
-cur=at;expected=2-(o.negras?1:0);lastEnd=o.f;ultimo=o.n;continue}
+abriu=novaLinha&&!stack.length;cur=at;expected=2-(o.negras?1:0);lastEnd=o.f;ultimo=o.n;continue}
 // lance
 if(expected===null||expected<=0)continue
 // “8. Dg3 / Bg4 seria melhor … 8… Bxf3”: o lance solto depois da quebra é comentário, não a resposta.
@@ -156,10 +160,27 @@ let {c,m:lm}=legal(fenOf(cur)),r=combina(c,o,lm),q=o.remendo?'leitura':''
 if(o.longa){let l=lm.filter(m=>m.from===o.longa.de&&m.to===o.longa.para);if(l.length){if(r.some(m=>m.lan===l[0].lan)){r=[l[0]];q='dupla'}else{q=r.length?'difere':'leitura';if(!r.length)r=[l[0]]}}}
 if(r.length>1){// duas peças servem: vale a que deixa os próximos lances legais
 let best=r.map(m=>[m,adiante(m.after,toks,t+1,6,m.color)]).sort((a,b)=>b[1]-a[1]);r=[best[0][0]];if(best[0][1]===best[1][1])q='duas peças'}
-if(!r.length){erros.push({i:o.i,f:o.f,txt:texto.slice(o.i,o.f),fen:fenOf(cur),ply:plyOf(cur)});expected=null;bad++;if(!stack.length&&opts.umaPartida&&bad>=maxErr)return {nos,erros,duvidas,quebrou:true,ate:o.f,t};continue}
-cur=add(cur,r[0],o,q==='dupla'?'':q);if(q==='dupla'){nos[cur].dupla=true;delete nos[cur].duvida}if(nos[cur].solo&&plyOf(cur)>plyOf(fio))fio=cur;if(plyOf(cur)>ponta){ponta=plyOf(cur);if(velha)bad=0}expected--;lastEnd=o.f}
+if(!r.length&&nova&&!outra){let g=galho(nos,cur,o,toks,t);if(g){cur=add(g.pai,g.m,{i:nos[cur].i,f:nos[cur].f});r=[g.r]}
+else{let x=trocada(o,lm,toks,t);if(x){r=[x];q='leitura'}}}
+if(!r.length){erros.push({i:o.i,f:o.f,txt:texto.slice(o.i,o.f),fen:fenOf(cur),ply:plyOf(cur),...(outra?{outra}:{})});expected=null;bad++;if(!stack.length&&opts.umaPartida&&bad>=maxErr)return {nos,erros,duvidas,quebrou:true,ate:o.f,t};continue}
+cur=add(cur,r[0],o,q==='dupla'?'':q);if(q==='dupla'){nos[cur].dupla=true;delete nos[cur].duvida}if(nos[cur].solo&&plyOf(cur)>plyOf(fio))fio=cur;if(abriu&&!stack.length)linha=cur;if(!outra&&plyOf(cur)>ponta){ponta=plyOf(cur);if(velha)bad=0}expected--;lastEnd=o.f}
 if(velha)certeza(nos)
 return {nos,erros,duvidas:nos.filter(n=>n.duvida).length,quebrou}}
+// O lance anterior serve em dois galhos da árvore e este só continua em um: era o outro galho.
+function galho(nos,cur,o,toks,t){
+let p=cur<0?-1:nos[cur].pai;if(p<0)return null;let l=[]
+for(let [k,n] of nos.entries()){if(k===p||n.ply!==nos[p].ply)continue;let m=legaisDe(n.fen).find(m=>m.san.replace(/[+#]/,'')===nos[cur].san.replace(/[+#]/,''));if(!m)continue;let r=combina(new Chess(m.after),o,legaisDe(m.after));if(r.length===1)l.push({pai:k,m,r:r[0],n:adiante(r[0].after,toks,t+1,4,r[0].color)})}
+l.sort((a,b)=>b.n-a.n);return l.length&&(l.length===1||l[0].n>l[1].n)?l[0]:null}
+// Letra ou número trocado na impressão (b por h, c por e, 3 por 8 ou 5, “Cfg6” por “Cgf6”): vale só um lance legal que
+// deixe os quatro lances seguintes legais (dois, se não há outra troca possível), e mais do que qualquer outra troca. Fica em dúvida para a pessoa conferir.
+const TROCA={b:'h',h:'b',c:'e',e:'c','3':'85','8':'3','5':'36','6':'5'}
+function trocada(o,lm,toks,t){
+if(!o.para||!o.alg)return null
+let perto=(a,b)=>a===b?0:TROCA[a]?.includes(b)?1:9,l=[]
+for(let m of lm){if(m.piece!==o.peca||m.promotion)continue
+let d=perto(o.para[0],m.to[0])+perto(o.para[1],m.to[1])+(o.alg.f?perto(o.alg.f,m.from[0]):0)+(o.alg.r?perto(o.alg.r,m.from[1]):0);if(o.alg.f&&o.alg.f===m.to[0]&&o.para[0]===m.from[0]&&o.para[1]===m.to[1])d=1
+if(d&&d<3)l.push([m,adiante(m.after,toks,t+1,10,m.color),d])}
+l.sort((a,b)=>b[1]-a[1]);return l.length&&l[0][1]>(l.length===1&&l[0][2]===1?1:3)&&(!l[1]||l[0][1]>l[1][1])?l[0][0]:null}
 // Letra trocada pelo OCR só fica em dúvida se a linha não seguir: quatro lances legais depois dela confirmam a leitura.
 function certeza(nos){let fundo=nos.map(()=>0);for(let k=nos.length-1;k>=0;k--){if(nos[k].duvida==='leitura'&&fundo[k]>=4)delete nos[k].duvida;let p=nos[k].pai;if(p>=0)fundo[p]=Math.max(fundo[p],fundo[k]+1)}}
 // “1. P4R, P4R; 2. B4B…” no meio da explicação é exemplo: a partida volta depois, no número em que parou.

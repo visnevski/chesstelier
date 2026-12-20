@@ -59,7 +59,7 @@ let o=velhos.get(x.id),cap=onde.get(x.id)??0,y={...x,cap};if(x.tipo==='posicao')
 if(o?.placement===x.placement)for(let k of ['user','motor'])if(o[k])y[k]=o[k]
 if(y.user?.fen)for(let k of ['tipo','fen','vez','nos','main','motivos','sinal','prova'])y[k]=o[k]
 s('partes').put(y,exKey(b.id,x.id));velhos.delete(x.id)}
-for(let [k,x] of velhos)if(!x.ia)s('partes').delete(exKey(b.id,k))}
+for(let [k,x] of velhos)if(!x.ia)s('partes').delete(exKey(b.id,k));else s('partes').put({...x,cap:Math.max(0,r.partes.findLastIndex(p=>(p.pag||1)<=x.pag))},exKey(b.id,k))}
 
 // ---------- Motor dos livros: um Stockfish leve só daqui, fechado ao voltar para a estante
 let bkSf=null,bkSfLine=Promise.resolve()

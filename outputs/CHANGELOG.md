@@ -1,5 +1,25 @@
 # Mudanças
 
+## 7.28.1-beta (20/12/2026) — Títulos, capítulos e lances dos livros
+
+[Publicada e verificada](https://5699301e.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+**De onde vinham o lixo nos títulos e os 173 lances:** do livro importado na 7.25.0 e guardado no aparelho. A 7.26.0 já lia melhor, mas só quem importava de novo via a diferença.
+
+- **Livro antigo se atualiza sozinho** ao abrir, a partir das páginas salvas, sem pedir o PDF. O "Parou em" e os treinos vão junto. Se o livro tinha diagramas em fonte de xadrez, o relatório avisa que só eles pedem o PDF de novo.
+- **Títulos** sem letra de fonte de xadrez nem caractere não imprimível, também em "Parou em".
+- **Capítulos** só do sumário ou de título de verdade. Capa e ficha do livro viram "Início do livro"; página e partida sem título seguem no capítulo anterior. "Treinar" usa a partida do lance em que a pessoa está.
+- **Lances:** o tabuleiro em letras não esconde mais o começo da partida seguinte; número mal impresso, variante no galho errado e letra trocada (b/h, c/e, "Cfg6" por "Cgf6") são resolvidos só com lance legal e com a continuação legal. Letra trocada fica marcada como dúvida.
+- **Relatório** volta para o livro e separa os lances de testes e exemplos.
+
+Números, "Xadrez Vitorioso": lances legais 533 → 734; sem encaixe 173 → 7, mais 22 de testes e exemplos; capítulos 58 → 86, um por título do livro. "Xadrez Básico" inteiro: capítulos 311 → 41; lances iguais (6204 legais, 166 sem encaixe).
+
+Causas dos 173: 153 numa só "partida" que engoliu as páginas 148 a 183; os outros 20 eram quase todos de testes e exemplos que partem de outra posição.
+
+**Limite conhecido:** o relatório não conta lance pulado. Algumas partidas ainda param antes do fim quando um número ou lance está mal impresso (exemplos: páginas 127, 131, 155 e 161 do "Xadrez Vitorioso").
+
+Testes: `capitulos.mjs`, `velho-livro.cjs` (livro no estado da 7.25.0), bateria e cliques aleatórios. **Não testado:** iPhone, Android e Safari reais.
+
 ## 7.28.0-beta (20/12/2026) — Diagramas de livro escaneado
 
 [Publicada e verificada](https://0a1f33d3.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

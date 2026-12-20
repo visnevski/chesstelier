@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.4-beta (20/12/2026)
+
+- A solução local termina na borda da região do diagrama ou no próximo teste. Enunciados não viram gabarito.
+
 ## 7.28.3-beta (20/12/2026)
 
 - Lances incompatíveis com a cor, a captura ou o diagrama citado ficam a conferir.

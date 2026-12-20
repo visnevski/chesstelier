@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.24.1-beta (20/12/2026) — Livros: arquivo com vários estudos
+
+[Publicada e verificada](https://658863d9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Um PGN com vários estudos do Lichess (opção "exportar todos") virava um livro só, com o nome do primeiro. Agora cada estudo vira um livro. Capítulos sem o nome do estudo no arquivo ficam juntos, num livro com o nome do arquivo.
+- O motor extra da conversa com o treinador é fechado depois da resposta, para liberar memória.
+
+Como apareceu: teste com os estudos públicos do perfil oficial do Lichess, baixados pela API. Foram 874 capítulos e 135.498 lances: nenhum erro de leitura, e todos iguais depois de exportar e ler de novo. Importar leva menos de 1 s no PC.
+
+Testes: arquivo com três estudos, um estudo só e arquivo misto; Livros, conversa, russo e bateria repetidos.
+
 ## 7.24.0-beta (20/12/2026) — 7.5 — Russo
 
 [Publicada e verificada](https://c147ffb1.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

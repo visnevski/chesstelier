@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.24.1-beta','2026-12-20',
+'Livros: um arquivo com vários estudos do Lichess agora vira um livro para cada estudo.|Libros: un archivo con varios estudios de Lichess ahora crea un libro por estudio.|Books: a file with several Lichess studies now becomes one book per study.|Книги: файл с несколькими студиями Lichess теперь превращается в отдельную книгу для каждой студии.'],
 ['7.24.0-beta','2026-12-20',
 'PawChess em russo: interface, guias, treinador, planos de abertura e novidades. Escolha em Configurações, Idioma.|PawChess en ruso: interfaz, guías, entrenador, planes de apertura y novedades. Elígelo en Ajustes, Idioma.|PawChess in Russian: interface, guides, coach, opening plans and news. Pick it in Settings, Language.|PawChess теперь на русском: интерфейс, подсказки, тренер, планы дебютов и новости. Выбирается в настройках, раздел «Язык».',
 'PGN com peças em russo (Кр, Ф, Л, С, К) também abre.|También se abren PGN con piezas en ruso (Кр, Ф, Л, С, К).|PGN with Russian piece letters (Кр, Ф, Л, С, К) opens too.|PGN с русскими обозначениями фигур (Кр, Ф, Л, С, К) тоже открывается.'],

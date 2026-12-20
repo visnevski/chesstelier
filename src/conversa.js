@@ -55,7 +55,7 @@ try{
 let f=c.f,linhas=await chatLines(c,q),r=await askAI('conversa',{fen:f.fen,lance:f.lance,linhas,fatos:f.fatos,...(f.partida?.length?{partida:f.partida}:{}),...(f.livro?{livro:f.livro}:{}),pergunta:q,historico:old})
 c.m.push({quem:'t',texto:r.texto,fen:f.fen,linhas});c.m=c.m.slice(-CHAT.guarda);saveChat(c);if(chat===c)drawChat()
 }catch(e){c.m=c.m.filter(x=>x!==mine);if(chat===c&&$('#chatLog')){drawChat();$('#chatLog').insertAdjacentHTML('beforeend','<p class="bkAlert" role="alert">'+aiTrouble(e)+'</p>');$('#chatText').value||=q}}
-c.busy=false}
+c.busy=false;if(spot!=='livros')closeBookEngine()}
 async function saveChat(c){try{await aiStore('conversas',c.k,{m:c.m,em:Date.now()});let d=await aiDb,s=d.transaction('conversas','readwrite').objectStore('conversas'),all=[];s.openCursor().onsuccess=e=>{let z=e.target.result;if(z){all.push([z.value.em,z.key]);return z.continue()}all.sort((a,b)=>b[0]-a[0]).slice(CHAT.conversas).forEach(([,k])=>s.delete(k))}}catch{bookError()}}
 BOOK_ACTS.iaConversa=chatFromBook
 document.addEventListener('submit',e=>{if(e.target.id==='chatForm'){e.preventDefault();sendChat($('#chatText').value)}})

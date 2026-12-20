@@ -60,17 +60,21 @@ step(t('Treine.|Entrena.|Practice.'),t('Ache o próximo lance. O comentário do 
 
 // ---------- Importar PGN
 async function importStudy(files){
-let last=null
+let last=null,made=0
 for(let f of files){
 if(f.size>BOOK_LIMITS.bytes){toast(t('Arquivo grande demais. O limite é 30 MB.|Archivo demasiado grande. El límite es 30 MB.|File too large. The limit is 30 MB.'));continue}
 let caps=capitulos(latinMoves(await f.text())).slice(0,BOOK_LIMITS.caps)
 if(!caps.some(c=>c.cab.FEN||/(^|[\s.])([KQRBN][a-h1-8]{0,2}x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/.test(c.txt))){toast(t('Este arquivo não tem partidas em PGN.|Este archivo no tiene partidas en PGN.|This file has no PGN games.'));continue}
+// Quem exporta todos os estudos recebe um arquivo só: cada estudo vira um livro. Capítulo feito de partida não traz o nome do estudo: esses ficam juntos.
+let groups=new Map();for(let c of caps){let k=c.cab.StudyName||'';groups.has(k)?groups.get(k).push(c):groups.set(k,[c])}
+let sets=[...groups.keys()].filter(Boolean).length>1&&groups.size<=200?[...groups.values()]:[caps]
+for(let caps of sets.reverse()){
 let cab=caps[0].cab,ev=cab.Event||'',cut=ev.indexOf(': '),pre=cut>0?ev.slice(0,cut):'',id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 let nome=cab.StudyName||(pre&&caps.every(c=>(c.cab.Event||'').startsWith(pre+': '))?pre:f.name.replace(/\.(pgn|txt)$/i,'').replace(/_/g,' '))
-let b={id,tipo:'pgn',nome:(nome||'PGN').slice(0,120),data:Date.now(),bytes:f.size,caps:caps.map((c,i)=>{let n=nomeDe(c.cab,i+1);if(pre&&n.startsWith(pre+': '))n=n.slice(pre.length+2);return {nome:(n===''+(i+1)?t('Capítulo |Capítulo |Chapter ')+n:n).slice(0,160),...(/^black$/i.test(c.cab.Orientation||'')?{lado:'b'}:{})}})}
-try{await shelfTx('readwrite',s=>{s('livros').put(b,id);caps.forEach((c,i)=>s('partes').put(c,id+'/'+i))});last=id}catch{bookError()}}
+let b={id,tipo:'pgn',nome:(nome||'PGN').slice(0,120),data:Date.now(),bytes:Math.round(f.size/sets.length),caps:caps.map((c,i)=>{let n=nomeDe(c.cab,i+1);if(pre&&n.startsWith(pre+': '))n=n.slice(pre.length+2);return {nome:(n===''+(i+1)?t('Capítulo |Capítulo |Chapter ')+n:n).slice(0,160),...(/^black$/i.test(c.cab.Orientation||'')?{lado:'b'}:{})}})}
+try{await shelfTx('readwrite',s=>{s('livros').put(b,id);caps.forEach((c,i)=>s('partes').put(c,id+'/'+i))});last=id;made++}catch{bookError();break}}}
 if(!last||!bkOpen())return
-files.length===1?openBook(last):shelf()}
+made===1?openBook(last):shelf()}
 
 // ---------- Livro: capítulos e busca
 async function openBook(id){

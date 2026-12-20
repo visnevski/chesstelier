@@ -480,3 +480,8 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 
 .personalTree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:20px;margin-top:12px;text-align:center}
 #treeView [data-tree]{display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px;margin:6px 0;font-variant-numeric:tabular-nums}
+
+#monthData{max-height:340px;overflow:auto}
+.monthStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:center;padding:10px 0;border-top:1px solid #8884;font-variant-numeric:tabular-nums}
+.monthStat i{display:block;height:6px;margin-top:6px;background:#3daf8f;border-radius:4px}
+.monthStat div:last-child i{background:#db8054}

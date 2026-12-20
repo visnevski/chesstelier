@@ -106,11 +106,30 @@ let tile=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></di
 sheet('caderno',bookName(),'<div class="book">'+
 '<section class="bk wide"><div id="hero"></div>'+'<details class="how"><summary>'+t('Como cada nota é calculada|Cómo se calcula cada nota|How each score works')+'</summary><p>'+t('Todas usam a mesma conta: 100 × acertos ÷ oportunidades, nas suas últimas 30 partidas. O que conta como acerto:|Todas usan la misma cuenta: 100 × aciertos ÷ oportunidades, en tus últimas 30 partidas. Qué cuenta como acierto:|All use the same sum: 100 × successes ÷ opportunities, over your last 30 games. What counts as a success:')+'</p><ul class="plain">'+noteNames().map((n,k)=>'<li><b>'+n+':</b> '+noteHelp()[k]+'</li>').join('')+'</ul><p><b>'+overallName()+':</b> '+t('média simples das cinco notas, arredondada, com teto de 99. Só aparece quando as cinco estão prontas. É um número do PawChess: não é rating e não vem do Chess.com.|media simple de las cinco notas, redondeada, con tope de 99. Solo aparece cuando las cinco están listas. Es un número de PawChess: no es rating ni viene de Chess.com.|the plain average of the five scores, rounded and capped at 99. It only shows once all five are ready. It is a PawChess number: not a rating, and not from Chess.com.')+'</p></details>'+'</section>'+
 '<section class="bk wide">'+'<h4>'+t('Evolução|Evolución|Progress')+'</h4><div id="noteTrend"></div>'+'</section>'+
-'<section class="bk wide">'+'<h4>'+t('Rating e tempo por ritmo|Rating y tiempo por ritmo|Rating and time by time control')+'</h4>'+rhythmCards(games)+'<p class="mut">'+t('Rating da sua conta em cada partida, não o estimado.|Rating de tu cuenta en cada partida, no el estimado.|Your account rating in each game, not the estimate.')+'</p>'+'</section>'+
+monthlyPanel(games)+'<section class="bk wide">'+'<h4>'+t('Rating e tempo por ritmo|Rating y tiempo por ritmo|Rating and time by time control')+'</h4>'+rhythmCards(games)+'<p class="mut">'+t('Rating da sua conta em cada partida, não o estimado.|Rating de tu cuenta en cada partida, no el estimado.|Your account rating in each game, not the estimate.')+'</p>'+'</section>'+
 '<section class="bk">'+'<h4>'+t('Visão geral|Resumen|Overview')+'</h4>'+'<div class="tiles">'+tile(t('Partidas|Partidas|Games'),games.length,score(games))+tile(t('Precisão média|Precisión media|Average accuracy'),avg(games.map(g=>g.acc)).toFixed(1)+'%',t('estimada|estimada|estimated'))+tile(t('Onde mais erra|Dónde más falla|Weakest phase'),rate(worst)?names[worst]:'—',rate(worst).toFixed(1)+t(' erros a cada 100 lances| errores cada 100 jugadas| mistakes per 100 moves'))+'</div>'+'</section>'+
 '<section class="bk">'+'<h4>'+t('Atividade por dia|Actividad por día|Activity by day')+'</h4>'+activity()+'</section>'+
 '<section class="bk">'+'<h4>'+t('Partidas recentes|Partidas recientes|Recent games')+'</h4>'+games.slice(-6).reverse().map(g=>'<button class="opRow link" data-history="'+g.row+'"><b>'+esc(g.foe||'—')+'</b><span>'+outcomeName(g.res)+' · '+new Date(g.when).toLocaleDateString(locale(),{day:'2-digit',month:'2-digit'})+'</span><span>'+g.acc.toFixed(1)+'%</span></button>').join('')+'</section>'+
 '<section class="bk">'+'<h4>'+t('Erros por fase|Errores por fase|Mistakes by phase')+'</h4><div class="grid5"><span></span>'+[6,7,9,8].map(k=>'<span title="'+labels()[k]+'">'+mark(k)+'</span>').join('')+names.map((x,p)=>'<b>'+x+'</b>'+[0,1,3,2].map(k=>'<span>'+sum(p,k)+'</span>').join('')).join('')+'</div>'+'</section>'+
 '<section class="bk wide">'+'<h4>'+t('Aberturas mais jogadas|Aperturas más jugadas|Most played openings')+'</h4>'+top.map(([o,l])=>'<div class="opRow"><b>'+esc(o?openingFamily(o):t('Desconhecida|Desconocida|Unknown'))+'</b><span>'+l.length+' · '+score(l)+'</span><span>'+avg(l.map(g=>g.acc)).toFixed(1)+'%</span></div>').join('')+'</section>'+
-'</div>'+local);drawHero()}
+'</div>'+local);drawHero();monthlyDraw(games)}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-rhythm]');if(b){bookSpeed=b.dataset.rhythm;noteShown=-1;drawHero()}})
+
+function monthlyPanel(games){
+return '<section class="bk wide"><h4>'+t('Por mês|Por mes|By month|По месяцам')+'</h4><div class="row"><select id="monthSide" aria-label="'+t('Minha cor|Mi color|My color|Мой цвет')+'"><option value="">'+t('Ambas as cores|Ambos colores|Both colors|Оба цвета')+'</option><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="monthSpeed" aria-label="'+t('Ritmo|Ritmo|Time control|Контроль времени')+'"><option value="">'+t('Todos os ritmos|Todos los ritmos|All time controls|Все контроли')+'</option>'+[...new Set(games.map(g=>g.speed))].map(k=>'<option value="'+esc(k)+'">'+rhythmName(k)+'</option>').join('')+'</select></div><p class="mut">'+t('Precisão média por partida e capivaradas por 100 lances seus. Até 150 partidas do Caderno.|Precisión media por partida y errores graves por 100 jugadas propias. Hasta 150 partidas del Cuaderno.|Mean game accuracy and blunders per 100 of your moves. Up to 150 Notebook games.|Средняя точность партий и зевки на 100 ваших ходов. До 150 партий из дневника.')+'</p><div id="monthData" aria-live="polite"></div></section>'}
+function monthlyDraw(games){
+let sidePick=$('#monthSide'),speedPick=$('#monthSpeed')
+function update(){
+let months=new Map()
+for(let g of games){
+if(sidePick.value&&g.side!==sidePick.value||speedPick.value&&g.speed!==speedPick.value)continue
+let date=new Date(g.when)
+if(!Number.isFinite(date.getTime())||!g.when)continue
+let key=date.getFullYear()*12+date.getMonth(),row=months.get(key)||{date,n:0,acc:0,blunders:0,moves:0}
+row.n++;row.acc+=g.acc;row.moves+=g.mine.length;row.blunders+=g.mine.filter(m=>m.k===8).length
+months.set(key,row)}
+let fmt=n=>n.toLocaleString(locale(),{maximumFractionDigits:1})
+html('#monthData',[...months.values()].reverse().map(x=>{
+let a=x.acc/x.n,b=x.moves?x.blunders*100/x.moves:0
+return '<div class="monthStat"><b>'+x.date.toLocaleDateString(locale(),{month:'short',year:'numeric'})+' × '+x.n+'</b><div><span>'+fmt(a)+'%</span><i style="width:'+Math.min(100,Math.max(a,0))+'%"></i></div><div><span>'+labels()[8]+' · '+(x.moves?fmt(b):'—')+'</span><i style="width:'+b+'%"></i></div></div>'}).join('')||t('Sem partidas neste filtro.|Sin partidas para este filtro.|No games for this filter.|Нет партий с этим фильтром.'))}
+sidePick.onchange=speedPick.onchange=update;update()}

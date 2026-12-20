@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.29-beta (20/12/2026)
+
+- No Caderno, compare precisão média e capivaradas por 100 lances a cada mês por cor e ritmo.
+
 ## 7.28.28-beta (20/12/2026)
 
 - Explore suas partidas analisadas lance a lance com resultados por cor no Treino de aberturas.

@@ -1,5 +1,24 @@
 # Mudanças
 
+## 7.12.0-beta (19/12/2026) — Fase 5.1 — Treino de aberturas
+
+[Publicada e verificada](https://5a928c93.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Suas aberturas:** a partir das partidas marcadas como suas, mostra as mais jogadas por cor, vitórias, empates e derrotas, e o lance em que você deixou a teoria, com o que a base indica ali.
+- **Treino de linhas:** o app joga um lado e você o outro, cinco linhas por rodada. Primeiro vêm as que venceram na revisão, depois as mais próximas do que você já joga. Outra continuação da mesma abertura é aceita. Um lance de teoria que sai da variante é avisado sem contar erro. Dois erros, ou “Mostrar o lance”, trazem seta e motivo.
+- Linha sem erro volta em 1, 3, 7, 16, 35 e 90 dias. Com erro, volta amanhã. O progresso fica neste navegador e entra no backup.
+- Busca entre 149 aberturas, com variantes e escolha do lado. No fim da linha, “Ver no tabuleiro livre” abre a posição com o motor.
+- **Fonte:** base lichess-org/chess-openings, CC0 1.0, que já fazia parte do app e agora consta no README. Nenhum dado novo foi baixado; o site cresceu cerca de 50 KB em toda a Fase 5.
+- Código novo em `aberturas.js`. Classificação, limiares, precisão e calibração preservados.
+
+Testes no PC e nas emulações de iPhone (ES) e Android (EN): conta conferida por cálculo separado, erro, dica, linha inteira sem ajuda, progresso salvo, saída no meio. 70 telas novas e 56 antigas em 5 temas, backup e navegação repetidos.
+
+Desempenho, medição única, 81 lances no preset Rápido: 3,1 s até o resultado utilizável e 9,0 s até o fim no PC; 7,9 s e 15,0 s com 2 threads.
+
+**Não testado:** iPhone e Android reais, voz e sons de ouvido. Limites: a base não informa quais linhas são mais jogadas nem avalia os lances, e reconhece a abertura pela ordem exata dos lances, sem transposições.
+
+**Fase 5 concluída. Próxima: Fase 6, só com ordem do autor.**
+
 ## 7.11.0-beta (19/12/2026) — Fase 5.2 e 5.3 — Tabuleiro livre e editor
 
 [Publicada e verificada](https://29b10882.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

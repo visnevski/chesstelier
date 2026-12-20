@@ -41,6 +41,7 @@ requireData(Array.isArray(a.moves)&&a.moves.every(m=>typeof m.san==='string'&&/^
 for(let c of ['white','black']){let x=a.appSummary?.[c]?.accuracy;requireData(x==null||Number.isFinite(x))}}}
 if(store==='games')requireData(Array.isArray(v.base)&&Array.isArray(v.ids)&&v.deep&&typeof v.deep==='object')
 if(store==='positions')requireData(Array.isArray(v.lines))
+if(store==='meta'&&key==='aberturas')requireData(v.lines&&typeof v.lines==='object'&&Object.values(v.lines).every(x=>[x.box,x.n,x.ok].every(Number.isInteger)&&/^\d{4}-\d\d-\d\d$/.test(x.due)))
 if(store==='meta'&&key==='treino'){
 requireData(v.cards&&typeof v.cards==='object'&&(!v.lap||Array.isArray(v.lap.ids)&&Array.isArray(v.lap.rounds)))
 for(let r of v.lap?.rounds||[])requireData([r.ok,r.n,r.ms].every(Number.isFinite))}

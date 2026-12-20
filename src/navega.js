@@ -5,6 +5,7 @@ function busyWith(){
 if(home)return ''
 if(match)return t('A partida contra o motor está em andamento.|La partida contra el motor está en curso.|Your game against the engine is in progress.')
 if(drill)return t('O treino está em andamento. As respostas já dadas ficam salvas.|El entrenamiento está en curso. Las respuestas ya dadas quedan guardadas.|Practice is in progress. Answers already given are saved.')
+if(lesson&&!lesson.over)return t('A linha de abertura ainda não terminou.|La línea de apertura aún no terminó.|The opening line is not finished yet.')
 if(training)return t('A revisão de erros está em andamento.|La revisión de errores está en curso.|Your mistake review is in progress.')
 if(scanning&&!failed)return t('A análise está em andamento e será cancelada.|El análisis está en curso y se cancelará.|The analysis is in progress and will be cancelled.')
 if(verifying&&!deepDone)return t('O resultado está pronto, mas a conferência final ainda está em andamento.|El resultado está listo, pero la verificación final sigue en curso.|The result is ready, but the final check is still running.')
@@ -35,7 +36,7 @@ const racing=()=>!!race?.on
 const raceStops=dir=>free?dir>0?branch.length>=free.line.length:!branch.length:dir>0?branch.length>0||idx>=moves.length:!branch.length&&idx<=0
 function raceStart(dir,source){
 raceEnd()
-if(home||match||drill||editing||!free&&game.length<2)return
+if(home||match||drill||editing||lesson||!free&&game.length<2)return
 race={dir,source,on:false,n:0}
 raceTimer=setTimeout(raceStep,C.holdMs)}
 function raceStep(){

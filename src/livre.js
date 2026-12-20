@@ -3,7 +3,7 @@ const START=new Chess().fen(),freeKey='paw.free'
 let free=null,editing=null
 const freeTitle=()=>t('Tabuleiro livre|Tablero libre|Free board')
 const editTitle=()=>t('Montar posição|Crear posición|Set up position')
-function homeTools(){html('#boardTools','<button id="freeBoard">'+ico('review')+freeTitle()+'</button><button id="editBoard">'+ico('flip')+editTitle()+'</button>')}
+function homeTools(){html('#boardTools','<button id="openings">'+ico('book')+openingsTitle()+'</button>'+'<button id="freeBoard">'+ico('review')+freeTitle()+'</button><button id="editBoard">'+ico('flip')+editTitle()+'</button>')}
 
 // Motivo pelo qual a posição não pode ser analisada, ou vazio.
 function positionProblem(fen){
@@ -40,7 +40,7 @@ game=[point(new Chess(fen))];moves=[];h={Result:'*'};me=null;identity={};book=0;
 home=scanning=verifying=deepDone=failed=unverified=retried=false;plan=new Map();pendingDeep.clear();deepBuffer.clear();verified={};chosen=new Set();known.clear();cycle=null;extra=null
 idx=0;tab=0;branch=[];attempt=lastAttempt=null;training=shown=wrong=solved=false
 document.body.classList.remove('home','provisional');$('main section').append(graphCard)}
-function endFree(){if(editing)closeEditor();free=null;document.body.classList.remove('free')}
+function endFree(){if(editing)closeEditor();endLesson();free=null;document.body.classList.remove('free')}
 function openFree({fen=START,line=[],at=line.length,side:view}={}){
 blankGame(fen)
 let c=new Chess(fen)
@@ -74,7 +74,7 @@ coach()
 drawNav(['first','left','right','last','flip'].map((n,i)=>'<button data-nav="'+[0,1,3,4,5][i]+'" title="'+t('Início,Anterior,Próximo,Fim,Virar|Inicio,Anterior,Siguiente,Fin,Girar|Start,Previous,Next,End,Flip').split(',')[i]+'">'+ico(n)+'</button>').join(''))
 html('.bottom','<button class="main" id="freeReview" '+(free.line.length?'':'disabled')+'>'+t('Analisar esta linha|Analizar esta línea|Review this line')+'</button>')
 html('footer','← → Home End · F &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
-updateLive();$('.freeLine .on')?.scrollIntoView({block:'nearest'})}
+updateLive();$('.freeLine .on')?.scrollIntoView({block:'nearest'});talk()}
 function textDialog(error='',value=''){
 if(!$('#freeInput'))detail(t('Abrir FEN ou PGN|Abrir FEN o PGN|Open FEN or PGN'),'<textarea id="freeInput" rows="5" spellcheck="false" aria-label="FEN / PGN"></textarea><p id="freeError" role="alert"></p><button class="main" id="freeOpen">'+t('Abrir|Abrir|Open')+'</button>')
 else if(!$('#details').open)$('#details').showModal()
@@ -115,8 +115,8 @@ html('#content','<div id="editor"><p>'+t('Arraste as peças, ou escolha uma na l
 '<div class="row">'+btn('',t('Mover|Mover|Move'),t('Mover peças|Mover piezas|Move pieces'))+btn('x',t('Borracha|Borrador|Eraser'),t('Remover peças|Quitar piezas|Remove pieces'))+'<button id="editStart">'+t('Posição inicial|Posición inicial|Starting position')+'</button><button id="editEmpty">'+t('Só os reis|Solo los reyes|Kings only')+'</button></div>'+
 '<div class="row"><span>'+t('Vez|Turno|To move')+'</span>'+['w','b'].map(c=>'<button data-turn="'+c+'" aria-pressed="'+(editing.turn===c)+'" class="'+(editing.turn===c?'on':'')+'">'+colorWord(c)+'</button>').join('')+'</div><div class="row"><span>'+t('Roque|Enroque|Castling')+'</span>'+[['K','w','O-O'],['Q','w','O-O-O'],['k','b','O-O'],['q','b','O-O-O']].map(([k,c,s])=>'<button data-castle="'+k+'">'+colorWord(c)+' '+s+'</button>').join('')+'</div>'+
 '<label>FEN<input id="editFen" spellcheck="false" autocomplete="off"></label><p id="editStatus" role="status"></p></div>')
-drawNav('<button data-nav="5">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
-html('.bottom','<div class="row"><button id="editCancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button class="main sp" id="editDone">'+t('Analisar posição|Analizar posición|Analyze position')+'</button></div>');html('footer','');html('#badge','')
+drawNav('<button id="editCancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button class="main" id="editDone">'+t('Analisar posição|Analizar posición|Analyze position')+'</button><button class="flip" data-nav="5" aria-label="'+t('Virar|Girar|Flip')+'">'+ico('flip')+'</button>')
+html('.bottom','');html('footer','');html('#badge','')
 $('#editFen').onchange=e=>{let x=e.target.value;if(/^([pnbrqk1-8]{1,8}\/){7}[pnbrqk1-8]{1,8}(\s|$)/i.test(x.trim())){let [rows,turn,castle]=tidyFen(x).split(' ');Object.assign(editing,{rows,turn,castle});render()}else editorStatus()}
 editorStatus()}
 $('#details').addEventListener('close',()=>{if($('#freeInput'))html('#details','')})

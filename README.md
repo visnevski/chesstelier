@@ -13,6 +13,8 @@ O PawChess analisa suas partidas de xadrez com o Stockfish e mostra o que aconte
 - Ao buscar partidas por nick ou link, o pedido passa por uma função do Cloudflare que consulta o site escolhido e não guarda partidas.
 - Importa do Chess.com, do Lichess ou de um arquivo PGN.
 
+O treino de aberturas usa a base [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), de domínio público (CC0 1.0), guardada em `src/a.tsv` a `src/e.tsv`.
+
 ### Rodar no seu computador
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
@@ -41,6 +43,8 @@ PawChess analiza tus partidas de ajedrez con Stockfish y muestra qué pasó en c
 - Al buscar partidas por usuario o enlace, la petición pasa por una función de Cloudflare que consulta el sitio elegido y no guarda partidas.
 - Importa desde Chess.com, Lichess o un archivo PGN.
 
+El entrenamiento de aperturas usa la base [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), de dominio público (CC0 1.0).
+
 **Ejecutarlo en tu equipo:** con [Node.js](https://nodejs.org) 20 o posterior, entra en `src` y ejecuta `npm install`, `npm run build` y `npm start`. El último comando muestra la dirección local.
 
 **Contribuir:** abre una *issue* con el problema o la idea. Para cambiar el código, edita `src/`, ejecuta `npm run build`, prueba y envía un *pull request*. Los textos nuevos van en portugués, español e inglés, y todo recurso nuevo necesita una licencia libre registrada en [CREDITOS.md](CREDITOS.md).
@@ -55,6 +59,8 @@ PawChess reviews your chess games with Stockfish and shows what happened on ever
 - Analysis runs in your browser. Your history stays there.
 - When you look up games by username or link, the request goes through a Cloudflare function that queries the chosen site and stores no games.
 - Imports from Chess.com, Lichess or a PGN file.
+
+Opening practice uses the [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) database, dedicated to the public domain (CC0 1.0).
 
 **Run it locally:** with [Node.js](https://nodejs.org) 20 or newer, go to `src` and run `npm install`, `npm run build` and `npm start`. The last command prints the local address.
 

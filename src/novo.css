@@ -285,6 +285,16 @@ nav button *{pointer-events:none}
 #editor button.on,.freeLine button.on{outline:2px solid var(--mint);outline-offset:-2px}
 .free #idea{display:none}
 .editing .taken,.editing #badge{display:none}.editing .board{touch-action:none}
-.editing .bottom .row{gap:8px}.editing .bottom #editCancel{width:auto}
 .editing .bar{visibility:hidden}
 @media(max-width:880px){.editing :is(.player,.tabs){display:none}.editing aside{margin-top:6px}.editing #editor{padding-top:10px;gap:8px}.editing #editor>p:first-child{order:1}.editing #editor>:not(.palette,p:first-child,.palette+.row){order:2}.editing #editor .palette+.row{order:0}.editing #editor .palette button{min-height:42px}}
+
+/* treino de aberturas */
+.openRow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.openRow small{display:block;color:var(--mut);margin-top:3px}.openRow p{margin:6px 0 0;line-height:1.45}.openRow .sp{min-width:0}
+.openActions{display:grid;gap:6px;flex:none}#openSearch{width:100%;box-sizing:border-box;margin-bottom:6px}
+#details .opRow b{overflow-wrap:anywhere}
+@media(max-width:480px){.openRow{flex-direction:column;align-items:stretch}.openActions{grid-template-columns:1fr 1fr}}
+.lesson section .card{display:none}.lesson .player :is(.clock,small){display:none}.lesson .bar{visibility:hidden}.lesson .tabs{padding:13px 16px}
+#lesson{flex:1;display:flex;flex-direction:column;min-height:0}.openName{display:flex;align-items:center;gap:7px;padding:0 16px;margin:8px 0;font-weight:600}.openName .icon{width:17px;flex:none}
+#lesson .freeLine small{color:var(--mut)}#lesson .freeLine{gap:4px 7px}
+.lesson .bottom{display:grid;gap:7px;padding-top:12px}.lesson .bottom .row{gap:7px}
+:is(.lesson,.editing) nav button{font-size:14px!important;min-height:46px}:is(.lesson,.editing) nav .main{flex:3 1 0!important}:is(.lesson,.editing) nav .flip{flex:0 0 52px!important}.editing nav #editCancel{flex:1.4 1 0!important}

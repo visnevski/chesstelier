@@ -360,10 +360,10 @@ if(withSound&&(k===0||k===8))playSound(k===0?'brilliant':'blunder')}
 // Só a fala referente ao comentário visível pode começar.
 function talk(){
 if(!prefs.voice||!prefs.volume||!voiceGesture||custom.pibble===false||timer||home||scanning||match||tab!==0||document.hidden)return hush()
-let place=[lang,idx,cur().fen,training,shown,attempt?.ready,attempt?.ref].join('|')
+let place=[lang,lesson?.note,idx,cur().fen,training,shown,attempt?.ready,attempt?.ref].join('|')
 if(place===speechPlace)return
 hush()
-if(attempt&&!attempt.ready||branch.length&&!training&&!cur().grade||!idx&&!branch.length&&!training)return
+if(attempt&&!attempt.ready||!lesson&&(branch.length&&!training&&!cur().grade||!idx&&!branch.length&&!training))return
 speechPlace=place
 barkTimer=setTimeout(()=>{if(place===speechPlace&&!$('dialog[open]'))speakCoach()},100)}
 function moveFeedback(p,{jump=false,auto=false,pending=false}={}){
@@ -821,7 +821,7 @@ $('#playSide').value=cur().fen.split(' ')[1]}
 
 
 const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
-function pump(){if(editing)return;if(match){if(needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
+function pump(){if(editing||lesson)return;if(match){if(needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
 if(home||scanning||failed)return
 if(needsEngine()){let token=version;prepareEngine().then(pump,e=>recover(e,token));return}
 let owner=cur(),practice=training&&attempt&&!attempt.ready
@@ -965,12 +965,13 @@ document.addEventListener('mouseover',e=>{let row=e.target.closest('.pv'),n=row?
 function play(a,b){let c=new Chess(cur().fen),f=a+b
 if(c.get(a).type=='p'&&/[18]/.test(b)){html('#promo','<div class="row">'+[...'qrbn'].map((p,i)=>'<button data-prom="'+f+p+'">'+'♕♖♗♘'[i]+'</button>').join('')+'</div>');$('#promo').showModal();return}tryMove(f)}
 function tryMove(f){if(match){if(match.c.turn()==match.side)playTurn(f);return}if(training)return quiz(f)
+if(lesson)return lessonMove(f)
 if(!branch.length&&moves[idx]?.lan==f&&!training)return go(idx+1)
 training=false;stop();let c=new Chess(cur().fen);extend(c,f);tab=0;moveFeedback(cur(),{pending:!cur().grade});render()}
 function stop(){clearInterval(timer);timer=null}
 function go(i,auto=false,jump=false){raceEnd(false);let oldIdx=idx;lastAttempt=null;attempt=null;cycle=null;if(!auto)stop();idx=Math.max(0,Math.min(moves.length,i));branch=[];training=shown=wrong=solved=false;render();if(oldIdx!==idx)moveFeedback(cur(),{auto,jump})}
 function render(){if(racing())return;raceSettling=false;if(editing){editorBoard();return paint()}syncFree();let p=cur(),c=new Chess(p.fen),dests=new Map()
-if(!p.end&&(!match||match.side===c.turn())&&!(training&&(attempt||shown)))for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
+if(!p.end&&(!match||match.side===c.turn())&&!(training&&(attempt||shown))&&(!lesson||lessonTurn()))for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
 cg.set({fen:p.fen,orientation:flip?'black':'white',turnColor:side(c.turn()),check:c.inCheck(),lastMove:p.m?[p.m.from,p.m.to]:undefined,movable:{color:side(c.turn()),dests},drawable:{shapes:[]}})
 paint(true);pump()}
 let stats=[],errors=[],arrows=true,paintedTab=-1
@@ -1085,7 +1086,7 @@ let m=game[idx].m,tm=!timed?null:m?.times[c]??(!m&&/^\d+/.test(h.TimeControl)?pa
 html((c=='w')!=flip?'#botP':'#topP','<div class="avatar '+(c=='w'?'whiteA':'')+'">♟</div><div class="who2"><div><b class="cut">'+name(c)+'</b><small>'+(rating(c)||'')+'</small></div>'+takenBy(c)+'</div><div class="sp"></div><div class="clock '+(tm!=null&&tm<parseInt(h.TimeControl)*C.lowClockFraction?'low':'')+'">'+ico('clock')+clock(tm)+'</div>')}
 soundButtons()
 working()
-if(match){matchView();return}if(editing){editorView();return}if(free){freeView();return}
+if(match){matchView();return}if(editing){editorView();return}if(free){freeView();return}if(lesson){lessonView();return}
 let tabNames=t('Análise,Resumo,Insights|Análisis,Resumen,Insights|Analysis,Summary,Insights').split(',')
 html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'" class="'+(tab==i?'active':'')+'">'+ico(['review','chart','bulb'][i])+tabNames[i]+'</button>').join(''))
 document.body.classList.toggle('provisional',scanning)
@@ -1111,7 +1112,7 @@ function drawNav(s){if(s!==navShown||!$('nav').children.length){navShown=s;html(
 function nav(n){
 if(n==5){flip=!flip;render();return}
 if(n==2){clearTimeout(barkTimer);if(timer)stop();else{if(idx==moves.length)go(0);timer=setInterval(()=>{if(idx==moves.length-1)stop();go(idx+1,true)},1300)}paint();return}
-if(free&&!match){freeNav(n);return}
+if(free&&!match){freeNav(n);return}if(lesson)return
 if(n==1&&!training&&branch.length){branch.pop();render();return}
 go([0,idx-1,0,idx+1,moves.length][n],false,n===0||n===4)}
 let appearance='current',scheme='auto'
@@ -1229,7 +1230,7 @@ if((b.id=='pgn'||b.id=='pgnSummary')&&(!scanning||confirm(t('A revisão ainda es
 if(b.id=='fen'){let fen=cur().fen;navigator.clipboard?.writeText(fen).then(()=>{let el=document.createElement('div');el.className='toast';el.textContent=t('FEN copiado|FEN copiado|FEN copied');document.body.append(el);setTimeout(()=>el.remove(),1600)}).catch(()=>prompt('FEN',fen));if(!navigator.clipboard)prompt('FEN',fen)}
 })
 document.onkeydown=e=>{if(home||match||editing||free&&e.target.matches('input')||$('dialog[open]')||e.target.matches('textarea,select:focus-visible'))return;if(drill){if(e.key==='f')nav(5);else if(e.key.toLowerCase()==='n')nextDrill();return}let n=['Home','ArrowLeft',' ','ArrowRight','End','f'].indexOf(e.key);if(n>=0){e.preventDefault();if(n===1||n===3){if(e.repeat)return;nav(n);raceStart(n===3?1:-1,e.key)}else if(!e.repeat)nav(n);return}
-if(free||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input'))return
+if(free||lesson||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input'))return
 let k=e.key.toLowerCase();if('123'.includes(k)){tab=[1,0,2][k-1];if(training)go(idx);else{paint(true);pump()}}else if(k==='n')nextKey();else if(k==='r')$('#train')?.click();else if(k==='+'||k==='=')$('#deeper')?.click()}
 let at=e=>Math.round((e.clientX-$('#graph').getBoundingClientRect().left)/$('#graph').getBoundingClientRect().width*moves.length)
 $('#graph').onclick=e=>{let i=at(e),s=stats[i];if(!s)return go(i)

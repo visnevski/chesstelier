@@ -144,12 +144,12 @@ update()}
 
 function squareTitle(){return t('Treino de casas|Entrena casillas|Square drills|Тренировка полей')}
 function squareGamesPage(){
-let names=[t('Coordenadas|Coordenadas|Coordinates|Координаты'),t('Cor da casa|Color de casilla|Square color|Цвет поля'),t('Diagonal|Diagonal|Diagonal|Диагональ')]
+let names=[t('Coordenadas|Coordenadas|Coordinates|Координаты'),t('Cor da casa|Color de casilla|Square color|Цвет поля'),t('Diagonal|Diagonal|Diagonal|Диагональ'),t('Cavalo|Caballo|Knight|Конь')]
 let dark=t('Escura|Oscura|Dark|Тёмное'),light=t('Clara|Clara|Light|Светлое'),yes=t('Sim|Sí|Yes|Да'),no=t('Não|No|No|Нет')
 sheet('casas',squareTitle(),'<section id="sqLab"><div class="row">'+names.map((v,i)=>'<button data-mode="'+i+'">'+v+'</button>').join('')+'</div><p id="sqTip"></p><p id="sqBest"></p><div id="sqTask" aria-live="polite"></div><div id="sqPlay"></div><p id="sqResult" role="status"></p><button id="sqStart"></button></section>')
 let mode,goal,correct,count,start,previous,active=false
 let key=()=>'paw.squares.v1.'+mode,random=()=>Math.floor(Math.random()*64),name=i=>'abcdefgh'[i%8]+(1+(i>>3))
-let tips=[t('Clique na casa indicada.|Pulsa la casilla indicada.|Tap the named square.|Нажмите указанное поле.'),t('Qual é a cor da casa?|¿De qué color es la casilla?|What color is this square?|Какого цвета поле?'),t('Estão na mesma diagonal?|¿Están en la misma diagonal?|On the same diagonal?|На одной диагонали?')]
+let tips=[t('Clique na casa indicada.|Pulsa la casilla indicada.|Tap the named square.|Нажмите указанное поле.'),t('Qual é a cor da casa?|¿De qué color es la casilla?|What color is this square?|Какого цвета поле?'),t('Estão na mesma diagonal?|¿Están en la misma diagonal?|On the same diagonal?|На одной диагонали?'),t('Leve o cavalo ao alvo pelo caminho mais curto.|Lleva el caballo a la meta por el camino más corto.|Reach the target in the fewest knight moves.|Доведите коня до цели за минимум ходов.')]
 function record(){
 let best=Number(kept(key()))
 $('#sqBest').textContent=t('Recorde sem erros|Récord sin errores|Fastest perfect round|Рекорд без ошибок')+' · '+(best>0?(best/1000).toFixed(2)+' s':'—')}
@@ -160,10 +160,27 @@ $('#sqTip').textContent=tips[i]+' · 10 ×'
 $('#sqStart').textContent=t('Começar|Empezar|Start|Начать')
 for(let id of ['#sqTask','#sqPlay','#sqResult'])html(id,'')
 record()}
+let horse,steps,clean
+function jump(a,b){return Math.abs(a%8-b%8)*Math.abs((a>>3)-(b>>3))===2}
+function distances(target){
+let queue=[target],dist=Array(64).fill(-1)
+dist[target]=0
+for(let i of queue)for(let j=0;j<64;j++)if(dist[j]<0&&jump(i,j)){dist[j]=dist[i]+1;queue.push(j)}
+return dist}
+function markHorse(){
+for(let b of document.querySelectorAll('#sqPlay [data-answer]')){
+let i=+b.dataset.answer
+b.classList.toggle('horse',i===horse);b.classList.toggle('target',i===goal)}
+$('#sqTask').textContent=(count+1)+'/10 · '+name(horse)+' → '+name(goal)+' · '+steps[horse]}
 function next(){
 let a=random(),b=random()
 while(a===previous)a=random()
 previous=a
+if(mode===3){
+horse=a;clean=true
+let dist=distances(a)
+while(dist[b]<2||dist[b]>4)b=random()
+goal=b;steps=distances(b);markHorse();return}
 let prompt=name(a)
 goal=mode===0?a:(a%8+(a>>3))%2
 if(mode===2){
@@ -175,7 +192,7 @@ function begin(){
 count=correct=0;active=true
 html('#sqResult','')
 $('#sqStart').textContent=t('Recomeçar|Reiniciar|Restart|Заново')
-html('#sqPlay',mode? [mode===1?dark:no,mode===1?light:yes].map((v,i)=>'<button data-answer="'+i+'">'+v+'</button>').join(''):'<div class="sqGrid">'+Array.from({length:64},(_,j)=>{
+html('#sqPlay',mode===1||mode===2? [mode===1?dark:no,mode===1?light:yes].map((v,i)=>'<button data-answer="'+i+'">'+v+'</button>').join(''):'<div class="sqGrid">'+Array.from({length:64},(_,j)=>{
 let i=j^56
 return '<button aria-label="'+name(i)+'" data-answer="'+i+'">'+(j%8===0?8-(j>>3):'')+(j>=56?'abcdefgh'[j%8]:'')+'</button>'}).join('')+'</div>')
 next();start=window.performance.now()}
@@ -185,10 +202,17 @@ if(!b)return
 if(b.dataset.mode!=null)return select(+b.dataset.mode)
 if(b.id==='sqStart')return begin()
 if(!active||b.dataset.answer==null)return
-let hit=+b.dataset.answer===goal
+let choice=+b.dataset.answer,hit=choice===goal
+if(mode===3){
+if(!jump(horse,choice)){
+clean=false;$('#sqResult').textContent='✗ '+name(horse)+' → '+name(choice);return}
+if(steps[choice]>=steps[horse])clean=false
+horse=choice
+if(!hit){markHorse();$('#sqResult').textContent=clean?'✓':'↺';return}
+hit=clean}
 if(hit)correct++
-let answer=mode===0?name(goal):mode===1?(goal?light:dark):(goal?yes:no)
-$('#sqResult').textContent=(hit?'✓ ':'✗ ')+$('#sqTask').textContent.split(' · ').slice(1).join(' · ')+' → '+answer
+let answer=mode===0||mode===3?name(goal):mode===1?(goal?light:dark):(goal?yes:no)
+$('#sqResult').textContent=(hit?'✓ ':'✗ ')+$('#sqTask').textContent.split(' · ').slice(1).join(' · ')+(mode===1||mode===2?' → '+answer:'')
 if(++count<10)return next()
 active=false
 let ms=Math.round(window.performance.now()-start)

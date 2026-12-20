@@ -459,3 +459,7 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 #sqPlay .sqGrid button:is(:nth-child(16n+2),:nth-child(16n+4),:nth-child(16n+6),:nth-child(16n+8),:nth-child(16n+9),:nth-child(16n+11),:nth-child(16n+13),:nth-child(16n+15)){background:#527363;color:white}
 #sqPlay .sqGrid button:focus-visible{outline:3px solid orange;z-index:1}
 #sqResult{min-height:1.6em}
+
+#sqPlay .sqGrid button{position:relative}
+#sqPlay .sqGrid button:is(.horse,.target)::after{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,5vh,42px);font-family:serif;background:#f6ca61;color:#152331;content:'♞'}
+#sqPlay .sqGrid button.target::after{content:'◎';background:#23475d;color:#fff}

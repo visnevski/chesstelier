@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.22-beta (20/12/2026)
+
+- Encontre o caminho mais curto do cavalo em dez posições no Treino de casas.
+
 ## 7.28.21-beta (20/12/2026)
 
 - Treine coordenadas, cores e diagonais em dez desafios com recordes locais.

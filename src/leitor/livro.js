@@ -1,7 +1,7 @@
 // ---------- Páginas lidas (texto com posição + diagramas) → partidas e exercícios com a cor da conferência.
 import {Chess} from 'chess.js'
 import {limpaOCR,ocrSujo} from './limpeza.js'
-import {START,celula,fichas,lerLinhas,partidas,detecta,tronco} from './notacao.js'
+import {LETRAS,START,celula,fichas,lerLinhas,partidas,detecta,tronco} from './notacao.js'
 
 // Itens do pdf.js → linhas na ordem do arquivo.
 export function linhasDe(items,view){
@@ -125,7 +125,10 @@ if(!best||nota>best.nota)best={...r,vez:v,linha,cedo,nota}}
 return best?.linha.length?best:null}
 
 // Posição corrigida pela pessoa: a solução impressa é testada de novo a partir dela.
-export function confere({placement,vez,sol,opt}){
+export function confere({placement,vez,sol,opt,serie,idioma}){
+if(serie){
+let line=printedLine(placement,vez,sol,idioma)
+return line?{...line,motivos:['motorPendente']}:null}
 let r=resolve(placement,sol,{notacao:opt.notacao,lang:opt.lang},vez);if(!r)return null
 return {nos:comenta(r.nos,sol).map(({i,f,ecos,...n})=>n),main:linhaDe(r.nos),motivos:[...r.cedo?['ilegal']:[],...r.duvidas?['leitura']:[],...r.linha.length<2&&!/#/.test(r.linha[0].san)?['curta']:[]]}}
 
@@ -170,7 +173,62 @@ if(problemas(board,c).length)continue
 let r=read(fenDe(board,c),c)
 if(r)legal.push({...r,vez:c})}
 return legal.length===1?legal[0]:legal.length?{ambigua:true}:null}
+// Os números da grade são linhas de texto separadas das imagens no PDF.
+function numberedKeys(pgs){
+let pending=new Map(),keys=new Map(),active=null,last=0
+for(let p of pgs){
+let rows=[]
+for(let [k,d] of (p.diags||[]).entries()){
+let row=rows.find(r=>Math.abs(r.y-d.y)<d.h*.28)
+if(!row)rows.push(row={y:d.y,h:d.h,items:[]})
+row.items.push({...d,id:'d'+p.n+'.'+k})}
+let labels=p.linhas.filter(l=>/^\s*\d{1,4}(?:\s+\d{1,4})*\s*$/.test(l.s))
+for(let row of rows.sort((a,b)=>a.y-b.y)){
+let items=row.items.sort((a,b)=>a.x-b.x)
+let lines=labels.filter(l=>l.y>=row.y-row.h*.22&&l.y<=row.y+row.h*1.18&&l.x<=items.at(-1).x+items.at(-1).w&&l.x2>=items[0].x-row.h*.2)
+let best=lines.filter(l=>l.s.trim().split(/\s+/).length===items.length).sort((a,b)=>Math.min(Math.abs(a.y-row.y),Math.abs(a.y-row.y-row.h))-Math.min(Math.abs(b.y-row.y),Math.abs(b.y-row.y-row.h)))[0]
+let chosen=best?[best]:lines.length===items.length?lines.sort((a,b)=>a.x-b.x):[]
+if(!chosen.length)continue
+let nums=chosen.flatMap(l=>l.s.trim().split(/\s+/).map(Number))
+if(nums.some((n,i)=>!n||i&&n!==nums[i-1]+1))continue
+labels=labels.filter(l=>!chosen.includes(l))
+active=null
+if(nums[0]<=last)pending=new Map()
+items.forEach((d,i)=>pending.set(nums[i],d.id));last=nums.at(-1)}
+for(let l of p.linhas){
+let s=l.s.trim()
+if(/^(?:soluciones|soluções|solutions|решения)\s*[:.]?$/iu.test(s)){
+active=pending;pending=new Map();last=0;continue}
+if(!active)continue
+let m=s.match(/^(\d{1,4})[.)]\s*(.+)$/)
+if(!m){if(/^[^\d]{2,}:$/.test(s))active=null;continue}
+let n=+m[1],id=active.get(n)
+if(id){keys.set(id,{n,txt:m[2],pag:p.n});active.delete(n)}
+}}
+return keys}
+export function printedLine(board,turn,txt,lang,issue={}){
+let pieces=LETRAS[lang]||LETRAS.en
+let tokens=txt.replace(/\([^()]*\)/g,' ').replace(/\d+\s*\.(?:\.\.)?/g,' ').trim().split(/[\s,;]+/).filter(Boolean)
+if(!tokens.length)return null
+return uniqueSide(board,turn,(fen,c)=>{
+let game=new Chess(fen),nos=[]
+for(let raw of tokens){
+let key=Object.keys(pieces).find(k=>raw.startsWith(k))
+let san=(key?pieces[key].toUpperCase()+raw.slice(key.length):raw).replace(/\+\+$/,'#')
+let options=game.moves({verbose:true}).filter(m=>{
+let code=m.san
+if(!/[+#]$/.test(san))code=code.replace(/[+#]$/,'')
+return code===san||code.replace(/^([RNBQ])[a-h1-8](?=x?[a-h][1-8])/,'$1')===san})
+if(options.length!==1){
+if(!issue.at||issue.at<nos.length+1)Object.assign(issue,{at:nos.length+1,raw,reason:options.length?'origem':'impossivel'})
+return null}
+let move=options[0]
+game.move(move.san)
+nos.push({san:move.san,uci:move.lan,fen:game.fen(),pai:nos.length-1,ply:(c==='b'?1:0)+nos.length})}
+return {fen,nos,main:nos.map((_,i)=>i)}
+})}
 export function estrutura(pgs,opt={}){
+let keys=numberedKeys(pgs)
 let turns=blockTurns(pgs)
 let cru=pgs.slice(0,400).map(p=>p.linhas.map(l=>l.s).join('\n')).join('\n'),sujo=(!opt.lang||opt.lang==='pt')&&ocrSujo(cru),T=montaTexto(pgs,sujo),not=opt.notacao?{notacao:opt.notacao,lang:opt.lang}:detecta(amostra(T.s))||{notacao:'alg',lang:'en'},opts={notacao:not.notacao,lang:not.lang,glifos:opt.glifos}
 let jogos=partidas(T.s,opts).map((g,k)=>{let pag=paginaDe(T.marcas,g.i),before=T.s.slice(Math.max(0,g.i-260),g.i).split('\n').map(x=>x.trim()).filter(Boolean).slice(-3)
@@ -185,6 +243,16 @@ it.rotulo=rotulo(d.leg,'')||rotulo(d.acima,d.abaixo)||(d.acima||d.abaixo?0:rotul
 let eh=w=>!!it.rotulo&&new RegExp(w+'\\s*'+it.rotulo+'(?!\\d)','i').test(d.leg||d.acima+d.abaixo),eTeste=eh('teste?s?'),eDiag=eh('dia?gr?ama?'),ditos=eTeste?testes.t.get(it.rotulo)||[]:eDiag?testes.d.get(it.rotulo)||[]:[];if(eTeste)it.teste=1
 let vl=d.leg&&[VEZ.w.test(d.leg),VEZ.b.test(d.leg)];if(vl&&vl[0]!==vl[1])dito=vl[0]?'w':'b';else if(eTeste){dito=null;for(let x of ditos.slice(0,1)){let c=x.txt.slice(0,220),a=VEZ.w.exec(c),e=VEZ.b.exec(c);if(a||e){dito=a&&(!e||a.index<e.index)?'w':'b';break}}}
 if(!eTeste)dito=sideText(d.leg)||turns.get(d.pag)||sideText(perto)
+let key=keys.get(it.id)
+if(key&&d.placement){
+let issue={},color=sideText(d.leg)||turns.get(d.pag),result=printedLine(d.placement,color,key.txt,opts.lang,issue)
+Object.assign(it,{rotulo:key.n,serie:1,idioma:opts.lang,teste:1,sol:key.txt,pagSol:key.pag,sinal:'amarelo',contexto:2})
+if(result&&!result.ambigua){
+Object.assign(it,result);it.motivos.push(it.duvidosas.length?'casas':'motorPendente')
+}else{
+it.vez=result?.ambigua?null:color||'w';it.fen=fenDe(d.placement,it.vez||"w")
+it.falha=issue.raw;it.motivos.push(result?.ambigua?'ambigua':issue.reason||'ilegal')}
+out.push(it);continue}
 let vistos=d.placement&&porPos.get(d.placement)
 if(!vistos&&d.placement&&!d.fonte&&(d.cegas?.length||d.duvidosas?.length)){vistos=quaseIgual(d,jogos);if(vistos){it.lido=d.placement;it.placement=vistos.g.nos[vistos.j].fen.split(' ')[0];it.duvidosas=[]}}
 if(vistos){// o diagrama é a posição de uma partida do livro: leitura provada

@@ -98,6 +98,7 @@ try{await buildBook(b);if(!pdfJob)closeReader();return await shelfGet('livros',b
 // Refaz os capítulos a partir das páginas salvas. Não precisa do PDF.
 async function buildBook(b){
 let pgs=await savedPages(b.id),velhos=new Map((await exOf(b.id)).map(x=>[x.id,x])),r=await askReader('monta',{pgs,opt:{...b.opt,sumario:b.sumario}}),capsAntes=b.caps||[],pagAntes=k=>capsAntes[k]?.pag||1
+await verifySeries(r,b)
 b.leitor=READER_V;b.caps=r.partes.map(({nome,pag,tipo,sinal,falha})=>({nome,pag,tipo,...(sinal?{sinal}:{}),...(falha?{falha:String(falha).trim().slice(0,30)}:{})}));b.rel=r.relatorio;b.estado='pronto';b.bytes=JSON.stringify(r.partes).length+JSON.stringify(pgs).length+r.exercicios.length*9000
 let novo={...(await shelfGet('livros',b.id)||b),caps:b.caps,rel:b.rel,estado:b.estado,bytes:b.bytes,feitas:b.feitas,dg:b.dg,leitor:READER_V},lido=novo.lido,antes=lido&&(await shelfGet('partes',b.id+'/'+lido.cap))?.nos?.[lido.no]
 // Capítulo e lance mudam de número: o lugar da leitura segue o lance, e cada treino segue a posição dele.

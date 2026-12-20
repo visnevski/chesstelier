@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.11-beta (20/12/2026)
+
+- Gabaritos numerados seguem o bloco anterior. O treino exige a linha legal e a confirmação do Stockfish.
+
 ## 7.28.10-beta (20/12/2026)
 
 - O leitor reconhece quem joga nas legendas e instruções coletivas em quatro idiomas.

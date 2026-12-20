@@ -14,7 +14,8 @@ let ops=await p.getOperatorList(),O=pdfLib.OPS,st=[],m=[1,0,0,1,0,0],out=[]
 ops.fnArray.forEach((f,i)=>{let a=ops.argsArray[i]
 if(f===O.save)st.push(m);else if(f===O.restore)m=st.pop()||m;else if(f===O.transform)m=times(m,a);else if(f===O.paintFormXObjectBegin){st.push(m);if(a[0])m=times(m,a[0])}else if(f===O.paintFormXObjectEnd)m=st.pop()||m
 else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageMaskXObject){let k=times(v.transform,m),xs=[k[4],k[4]+k[0],k[4]+k[2],k[4]+k[0]+k[2]],ys=[k[5],k[5]+k[1],k[5]+k[3],k[5]+k[1]+k[3]],x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;if(w/h>.75&&w/h<1.33&&w>W*.15&&w<W*.9)out.push({x:x-w*.04,y:y-h*.04,w:w*1.08,h:h*1.08})}})
-return out.slice(0,16)}
+// A imagem da grade inteira não pode tomar a vaga de um dos tabuleiros.
+return out.filter(a=>out.filter(b=>b.w<a.w*.55&&b.x>=a.x&&b.y>=a.y&&b.x+b.w<=a.x+a.w+3&&b.y+b.h<=a.y+a.h+3).length<2).slice(0,32)}
 async function seePage(doc,n,gs){
 let W=1240,p=await doc.getPage(n),escala=W/p.getViewport({scale:1}).width,v=p.getViewport({scale:escala}),H=Math.min(2600,Math.round(v.height)),cv=new OffscreenCanvas(W,H),cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H)
 await p.render({canvasContext:cx,viewport:v,canvas:null}).promise;let caixas=gs?.length?gs.map(g=>({x:(g.x-g.w*.05)*escala,y:(g.y-g.w*.05)*escala,w:g.w*1.1*escala,h:(g.h+g.w*.1)*escala,certa:1})):await imageBoxes(p,v,W).catch(()=>[]);p.cleanup();if(!eyes.length)throw Error('cancel')
@@ -52,11 +53,34 @@ function diagramProgress(){
 let j=pdfJob,el=$('#bkEyes');if(!el||!j?.diagramas||bk.id!==j.livro.id)return
 html('#bkEyes',j.montando?'<p>'+t('Ligando os diagramas às soluções…|Uniendo los diagramas con las soluciones…|Linking diagrams to solutions…')+'</p>':'<p>'+t('Procurando diagramas: |Buscando diagramas: |Looking for diagrams: ')+j.visto+' / '+j.faltam+t(' páginas, | páginas, | pages, ')+plural(j.achados,'achado/achados|encontrado/encontrados|found/found')+(j.pausado?' · '+t('pausado|en pausa|paused'):'')+'</p><progress max="1" value="'+(j.visto/Math.max(1,j.faltam)).toFixed(3)+'"></progress><div class="bkActs"><button data-bk="pausaEyes">'+(j.pausado?t('Continuar|Continuar|Resume'):t('Pausar|Pausar|Pause'))+'</button><button data-bk="paraEyes">'+t('Parar por aqui|Parar aquí|Stop here')+'</button></div>')}
 // Junta o que o leitor montou com o que a pessoa já decidiu em cada posição.
+// A linha legal só entra no treino após a conferência do motor.
+async function verifySeries(r,b,manual=false){
+let job=pdfJob
+for(let x of r.exercicios){
+if(!x.serie||!x.motivos.includes('motorPendente'))continue
+if(!manual&&(!job||job.livro?.id!==b.id||job.fim))break
+try{
+let ok=true
+for(let i=0;i<x.main.length;i+=2){
+let fen=i?x.nos[x.main[i-1]].fen:x.fen,n=x.nos[x.main[i]],u=n.uci
+let [best]=await askEngine(fen,{depth:14})
+if(!best||job?.fim)throw Error('motor')
+if(!i)x.motor={...best}
+if(best.pv[0]!==u){
+let [alt]=await askEngine(fen,{depth:14,moves:[u]})
+if(!alt||alt.pv[0]!==u)throw Error('motor')
+if(!(alt.mate>0||best.cp!=null&&alt.cp!=null&&alt.cp>=best.cp-60)){
+ok=false;x.falha=n.san;x.conflito={fen,best,alt};break}}
+}
+x.motor.livro=ok;x.motivos=ok?[]:['discorda']
+if(ok){x.sinal='verde';x.prova='solucao';if(manual)return;r.relatorio.exercicios.amarelo--;r.relatorio.exercicios.verde=(r.relatorio.exercicios.verde||0)+1;r.relatorio.lances+=x.main.length}
+}catch{delete x.motor;break}
+}}
 function saveExercises(s,b,r,velhos){
 let onde=new Map();r.partes.forEach((p,c)=>p.parte.diags.forEach(d=>onde.set(d.id,c)))
 for(let x of r.exercicios){
 let o=velhos.get(x.id),cap=onde.get(x.id)??0,y={...x,cap};if(x.tipo==='posicao')y.no=r.partes[cap]?.parte.nos.findIndex(n=>n.fen===x.fen)??-1
-if(o?.placement===x.placement)for(let k of ['user','motor'])if(o[k])y[k]=o[k]
+if(o?.placement===x.placement)for(let k of ['user','motor'])if(o[k]&&!(x.serie&&k==='motor'))y[k]=o[k]
 if(y.user?.fen)for(let k of ['tipo','fen','vez','nos','main','motivos','sinal','prova'])y[k]=o[k]
 s('partes').put(y,exKey(b.id,x.id));velhos.delete(x.id)}
 for(let [k,x] of velhos)if(!x.ia)s('partes').delete(exKey(b.id,k));else s('partes').put({...x,cap:Math.max(0,r.partes.findLastIndex(p=>(p.pag||1)<=x.pag))},exKey(b.id,k))}

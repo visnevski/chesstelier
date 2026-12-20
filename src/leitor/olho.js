@@ -33,7 +33,7 @@ let so=async()=>{if(b.certa)out.push({x:Math.round(x/escala),y:Math.round(y/esca
 if(r.uncertain.length>2&&r.uncertain.length>=(r.placement.match(/[a-z]/gi)||[]).length/2){await so();continue}
 out.push({x:Math.round(x/escala),y:Math.round(y/escala),w:Math.round(w/escala),h:Math.round(h/escala),placement:r.placement,conf:+(r.confidence||0).toFixed(3),...(c=>({duvidosas:[...new Set([...r.uncertain.map(i=>casa(i,r.orientation)),...c])],...(c.length?{cegas:c}:{})}))(cegas(im,r.orientation)),img:await recorte(cv,x,y,w,h)})}}
 // Escaneado em ladrilhos: a imagem do PDF pode ser só um pedaço do diagrama (uma fileira a menos, por exemplo). Vale o tabuleiro inteiro achado na página.
-if(caixas.length&&!caixas.some(b=>b.certa)){let P=procura(cv),parte=(b,p)=>(p.w*p.h>b.w*b.h*1.5||Math.abs(b.w/b.h-1)>.05)&&Math.max(0,Math.min(b.x+b.w,p.x+p.w)-Math.max(b.x,p.x))*Math.max(0,Math.min(b.y+b.h,p.y+p.h)-Math.max(b.y,p.y))>b.w*b.h*.6
+if(caixas.length&&!caixas.some(b=>b.certa)){let P=procura(cv).filter(p=>caixas.filter(b=>b.w<p.w*.55&&b.x+b.w/2>p.x&&b.x+b.w/2<p.x+p.w&&b.y+b.h/2>p.y&&b.y+b.h/2<p.y+p.h).length<2),parte=(b,p)=>(p.w*p.h>b.w*b.h*1.5||Math.abs(b.w/b.h-1)>.05)&&Math.max(0,Math.min(b.x+b.w,p.x+p.w)-Math.max(b.x,p.x))*Math.max(0,Math.min(b.y+b.h,p.y+p.h)-Math.max(b.y,p.y))>b.w*b.h*.6
 caixas=[...P.filter(p=>caixas.some(b=>parte(b,p))),...caixas.filter(b=>!P.some(p=>parte(b,p)))]}
 await le(caixas);if(!out.length)await le(procura(cv))
 return out.sort((a,b)=>a.y-b.y||a.x-b.x)}

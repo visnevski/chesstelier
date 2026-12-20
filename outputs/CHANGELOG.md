@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.16-beta (20/12/2026)
+
+- Instalação em Sobre e Configurações com atualização automática do botão.
+
 ## 7.28.15-beta (20/12/2026)
 
 - Exemplos separados dos exercícios, grade numerada na leitura e imagem original para comparar no treino.

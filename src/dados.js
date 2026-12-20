@@ -2,12 +2,19 @@
 const backupStores=['history','meta','games','positions']
 const installTitle=()=>t('Adicionar à tela inicial|Añadir a la pantalla de inicio|Add to Home Screen')
 let installRequest
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequest=e})
-window.addEventListener('appinstalled',()=>{installRequest=null;$('#installApp')?.remove()})
-function dataPanel(){
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequest=e;refreshInstall()})
+window.addEventListener('appinstalled',()=>{installRequest=null;appInstalled=true;refreshInstall()})
+let appInstalled=false
+function installPanel(){
 let install=WEB_RELEASE&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches
+return install&&!appInstalled?'<section class="installPanel">'+'<h3>'+installTitle()+'</h3><p>'+t('iPhone no Safari → Compartilhar → Adicionar à Tela de Início. Android no Chrome → ⋮ → Adicionar à tela inicial → Instalar. Abra com internet. Se o histórico não aparecer no app, restaure seu backup.|En Safari para iPhone → Compartir → Añadir a pantalla de inicio. En Chrome para Android → ⋮ → Añadir a pantalla de inicio → Instalar. Abre con conexión. Si falta el historial, restaura la copia.|iPhone Safari → Share → Add to Home Screen. Android Chrome → ⋮ → Add to Home screen → Install. Open while online. If your history is missing in the app, restore your backup.')+'</p>'+(installRequest?'<button class="installApp">'+t('Instalar|Instalar|Install')+'</button>':'')+'</section>':''
+}
+function refreshInstall(){
+for(let panel of document.querySelectorAll('.installPanel'))panel.outerHTML=installPanel()
+}
+function dataPanel(){
 return '<section class="localData"><h3>'+t('Meus dados|Mis datos|My data')+'</h3><p>'+t('Partidas, contas, treinos e preferências ficam só neste navegador, neste aparelho. Limpar os dados do site apaga tudo. Guarde o arquivo em local seguro. O backup não é enviado ao servidor.|Partidas, cuentas, entrenamientos y preferencias solo se guardan en este navegador y dispositivo. Borrar los datos del sitio elimina todo. Guarda el archivo en un lugar seguro. La copia no se envía al servidor.|Games, accounts, practice and preferences stay in this browser on this device. Clearing site data erases everything. Keep the file safe. Backups are never uploaded.')+'</p><div class="row"><button id="saveData">'+t('Exportar backup JSON|Exportar copia JSON|Export JSON backup')+'</button><button id="loadData">'+t('Restaurar backup|Restaurar copia|Restore backup')+'</button><input type="file" hidden id="backupFile" accept=".json,application/json"></div><label class="row" id="backupBooksRow" hidden><input type="checkbox" id="backupBooks"><span></span></label><p id="backupStatus" aria-live="polite"></p><button id="eraseData">'+eraseTitle()+'</button>'+
-(install?'<h3>'+installTitle()+'</h3><p>'+t('iPhone no Safari → Compartilhar → Adicionar à Tela de Início. Android no Chrome → ⋮ → Adicionar à tela inicial → Instalar. Abra com internet. Se o histórico não aparecer no app, restaure seu backup.|En Safari para iPhone → Compartir → Añadir a pantalla de inicio. En Chrome para Android → ⋮ → Añadir a pantalla de inicio → Instalar. Abre con conexión. Si falta el historial, restaura la copia.|iPhone Safari → Share → Add to Home Screen. Android Chrome → ⋮ → Add to Home screen → Install. Open while online. If your history is missing in the app, restore your backup.')+'</p>'+(installRequest?'<button id="installApp">'+t('Instalar|Instalar|Install')+'</button>':''):'')+'</section>'}
+installPanel()+'</section>'}
 function audioBase64(buffer){
 let bytes=new Uint8Array(buffer),parts=[]
 for(let i=0;i<bytes.length;i+=16384)parts.push(String.fromCharCode(...bytes.subarray(i,i+16384)))
@@ -110,4 +117,4 @@ let id=e.target.closest('button')?.id
 if(id==='saveData')manageData(exportBackup)
 if(id==='loadData')$('#backupFile').click()
 if(id==='eraseData')manageData(eraseData)
-if(id==='installApp'&&installRequest){let request=installRequest;installRequest=null;request.prompt();$('#installApp')?.remove()}})
+if(e.target.closest('.installApp')&&installRequest){let request=installRequest;installRequest=null;refreshInstall();Promise.resolve(request.prompt()).catch(()=>{})}})

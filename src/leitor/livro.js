@@ -90,7 +90,7 @@ let dir=a.x2;for(let l of L)if(Math.abs(l.x-a.x)<a.h*4)dir=Math.max(dir,l.x2)
 return b.x-a.x>b.h*.7&&b.x-a.x<b.h*6&&fim||fim&&a.x2<dir-a.h*4}
 export const paginaDe=(marcas,i)=>{let n=marcas[0]?.n||1;for(let m of marcas){if(m.i>i)break;n=m.n}return n}
 
-const VEZ={w:/white to (?:move|play)|white (?:moves|plays)|(?:juegan?|mueven) (?:las )?blancas|blancas juegan|(?:as )?brancas (?:jogam|a jogar)|jogam (?:as )?brancas|weiß am zug|weiss am zug|les blancs jouent|trait aux blancs|ход белых|белые начинают/i,b:/black to (?:move|play)|black (?:moves|plays)\b|(?:juegan?|mueven) (?:las )?negras|negras juegan|(?:as )?pretas (?:jogam|a jogar)|jogam (?:as )?pretas|schwarz am zug|les noirs jouent|trait aux noirs|ход ч[её]рных|ч[её]рные начинают/i}
+const VEZ={w:/juega(?:n)? (?:(?:el|las) )?blanc[oa]s?\b|(?:joga|jogam) (?:o |as )?branc[oa]s?\b|(?:o )?branco joga\b|white (?:plays|moves|to play|to move)|белые (?:играют|ходят)|играют белые|white to (?:move|play)|white (?:moves|plays)|(?:juegan?|mueven) (?:las )?blancas|blancas juegan|(?:as )?brancas (?:jogam|a jogar)|jogam (?:as )?brancas|weiß am zug|weiss am zug|les blancs jouent|trait aux blancs|ход белых|белые начинают/i,b:/juega(?:n)? (?:(?:el|las) )?negr[oa]s?\b|(?:joga|jogam) (?:o |as )?pret[oa]s?\b|(?:o )?preto joga\b|ч[её]рные (?:играют|ходят)|играют ч[её]рные|black to (?:move|play)|black (?:moves|plays)\b|(?:juegan?|mueven) (?:las )?negras|negras juegan|(?:as )?pretas (?:jogam|a jogar)|jogam (?:as )?pretas|schwarz am zug|les noirs jouent|trait aux noirs|ход ч[её]рных|ч[её]рные начинают/i}
 const MATE=/mates? in (\w+)|mate en (\w+)|mate em (\w+)|matt in (\w+)|mat en (\w+)|мат в (\w+)|mates in (\w+) moves/i,NUM={one:1,two:2,three:3,four:4,five:5,un:1,una:1,um:1,dos:2,dois:2,tres:3,'três':3,quatro:4,cuatro:4,cinco:5,zwei:2,drei:3,vier:4,deux:2,trois:3,quatre:4}
 export function mateEm(s){let m=s.match(MATE);if(!m)return 0;let x=m.slice(1).find(Boolean).toLowerCase();return +x||NUM[x]||0}
 
@@ -148,7 +148,30 @@ if(some.some(c=>c!=='.'&&surge.includes(c)&&some.includes('.')))return null
 if(v.e)for(let m of new Chess(v.g.nos[v.j].fen).moves({verbose:true}))if(erros(m.after)[0]<=v.e)return null
 return v}
 // Monta tudo. ctx.anterior evita refazer quando só uma página nova chegou.
+export function sideText(s){
+let a=VEZ.w.test(s),b=VEZ.b.test(s)
+return a===b?null:a?'w':'b'
+}
+function blockTurns(pgs){
+let turn=null,byPage=new Map()
+for(let p of pgs){
+let s=p.linhas.map(l=>l.s).join(' ').replace(/\s+/g,' ')
+if(!p.diags?.length||/(?:soluciones|soluções|solutions|решения|ejercicios|exercises|exercícios|упражнения)\s*[:.]/iu.test(s))turn=null
+let m=s.match(/(?:en todos los casos|em todos os casos|in (?:all|every) (?:cases?|positions?|diagrams?)|во всех (?:случаях|позициях|диаграммах))[^.!?]{0,110}/iu)
+if(m)turn=sideText(m[0])
+else if(p.linhas.some(l=>/^\d+(?:\s+\d+)+$/.test(l.s))&&sideText(s))turn=sideText(s)
+else if(!p.linhas.some(l=>/^\d+(?:\s+\d+)+$/.test(l.s)))turn=null
+if(turn)byPage.set(p.n,turn)}
+return byPage}
+export function uniqueSide(board,turn,read){
+let legal=[]
+for(let c of turn?[turn]:['w','b']){
+if(problemas(board,c).length)continue
+let r=read(fenDe(board,c),c)
+if(r)legal.push({...r,vez:c})}
+return legal.length===1?legal[0]:legal.length?{ambigua:true}:null}
 export function estrutura(pgs,opt={}){
+let turns=blockTurns(pgs)
 let cru=pgs.slice(0,400).map(p=>p.linhas.map(l=>l.s).join('\n')).join('\n'),sujo=(!opt.lang||opt.lang==='pt')&&ocrSujo(cru),T=montaTexto(pgs,sujo),not=opt.notacao?{notacao:opt.notacao,lang:opt.lang}:detecta(amostra(T.s))||{notacao:'alg',lang:'en'},opts={notacao:not.notacao,lang:not.lang,glifos:opt.glifos}
 let jogos=partidas(T.s,opts).map((g,k)=>{let pag=paginaDe(T.marcas,g.i),before=T.s.slice(Math.max(0,g.i-260),g.i).split('\n').map(x=>x.trim()).filter(Boolean).slice(-3)
 return {id:'p'+g.i,tipo:'partida',pag,i:g.i,ate:g.ate??g.nos.at(-1).f,fen:START,nos:comenta(g.nos,T.s,g.ate),titulo:titulo(before),ruins:g.erros.map(({i,f,outra})=>({i,f,...(outra?{outra}:{})})),erros:g.erros.filter(e=>!e.outra).length,outras:g.erros.filter(e=>e.outra).length,pulados:g.pulados||0,fim:g.fim,...juizo(g)}})
@@ -161,6 +184,7 @@ let w=VEZ.w.exec(perto),b=VEZ.b.exec(perto),dito=w&&!b?'w':b&&!w?'b':w&&b?(w.ind
 it.rotulo=rotulo(d.leg,'')||rotulo(d.acima,d.abaixo)||(d.acima||d.abaixo?0:rotulo(antes,depois))
 let eh=w=>!!it.rotulo&&new RegExp(w+'\\s*'+it.rotulo+'(?!\\d)','i').test(d.leg||d.acima+d.abaixo),eTeste=eh('teste?s?'),eDiag=eh('dia?gr?ama?'),ditos=eTeste?testes.t.get(it.rotulo)||[]:eDiag?testes.d.get(it.rotulo)||[]:[];if(eTeste)it.teste=1
 let vl=d.leg&&[VEZ.w.test(d.leg),VEZ.b.test(d.leg)];if(vl&&vl[0]!==vl[1])dito=vl[0]?'w':'b';else if(eTeste){dito=null;for(let x of ditos.slice(0,1)){let c=x.txt.slice(0,220),a=VEZ.w.exec(c),e=VEZ.b.exec(c);if(a||e){dito=a&&(!e||a.index<e.index)?'w':'b';break}}}
+if(!eTeste)dito=sideText(d.leg)||turns.get(d.pag)||sideText(perto)
 let vistos=d.placement&&porPos.get(d.placement)
 if(!vistos&&d.placement&&!d.fonte&&(d.cegas?.length||d.duvidosas?.length)){vistos=quaseIgual(d,jogos);if(vistos){it.lido=d.placement;it.placement=vistos.g.nos[vistos.j].fen.split(' ')[0];it.duvidosas=[]}}
 if(vistos){// o diagrama é a posição de uma partida do livro: leitura provada

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.10-beta (20/12/2026)
+
+- O leitor reconhece quem joga nas legendas e instruções coletivas em quatro idiomas.
+
 ## 7.28.9-beta (20/12/2026)
 
 - O OCR reconhece também a grafia corrompida de “compensação” no Xadrez Básico.

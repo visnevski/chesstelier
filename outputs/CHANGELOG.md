@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.28-beta (20/12/2026)
+
+- Explore suas partidas analisadas lance a lance com resultados por cor no Treino de aberturas.
+
 ## 7.28.27-beta (20/12/2026)
 
 - Convite de instalação a partir da segunda visita com pausa de 14 dias ou dispensa permanente.

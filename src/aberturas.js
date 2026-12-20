@@ -58,11 +58,11 @@ await loadLines()
 if(home&&!historyRows.length)await refreshHistory()
 if(away('aberturas'))return
 let mine=myOpenings(),done=Object.values(lineProgress.lines),due=done.filter(x=>x.due<=dayKey()).length
-sheet('aberturas',openingsTitle(),'<p class="mut">'+t('O app joga um lado e você responde pelo outro, seguindo linhas conhecidas.|La app juega con un bando y tú respondes con el otro, siguiendo líneas conocidas.|The app plays one side and you answer for the other, following known lines.')+(done.length?' '+t('Linhas treinadas: |Líneas entrenadas: |Lines practiced: ')+done.length+' · '+t('para rever: |para repasar: |to review: ')+due+'.':'')+'</p><h4>'+t('Suas aberturas|Tus aperturas|Your openings')+'</h4>'+
+sheet('aberturas',openingsTitle(),'<p class="mut">'+t('O app joga um lado e você responde pelo outro, seguindo linhas conhecidas.|La app juega con un bando y tú respondes con el otro, siguiendo líneas conocidas.|The app plays one side and you answer for the other, following known lines.')+(done.length?' '+t('Linhas treinadas: |Líneas entrenadas: |Lines practiced: ')+done.length+' · '+t('para rever: |para repasar: |to review: ')+due+'.':'')+'</p><button id="openExplore">'+exploreTitle()+'</button><h4>'+t('Suas aberturas|Tus aperturas|Your openings')+'</h4>'+
 (mine.length?mine.slice(0,8).map(g=>'<div class="openRow"><div class="sp"><b>'+esc(translateOpening(g.fam))+'</b><small>'+colorWord(g.side)+' · '+resultText(g)+(DEEP[g.fam]?' · '+branchCount(g.side,g.fam):'')+'</small><p>'+exitText(g)+'</p></div><div class="openActions"><button class="main" data-open-train="'+openKey(g.side,g.fam)+'">'+t('Treinar|Entrenar|Practice')+'</button><button data-open-fam="'+openKey(g.side,g.fam)+'">'+t('Variantes|Variantes|Variations')+'</button></div></div>').join(''):'<p>'+t('Analise partidas suas para ver aqui o que você mais joga. Você já pode treinar qualquer abertura da lista abaixo.|Analiza tus partidas para ver aquí lo que más juegas. Ya puedes entrenar cualquier apertura de la lista.|Analyze your games to see what you play most. You can already practice any opening from the list below.')+'</p>'+(accounts.size?'':accountHelp()))+
 '<h4>'+t('Aberturas com plano|Aperturas con plan|Openings with a plan')+'</h4><p class="mut">'+t('O adversário muda de ramo a cada linha. Depois da teoria, você joga a posição contra o motor e vê o plano.|El rival cambia de rama en cada línea. Tras la teoría, juegas la posición contra el motor y ves el plan.|The opponent picks a different branch each line. After theory, you play the position against the engine and see the plan.')+'</p>'+Object.keys(DEEP).map(fam=>{let side=openingBook().families.get(fam).side;return '<button class="opRow link" data-open-fam="'+openKey(side,fam)+'"><b>'+esc(translateOpening(fam))+'</b><span>'+branchCount(side,fam)+'</span></button>'}).join('')+
 '<h4>'+t('Todas as aberturas|Todas las aperturas|All openings')+'</h4><input id="openSearch" type="search" autocomplete="off" aria-label="'+t('Buscar abertura|Buscar apertura|Search openings')+'" placeholder="'+t('Buscar abertura|Buscar apertura|Search openings')+'"><div id="openList"></div><p class="mut"><small>'+t('Linhas da base de aberturas do Lichess (CC0). Ela dá nomes às variantes, mas não diz quais são as mais jogadas nem avalia os lances.|Líneas de la base de aperturas de Lichess (CC0). Da nombre a las variantes, pero no indica cuáles se juegan más ni evalúa las jugadas.|Lines from the Lichess openings database (CC0). It names variations but does not say which are most popular or rate the moves.')+'</small></p>')
-$('#openSearch').oninput=listOpenings;listOpenings()}
+$('#openExplore').onclick=explorePersonal;$('#openSearch').oninput=listOpenings;listOpenings()}
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 function listOpenings(){
 let q=plain($('#openSearch').value.trim()),all=[...openingBook().families.values()].filter(f=>f.lines.length&&(!q||plain(f.name+' '+translateOpening(f.name)).includes(q))).sort((a,b)=>b.lines.length-a.lines.length)
@@ -205,3 +205,37 @@ if(b.id==='lessonAgain')seatLine()
 if(b.id==='lessonFree')openFree({line:branch.map(p=>p.m.lan),side:lesson.side})
 if(b.id==='lessonQuit'){entrance();showOpenings()}})
 const whyMove=(m,lead='')=>{let s=joined(purposes(m));return s?lead+(lead?s:capital(s))+'.':''}
+
+function exploreTitle(){return t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по ходам')}
+function explorePersonal(){
+let games=[],path=[],color=''
+for(let row of historyRows){
+let me=ownedSide(row),moves=row.analyses?.[row.review]?.moves||Object.values(row.analyses||{})[0]?.moves
+if(!me||!moves?.length)continue
+let h=tagsOf(row.pgn)
+if(h.FEN||!['1-0','0-1','1/2-1/2'].includes(h.Result))continue
+games.push({me,moves,result:h.Result==='1/2-1/2'?1:(h.Result==='1-0')===(me==='w')?0:2})}
+let labels=[t('Vitórias|Victorias|Wins|Победы'),t('Empates|Tablas|Draws|Ничьи'),t('Derrotas|Derrotas|Losses|Поражения')]
+sheet('aberturas',exploreTitle(),'<button id="leaveTree">'+ico('left')+openingsTitle()+'</button><p>'+t('Resultados do seu ponto de vista em partidas analisadas e concluídas.|Resultados desde tu perspectiva en partidas analizadas y terminadas.|Your results in completed, analyzed games.|Ваши результаты в завершённых разобранных партиях.')+'</p><div class="row"><select id="treeColor" aria-label="'+t('Minha cor|Mi color|My color|Мой цвет')+'"><option value="">'+t('Ambas as cores|Ambos colores|Both colors|Оба цвета')+'</option><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><button id="treePrev">'+ico('left')+backWord()+'</button><button id="treeRoot">'+t('Posição inicial|Posición inicial|Starting position|Начальная позиция')+'</button></div><div id="treeView"></div>')
+function draw(){
+let c=new Chess()
+for(let san of path)c.move(san)
+let legal=new Set(c.moves()),rows=new Map()
+for(let g of games){
+if(color&&color!==g.me||!path.every((s,i)=>g.moves[i]?.san===s))continue
+let next=g.moves[path.length]?.san
+if(!legal.has(next))continue
+let row=rows.get(next)||{san:next,n:0,counts:[0,0,0]}
+row.n++;row.counts[g.result]++;rows.set(next,row)}
+let options=[...rows.values()].sort((a,b)=>b.n-a.n)
+let title=eco[path.join(' ')]||'',seq=path.map((s,i)=>(i%2?'':(1+i/2)+'. ')+formatMove(s,i%2?'b':'w')).join(' ')
+html('#treeView','<p>'+seq+'</p><div class="personalTree"><div>'+miniBoard(c.fen().split(' ')[0],title||colorWord(c.turn()))+'</div><section><strong>'+labels.join(' / ')+'</strong>'+options.map((o,i)=>'<button data-tree="'+i+'"><b>'+formatMove(o.san,c.turn())+' × '+o.n+'</b><span>'+o.counts.map(n=>Math.round(100*n/o.n)+'%').join(' / ')+'</span></button>').join('')+(!options.length?'<p>'+t('Nenhuma continuação registrada.|No hay continuaciones registradas.|No recorded continuation.|Нет записанных продолжений.')+'</p>':'')+'</section></div>')
+$('#treePrev').disabled=$('#treeRoot').disabled=!path.length
+$('#treeView').onclick=e=>{
+let button=e.target.closest('[data-tree]')
+if(button){path.push(options[+button.dataset.tree].san);draw()}}}
+$('#leaveTree').onclick=showOpenings
+$('#treePrev').onclick=()=>{path.pop();draw()}
+$('#treeRoot').onclick=()=>{path=[];draw()}
+$('#treeColor').onchange=e=>{color=e.target.value;draw()}
+draw()}

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.32-beta (20/12/2026)
+
+- Exporte em PGN as soluções verificadas do filtro de posições sem incluir notas privadas.
+
 ## 7.28.31-beta (20/12/2026)
 
 - Escreva notas privadas nos diagramas, filtre os anotados e inclua as notas no backup com livros.

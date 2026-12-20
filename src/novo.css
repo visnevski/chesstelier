@@ -485,3 +485,8 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 .monthStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:center;padding:10px 0;border-top:1px solid #8884;font-variant-numeric:tabular-nums}
 .monthStat i{display:block;height:6px;margin-top:6px;background:#3daf8f;border-radius:4px}
 .monthStat div:last-child i{background:#db8054}
+
+.exMemo{margin:1em 0}
+.exMemo summary{cursor:pointer;padding:8px 0}
+.exMemo textarea{display:block;box-sizing:border-box;width:100%;font-size:16px;margin:10px 0;resize:vertical}
+.exMemo small{display:block;margin:6px 0}

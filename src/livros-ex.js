@@ -3,8 +3,8 @@ const exState=x=>x.user?.fora?'fora':x.exemplo?'exemplo':x.serie&&(!x.motor?.liv
 const exWord=k=>({exemplo:t('exemplo|ejemplo|example|пример'),pronto:t('pronto|listo|ready'),conferir:t('conferir|comprobar|check'),impossivel:t('posição impossível|posición imposible|impossible position'),partida:t('de uma partida|de una partida|from a game'),fora:t('ignorado|ignorado|ignored')})[k]
 const pageWord=()=>t('página |página |page '),exName=x=>(x.exemplo?t('Exemplo |Ejemplo |Example |Пример ')+(Number(x.id.split('.')[1])+1)+' · ':x.rotulo?(x.serie?t('Exercício |Ejercicio |Exercise |Упражнение '):x.teste?t('Teste |Test |Test |Тест '):x.fonte?t('Diagrama |Diagrama |Diagram |Диаграмма '):t('Exercício |Ejercicio |Exercise '))+x.rotulo+' · ':'')+pageWord()+x.pag
 const pieceCount=f=>(f.split(' ')[0].match(/[a-z]/gi)||[]).length
-const EX_VIEWS={todos:()=>true,favoritos:x=>x.favoriteV1===true,exemplo:x=>exState(x)==='exemplo',pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora'}
-const exViewName=k=>({favoritos:t('Favoritos|Favoritos|Favorites|Избранное'),exemplo:t('Exemplos|Ejemplos|Examples|Примеры'),todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
+const EX_VIEWS={todos:()=>true,notas:x=>!!x.noteV1,favoritos:x=>x.favoriteV1===true,exemplo:x=>exState(x)==='exemplo',pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora'}
+const exViewName=k=>({notas:t('Com notas|Con notas|With notes|С заметками'),favoritos:t('Favoritos|Favoritos|Favorites|Избранное'),exemplo:t('Exemplos|Ejemplos|Examples|Примеры'),todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
 const whyWords=()=>({
 motorPendente:t('Aguardando Stockfish.|Esperando a Stockfish.|Waiting for Stockfish.|Ожидается проверка Stockfish.'),
 discorda:t('O Stockfish discorda da linha impressa.|Stockfish discrepa de la línea impresa.|Stockfish disagrees with the printed line.|Stockfish не согласен с напечатанным вариантом.'),
@@ -28,7 +28,7 @@ bookSheet(t('Posições do livro|Posiciones del libro|Positions from the book'),
 (b.ciclos?.hist?.length?'<p class="mut">'+b.ciclos.hist.slice(-4).map(c=>t('Ciclo |Ciclo |Cycle ')+ +c.n+': '+ +c.ok+'/'+ +c.total+', '+Math.max(1,Math.round(c.ms/60000))+' min').join(' · ')+'</p>':'')+
 '<p class="mut">'+t('Os exemplos explicam o texto. Só os exercícios prontos entram no treino.|Los ejemplos ilustran el texto. Solo los ejercicios listos entran en el entrenamiento.|Examples illustrate the text. Only ready exercises enter practice.|Примеры поясняют текст. Для тренировки доступны только готовые упражнения.')+'</p><div class="bkTabs" role="group">'+Object.keys(EX_VIEWS).filter(k=>k==='todos'||n(k)).map(k=>'<button data-bk="filtro" data-f="'+k+'" aria-pressed="'+(k===f)+'" class="'+(k===f?'on':'')+'">'+exViewName(k)+' '+n(k)+'</button>').join('')+'</div><div id="bkGrid"></div><p class="mut">'+t('Leitor de diagramas: |Lector de diagramas: |Diagram reader: ')+'chess-diagram-net, AGPL-3.0. '+src+'</p>','livro');drawGrid()}
 function drawGrid(){
-let l=bk.l.filter(EX_VIEWS[bk.f]);html('#bkGrid',l.slice(0,bk.mostra).map(x=>{let k=exState(x);return '<button class="bkEx" data-bk="exercicio" data-ex="'+x.id+'">'+((x.fonte||x.ia||x.lido)&&boardText(x.placement)?miniBoard(x.placement):'<img alt="" data-crop="'+x.id+'">')+'<span>'+(x.favoriteV1?'★ ':'')+exName(x)+'</span><em class="bkTag '+k+'">'+exWord(k)+'</em>'+(x.motor?.ok||x.motor?.livro?'<small>'+t('o motor confirma|el motor confirma|engine agrees')+'</small>':'')+'</button>'}).join('')+(l.length>bk.mostra?'<button data-bk="maisEx">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''));fillCrops(bk.id)}
+let l=bk.l.filter(EX_VIEWS[bk.f]);html('#bkGrid',l.slice(0,bk.mostra).map(x=>{let k=exState(x);return '<button class="bkEx" data-bk="exercicio" data-ex="'+x.id+'">'+((x.fonte||x.ia||x.lido)&&boardText(x.placement)?miniBoard(x.placement):'<img alt="" data-crop="'+x.id+'">')+'<span>'+(x.favoriteV1?'★ ':'')+(x.noteV1?'✎ ':'')+exName(x)+'</span><em class="bkTag '+k+'">'+exWord(k)+'</em>'+(x.motor?.ok||x.motor?.livro?'<small>'+t('o motor confirma|el motor confirma|engine agrees')+'</small>':'')+'</button>'}).join('')+(l.length>bk.mostra?'<button data-bk="maisEx">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''));fillCrops(bk.id)}
 const patchEx=(id,ex,d)=>shelfTx('readwrite',s=>{let r=s('partes').get(exKey(id,ex));r.onsuccess=()=>{if(r.result)s('partes').put({...r.result,...d},exKey(id,ex))}})
 // A resposta impressa serve quando é a do motor, dá mate, ganha com folga ou fica a até 0,6 peão da melhor.
 async function goodAnswer(x,l){let u=x.nos[x.main[0]].uci;if(l.pv[0]===u)return true;let [b]=await askEngine(x.fen,{moves:[u]});return !!b&&(b.mate!=null?b.mate>0:l.mate>0?b.cp>=300:b.cp>=300||l.mate<0||b.cp>=l.cp-60)}
@@ -84,7 +84,11 @@ let acts=illustrative?'':x.tipo==='posicao'?(x.no>=0?'<div class="bkActs"><butto
 bookSheet(esc(exName(x)),'<div class="bkRead bkCheck"><div class="bkSide"><div class="bkCg"></div><div class="bkActs"><button data-bk="favoriteEx" aria-pressed="'+!!x.favoriteV1+'">'+favText(x)+'</button><button data-bk="flipEx">'+ico('flip')+flipTitle()+'</button>'+(good&&!illustrative?'<button data-bk="jogarEx">'+ico('play')+t('Jogar contra o motor|Jugar contra el motor|Play the engine')+'</button>':'')+'</div></div><div class="bkText">'+
 (isCrop(img)?'<figure class="bkCrop"><img src="'+img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"><figcaption>'+t('Como está no livro|Como está en el libro|As printed in the book')+'</figcaption></figure>':'')+'<p><em class="bkTag '+k+'">'+exWord(k)+'</em></p>'+(x.ia?aiLabel():'')+(x.lido?'<p class="mut">'+t('A imagem do livro tem casas borradas. A posição foi completada com a partida impressa ao lado.|La imagen del libro tiene casillas borrosas. La posición se completó con la partida impresa al lado.|The book image has blurred squares. The position was completed from the game printed beside it.|На изображении есть нечитаемые поля. Позиция восстановлена по партии рядом.')+'</p>':'')+state+(x.conflito?'<p>Stockfish · '+lineText(x.conflito.fen,x.conflito.best.pv,3)+' ('+engineNote(x.conflito.best,x.conflito.fen)+')</p>':'')+(x.serie?'<p>'+esc(x.sol)+(x.falha&&x.falha!==x.sol?' · <b>'+esc(x.falha)+'</b>':'')+'</p>':'')+acts+(!illustrative&&k!=='pronto'&&x.tipo!=='posicao'?'<div class="bkActs">'+aiButton('iaFoto',photoLabel())+'</div>':'')+'<div id="bkAi" aria-live="polite"></div><div id="bkEng" aria-live="polite"></div>'+
 (sol?'<h4>'+(illustrative?t('Linha do exemplo|Línea del ejemplo|Example line|Вариант из примера'):t('Solução lida|Solución leída|Solution found'))+(x.pagSol&&x.pagSol!==x.pag?' ('+pageWord()+ +x.pagSol+')':'')+'</h4><p class="bkP">'+lineText(beforeFen(x,sol[0]),sol.map(i=>x.nos[i].uci),40)+'</p>':'')+(!illustrative&&x.texto?'<details class="bkPick"><summary>'+t('Texto do livro perto do diagrama|Texto del libro cerca del diagrama|Book text near the diagram')+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')+
+'<details class="exMemo"><summary>✎ '+t('Minha anotação|Mi nota|My note|Моя заметка')+'</summary><textarea rows="4" maxlength="4000" aria-label="'+t('Minha anotação|Mi nota|My note|Моя заметка')+'"></textarea><button data-bk="saveMemo">'+t('Salvar anotação|Guardar nota|Save note|Сохранить заметку')+'</button><small role="status"></small></details>'+
 '<div class="bkActs">'+[[-1,ico('left')+t('Anterior|Anterior|Previous')],[1,nextWord()+ico('right')]].map(([d,s])=>fila[at+d]?'<button data-bk="exercicio" data-ex="'+fila[at+d].id+'" data-f="'+f+'">'+s+'</button>':'').join('')+'</div></div></div>',reader?'retomarTexto':'exercicios')
+let memo=$('.exMemo textarea')
+memo.value=x.noteV1||''
+memo.oninput=()=>{$('.exMemo small').textContent=memo.value===(x.noteV1||'')?'':t('Alterações não salvas|Cambios sin guardar|Unsaved changes|Изменения не сохранены')}
 seatCheck();if(illustrative||x.serie&&!x.nos?.length)return
 let m=null;try{m=await engineLook(id,x)}catch{}
 if(bk!==me||!m||!bkOpen('confere'))return
@@ -176,6 +180,22 @@ let l=bk.l.filter(EX_VIEWS.pronto),nome=bk.b.nome.replace(/[\\/:*?"<>|]/g,'')
 if(tipo==='fen')return download(l.map(x=>x.fen).join('\n')+'\n',nome+'-FEN.txt')
 download(l.map(x=>paraPGN({cab:{Event:bk.b.nome,White:exName(x),Black:'?'},fen:x.fen,nos:x.nos||[]})).join('\n'),nome+'-'+t('exercicios|ejercicios|exercises')+'.pgn')}
 Object.assign(BOOK_ACTS,{
+async saveMemo(){
+let me=bk,x=me.x,field=$('.exMemo textarea'),status=$('.exMemo small'),button=$('[data-bk=saveMemo]'),value=field.value
+button.disabled=true
+try{
+let written=false
+await shelfTx('readwrite',s=>{
+let parts=s('partes'),k=exKey(me.id,x.id),req=parts.get(k)
+req.onsuccess=()=>{
+let saved=req.result
+if(!saved||saved.noteV1!==x.noteV1)return
+parts.put({...saved,noteV1:value},k);written=true}})
+if(!written){status.textContent=t('Anotação alterada em outra aba. Reabra a posição.|Nota modificada en otra pestaña. Abre la posición de nuevo.|Note changed in another tab. Reopen the position.|Заметка изменена в другой вкладке. Откройте позицию заново.');return}
+x.noteV1=value
+if(field.value===value)status.textContent=t('Anotação salva|Nota guardada|Note saved|Заметка сохранена')
+}catch{status.textContent=t('Erro ao salvar|Error al guardar|Could not save|Ошибка сохранения')}
+finally{button.disabled=false}},
 async favoriteEx(){
 let me=bk,x=me.x,button=$('[data-bk=favoriteEx]'),value=!x.favoriteV1
 button.disabled=true

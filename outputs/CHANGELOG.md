@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.31-beta (20/12/2026)
+
+- Escreva notas privadas nos diagramas, filtre os anotados e inclua as notas no backup com livros.
+
 ## 7.28.30-beta (20/12/2026)
 
 - Marque diagramas favoritos e filtre por eles sem mudar o status de treino.

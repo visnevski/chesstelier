@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.41-beta (20/12/2026)
+
+- Escolha um adversário no explorador e veja as respostas e resultados das suas partidas contra ele.
+
 ## 7.28.40-beta (20/12/2026)
 
 - Filtre o histórico mensal por abertura e consulte resultados e capivaradas por fase.

@@ -208,21 +208,21 @@ const whyMove=(m,lead='')=>{let s=joined(purposes(m));return s?lead+(lead?s:capi
 
 function exploreTitle(){return t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по ходам')}
 function explorePersonal(){
-let games=[],path=[],color=''
+let games=[],path=[],color='',opponent=''
 for(let row of historyRows){
 let me=ownedSide(row),moves=row.analyses?.[row.review]?.moves||Object.values(row.analyses||{})[0]?.moves
 if(!me||!moves?.length)continue
 let h=tagsOf(row.pgn)
 if(h.FEN||!['1-0','0-1','1/2-1/2'].includes(h.Result))continue
-games.push({me,moves,result:h.Result==='1/2-1/2'?1:(h.Result==='1-0')===(me==='w')?0:2})}
+games.push({me,moves,opponent:(me==='w'?h.Black:h.White)||'',result:h.Result==='1/2-1/2'?1:(h.Result==='1-0')===(me==='w')?0:2})}
 let labels=[t('Vitórias|Victorias|Wins|Победы'),t('Empates|Tablas|Draws|Ничьи'),t('Derrotas|Derrotas|Losses|Поражения')]
-sheet('aberturas',exploreTitle(),'<button id="leaveTree">'+ico('left')+openingsTitle()+'</button><p>'+t('Resultados do seu ponto de vista em partidas analisadas e concluídas.|Resultados desde tu perspectiva en partidas analizadas y terminadas.|Your results in completed, analyzed games.|Ваши результаты в завершённых разобранных партиях.')+'</p><div class="row"><select id="treeColor" aria-label="'+t('Minha cor|Mi color|My color|Мой цвет')+'"><option value="">'+t('Ambas as cores|Ambos colores|Both colors|Оба цвета')+'</option><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><button id="treePrev">'+ico('left')+backWord()+'</button><button id="treeRoot">'+t('Posição inicial|Posición inicial|Starting position|Начальная позиция')+'</button></div><div id="treeView"></div>')
+sheet('aberturas',exploreTitle(),'<button id="leaveTree">'+ico('left')+openingsTitle()+'</button><p>'+t('Resultados do seu ponto de vista em partidas analisadas e concluídas.|Resultados desde tu perspectiva en partidas analizadas y terminadas.|Your results in completed, analyzed games.|Ваши результаты в завершённых разобранных партиях.')+'</p><div class="row"><select id="treeColor" aria-label="'+t('Minha cor|Mi color|My color|Мой цвет')+'"><option value="">'+t('Ambas as cores|Ambos colores|Both colors|Оба цвета')+'</option><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="treeFoe" aria-label="'+t('Adversário|Rival|Opponent|Соперник')+'"><option value="">'+t('Todos os adversários|Todos los rivales|All opponents|Все соперники')+'</option>'+[...new Set(games.map(g=>g.opponent).filter(Boolean))].sort((a,b)=>a.localeCompare(b,locale())).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><button id="treePrev">'+ico('left')+backWord()+'</button><button id="treeRoot">'+t('Posição inicial|Posición inicial|Starting position|Начальная позиция')+'</button></div><div id="treeView"></div>')
 function draw(){
 let c=new Chess()
 for(let san of path)c.move(san)
 let legal=new Set(c.moves()),rows=new Map()
 for(let g of games){
-if(color&&color!==g.me||!path.every((s,i)=>g.moves[i]?.san===s))continue
+if(opponent&&opponent!==g.opponent||color&&color!==g.me||!path.every((s,i)=>g.moves[i]?.san===s))continue
 let next=g.moves[path.length]?.san
 if(!legal.has(next))continue
 let row=rows.get(next)||{san:next,n:0,counts:[0,0,0]}
@@ -237,5 +237,6 @@ if(button){path.push(options[+button.dataset.tree].san);draw()}}}
 $('#leaveTree').onclick=showOpenings
 $('#treePrev').onclick=()=>{path.pop();draw()}
 $('#treeRoot').onclick=()=>{path=[];draw()}
+$('#treeFoe').onchange=e=>{opponent=e.target.value;draw()}
 $('#treeColor').onchange=e=>{color=e.target.value;draw()}
 draw()}

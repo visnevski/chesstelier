@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.43-beta (20/12/2026)
+
+- Marque capítulos durante a leitura e reabra os marcados pelo índice do livro.
+
 ## 7.28.42-beta (20/12/2026)
 
 - A busca da estante encontra anotações de diagramas e abre a posição com a nota visível.

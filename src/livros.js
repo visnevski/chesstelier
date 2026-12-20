@@ -141,7 +141,7 @@ if(b.estado==='texto')return pausedBook(b)
 if(isOld(b)){b=await freshBook(b);if(!bkOpen())return}
 let ex=b.tipo==='pdf'?await exOf(id).catch(()=>[]):[],more=b.tipo==='pdf'&&!b.dg&&pdfJob?.livro?.id!==id&&canSeeBoards();if(!bkOpen())return
 bk={view:'livro',id,b,shelfReturn:bk.view==='estante'?bk.shelfReturn:null,lista:b.caps.map((_,i)=>i),mostra:200}
-bookSheet(esc(b.nome),'<div class="bkActs">'+(b.lido?resumeButton(b):'')+(ex.length?'<button class="'+(b.lido?'':'main')+'" data-bk="exercicios">'+ico('paw')+t('Posições e exercícios|Posiciones y ejercicios|Positions and exercises')+' ('+ex.length+')</button>':'')+(more?'<button data-bk="diagramas">'+ico('upload')+t('Procurar diagramas|Buscar diagramas|Look for diagrams')+'</button><input type="file" hidden id="bkPdf" accept=".pdf,application/pdf">':'')+(b.rel?'<button data-bk="relatorio">'+t('Relatório|Informe|Report')+'</button>':'')+'<button data-bk="exportar">'+t('Exportar PGN|Exportar PGN|Export PGN')+'</button><button data-bk="nome">'+t('Mudar nome|Cambiar nombre|Rename')+'</button><button data-bk="apagar">'+t('Apagar livro|Borrar libro|Delete book')+'</button></div><div id="bkEyes"></div>'+(more?'<p class="mut">'+t('Para procurar diagramas, escolha o mesmo PDF. Ele não fica guardado aqui.|Para buscar diagramas, elige el mismo PDF. No queda guardado aquí.|To look for diagrams, choose the same PDF. It is not stored here.')+'</p>':'')+'<input type="search" id="bkFind" aria-label="'+t('Buscar no livro|Buscar en el libro|Search the book')+'" placeholder="'+t('Buscar capítulo, jogador ou comentário|Buscar capítulo, jugador o comentario|Search chapter, player or comment')+'" autocomplete="off">'+'<div id="bkCaps">'+(b.caps.length?capRows():'')+'</div>','estante');diagramProgress()}
+bookSheet(esc(b.nome),'<div class="bkActs">'+(b.lido?resumeButton(b):'')+(ex.length?'<button class="'+(b.lido?'':'main')+'" data-bk="exercicios">'+ico('paw')+t('Posições e exercícios|Posiciones y ejercicios|Positions and exercises')+' ('+ex.length+')</button>':'')+(more?'<button data-bk="diagramas">'+ico('upload')+t('Procurar diagramas|Buscar diagramas|Look for diagrams')+'</button><input type="file" hidden id="bkPdf" accept=".pdf,application/pdf">':'')+(b.rel?'<button data-bk="relatorio">'+t('Relatório|Informe|Report')+'</button>':'')+'<button data-bk="exportar">'+t('Exportar PGN|Exportar PGN|Export PGN')+'</button><button data-bk="nome">'+t('Mudar nome|Cambiar nombre|Rename')+'</button><button data-bk="apagar">'+t('Apagar livro|Borrar libro|Delete book')+'</button></div><div id="bkEyes"></div>'+(more?'<p class="mut">'+t('Para procurar diagramas, escolha o mesmo PDF. Ele não fica guardado aqui.|Para buscar diagramas, elige el mismo PDF. No queda guardado aquí.|To look for diagrams, choose the same PDF. It is not stored here.')+'</p>':'')+'<input type="search" id="bkFind" aria-label="'+t('Buscar no livro|Buscar en el libro|Search the book')+'" placeholder="'+t('Buscar capítulo, jogador ou comentário|Buscar capítulo, jugador o comentario|Search chapter, player or comment')+'" autocomplete="off">'+(b.caps.some(c=>c.markV1)?'<details class="chapterMarks"><summary>'+t('Capítulos marcados|Capítulos marcados|Bookmarked chapters|Отмеченные главы')+'</summary>'+b.caps.map((c,i)=>c.markV1?'<button class="bkCap" data-bk="ler" data-id="'+esc(id)+'" data-cap="'+i+'">★ '+esc(capName(b,i))+'</button>':'').join('')+'</details>':'')+'<div id="bkCaps">'+(b.caps.length?capRows():'')+'</div>','estante');diagramProgress()}
 const capRows=()=>bk.lista.length?bk.lista.slice(0,bk.mostra).map(i=>'<button class="bkCap" data-bk="ler" data-id="'+bk.id+'" data-cap="'+i+'"'+(bk.b.lido?.cap===i?' aria-current="true"':'')+'><small>'+(bk.b.caps[i].pag||i+1)+'</small><span>'+esc(capName(bk.b,i))+'</span>'+(bk.b.caps[i].tipo==='partida'?'<em class="bkTag'+(bk.b.caps[i].sinal==='verde'?' ok':'')+'">'+(bk.b.caps[i].sinal==='verde'?t('partida|partida|game'):t('partida, em parte|partida, en parte|game, in part'))+'</em>':'')+'</button>').join('')+(bk.lista.length>bk.mostra?'<button data-bk="mais">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''):'<p class="mut">'+t('Nada encontrado.|Nada encontrado.|Nothing found.')+'</p>'
 const plainText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const bookSearchText=p=>plainText(p.v===2?p.txt.replace(/\s+/g,' '):(p.txt.match(/\{[^}]*\}/g)||[]).join(' ')+' '+Object.values(p.cab).join(' '))
@@ -207,7 +207,22 @@ function showReading(ret){
 if(ret)bk=ret.state
 let {id,b,cap,P}=bk
 let nav=(d,l)=>b.caps[cap+d]?'<button data-bk="ler" data-id="'+id+'" data-cap="'+(cap+d)+'">'+l+'</button>':''
-bookSheet(esc(capName(b,cap)),'<div class="bkRead"><div class="bkSide"><div class="bkCg"></div>'+boardTools()+'<div id="bkSay" aria-live="polite"></div></div><div class="bkText">'+chapterWarn(P)+(P.v===2?(b.tipo==='pdf'?'<button class="bkSmall" data-bk="rawPDF">'+t('Baixar texto original|Descargar texto original|Download original text|Скачать исходный текст')+'</button>':'')+(P.nos.length?notationButton():'')+pageText(P):chapterText(P))+'<div class="bkActs">'+(P.main.length?'<button class="main" data-bk="treinar">'+ico('paw')+t('Treinar este capítulo|Entrenar este capítulo|Practice this chapter')+'</button>':'')+(P.main.length>9?'<button data-bk="mestre">'+t('Adivinhe os lances|Adivina las jugadas|Guess the moves')+'</button>':'')+(P.v===2?aiButton('iaResumo',t('Resumo com IA|Resumen con IA|Summary with AI'))+(b.tipo==='pdf'?aiButton('iaFoto',photoLabel()):''):'')+nav(-1,ico('left')+t('Anterior|Anterior|Previous'))+nav(1,nextWord()+ico('right'))+'</div></div></div>',bk.shelfReturn?'estante':'livro')
+bookSheet(esc(capName(b,cap)),'<div class="bkRead"><div class="bkSide"><div class="bkCg"></div>'+boardTools()+'<div id="bkSay" aria-live="polite"></div></div><div class="bkText"><button id="chapterMark"></button>'+chapterWarn(P)+(P.v===2?(b.tipo==='pdf'?'<button class="bkSmall" data-bk="rawPDF">'+t('Baixar texto original|Descargar texto original|Download original text|Скачать исходный текст')+'</button>':'')+(P.nos.length?notationButton():'')+pageText(P):chapterText(P))+'<div class="bkActs">'+(P.main.length?'<button class="main" data-bk="treinar">'+ico('paw')+t('Treinar este capítulo|Entrenar este capítulo|Practice this chapter')+'</button>':'')+(P.main.length>9?'<button data-bk="mestre">'+t('Adivinhe os lances|Adivina las jugadas|Guess the moves')+'</button>':'')+(P.v===2?aiButton('iaResumo',t('Resumo com IA|Resumen con IA|Summary with AI'))+(b.tipo==='pdf'?aiButton('iaFoto',photoLabel()):''):'')+nav(-1,ico('left')+t('Anterior|Anterior|Previous'))+nav(1,nextWord()+ico('right'))+'</div></div></div>',bk.shelfReturn?'estante':'livro')
+let mark=$('#chapterMark')
+function markLabel(){
+let on=b.caps[cap].markV1===true
+mark.textContent=on?'★ '+t('Desmarcar capítulo|Desmarcar capítulo|Remove bookmark|Снять закладку'):'☆ '+t('Marcar capítulo|Marcar capítulo|Bookmark chapter|Отметить главу')
+mark.setAttribute('aria-pressed',String(on))}
+markLabel()
+mark.onclick=async()=>{
+mark.disabled=true
+let next=!b.caps[cap].markV1
+try{
+await updateReadingBook(id,current=>{
+if(!current.caps[cap]||current.caps[cap].nome!==b.caps[cap].nome)return false
+current.caps[cap].markV1=next})
+b.caps[cap].markV1=next;markLabel()
+}catch{bookError()}finally{mark.disabled=false}}
 seatBook(false,!!ret);fillCrops(id)
 if(ret){
 let restore=()=>{if(bk!==ret.state)return
@@ -238,7 +253,19 @@ html('#bkSay',(out?'<p><b>'+t('Fora do livro: |Fuera del libro: |Outside the boo
 if(sound&&n)bookSound(n.san)
 let me=bk;clearTimeout(bk.grava);bk.grava=setTimeout(()=>savePlace(me),500)}
 function bookSound(san){let k=san.includes('#')?'end':san.includes('+')?'check':san[0]==='O'?'castle':san.includes('=')?'promotion':san.includes('x')?'capture':'move';if(prefs.volume&&prefs[k])playSound(k,true)}
-async function savePlace(x){try{let b=await shelfGet('livros',x.id);if(b){b.lido={cap:x.cap,no:x.no,em:Date.now()};await shelfPut('livros',x.id,b)}}catch{}}
+// A gravação atrasada da leitura preserva alterações feitas em outras abas.
+async function updateReadingBook(id,change){
+let wrote=false
+await shelfTx('readwrite',s=>{
+let books=s('livros'),request=books.get(id)
+request.onsuccess=()=>{
+let current=request.result
+if(!current||change(current)===false)return
+books.put(current,id);wrote=true}})
+if(!wrote)throw Error('book')}
+async function savePlace(x){try{await updateReadingBook(x.id,b=>{
+if(!b.caps[x.cap])return false
+b.lido={cap:x.cap,no:x.no,em:Date.now()}})}catch{}}
 function bookGo(n){if(n<-1||n>=bk.P.nos.length)return;let sound=n>bk.no&&!bk.fora.length;if(n<0)bk.base=bk.no>=0?beforeFen(bk.P,rootOf(bk.no)):bk.base||firstBase(bk.P);bk.fora=[];bk.no=n;seatBook(sound)}
 const rootOf=k=>{while(bk.P.nos[k].pai>=0)k=bk.P.nos[k].pai;return k}
 function bookStep(d){
@@ -398,7 +425,7 @@ function validBooks(x){
 let obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),ids=new Set()
 requireData(obj(x)&&shelfStores.every(n=>Array.isArray(x[n])))
 for(let [k,b] of x.livros){
-requireData(typeof k==='string'&&/^b[a-z0-9]{4,24}$/.test(k)&&!ids.has(k)&&obj(b)&&b.id===k&&['pgn','pdf'].includes(b.tipo)&&typeof b.nome==='string'&&Number.isFinite(b.data)&&Array.isArray(b.caps)&&b.caps.every(c=>obj(c)&&typeof c.nome==='string'));ids.add(k)
+requireData(typeof k==='string'&&/^b[a-z0-9]{4,24}$/.test(k)&&!ids.has(k)&&obj(b)&&b.id===k&&['pgn','pdf'].includes(b.tipo)&&typeof b.nome==='string'&&Number.isFinite(b.data)&&Array.isArray(b.caps)&&b.caps.every(c=>obj(c)&&typeof c.nome==='string'&&(c.markV1===undefined||typeof c.markV1==='boolean')));ids.add(k)
 if(b.lido)requireData(Number.isInteger(b.lido.cap)&&Number.isInteger(b.lido.no))
 if(b.tipo==='pdf')requireData(Array.isArray(b.paginas)&&b.paginas.length&&b.paginas.every(Number.isInteger)&&Number.isInteger(b.feitas)&&['texto','pronto'].includes(b.estado)&&obj(b.opt)&&Array.isArray(b.sumario)&&(b.estado==='texto'||obj(b.rel)&&obj(b.rel.partidas)))}
 for(let [k,p] of x.partes){

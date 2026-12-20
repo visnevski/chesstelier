@@ -493,3 +493,8 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 
 #mateBoard.blackLesson :is(.bkMini,.mateCells){transform:rotate(180deg)}
 #mateBoard.blackLesson .bkMini piece{transform:rotate(180deg)}
+
+#pawnLab{max-width:570px;text-align:center;margin:auto}
+#pawnLab .row,#mateLab>.row{margin:10px 0;justify-content:center;flex-wrap:wrap}
+#pawnLab [hidden]{display:none!important}
+#pawnBoard .bkMini{width:min(100%,42vh,390px)}

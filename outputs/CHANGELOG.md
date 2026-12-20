@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.35-beta (20/12/2026)
+
+- Mates e finais traz cinco desafios sobre oposição e regra do quadrado com exemplos lance a lance.
+
 ## 7.28.34-beta (20/12/2026)
 
 - Pratique os seis padrões de mate também com as pretas, com tabuleiro e dicas ajustados.

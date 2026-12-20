@@ -9,7 +9,7 @@ const PLACES=()=>({
 inicio:['home',t('Início|Inicio|Home'),t('Seu plano do dia, com o que treinar agora|Tu plan del día, con lo que toca entrenar|Your plan for today, with what to practice now'),'navHome'],
 partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, analizar y repasar partidas|Find, analyze and revisit games'),'navGames'],
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
-mates:['paw',mateLabTitle(),t('Seis padrões de mate com dicas|Seis patrones de mate con pistas|Six mating patterns with hints|Шесть матовых схем с подсказками'),'mateLabLink'],
+mates:['paw',t('Mates e finais|Mates y finales|Mates and endings|Маты и эндшпили'),t('Mate em um e finais de peões|Mate en una y finales de peones|Mate in one and pawn endings|Мат в один ход и пешечные окончания'),'mateLabLink'],
 casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colores y diagonales|Coordinates, colors and diagonals|Координаты, цвета и диагонали'),'squareGames'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
@@ -232,7 +232,7 @@ let lessons=[
 ['7k/8/8/8/8/8/R7/4K1R1','Escada|Escalera|Ladder|Линейный мат','A torre de g1 corta a fuga. Use a outra torre.|La torre de g1 corta la fuga. Usa la otra torre.|The g1 rook cuts off escape. Use the other rook.|Ладья g1 отрезает путь к бегству. Используйте вторую ладью.'],
 ['7k/5K2/7B/8/8/3B4/8/8','Dois bispos|Dos alfiles|Two bishops|Два слона','O bispo de d3 controla h7. Dê xeque com o outro.|El alfil de d3 controla h7. Da jaque con el otro.|The d3 bishop covers h7. Give check with the other bishop.|Слон d3 держит h7. Дайте шах вторым слоном.'],
 ['6rk/6pp/8/4N3/8/8/8/4K3','Mate abafado|Mate de la coz|Smothered mate|Спёртый мат','O rei está cercado pelas próprias peças. O cavalo pode saltar.|El rey está rodeado por sus piezas. El caballo puede saltar.|The king is boxed in by its own pieces. A knight can jump over them.|Король окружён своими фигурами. Конь может перепрыгнуть через них.']]
-sheet('mates',mateLabTitle(),'<section id="mateLab"><div class="row"><select id="mateSide" aria-label="'+t('Quem joga|Quién juega|Side to move|Чей ход')+'"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="matePick" aria-label="'+mateLabTitle()+'">'+lessons.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / 6 · '+t(l[1])+'</option>').join('')+'</select><button id="mateHint">'+t('Dica|Pista|Hint|Подсказка')+'</button></div><p id="mateHelp"></p><div id="mateBoard"></div><p id="mateMsg" role="status"></p><button id="mateNext" hidden></button></section>')
+sheet('mates',mateLabTitle(),'<section id="mateLab"><button id="pawnLessons">'+pawnTitle()+'</button><div class="row"><select id="mateSide" aria-label="'+t('Quem joga|Quién juega|Side to move|Чей ход')+'"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="matePick" aria-label="'+mateLabTitle()+'">'+lessons.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / 6 · '+t(l[1])+'</option>').join('')+'</select><button id="mateHint">'+t('Dica|Pista|Hint|Подсказка')+'</button></div><p id="mateHelp"></p><div id="mateBoard"></div><p id="mateMsg" role="status"></p><button id="mateNext" hidden></button></section>')
 let pos,i,from,done,black,pick=$('#matePick'),msg=$('#mateMsg')
 function reset(){
 i=+pick.value;from=null;done=false;black=$('#mateSide').value==='b'
@@ -246,7 +246,7 @@ html('#mateBoard',miniBoard(pos.fen().split(' ')[0],mateLabTitle()).split('<smal
 let sq='abcdefgh'[k%8]+(8-(k>>3)),piece=pos.get(sq)
 return '<button data-square="'+sq+'" aria-label="'+sq+(piece?' '+colorWord(piece.color)+' '+piece.type.toUpperCase():'')+'"></button>'}).join('')+'</div>')}
 function lessonHint(){return t(lessons[i][2]).replace(/([a-h])([1-8])/g,(s,file,rank)=>black?file+(9-rank):s)}
-$('#mateSide').onchange=pick.onchange=reset
+$('#pawnLessons').onclick=pawnLessons;$('#mateSide').onchange=pick.onchange=reset
 $('#mateHint').onclick=()=>{$('#mateHelp').textContent=lessonHint()}
 $('#mateNext').onclick=()=>{pick.value=(i+1)%lessons.length;reset()}
 $('#mateBoard').onclick=e=>{
@@ -270,3 +270,36 @@ $('#mateHelp').textContent=lessonHint();$('#mateHint').disabled=true
 $('#mateNext').textContent=i===lessons.length-1?t('Recomeçar|Reiniciar|Restart|Заново'):nextWord()
 $('#mateNext').hidden=false}
 reset()}
+
+function pawnTitle(){return t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания')}
+function pawnLessons(){
+let square=t('Regra do quadrado|Regla del cuadrado|Rule of the square|Правило квадрата'),opposition=t('Oposição direta|Oposición directa|Direct opposition|Прямая оппозиция')
+let caught=t('O rei alcança a8 em quatro passos. Pode capturar a dama assim que o peão promove.|El rey llega a a8 en cuatro pasos y captura la dama recién coronada.|The king reaches a8 in four steps and can capture the new queen.|Король достигает a8 за четыре хода и забирает нового ферзя.')
+let lines=[
+['8/8/8/8/P3k3/8/8/7K w','a5 Kd5 a6 Kc6 a7 Kb7 a8=Q+ Kxa8',true,caught],
+['8/8/8/8/P4k2/8/8/7K w','a5 Ke5 a6 Kd6 a7 Kc7 a8=Q',false,t('O rei precisa de cinco passos até a8. O peão precisa de quatro.|El rey necesita cinco pasos hasta a8. El peón solo cuatro.|The king needs five steps to a8. The pawn needs four.|До a8 королю нужно пять ходов, а пешке четыре.')],
+['8/8/8/8/P4k2/8/8/7K b','Ke5 a5 Kd5 a6 Kc6 a7 Kb7 a8=Q+ Kxa8',true,t('Com a vez, o rei entra no quadrado por e5 e alcança o peão.|Al mover primero el rey entra en el cuadrado por e5 y alcanza al peón.|Moving first, the king enters the square via e5 and catches the pawn.|Своим ходом король входит в квадрат через e5 и догоняет пешку.')],
+['8/8/4k3/8/4K3/4P3/8/8 b','Kd6 Kf5',true,t('O rei preto precisa ceder espaço. Se for para d6, o branco avança por f5.|El rey negro debe ceder espacio. Si va a d6, el blanco avanza por f5.|Black must yield ground. After the king goes to d6, White advances to f5.|Чёрные уступают место. После ухода короля на d6 белый король идёт на f5.')],
+['8/8/4k3/8/4K3/4P3/8/8 w','Kd4 Kd6',false,t('As pretas têm a oposição. Ao ir para d6, o rei preto mantém uma casa entre os reis.|Las negras tienen la oposición. En d6 el rey negro mantiene una casilla entre los reyes.|Black has the opposition. Moving to d6 keeps one square between the kings.|Оппозиция у чёрных. Ход на d6 оставляет одно поле между королями.')]]
+sheet('mates',pawnTitle(),'<section id="pawnLab"><button id="backMates">'+mateLabTitle()+'</button><h3 id="pawnTopic"></h3><p id="pawnQuestion"></p><div id="pawnBoard"></div><div class="row" id="pawnAnswer"><button id="pawnYes">'+t('Sim|Sí|Yes|Да')+'</button><button id="pawnNo">'+t('Não|No|No|Нет')+'</button></div><p id="pawnFeedback" role="status"></p><div id="pawnSteps" hidden><div class="row"><button id="pawnPrev">'+ico('left')+backWord()+'</button><button id="pawnForward">'+t('Ver lance|Ver jugada|Show move|Показать ход')+ico('right')+'</button></div><button id="pawnNew"></button></div></section>')
+let index=0,step,frames
+function draw(){
+let f=frames[step]
+html('#pawnBoard',miniBoard(f.fen.split(' ')[0],step+' / '+(frames.length-1))+'<div>'+f.label+'</div>')
+$('#pawnPrev').disabled=step===0;$('#pawnForward').disabled=step===frames.length-1}
+function loadLesson(){
+let [start,seq]=lines[index],c=new Chess(start+' - - 0 1')
+step=0;frames=[{fen:c.fen(),label:c.turn()==='w'?t('Brancas jogam|Juegan blancas|White to move|Ход белых'):t('Pretas jogam|Juegan negras|Black to move|Ход чёрных')}]
+for(let san of seq.split(' ')){let m=c.move(san,{strict:true});frames.push({fen:c.fen(),label:formatMove(m.san,m.color)})}
+$('#pawnQuestion').textContent=index<3?t('O rei preto alcança o peão se ele avançar sempre?|¿Alcanza el rey negro al peón si avanza siempre?|Can the black king catch the pawn if it keeps pushing?|Догонит ли чёрный король пешку, если она идёт без остановки?'):t('As brancas têm a oposição nesta posição?|¿Tienen las blancas la oposición?|Does White have the opposition here?|У белых оппозиция?')
+$('#pawnTopic').textContent=(index+1)+' / '+lines.length+' · '+(index<3?square:opposition)
+$('#pawnNew').textContent=index===lines.length-1?t('Recomeçar|Reiniciar|Restart|Заново'):nextWord()
+$('#pawnSteps').hidden=true;$('#pawnAnswer').hidden=false;$('#pawnFeedback').textContent='';draw()}
+function answer(value){
+let line=lines[index]
+$('#pawnFeedback').textContent=(line[2]===value?'✓ ':'✗ ')+line[3]
+$('#pawnSteps').hidden=false;$('#pawnAnswer').hidden=true}
+$('#pawnYes').onclick=()=>answer(true);$('#pawnNo').onclick=()=>answer(false)
+$('#pawnPrev').onclick=()=>{step--;draw()};$('#pawnForward').onclick=()=>{step++;draw()}
+$('#pawnNew').onclick=()=>{index=(index+1)%lines.length;loadLesson()}
+$('#backMates').onclick=mateLab;loadLesson()}

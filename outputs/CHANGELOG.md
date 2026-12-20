@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.26-beta (20/12/2026)
+
+- Pratique seis mates em um no tabuleiro com dicas e tentativas livres.
+
 ## 7.28.25-beta (20/12/2026)
 
 - Ao voltar de um capítulo aberto pela busca geral, recupere a consulta e a posição nos resultados.

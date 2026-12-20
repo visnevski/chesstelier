@@ -9,6 +9,7 @@ const PLACES=()=>({
 inicio:['home',t('Início|Inicio|Home'),t('Seu plano do dia, com o que treinar agora|Tu plan del día, con lo que toca entrenar|Your plan for today, with what to practice now'),'navHome'],
 partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, analizar y repasar partidas|Find, analyze and revisit games'),'navGames'],
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
+mates:['paw',mateLabTitle(),t('Seis padrões de mate com dicas|Seis patrones de mate con pistas|Six mating patterns with hints|Шесть матовых схем с подсказками'),'mateLabLink'],
 casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colores y diagonales|Coordinates, colors and diagonals|Координаты, цвета и диагонали'),'squareGames'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
@@ -21,14 +22,14 @@ config:['gear',settingsTitle(),t('Contas, backup, apagar dados, instalar, motor,
 function placeButton(k){let [icon,name,,id]=PLACES()[k];return '<button data-go="'+k+'" id="'+id+'" title="'+name+'">'+ico(icon)+'<span>'+name+'</span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}
 function drawMenu(){
 let group=(title,list)=>'<small class="menuGroup">'+title+'</small>'+list.map(placeButton).join('')
-html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas','livros','casas'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
+html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas','livros','casas','mates'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
 $('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Atalhos|Accesos|Shortcuts'))
 html('#dock',[['inicio','home',PLACES().inicio[1]],['partidas','games',gamesTitle()],['treinar','paw',trainTitle()],['caderno','user',t('Caderno|Cuaderno|Notebook')],['mais','more',t('Mais|Más|More')]].map(([k,i,n])=>'<button data-go="'+k+'">'+ico(i)+'<span>'+n+'</span>'+(k==='mais'?'<i class="newDot"></i>':'')+'</button>').join(''))
 html('#settingsOpen',ico('gear'));$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
 markMenu();newsDot();drawStreak();drawFace();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas','livros','casas'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
+let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas','livros','casas','mates'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
 for(let b of document.querySelectorAll('#menu [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
 for(let b of document.querySelectorAll('#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===tab)}
 function foldMenu(on){document.body.classList.toggle('menuFold',on);keep('paw.menu',on?'1':'0')}
@@ -74,6 +75,7 @@ if(!spot)return window.scrollTo({top:0,behavior:calm()?'auto':'smooth'})
 closePage();window.scrollTo(0,0)}
 if(k==='partidas'){closePage();setHomeTab('partidas');window.scrollTo(0,0)}
 if(k==='caderno')showReport()
+if(k==='mates')mateLab()
 if(k==='casas')squareGamesPage()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
@@ -85,7 +87,7 @@ if(k==='livre'){closePage();resumeFree()}
 if(k==='editor'){closePage();openEditor(START)}}
 // Trocar de lugar com algo em andamento pergunta antes, como a logo.
 function visit(k){
-if(k==='treinar')return detail(trainTitle(),placeList(['quintal','aberturas','livros','casas']))
+if(k==='treinar')return detail(trainTitle(),placeList(['quintal','aberturas','livros','casas','mates']))
 if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','elo','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)
@@ -220,3 +222,46 @@ if(correct===10&&(!Number(kept(key()))||ms<Number(kept(key()))))keep(key(),Strin
 html('#sqPlay','');record()
 $('#sqTask').textContent='✓ '+correct+'/10 · '+(ms/1000).toFixed(2)+' s'}
 select(0)}
+
+function mateLabTitle(){return t('Mate em um|Mate en una|Mate in one|Мат в один ход')}
+function mateLab(){
+let lessons=[
+['6k1/5ppp/8/8/8/8/8/4R1K1','Corredor|Pasillo|Back rank|Последняя горизонталь','Os três peões bloqueiam o rei. Ataque a última fileira.|Los tres peones bloquean al rey. Ataca la última fila.|Three pawns trap the king. Attack the back rank.|Три пешки заперли короля. Атакуйте последнюю горизонталь.'],
+['7k/8/5K2/8/8/8/6Q1/8','Dama e rei|Dama y rey|Queen and king|Ферзь и король','Encoste a dama no rei adversário com apoio do seu rei.|Acerca la dama al rey rival con apoyo de tu rey.|Put the queen next to the enemy king, protected by yours.|Поставьте ферзя рядом с чужим королём под защитой своего.'],
+['7k/5K2/8/8/8/8/8/6R1','Torre e rei|Torre y rey|Rook and king|Ладья и король','Seu rei cobre g7 e g8. Dê xeque pela coluna h.|Tu rey cubre g7 y g8. Da jaque por la columna h.|Your king covers g7 and g8. Check along the h-file.|Ваш король держит g7 и g8. Дайте шах по линии h.'],
+['7k/8/8/8/8/8/R7/4K1R1','Escada|Escalera|Ladder|Линейный мат','A torre de g1 corta a fuga. Use a outra torre.|La torre de g1 corta la fuga. Usa la otra torre.|The g1 rook cuts off escape. Use the other rook.|Ладья g1 отрезает путь к бегству. Используйте вторую ладью.'],
+['7k/5K2/7B/8/8/3B4/8/8','Dois bispos|Dos alfiles|Two bishops|Два слона','O bispo de d3 controla h7. Dê xeque com o outro.|El alfil de d3 controla h7. Da jaque con el otro.|The d3 bishop covers h7. Give check with the other bishop.|Слон d3 держит h7. Дайте шах вторым слоном.'],
+['6rk/6pp/8/4N3/8/8/8/4K3','Mate abafado|Mate de la coz|Smothered mate|Спёртый мат','O rei está cercado pelas próprias peças. O cavalo pode saltar.|El rey está rodeado por sus piezas. El caballo puede saltar.|The king is boxed in by its own pieces. A knight can jump over them.|Король окружён своими фигурами. Конь может перепрыгнуть через них.']]
+sheet('mates',mateLabTitle(),'<section id="mateLab"><div class="row"><select id="matePick" aria-label="'+mateLabTitle()+'">'+lessons.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / 6 · '+t(l[1])+'</option>').join('')+'</select><button id="mateHint">'+t('Dica|Pista|Hint|Подсказка')+'</button></div><p id="mateHelp"></p><div id="mateBoard"></div><p id="mateMsg" role="status"></p><button id="mateNext" hidden></button></section>')
+let pos,i,from,done,pick=$('#matePick'),msg=$('#mateMsg')
+function reset(){
+i=+pick.value;from=null;done=false;pos=new Chess(lessons[i][0]+' w - - 0 1')
+$('#mateHelp').textContent=t('Brancas jogam. Toque na peça e depois no destino.|Juegan blancas. Toca la pieza y luego el destino.|White to move. Tap a piece, then its destination.|Ход белых. Выберите фигуру и поле назначения.')
+msg.textContent='';$('#mateNext').hidden=true;$('#mateHint').disabled=false
+html('#mateBoard',miniBoard(pos.fen().split(' ')[0],mateLabTitle()).split('<small>')[0]+'<div class="mateCells">'+Array.from({length:64},(_,k)=>{
+let sq='abcdefgh'[k%8]+(8-(k>>3)),piece=pos.get(sq)
+return '<button data-square="'+sq+'" aria-label="'+sq+(piece?' '+colorWord(piece.color)+' '+piece.type.toUpperCase():'')+'"></button>'}).join('')+'</div>')}
+pick.onchange=reset
+$('#mateHint').onclick=()=>{$('#mateHelp').textContent=t(lessons[i][2])}
+$('#mateNext').onclick=()=>{pick.value=(i+1)%lessons.length;reset()}
+$('#mateBoard').onclick=e=>{
+let b=e.target.closest('[data-square]')
+if(!b||done)return
+let to=b.dataset.square
+if(pos.get(to)?.color==='w'){
+from=to
+for(let el of document.querySelectorAll('.mateCells button'))el.classList.toggle('chosen',el===b)
+msg.textContent=from;return}
+if(!from)return
+let move=pos.moves({square:from,verbose:true}).find(m=>m.to===to)
+if(!move){msg.textContent=t('Lance ilegal|Jugada ilegal|Illegal move|Недопустимый ход');return}
+pos.move(move.san)
+if(!pos.isCheckmate()){
+pos.undo();msg.textContent=t('Ainda não é mate. Tente de novo.|No es mate. Vuelve a intentarlo.|No mate yet. Try again.|Это не мат. Попробуйте ещё раз.');return}
+done=true
+html('#mateBoard',miniBoard(pos.fen().split(' ')[0],t(lessons[i][1])))
+html('#mateMsg','✓ '+formatMove(move.san,'w'))
+$('#mateHelp').textContent=t(lessons[i][2]);$('#mateHint').disabled=true
+$('#mateNext').textContent=i===lessons.length-1?t('Recomeçar|Reiniciar|Restart|Заново'):nextWord()
+$('#mateNext').hidden=false}
+reset()}

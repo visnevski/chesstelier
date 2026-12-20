@@ -463,3 +463,12 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 #sqPlay .sqGrid button{position:relative}
 #sqPlay .sqGrid button:is(.horse,.target)::after{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,5vh,42px);font-family:serif;background:#f6ca61;color:#152331;content:'♞'}
 #sqPlay .sqGrid button.target::after{content:'◎';background:#23475d;color:#fff}
+
+#mateLab{max-width:560px;text-align:center;margin:auto}
+#mateLab .row{justify-content:center;flex-wrap:wrap}
+#matePick{max-width:100%}
+#mateBoard{position:relative;width:min(100%,52vh,450px);margin:auto}
+#mateBoard .bkMini{width:100%}
+.mateCells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);z-index:5}
+#mateBoard .mateCells button{border:0;border-radius:0;background:transparent;min-height:0;min-width:0;padding:0}
+#mateBoard .mateCells button:is(.chosen,:focus-visible){box-shadow:inset 0 0 0 4px #ffc640;background:#ffe34e40}

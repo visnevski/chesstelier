@@ -1,5 +1,9 @@
 # Mudanças
 
+## 7.28.33-beta (20/12/2026)
+
+- Treinar respeita o filtro de posições. Favoritos, notas e finais usam somente soluções verificadas.
+
 ## 7.28.32-beta (20/12/2026)
 
 - Exporte em PGN as soluções verificadas do filtro de posições sem incluir notas privadas.

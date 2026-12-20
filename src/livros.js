@@ -287,7 +287,9 @@ bookSheet(esc(x.nome),'<div class="bkRead"><div class="bkSide"><div class="bkCg"
 async function nextBookDrill(){
 let me=bk,it=me.fila[me.at];me.feito=false;if(!it)return endBookDrill()
 let pk=it.id+'/'+it.cap;if(!me.parts.has(pk)){me.parts.set(pk,await loadPart(it.id,it.cap));if(bk!==me||!bkOpen('treino'))return}
-let P=me.parts.get(pk);if(P?.card){Object.assign(me,{P,k:-1,fen:P.fen,vez:P.fen.split(' ')[1]});return drawCard()}
+let P=me.parts.get(pk)
+if(me.tipo==='exercicios'&&me.f&&(!P?.ex||!selectionReady(P.ex,me.f))){me.at++;return nextBookDrill()}
+if(P?.card){Object.assign(me,{P,k:-1,fen:P.fen,vez:P.fen.split(' ')[1]});return drawCard()}
 if(P?.ex)it.k=P.main[0];else if(P&&it.k==null){let e=k=>cardKey(it.cap,beforeFen(P,k))===it.key;it.k=P.main.find(e)??[...P.nos.keys()].find(e)}
 // O livro foi trocado: o cartão sai da fila sem contar.
 if(!P||it.k==null){if(typeof it.cap==='string'){me.at++;return nextBookDrill()}try{let x=await shelfGet('cartoes',it.id);if(x){delete x.c[it.key];await shelfPut('cartoes',it.id,x)}}catch{}if(bk!==me)return;me.at++;return nextBookDrill()}

@@ -27,8 +27,15 @@ let act=(k,s,on,main)=>on?'<button '+(main?'class="main" ':'')+'data-bk="'+k+'">
 bookSheet(t('Posições do livro|Posiciones del libro|Positions from the book'),'<div class="bkActs">'+act('treinarEx',ico('paw')+t('Treinar|Entrenar|Practice')+' ('+ready+')',ready,true)+act('ciclo',t('Ciclos|Ciclos|Cycles'),ready)+act('conferir',t('Conferir|Comprobar|Check')+' ('+check+')',check,!ready)+act('cartoes',t('Cartões de ideias|Tarjetas de ideas|Idea cards'),l.some(isCard))+act('motorTodos',ico('graph')+'<span id="bkEngAll">'+t('Conferir com o motor|Comprobar con el motor|Check with the engine')+'</span>',l.some(exToEngine))+act('exPgn','PGN',ready)+act('exFen','FEN',ready)+'</div>'+
 (b.ciclos?.hist?.length?'<p class="mut">'+b.ciclos.hist.slice(-4).map(c=>t('Ciclo |Ciclo |Cycle ')+ +c.n+': '+ +c.ok+'/'+ +c.total+', '+Math.max(1,Math.round(c.ms/60000))+' min').join(' · ')+'</p>':'')+
 '<p class="mut">'+t('Os exemplos explicam o texto. Só os exercícios prontos entram no treino.|Los ejemplos ilustran el texto. Solo los ejercicios listos entran en el entrenamiento.|Examples illustrate the text. Only ready exercises enter practice.|Примеры поясняют текст. Для тренировки доступны только готовые упражнения.')+'</p><div class="bkTabs" role="group">'+Object.keys(EX_VIEWS).filter(k=>k==='todos'||n(k)).map(k=>'<button data-bk="filtro" data-f="'+k+'" aria-pressed="'+(k===f)+'" class="'+(k===f?'on':'')+'">'+exViewName(k)+' '+n(k)+'</button>').join('')+'</div><div id="bkSelection" class="bkActs"></div><div id="bkGrid"></div><p class="mut">'+t('Leitor de diagramas: |Lector de diagramas: |Diagram reader: ')+'chess-diagram-net, AGPL-3.0. '+src+'</p>','livro');drawGrid()}
+const selectionReady=(x,f)=>EX_VIEWS[f](x)&&EX_VIEWS.pronto(x)&&(['todos','pronto'].includes(f)||validDrill(x))
 function drawGrid(){
 let l=bk.l.filter(EX_VIEWS[bk.f])
+let practice=$('[data-bk=treinarEx]'),cycle=$('[data-bk=ciclo]')
+if(practice){
+let count=l.filter(x=>selectionReady(x,bk.f)).length
+practice.hidden=!count
+practice.textContent=t('Treinar|Entrenar|Practice|Тренировать')+' · '+exViewName(bk.f)+' ('+Math.min(count,BOOK_LIMITS.round)+')'}
+if(cycle)cycle.hidden=!['todos','pronto'].includes(bk.f)
 let verified=l.filter(x=>exState(x)==='pronto'&&validDrill(x))
 html('#bkSelection',verified.length?'<button id="exportSelection">'+t('PGN com soluções conferidas|PGN con soluciones verificadas|PGN with verified solutions|PGN с проверенными решениями')+' ('+verified.length+')</button>':'')
 if(verified.length)$('#exportSelection').onclick=()=>{
@@ -163,14 +170,14 @@ let [l]=await askEngine(x.fen,{depth:16}).catch(()=>[]);if(!l)return null
 let c=new Chess(x.fen);P.motor=true;P.nos=l.pv.slice(0,l.mate>0?l.mate*2-1:1).map((u,i)=>{let m=c.move(u);return {uci:m.lan,san:m.san,fen:c.fen(),pai:i-1}});P.main=P.nos.map((_,i)=>i)}
 P.f=filhos(P.nos);return P}
 async function practiceEx(ciclo){
-let me=bk,b=me.b,cards=(await shelfGet('cartoes',me.id).catch(()=>null))?.c||{},today=dayKey(),l=me.l.filter(EX_VIEWS.pronto),due=x=>cards[cardKey(x.id,x.fen)]?.due||''
+let me=bk,b=me.b,cards=(await shelfGet('cartoes',me.id).catch(()=>null))?.c||{},today=dayKey(),l=me.l.filter(x=>selectionReady(x,me.f)),due=x=>cards[cardKey(x.id,x.fen)]?.due||''
 if(bk!==me||!l.length)return
 if(ciclo){let c=b.ciclos||={n:1,feitos:[],ok:0,ms:0,hist:[]},resta=l.filter(x=>!c.feitos.includes(x.id));if(!resta.length){closeCycle(b,l.length);resta=l}
 try{await shelfPut('livros',b.id,b)}catch{return bookError()}
 return startBookDrill({tipo:'ciclo',id:me.id,nome:t('Ciclo |Ciclo |Cycle ')+c.n,total:l.length,fila:resta.map(x=>({id:me.id,cap:x.id}))})}
 // primeiro o que vence hoje, depois o que ainda não foi visto, por fim o que está em dia
 let rank=x=>{let d=due(x);return d?d<=today?'0'+d:'2'+d:'1'};l.sort((a,b)=>rank(a).localeCompare(rank(b)))
-startBookDrill({tipo:'exercicios',id:me.id,nome:t('Posições do livro|Posiciones del libro|Positions from the book'),fila:l.slice(0,BOOK_LIMITS.round).map(x=>({id:me.id,cap:x.id}))})}
+startBookDrill({tipo:'exercicios',id:me.id,f:me.f,nome:exViewName(me.f),fila:l.slice(0,BOOK_LIMITS.round).map(x=>({id:me.id,cap:x.id}))})}
 function closeCycle(b,total){let c=b.ciclos;c.hist.push({n:c.n,ok:c.ok,ms:c.ms,total});c.hist=c.hist.slice(-12);c.n++;c.feitos=[];c.ok=c.ms=0}
 async function cycleDone(id,ex,ok,ms,total){try{let b=await shelfGet('livros',id),c=b?.ciclos;if(!c)return;c.feitos.push(ex);if(ok)c.ok++;c.ms+=Math.min(ms,300000);if(c.feitos.length>=total)closeCycle(b,total);await shelfPut('livros',id,b)}catch{bookError()}}
 async function practiceCards(){

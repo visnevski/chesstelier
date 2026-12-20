@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.15.0-beta','2026-12-20',
+'O Pibble fala com você na tela inicial, reage em todas as situações e gosta de carinho.|Pibble te habla en la pantalla inicial, reacciona en todas las situaciones y le gustan las caricias.|Pibble talks to you on the home screen, reacts to everything and likes being petted.',
+'Caderno novo, com cartão de nota geral de 0 a 99.|Cuaderno nuevo, con tarjeta de nota general de 0 a 99.|New Notebook, with an overall score card from 0 to 99.',
+'Rating e tempo por lance separados por ritmo.|Rating y tiempo por jugada separados por ritmo.|Rating and time per move, split by time control.'],
 ['7.14.0-beta','2026-12-19',
 'Plano do dia na tela inicial, com tempo estimado e um botão para começar.|Plan del día en la pantalla inicial, con tiempo estimado y un botón para empezar.|Today’s plan on the home screen, with time estimates and one button to start.',
 'Lista de partidas nova: placar do dia, abertura, precisão, busca de adversário e visão avançada.|Lista de partidas nueva: marcador del día, apertura, precisión, búsqueda de rival y vista avanzada.|New game list: daily score, opening, accuracy, opponent search and advanced view.',

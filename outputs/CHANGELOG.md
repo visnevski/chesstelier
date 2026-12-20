@@ -1,5 +1,21 @@
 # Mudanças
 
+## 7.15.0-beta (20/12/2026) — Fase 6B e 6C — Pibble com vida e Caderno novo
+
+[Publicada e verificada](https://cb68e7cb.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **6.6:** a fala do Pibble no Início muda com a última coisa que a pessoa fez, a hora e o dia. Atalhos: analisar a última, treinar, ver o Caderno. Tocar nele faz carinho.
+- **6.7:** todas as 14 reações têm movimento. As mais agitadas param depois de alguns segundos. Nada se mexe com "reduzir movimento" do sistema ou com as animações desligadas.
+- **6.8:** entrada suave das telas, confete uma vez por dia na sequência garantida e no conjunto completo, e o Pibble nas telas vazias e de espera. O botão fica em Configurações, em Aparência.
+- **6.10:** Caderno em cartões, duas colunas no PC e uma no celular.
+- **6.11 e 6.12:** por ritmo (Bullet, Blitz, Rápida, Clássica só no Lichess, Diária): partidas, rating médio, tempo por lance, rating atual e variação em até 10 partidas. Usa o rating da conta na partida, não o estimado; separa Chess.com e Lichess.
+- **6.13:** cartão de nota geral, de 0 a 99, com as cinco notas como atributos, filtro por ritmo e evolução. Conta: média simples das cinco notas, com teto de 99; só aparece com as cinco prontas. É um número do PawChess, e a tela diz isso.
+- Nenhuma nota, limiar, fórmula ou calibração mudou. Chave nova: `paw.party`.
+
+Testes: fluxos novos em 360, 390, 430 e 1440 px, 3 idiomas, 5 temas; bateria anterior repetida.
+
+**Não testado:** iPhone e Android reais, Safari, som e voz de ouvido, instalação real como app.
+
 ## 7.14.0-beta (19/12/2026) — Fase 6A — Plano do dia, partidas e perfil (fim da 6A e da 6A2)
 
 [Publicada e verificada](https://1ec74b89.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

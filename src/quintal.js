@@ -72,10 +72,10 @@ function lapTable(){
 let laps=yard.lap?.rounds||[];if(!laps.length)return ''
 return '<div class="laps"><b>'+t('Volta|Vuelta|Lap')+'</b><b>'+t('Acertos|Aciertos|Solved')+'</b><b>'+t('Tempo por posição|Tiempo por posición|Time per position')+'</b>'+laps.slice(-6).map((x,i)=>'<span>'+(Math.max(0,laps.length-6)+i+1)+'</span><span>'+x.ok+' / '+x.n+'</span><span>'+Math.round(x.ms/x.n/1000)+' s</span>').join('')+'</div>'}
 async function openYard(){
-sheet('quintal',yardName(),'<p>…</p>');await new Promise(r=>setTimeout(r,20));await loadYard()
+sheet('quintal',yardName(),pupWait());await new Promise(r=>setTimeout(r,20));await loadYard()
 if(away('quintal'))return
 let all=serious(),head='<p class="mut">'+t('Posições dos seus próprios erros, guardadas só neste navegador.|Posiciones de tus propios errores, guardadas solo en este navegador.|Positions from your own mistakes, kept in this browser only.')+'</p>'
-if(!all.length)return sheet('quintal',yardName(),head+'<p>'+t('Ainda não há erros seus para treinar.|Todavía no hay errores tuyos para entrenar.|No mistakes of yours to practice yet.')+'</p>'+accountHelp())
+if(!all.length)return sheet('quintal',yardName(),head+pupSays(5,t('Ainda não há erros seus para treinar.|Todavía no hay errores tuyos para entrenar.|No mistakes of yours to practice yet.'))+accountHelp())
 let plan=walk(),day=diary()[dayKey()]||{},done=new Set(day.done||[]),r=roundCards(),names=themes(),n=streak(),boxes=all.map(c=>yard.cards[c.id]?.box??-1),firm=boxes.filter(b=>b>=4).length,fresh=boxes.filter(b=>b<0).length
 let say=x=>x.k==='round'?[roundName(),t('Treinar |Entrenar |Practice ')+plural(x.n,'posição/posições|posición/posiciones|position/positions')]:x.k==='theme'?[plural(x.ids.length,'posição/posições|posición/posiciones|position/positions')+': '+names[x.why],t('É o seu erro mais comum nas últimas partidas|Es tu error más común en las últimas partidas|Your most common mistake in recent games')]:x.k==='opening'?[esc(openingFamily(x.op)),t('A abertura em que você mais erra no começo|La apertura en la que más fallas al inicio|The opening where you slip most early on')]:[t('Rever a última derrota|Revisar la última derrota|Review your last loss'),t('Contra |Contra |Against ')+esc(x.foe||'—')]
 sheet('quintal',yardName(),head+'<div class="yardTop"><div><b>'+n+'</b><small>'+(n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row'))+'</small></div>'+week()+'</div>'+
@@ -123,7 +123,7 @@ function endDrill(){
 let x=drill;if(x.kind==='lap'){yard.lap.rounds.push({at:Date.now(),ok:x.ok,n:x.done,ms:Math.round(x.ms)});saveYard()}else finishStep(x.kind)
 leaveDrill();entrance()
 let text=x.ok+t(' de | de | of ')+x.done+t(' certas na primeira · média de | correctas a la primera · media de | solved first try · average ')+Math.round(x.ms/x.done/1000)+t(' s por posição| s por posición| s per position'),old=x.kind==='lap'&&yard.lap.rounds.at(-2)
-detail(t('Treino concluído|Entrenamiento completado|Practice complete'),'<div class="drillEnd">'+(custom.pibble===false?'':dog(x.ok*2>=x.done?1:4,true))+'<p><b>'+text+'</b></p>'+(old?'<p>'+t('Volta anterior: |Vuelta anterior: |Previous lap: ')+old.ok+' / '+old.n+' · '+Math.round(old.ms/old.n/1000)+' s</p>':'')+week()+'<button id="yardBack" class="main">'+t('Voltar ao quintal|Volver al patio|Back to the yard')+'</button></div>')}
+detail(t('Treino concluído|Entrenamiento completado|Practice complete'),'<div class="drillEnd">'+(custom.pibble===false?'':dog(x.ok*2>=x.done?1:4,true))+'<p><b>'+text+'</b></p>'+(old?'<p>'+t('Volta anterior: |Vuelta anterior: |Previous lap: ')+old.ok+' / '+old.n+' · '+Math.round(old.ms/old.n/1000)+' s</p>':'')+week()+'<button id="yardBack" class="main">'+t('Voltar ao quintal|Volver al patio|Back to the yard')+'</button></div>');dayParty()}
 function quitDrill(){leaveDrill();entrance();openYard()}
 function drillTop(){
 let card=drill.list[drill.at],again=drill.again.has(drill.at)

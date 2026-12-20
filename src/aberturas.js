@@ -48,7 +48,7 @@ return (e.n>1?t('Você costuma sair da teoria no lance |Sueles salir de la teor�
 const openKey=(...a)=>esc(a.join('|'))
 function resultText(g){let n=g.w+g.d+g.l;return g.n+' '+(g.n>1?t('partidas|partidas|games'):t('partida|partida|game'))+(n?' · '+Math.round(100*g.w/n)+'% '+t('de vitórias|de victorias|wins')+' ('+g.w+'-'+g.d+'-'+g.l+')':'')}
 async function showOpenings(){
-sheet('aberturas',openingsTitle(),'<p>…</p>')
+sheet('aberturas',openingsTitle(),pupWait())
 await loadLines()
 if(home&&!historyRows.length)await refreshHistory()
 if(away('aberturas'))return
@@ -104,7 +104,7 @@ function lessonDone(){
 let l=lesson,id=l.side+'|'+l.line.seq,x=lineProgress.lines[id]||{box:0,n:0,ok:0},good=!l.misses
 x.n++;if(good)x.ok++;x.box=good?Math.min(LESSON.days.length,x.box+1):0
 x.due=dayKey(Date.now()+864e5*(good?LESSON.days[x.box-1]:1));lineProgress.lines[id]=x;saveLines()
-l.over=true;if(l.at+1===l.queue.length)finishStep('lines');if(good)l.ok++;l.mood=good?2:null
+l.over=true;if(l.at+1===l.queue.length){finishStep('lines');dayParty()}if(good)l.ok++;l.mood=good?2:null
 l.note=(good?t('Linha completa, sem erros.|Línea completa, sin errores.|Line complete, no mistakes.'):t('Linha completa. Ela volta amanhã.|Línea completa. Vuelve mañana.|Line complete. It comes back tomorrow.'))+(l.at+1===l.queue.length?' '+t('Resultado: |Resultado: |Result: ')+l.ok+' / '+l.queue.length+t(' sem erros.| sin errores.| without mistakes.'):'')
 render()}
 function reachedName(){let name=lesson.fam,seq='';for(let [i,p] of branch.entries()){seq+=(i?' ':'')+p.m.san;name=eco[seq]?.replace(/^[A-E]\d\d · /,'')||name}return translateOpening(name)}

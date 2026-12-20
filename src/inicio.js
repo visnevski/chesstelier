@@ -1,0 +1,140 @@
+// ---------- Início: abas Plano do dia e Partidas, lista de partidas, sequência e perfil. Tudo local.
+let homeTab=kept('paw.homeTab')||(accounts.size||kept('paw.days')?'plano':'partidas'),listTab='recentes',proView=kept('paw.pro')==='1'
+const planTitle=()=>t('Plano do dia|Plan del día|Today’s plan'),gamesTitle=()=>t('Partidas|Partidas|Games')
+const ownNicks=site=>[...accounts].filter(([k,v])=>v==='yes'&&k.startsWith(site+':')).map(([k])=>k.slice(3))
+function setHomeTab(k){homeTab=k;keep('paw.homeTab',k);drawHomeTabs();if(k==='plano')drawPlan()}
+function drawHomeTabs(){
+$('#home').dataset.tab=homeTab
+html('#homeTabs',[['plano','paw',planTitle()],['partidas','games',gamesTitle()]].map(([k,i,n])=>'<button role="tab" data-home="'+k+'" aria-selected="'+(homeTab===k)+'" class="'+(homeTab===k?'active':'')+'">'+ico(i)+n+'</button>').join(''));markMenu()}
+
+// ---------- Partidas
+function pickList(k){
+listTab=k;$('#results').hidden=k!=='recentes';$('#historyList').hidden=k!=='analisadas'
+html('#listTabs',[['recentes',t('Recentes|Recientes|Recent')],['analisadas',t('Analisadas|Analizadas|Analyzed')+(historyRows.length?' ('+historyRows.length+')':'')]].map(([i,n])=>'<button role="tab" data-list="'+i+'" aria-selected="'+(i===k)+'" class="'+(i===k?'active':'')+'">'+n+'</button>').join(''))}
+function listHeader(){
+shownGames=30
+let pick=(id,title,keys,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+keys.map(k=>'<option value="'+k+'">'+label(k)+'</option>').join('')+'</select>',foe=t('Buscar adversário|Buscar rival|Search opponent')
+html('#filters','<input type="search" id="foe" autocomplete="off" spellcheck="false" aria-label="'+foe+'" placeholder="'+foe+'">'+pick('rate','Ritmo|Ritmo|Time control',['bullet','blitz','rapid','daily'],speedName)+pick('outcome','Resultado|Resultado|Result',['w','d','l'],outcomeName)+'<button id="proView" aria-pressed="'+proView+'" class="'+(proView?'on':'')+'">'+t('Visão avançada|Vista avanzada|Advanced view')+'</button><button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>')
+$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
+const factCache=new Map()
+// Abertura e número de lances lidos direto do texto, sem refazer a partida.
+function pgnFacts(pgn){
+let x=factCache.get(pgn);if(x)return x
+let sans=pgn.replace(/^\[.*\]\s*$/gm,'').replace(/\{[^}]*\}/g,' ').replace(/\([^)]*\)/g,' ').split(/\s+/).map(s=>s.replace(/^\d+\.+/,'').replace(/[!?]+$/,'')).filter(s=>/^[A-Za-z]/.test(s)),seq='',op=''
+if(!/^\[FEN /m.test(pgn))for(let s of sans.slice(0,C.bookPlies)){seq+=(seq?' ':'')+s;if(!prefixes.has(seq))break;op=eco[seq]||op}
+x={moves:Math.ceil(sans.length/2),op};factCache.set(pgn,x);return x}
+// Só apresentação da precisão já calculada.
+const levelOf=a=>a>=90?['l3',t('afiada|afilada|sharp')]:a>=80?['l2',t('firme|firme|solid')]:a>=70?['l1',t('mediana|media|average')]:['l0',t('difícil|difícil|rough')]
+function accOf(r){let s=r?.analyses?.[r.review]?.appSummary;return ['white','black'].map(k=>Number.isFinite(s?.[k]?.accuracy)?s[k].accuracy:null)}
+function gameRow(g){
+let f=pgnFacts(g.pgn),[w,b]=accOf(g.row),mine=g.side==='b'?b:w,foe=g.side==='b'?w:b,d=new Date(g.when),op=f.op.replace(/^[A-E]\d\d · /,''),right
+if(!g.row)right='<span class="gmGo">'+t('Analisar|Analizar|Analyze')+'</span>'
+else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+mine.toFixed(1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
+else right='<span class="gmAcc"><b>'+(w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
+let meta=[speedName(g.speed)+' '+tcText(g.rate),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
+let more=proView?[g.when&&d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}),f.op.slice(0,3),g.side&&g.elo2&&t('seu rating |tu rating |your rating ')+g.elo2,g.side&&foe!=null&&t('adversário |rival |opponent ')+foe.toFixed(1)+'%'].filter(Boolean):[]
+let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i><b>'+esc(g.opp||'—')+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':''):'<b>'+esc(g.both)+'</b>'
+return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
+const filtered=list=>{let q=plain($('#foe')?.value.trim()||''),r=$('#rate')?.value,o=$('#outcome')?.value;return list.filter(g=>(!q||plain(g.side?g.opp||'':g.both).includes(q))&&(!r||g.speed===r)&&(!o||g.side&&g.result===o))}
+function dayList(list){
+let out='',day='',keyOf=g=>g.when?new Date(g.when).toDateString():'?',score={},today=new Date().toDateString(),yesterday=new Date(Date.now()-864e5).toDateString()
+for(let g of list)if(g.side&&g.result!=='*'){let s=score[keyOf(g)]??={w:0,d:0,l:0};s[g.result]++}
+for(let g of list.slice(0,shownGames)){
+let key=keyOf(g),s=score[key]
+if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}):'—')+'</span>'+(s?'<b>'+s.w+winsLetter()+' '+s.l+lossLetter()+' '+s.d+drawsLetter()+'</b>':'')+'</h3>'}
+out+=gameRow(g)}
+if(list.length>shownGames)out+='<button id="moreGames">'+t('Mostrar mais|Mostrar más|Show more')+' ('+(list.length-shownGames)+')</button>'
+return out}
+const none=()=>'<p class="mut">'+t('Nenhuma partida com esses filtros.|Ninguna partida con esos filtros.|No games match these filters.')+'</p>'
+function showList(){
+if(!remote.length)return html('#results','<p class="mut">'+t('Busque pelo seu nick para ver as partidas aqui.|Busca por tu usuario para ver las partidas aquí.|Search your username to see games here.')+'</p>')
+let known=new Map(historyRows.map((r,i)=>[histID(r.pgn),i])),list=filtered(remote.map((g,i)=>{let at=known.get(histID(g.pgn)),h=tagsOf(g.pgn);return {...g,at,row:historyRows[at],elo2:g.side==='w'?h.WhiteElo:h.BlackElo,attr:'data-game="'+i+'"'}}))
+html('#results',(recentAt?'<small class="mut">'+t('Atualizado |Actualizado |Updated ')+new Date(recentAt).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small>':'')+(dayList(list)||none()))}
+function historyHtml(){
+if(!historyRows.length)return '<p class="mut">'+t('Nenhuma partida analisada ainda.|Aún no hay partidas analizadas.|No analyzed games yet.')+'</p>'
+let list=historyRows.map((r,i)=>{let h=tagsOf(r.pgn),side=ownedSide(r),x=remoteRow(r.pgn,h,side!=='b');return {...x,when:x.when||r.time,side,both:[h.White||colorWord('w'),h.Black||colorWord('b')].join(' × '),elo2:side==='w'?h.WhiteElo:h.BlackElo,row:r,at:i,attr:'data-history="'+i+'"'}}).sort((a,b)=>b.when-a.when)
+return dayList(filtered(list))||none()}
+function drawLists(){showList();html('#historyList',historyHtml())}
+function gameMenu(i){
+let r=historyRows[i];if(!r)return
+let h=tagsOf(r.pgn),title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
+detail(esc([h.White||'—',h.Black||'—'].join(' × ')),'<div class="gameMenu"><button class="main" data-history="'+i+'">'+t('Abrir análise|Abrir análisis|Open analysis')+'</button><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>')}
+// O campo começa com a conta da pessoa, não com o último nick pesquisado.
+function fillOwnNick(){for(let s of ['cc','li']){let own=ownNicks(s);if(own.length&&!own.includes(nick(s)))keep('paw.'+s,own[0])}}
+function nickChips(){
+let own=ownNicks(activeSite);if(!$('#nickChips'))return
+html('#nickChips',own.length&&fonte!=='pgn'?'<small>'+t('Suas contas|Tus cuentas|Your accounts')+'</small>'+own.map(u=>'<button data-nick="'+esc(u)+'" aria-pressed="'+(u===nick(activeSite))+'" class="'+(u===nick(activeSite)?'on':'')+'">'+esc(u)+'</button>').join(''):'')}
+function useNick(u){
+keep('paw.'+activeSite,u);$('#nick'+activeSite).value=u;nickChips();storedRecent()
+if(remote.length){listHeader();drawLists();pickList('recentes')}else search(false,null,true)}
+
+// ---------- Plano do dia
+let planRun=0
+// Lê as partidas aos poucos para não travar a tela, principalmente no celular.
+async function warmGames(stale){
+for(let [i,r] of historyRows.filter(ownedSide).slice(0,150).entries()){
+let x=digest(r);if(x&&x.acc!=null&&!x.cards)cardsOf(Object.assign(x,{row:historyRows.indexOf(r)}))
+if(i%2)await new Promise(ok=>setTimeout(ok));if(stale())return false}
+return true}
+const minutes=x=>x.k==='loss'?5:x.k==='lines'?4:Math.max(1,Math.round((x.k==='round'?x.n:x.ids.length)*25/60))
+function planSteps(){
+let names=themes(),done=new Set(diary()[dayKey()]?.done||[]),n=x=>x.k==='round'?x.n:x.ids?.length||0
+let list=walk().map((x,i)=>({...x,i,title:x.k==='round'?roundName():x.k==='theme'?capital(names[x.why]):x.k==='opening'?esc(openingFamily(x.op)):t('Rever a última derrota|Revisar la última derrota|Review your last loss'),
+what:x.k==='round'?t('Posições dos seus erros para rever|Posiciones de tus errores para repasar|Positions from your mistakes to review'):x.k==='theme'?t('Seu erro mais comum ultimamente|Tu error más común últimamente|Your most common mistake lately'):x.k==='opening'?t('Onde você mais erra no começo|Donde más fallas al inicio|Where you slip most early on'):t('Contra |Contra |Against ')+esc(x.foe||'—'),n:n(x)}))
+let mine=myOpenings()[0];if(mine)list.push({k:'lines',title:openingsTitle(),what:esc(translateOpening(mine.fam)),side:mine.side,fam:mine.fam,n:LESSON.perRound})
+return list.map(x=>({...x,ok:done.has(x.k),min:minutes(x)}))}
+function greeting(){let h=new Date().getHours(),who=me1().name;return (h>=5&&h<12?t('Bom dia|Buenos días|Good morning'):h>=12&&h<18?t('Boa tarde|Buenas tardes|Good afternoon'):t('Boa noite|Buenas noches|Good evening'))+(who?', '+esc(who):'')+'!'}
+async function drawPlan(){
+let run=++planRun,stale=()=>run!==planRun||!home||homeTab!=='plano',hello=(text)=>'<div class="hello">'+(custom.pibble===false?'':dog(null,true))+'<div class="helloText"><h2>'+greeting()+'</h2><p>'+text+'</p></div></div>'
+if(!$('#plan').children.length)html('#plan',hello(t('Preparando o seu plano…|Preparando tu plan…|Preparing your plan…')))
+if(!historyRows.length)await historyList()
+if(stale())return
+if(!historyRows.some(ownedSide))return html('#plan',hello(t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.'))+'<ol class="first"><li>'+t('Busque suas partidas pelo nick.|Busca tus partidas por usuario.|Find your games by username.')+'</li><li>'+t('Analise uma delas.|Analiza una de ellas.|Analyze one of them.')+'</li><li>'+t('Volte aqui para treinar.|Vuelve aquí para entrenar.|Come back here to practice.')+'</li></ol><button class="main big" data-home="partidas">'+t('Buscar minhas partidas|Buscar mis partidas|Find my games')+'</button>')
+if(!await warmGames(stale))return
+await loadYard();await loadLines();if(stale())return
+let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=playedToday(diary()[dayKey()])
+html('#plan',hello(next?t('Separei um treino curto com as suas partidas.|Preparé un entrenamiento corto con tus partidas.|I picked a short practice from your games.'):t('Treino de hoje completo. Até amanhã!|Entrenamiento de hoy completo. ¡Hasta mañana!|Today’s practice is done. See you tomorrow!'))+
+'<div class="planWeek"><div class="planDays"><b>'+n+'</b><small>'+daysWord(n)+'</small></div>'+week()+'</div><p class="mut">'+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'</p>'+
+'<h3 class="planHead"><span>'+t('Conjunto de hoje|Plan de hoy|Today’s set')+'</span><small>'+ok+' / '+steps.length+'</small></h3><div class="planSet">'+steps.map((x,i)=>'<button data-plan="'+i+'" class="'+(x.ok?'done':'')+'"><span class="planIco">'+(x.ok?'✓':ico({round:'paw',theme:'bulb',opening:'book',loss:'retry',lines:'book'}[x.k]))+'</span><b>'+x.title+'</b><small>'+x.what+'</small><small class="planMin">'+(x.n?x.n+' '+(x.k==='lines'?t('linhas|líneas|lines'):x.n===1?t('posição|posición|position'):t('posições|posiciones|positions'))+' · ':'')+x.min+' min</small></button>').join('')+'</div>'+
+(next?'<button class="main big" data-plan="'+steps.indexOf(next)+'">'+(ok?t('Continuar o treino de hoje|Continuar el entrenamiento de hoy|Continue today’s practice'):t('Começar o treino de hoje|Empezar el entrenamiento de hoy|Start today’s practice'))+' · '+steps.reduce((a,x)=>a+(x.ok?0:x.min),0)+' min</button>':'<button class="big" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>'))
+drawStreak()}
+async function startPlan(i){
+let x=planSteps()[i];if(!x)return
+if(x.k==='lines')return startLesson(x.side,x.fam);startStep(x.i)}
+const daysWord=n=>n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row')
+function drawStreak(){
+let n=streak(),log=diary(),now=new Date(),first=addDays(dayKey(),-(now.getDay()+6)%7)
+html('#streakCard','<span><b>'+n+'</b> <small>'+daysWord(n)+'</small></span><span class="weekDots">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i);return '<i class="'+(activeDay(log[k])?'hit':'')+(k===dayKey()?' now':'')+'">'+new Date(k+'T12:00:00').toLocaleDateString(locale(),{weekday:'narrow'})+'</i>'}).join('')+'</span>')}
+
+// ---------- Perfil: nome e foto só neste aparelho; entram no backup.
+const photoOk=s=>typeof s==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<200000
+function me1(){try{let x=JSON.parse(kept('paw.me'))||{};return {name:String(x.name||'').slice(0,30),photo:photoOk(x.photo)?x.photo:''}}catch{return {name:'',photo:''}}}
+const myName=()=>me1().name||ownNicks('cc')[0]||ownNicks('li')[0]||''
+function face(){let {photo}=me1(),name=myName();return photo?'<img class="face" alt="" src="'+photo+'">':'<span class="face" aria-hidden="true">'+(name?esc(name.slice(0,2).toUpperCase()):ico('user'))+'</span>'}
+const profileTitle=()=>t('Seu perfil|Tu perfil|Your profile')
+function drawFace(){for(let q of ['#meMenu','#meTop'])if($(q)){html(q,face()+'<span class="cut">'+esc(myName()||profileTitle())+'</span>');$(q).title=profileTitle();$(q).setAttribute('aria-label',profileTitle())}}
+function saveMe(x){keep('paw.me',JSON.stringify({...me1(),...x}));drawFace()}
+function openProfile(){
+detail(profileTitle(),'<div class="profileTop">'+face()+'<div><button id="pickPhoto">'+t('Escolher foto|Elegir foto|Choose photo')+'</button><button id="dropPhoto" '+(me1().photo?'':'disabled')+'>'+t('Usar iniciais|Usar iniciales|Use initials')+'</button></div></div><label>'+t('Como quer ser chamado?|¿Cómo quieres que te llame?|What should I call you?')+'<input type="text" id="myName" maxlength="30" autocomplete="off" value="'+esc(me1().name)+'"></label><p class="mut">'+t('Nome e foto ficam só neste aparelho e entram no backup.|El nombre y la foto quedan solo en este dispositivo y entran en la copia de seguridad.|Your name and photo stay on this device and are included in backups.')+'</p><div class="gameMenu"><button data-go="config">'+ico('gear')+settingsTitle()+'</button><button data-mydata="1">'+t('Backup|Copia de seguridad|Backup')+'</button><button data-mydata="1">'+eraseTitle()+'</button></div>')
+$('#myName').oninput=e=>saveMe({name:e.target.value.trim()})}
+async function takePhoto(file){
+try{
+let url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode()
+let c=document.createElement('canvas'),s=Math.min(im.naturalWidth,im.naturalHeight);c.width=c.height=160
+let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,160,160);x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(url)
+saveMe({photo:c.toDataURL('image/jpeg',.85)});openProfile()
+}catch{toast(t('Não consegui abrir esta imagem.|No pude abrir esta imagen.|Could not open this image.'))}}
+$('#photoFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(f)takePhoto(f)}
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');if(!b)return
+let d=b.dataset
+if(d.home)setHomeTab(d.home)
+if(d.list)pickList(d.list)
+if(d.nick)useNick(d.nick)
+if(d.more!=null)gameMenu(+d.more)
+if(d.plan!=null)startPlan(+d.plan)
+if(b.id==='proView'){proView=!proView;keep('paw.pro',proView?'1':'0');b.classList.toggle('on',proView);b.setAttribute('aria-pressed',proView);drawLists()}
+if(b.id==='meMenu'||b.id==='meTop')openProfile()
+if(b.id==='pickPhoto')$('#photoFile').click()
+if(b.id==='dropPhoto'){saveMe({photo:''});openProfile()}
+if(d.mydata){arrive('config');$('.localData').scrollIntoView({block:'start'})}})

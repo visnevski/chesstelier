@@ -1,5 +1,10 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.14.0-beta','2026-12-19',
+'Plano do dia na tela inicial, com tempo estimado e um botão para começar.|Plan del día en la pantalla inicial, con tiempo estimado y un botón para empezar.|Today’s plan on the home screen, with time estimates and one button to start.',
+'Lista de partidas nova: placar do dia, abertura, precisão, busca de adversário e visão avançada.|Lista de partidas nueva: marcador del día, apertura, precisión, búsqueda de rival y vista avanzada.|New game list: daily score, opening, accuracy, opponent search and advanced view.',
+'Seu nome, foto e sequência de dias, guardados só no seu aparelho.|Tu nombre, foto y racha de días, guardados solo en tu dispositivo.|Your name, photo and day streak, kept only on your device.',
+'Dá para desligar as animações em Configurações.|Puedes desactivar las animaciones en Configuración.|You can turn animations off in Settings.'],
 ['7.13.0-beta','2026-12-19',
 'Menu novo: lateral no computador e barra embaixo no celular.|Menú nuevo: lateral en el ordenador y barra inferior en el móvil.|New menu: on the side on computers, at the bottom on phones.',
 'Configurações em uma página só, com galerias de tabuleiro e peças.|Configuración en una sola página, con galerías de tableros y piezas.|Settings on a single page, with board and piece galleries.',

@@ -46,8 +46,8 @@ function noteOf(games,k){
 let used=games.filter(g=>g.notes[k][1]),ok=used.reduce((s,g)=>s+g.notes[k][0],0),n=used.reduce((s,g)=>s+g.notes[k][1],0)
 return {ok,n,games:used.length,value:used.length>=NOTES.minGames&&n>=NOTES.need[k]?Math.round(100*ok/n):null}}
 function missing(x,k){
-let a=Math.max(0,NOTES.minGames-x.games),b=Math.max(0,NOTES.need[k]-x.n)
-return t('Dados insuficientes: |Datos insuficientes: |Not enough data: ')+(k===3?x.n+t(' de | de | of ')+NOTES.need[k]+' '+noteUnits()[k]:a?x.games+t(' de | de | of ')+NOTES.minGames+t(' partidas| partidas| games'):x.n+t(' de | de | of ')+NOTES.need[k]+' '+noteUnits()[k])}
+let a=Math.max(0,NOTES.minGames-x.games),b=Math.max(0,NOTES.need[k]-x.n),n=k===3?Math.max(a,b):a||b
+return (n===1?t('Falta |Falta |'):t('Faltam |Faltan |'))+n+' '+(k===3?t('partidas com vantagem clara|partidas con ventaja clara|more games with a clear advantage'):a?t('partidas suas com esse dado|partidas tuyas con ese dato|more of your games with this data'):noteUnits()[k]+t('|| more'))}
 let noteShown=-1
 function trendOf(games,k){
 let points=k<0?games.map((g,i)=>({g,y:games.slice(Math.max(0,i-4),i+1).reduce((s,x)=>s+x.acc,0)/Math.min(5,i+1),dot:g.acc})):games.map((g,i)=>({g,y:noteOf(games.slice(Math.max(0,i+1-NOTES.window),i+1),k).value})).filter(p=>p.y!=null)
@@ -65,6 +65,7 @@ let cells='';for(let i=0;i<28;i++){let d=new Date(start);d.setDate(d.getDate()+i
 cells+='<span class="lv'+(d>now?' off':' l'+(n+h/5>=4?3:n+h/5>=2?2:n||h?1:0))+(k===dayKey()?' now':'')+'" title="'+text+'" aria-label="'+text+'">'+d.getDate()+'</span>'}
 let heads='';for(let i=0;i<7;i++){let d=new Date(start);d.setDate(d.getDate()+i);heads+='<b>'+d.toLocaleDateString(locale(),{weekday:'narrow'})+'</b>'}
 return '<div class="month">'+heads+cells+'</div>'}
+function notesLeft(games){let left=[0,1,2,3,4].filter(k=>noteOf(games.slice(-NOTES.games),k).value==null).length;return left?'<p class="mut">'+(5-left)+' / 5 '+t('notas prontas. Analise mais partidas suas para liberar as outras.|notas listas. Analiza más partidas tuyas para desbloquear las demás.|scores ready. Analyze more of your games to unlock the rest.')+'</p>':''}
 function noteTiles(games){return '<div class="notes">'+noteNames().map((n,k)=>{let x=noteOf(games.slice(-NOTES.games),k);return '<button class="note" data-note="'+k+'" aria-pressed="'+(noteShown===k)+'"><span><b>'+n+'</b><small>'+noteTopics()[k]+'</small></span><strong>'+(x.value??'—')+'</strong><i><i style="width:'+(x.value||0)+'%"></i></i><small>'+(x.value==null?missing(x,k):x.ok+t(' de | de | of ')+x.n+' '+noteUnits()[k])+'</small></button>'}).join('')+'</div>'}
 let notebook=[]
 function pickNote(k){noteShown=noteShown===k?-1:k;for(let b of document.querySelectorAll('[data-note]'))b.setAttribute('aria-pressed',+b.dataset.note===noteShown);html('#noteTrend',trendOf(notebook,noteShown))}
@@ -81,7 +82,7 @@ let ops=new Map();for(let g of games)ops.set(g.op,[...ops.get(g.op)||[],g])
 let top=[...ops].sort((a,b)=>b[1].length-a[1].length).slice(0,6)
 let tile=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>'
 sheet('caderno',bookName(),local+'<div class="tiles">'+tile(t('Partidas|Partidas|Games'),games.length,score(games))+tile(t('Precisão média|Precisión media|Average accuracy'),avg(games.map(g=>g.acc)).toFixed(1)+'%',t('estimada|estimada|estimated'))+tile(t('Onde mais erra|Dónde más falla|Weakest phase'),rate(worst)?names[worst]:'—',rate(worst).toFixed(1)+t(' erros a cada 100 lances| errores cada 100 jugadas| mistakes per 100 moves'))+'</div>'+
-'<h4>'+t('Suas cinco notas|Tus cinco notas|Your five scores')+'</h4>'+noteTiles(games)+'<details class="how"><summary>'+t('Como cada nota é calculada|Cómo se calcula cada nota|How each score works')+'</summary><p>'+t('Todas usam a mesma conta: 100 × acertos ÷ oportunidades, nas suas últimas 30 partidas. O que conta como acerto:|Todas usan la misma cuenta: 100 × aciertos ÷ oportunidades, en tus últimas 30 partidas. Qué cuenta como acierto:|All use the same sum: 100 × successes ÷ opportunities, over your last 30 games. What counts as a success:')+'</p><ul class="plain">'+noteNames().map((n,k)=>'<li><b>'+n+':</b> '+noteHelp()[k]+'</li>').join('')+'</ul></details>'+
+'<h4>'+t('Suas cinco notas|Tus cinco notas|Your five scores')+'</h4>'+notesLeft(games)+noteTiles(games)+'<details class="how"><summary>'+t('Como cada nota é calculada|Cómo se calcula cada nota|How each score works')+'</summary><p>'+t('Todas usam a mesma conta: 100 × acertos ÷ oportunidades, nas suas últimas 30 partidas. O que conta como acerto:|Todas usan la misma cuenta: 100 × aciertos ÷ oportunidades, en tus últimas 30 partidas. Qué cuenta como acierto:|All use the same sum: 100 × successes ÷ opportunities, over your last 30 games. What counts as a success:')+'</p><ul class="plain">'+noteNames().map((n,k)=>'<li><b>'+n+':</b> '+noteHelp()[k]+'</li>').join('')+'</ul></details>'+
 '<h4>'+t('Evolução|Evolución|Progress')+'</h4><div id="noteTrend">'+trendOf(games,-1)+'</div>'+
 '<h4>'+t('Atividade por dia|Actividad por día|Activity by day')+'</h4>'+activity()+
 '<h4>'+t('Partidas recentes|Partidas recientes|Recent games')+'</h4>'+games.slice(-6).reverse().map(g=>'<button class="opRow link" data-history="'+g.row+'"><b>'+esc(g.foe||'—')+'</b><span>'+outcomeName(g.res)+' · '+new Date(g.when).toLocaleDateString(locale(),{day:'2-digit',month:'2-digit'})+'</span><span>'+g.acc.toFixed(1)+'%</span></button>').join('')+

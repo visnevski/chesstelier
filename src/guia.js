@@ -49,12 +49,12 @@ let guide=null
 // O guia da partida fala do resumo; nestas telas ele trocaria a aba e pararia o motor.
 const noGameGuide=()=>!!(match||free||editing||lesson||drill)
 function autoGuide(){setTimeout(()=>{
-let k=home?'home':'game';if(guide||spot||langUnknown||noGameGuide()||kept('paw.guide.'+k)||document.querySelector('dialog[open]:not(.asPage)'))return
+let k=home?'home':'game';if(guide||spot||homeTab==='plano'&&home||langUnknown||noGameGuide()||kept('paw.guide.'+k)||document.querySelector('dialog[open]:not(.asPage)'))return
 startGuide(k)},300)}
 function startGuide(name,focus=false){
 keep('paw.guide.'+name,'1');closeGuide()
 if(name==='game'&&tab!==1){tab=1;if(training)go(idx);else paint(true)}
-if(name==='home'&&fonte==='pgn')setSource(activeSite)
+if(name==='home'){if(fonte==='pgn')setSource(activeSite);if(homeTab!=='partidas')setHomeTab('partidas');pickList('recentes')}
 guide={name,step:0,games:!!$('#results [data-game]'),timer:setInterval(placeGuide,200)};drawGuide(focus)}
 function closeGuide(){
 if(!guide)return

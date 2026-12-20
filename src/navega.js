@@ -67,7 +67,7 @@ clearTimeout(raceTimer)
 let was=racing();race=null
 if(!was)return
 clearTimeout(settleTimer)
-cg.set({animation:{enabled:!matchMedia('(prefers-reduced-motion: reduce)').matches}})
+cg.set({animation:{enabled:!calm()}})
 document.body.classList.remove('racing')
 if(settleNow){raceSettling=true;settleTimer=setTimeout(raceSettle,C.settleMs)}else raceSettling=false}
 let raceSettling=false

@@ -11,10 +11,9 @@ if(c.why!=null)return c.why
 let m=new Chess(c.fen).move(c.san),{lines,reply,after:y}=c,x=lines[0].v
 let sign=m.color==='w'?1:-1,seq=reply||[]
 try{return c.why=cause({k:8,x:sign*x,y:sign*y,mate:sign*y<=-C.mateThreshold,trade:exchange(m,seq)},m,{fen:m.before,lines},{fen:m.after,lines:[{v:y,seq}]},false)?.k||''}catch{return c.why=''}}
-function harvest(){
-let out=new Map()
-for(let g of myGames()){
-if(!g.cards){g.cards=[]
+function cardsOf(g){
+if(g.cards)return
+g.cards=[]
 let r=historyRows[g.row],depths=Object.keys(r.analyses).map(Number).sort((a,b)=>b-a),rows=r.analyses[depths[0]].moves,tags=tagsOf(r.pgn)
 for(let x of g.mine){if(x.k<6)continue
 let m=rows[x.ply-1],next=rows[x.ply],lines=(m.bestLines||[]).filter(l=>l.uci?.length).map(l=>({v:scoreOf(l),seq:l.uci.slice(0,10)})),after=scoreOf((m.scoring||m).after)
@@ -23,7 +22,9 @@ let c=new Chess(x.before),move;try{move=c.move(x.san)}catch{continue}
 if(lines[0].seq[0]===move.lan)continue
 let reply=next?.bestLines?.[0]?.uci?.slice(0,10)||[]
 g.cards.push({id:g.key+':'+x.ply,fen:x.before,san:x.san,color:g.side,lines,after,reply,d:m.scoring?.depth||m.depth||C.reviewDepth,k:x.k,ply:x.ply,loss:x.loss,when:g.when,op:g.op,res:g.res,white:tags.White,black:tags.Black,we:tags.WhiteElo,be:tags.BlackElo})}}
-for(let c of g.cards)out.set(c.id,c)}
+function harvest(){
+let out=new Map()
+for(let g of myGames()){cardsOf(g);for(let c of g.cards)out.set(c.id,c)}
 return out}
 async function loadYard(){
 historyRows.length||await historyList();yardCards=harvest()

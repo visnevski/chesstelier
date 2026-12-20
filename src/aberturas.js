@@ -85,7 +85,7 @@ let l=lesson
 if(branch.length>=l.line.moves.length)return lessonDone()
 render()
 if(!lessonTurn())lessonTimer=setTimeout(()=>{if(lesson!==l||home)return
-let c=new Chess(cur().fen);branch.push(point(c,c.move(l.line.moves[branch.length])));l.shown=false;render();moveFeedback(cur(),{auto:true});if(branch.length>=l.line.moves.length)lessonDone()},matchMedia('(prefers-reduced-motion: reduce)').matches?150:LESSON.delay)}
+let c=new Chess(cur().fen);branch.push(point(c,c.move(l.line.moves[branch.length])));l.shown=false;render();moveFeedback(cur(),{auto:true});if(branch.length>=l.line.moves.length)lessonDone()},calm()?150:LESSON.delay)}
 function lessonMove(f){
 let l=lesson;if(!lessonTurn())return render()
 let c=new Chess(cur().fen),m=c.move(f),seq=branch.map(p=>p.m.san),want=l.line.moves[branch.length]
@@ -104,7 +104,7 @@ function lessonDone(){
 let l=lesson,id=l.side+'|'+l.line.seq,x=lineProgress.lines[id]||{box:0,n:0,ok:0},good=!l.misses
 x.n++;if(good)x.ok++;x.box=good?Math.min(LESSON.days.length,x.box+1):0
 x.due=dayKey(Date.now()+864e5*(good?LESSON.days[x.box-1]:1));lineProgress.lines[id]=x;saveLines()
-l.over=true;if(good)l.ok++;l.mood=good?2:null
+l.over=true;if(l.at+1===l.queue.length)finishStep('lines');if(good)l.ok++;l.mood=good?2:null
 l.note=(good?t('Linha completa, sem erros.|Línea completa, sin errores.|Line complete, no mistakes.'):t('Linha completa. Ela volta amanhã.|Línea completa. Vuelve mañana.|Line complete. It comes back tomorrow.'))+(l.at+1===l.queue.length?' '+t('Resultado: |Resultado: |Result: ')+l.ok+' / '+l.queue.length+t(' sem erros.| sin errores.| without mistakes.'):'')
 render()}
 function reachedName(){let name=lesson.fam,seq='';for(let [i,p] of branch.entries()){seq+=(i?' ':'')+p.m.san;name=eco[seq]?.replace(/^[A-E]\d\d · /,'')||name}return translateOpening(name)}

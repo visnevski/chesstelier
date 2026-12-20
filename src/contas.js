@@ -23,7 +23,7 @@ let rows=[...accounts].map(([k,v])=>'<div class="row"><span class="sp">'+siteNam
 return '<h3>'+accountTitle()+'</h3>'+rows+'<div class="row"><select id="accountSite" aria-label="'+t('Plataforma|Plataforma|Platform')+'"><option value="cc">Chess.com</option><option value="li">Lichess</option></select><input id="accountNick" class="sp" maxlength="40" aria-label="Nick" placeholder="Nick"><button id="addAccount">'+t('Adicionar|Añadir|Add')+'</button></div><small>'+t('Só as contas confirmadas e as partidas marcadas como suas entram nas notas e no treino. As alterações são salvas na hora.|Solo las cuentas confirmadas y las partidas marcadas como tuyas cuentan para las notas y el entrenamiento. Los cambios se guardan al instante.|Only confirmed accounts and games marked as yours count for scores and practice. Changes are saved immediately.')+'</small>'}
 function changeAccount(k,v){
 if(v)accounts.set(k,v);else accounts.delete(k)
-keep('paw.accounts',JSON.stringify([...accounts]))
+keep('paw.accounts',JSON.stringify([...accounts]));fillOwnNick();if($('#nick'+activeSite))$('#nick'+activeSite).value=nick(activeSite);nickChips();drawFace()
 if($('#accounts'))html('#accounts',accountPanel())
 if(drill){leaveDrill();entrance()}
 else if(home)refreshHistory()
@@ -48,11 +48,8 @@ function enterGame(x){
 try{identity={site:x.site,pick:x.pick,checked:true};load(x.pgn,false,x.item,ownedSide(x))}
 catch{$('#err').textContent=friendly('pgn')}}
 async function refreshHistory(){
-html('#historyList',await historyList())
+html('#historyList',await historyList());showList();pickList(listTab==='recentes'&&!remote.length&&historyRows.length?'analisadas':listTab);if(homeTab==='plano'&&home)drawPlan()
 html('#continue',historyRows.length?'<button data-history="0">'+t('Continuar a última partida|Continuar la última partida|Continue last game')+' →</button>':'')}
-function historyActions(i,r){
-let title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
-return '<div class="row ownership"><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>'}
 function dataError(){alert(t('Não foi possível atualizar os dados locais.|No se pudieron actualizar los datos locales.|Could not update local data.'))}
 async function updateHistory(row,pick){
 let d=await db,key=histID(row.pgn)
@@ -98,7 +95,7 @@ changeAccount(accountKey($('#accountSite').value,u),'yes')}
 if(d.forget)changeAccount(d.forget,null)
 if(d.precision!=null)precisionInfo(historyRows[+d.precision])
 if(d.editOwner!=null)chooseOwner({...historyRows[+d.editOwner],edit:true})
-if(d.removeGame!=null&&confirm(t('Apagar esta análise e o treino associado?|¿Borrar este análisis y su entrenamiento?|Delete this analysis and its practice data?')))updateHistory(historyRows[+d.removeGame]).catch(dataError)
+if(d.removeGame!=null&&confirm(t('Apagar esta análise e o treino associado?|¿Borrar este análisis y su entrenamiento?|Delete this analysis and its practice data?'))){$('#details').close();updateHistory(historyRows[+d.removeGame]).catch(dataError)}
 if((d.owner||d.side)&&sidePending){
 let x=sidePending;sidePending=null;$('#details').close()
 if(d.owner==='ask')return chooseOwner(x)

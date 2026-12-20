@@ -1,5 +1,26 @@
 # Mudanças
 
+## 7.14.0-beta (19/12/2026) — Fase 6A — Plano do dia, partidas e perfil (fim da 6A e da 6A2)
+
+[Publicada e verificada](https://1ec74b89.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **6.21, Início:** duas abas. "Plano do dia" traz o Pibble com saudação, a sequência, a semana, o conjunto de hoje com tempo estimado (cerca de 25 s por posição; é uma estimativa) e um botão grande com o tempo que falta. "Partidas" traz busca e listas.
+- **6.22 e 6.27, lista:** Recentes e Analisadas por dia, com placar do dia, adversário, rating, cor, ritmo, abertura, número de lances e a precisão com selo, ou o botão "Analisar". Visão avançada com hora, código da abertura, seu rating e precisão do adversário. Busca por adversário e filtros nas duas listas. Trocar, Precisão e Apagar foram para o menu "⋯".
+- O selo (afiada, firme, mediana, difícil) só apresenta a precisão já calculada; não muda fórmula nem limiar.
+- **6.15, nick:** o campo começa com a conta marcada em "Minhas contas", com botões para alternar. Buscar outra pessoa não apaga mais a lista guardada da própria conta.
+- **6.24, perfil:** cartão de 7 dias no menu; nome e foto (reduzida para 160 px) só no aparelho, dentro do backup e validados ao restaurar. Sem foto, iniciais.
+- **6.19, Caderno:** quantas notas estão prontas e o que falta para cada uma.
+- **6.23:** botão "Animações" em Configurações.
+- **Celular:** "Partidas" também na barra de baixo.
+- Corrigido antes de publicar: a janela do perfil ficava aberta por cima de Configurações.
+- Código novo em `inicio.js`. Chaves novas: `paw.me`, `paw.homeTab`, `paw.pro`, `paw.still`. Nenhum dado existente mudou de formato. Limiares, fórmulas e calibração preservados.
+
+Testes: fluxos novos em 360, 390, 430 e 1440 px, nos 3 idiomas, com lista de 1.500 partidas simuladas; telas em 5 temas sem transbordo nem contraste baixo; backup e restauração, 3 contas, tabuleiro livre, editor, aberturas, navegação, guias e download lento repetidos.
+
+**Não testado:** iPhone e Android reais, Safari, som e voz de ouvido, instalação real como app. Desempenho não foi medido de novo.
+
+**Parado aqui a pedido, antes da 6B.** Falta: 6B (Pibble com vida), 6C (Caderno novo e nota geral), 6D (tema novo) e a Fase 7 inteira.
+
 ## 7.13.0-beta (19/12/2026) — Fase 6A — Estrutura do site (primeira parte)
 
 [Publicada e verificada](https://a301d5c9.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

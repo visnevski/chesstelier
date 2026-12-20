@@ -13,26 +13,12 @@ function remoteRow(pgn,h,white){
 let r=h.Result,when=Date.parse((h.UTCDate||h.Date||'').replaceAll('.','-')+'T'+(h.UTCTime||'12:00:00')+'Z')||0
 return {pgn,opp:white?h.Black:h.White,elo:(white?h.BlackElo:h.WhiteElo)||'',side:white?'w':'b',result:r==='1/2-1/2'?'d':r==='*'||!r?'*':(r==='1-0')===white?'w':'l',speed:speedOf(h.TimeControl),rate:h.TimeControl,when}}
 function keepRecent(site,u){recentAt=Date.now()
+// Buscar outra pessoa não apaga a lista guardada da própria conta.
+let own=ownNicks(site);if(own.length&&!own.includes(u))return
 try{localStorage.setItem('paw.recent.'+site,JSON.stringify({u,at:recentAt,rows:remote.slice(0,60)}))}catch{}}
 function storedRecent(){
 remote=[];recentAt=0
 try{let x=JSON.parse(localStorage.getItem('paw.recent.'+activeSite));if(x&&x.u===nick(activeSite)&&Array.isArray(x.rows)){remote=x.rows.filter(r=>r&&typeof r.pgn==='string').map(r=>({...r,site:activeSite,user:x.u}));recentAt=+x.at||0}}catch{}}
-function listHeader(){
-shownGames=30
-let pick=(id,title,field,label)=>'<select id="'+id+'" aria-label="'+t(title)+'"><option value="">'+t(title)+': '+t('todos|todos|all')+'</option>'+[...new Set(remote.map(g=>g[field]))].map(k=>'<option value="'+esc(k)+'">'+esc(label(k))+'</option>').join('')+'</select>'
-html('#filters',remote.length?pick('rate','Ritmo|Ritmo|Time control','speed',speedName)+pick('outcome','Resultado|Resultado|Result','result',outcomeName)+'<button id="refresh">'+ico('refresh')+t('Atualizar|Actualizar|Refresh')+'</button>':'')
-if(remote.length)$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;showList()}}
-function showList(){
-let list=remote.map((g,i)=>({...g,i})).filter(g=>(!$('#rate')?.value||g.speed===$('#rate').value)&&(!$('#outcome')?.value||g.result===$('#outcome').value)),day='',out=''
-let cls=g=>'r-'+(g.result==='*'?'d':g.result),last=list.slice(0,20),n=k=>last.filter(g=>g.result===k).length
-if(last.length)out+='<div class="form"><div class="strip" role="img" aria-label="'+['w','d','l'].map(k=>n(k)+' '+outcomeName(k)).join(', ')+'">'+last.slice().reverse().map(g=>'<i class="'+cls(g)+'"></i>').join('')+'</div><small>'+t('Últimas |Últimas |Last ')+last.length+': <b>'+n('w')+winsLetter()+' · '+n('d')+drawsLetter()+' · '+n('l')+lossLetter()+'</b>'+(recentAt?' · '+t('atualizado |actualizado |updated ')+new Date(recentAt).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</small></div>'
-let today=new Date().toDateString(),yesterday=new Date(Date.now()-864e5).toDateString()
-for(let g of list.slice(0,shownGames)){
-let d=new Date(g.when),key=g.when?d.toDateString():'?'
-if(key!==day){day=key;out+='<h3 class="day">'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?d.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}):'—')+'</h3>'}
-out+='<button class="game '+cls(g)+'" data-game="'+g.i+'"><span class="who"><i class="dotSide '+(g.side==='w'?'w':'b')+'"></i><b>'+esc(g.opp)+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':'')+'</span><span class="res">'+outcomeName(g.result)+'</span><small>'+speedName(g.speed)+' · '+esc(tcText(g.rate))+(g.when?' · '+d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}):'')+'</small></button>'}
-if(list.length>shownGames)out+='<button id="moreGames">'+t('Mostrar mais|Mostrar más|Show more')+' ('+(list.length-shownGames)+')</button>'
-html('#results',out||t('Nenhuma partida.|Sin partidas.|No games.'))}
 function setSource(s){
 fonte=s;cancelLookup();let pgn=s==='pgn'
 for(let b of document.querySelectorAll('[data-source]')){b.classList.toggle('active',b.dataset.source===s);b.setAttribute('aria-selected',b.dataset.source===s)}
@@ -40,21 +26,21 @@ $('#pgnPane').hidden=!pgn;$('#online').hidden=pgn;$('#err').textContent=''
 if(pgn)return
 activeSite=s;$('#site').value=s;try{localStorage.setItem('pawSite',s)}catch{}
 for(let l of document.querySelectorAll('#online label[data-for]'))l.hidden=l.dataset.for!==s
-html('#results','');html('#filters','');storedRecent();if(remote.length){listHeader();showList()}}
+nickChips();storedRecent();listHeader();drawLists()
+pickList(remote.length||!historyRows.length?'recentes':'analisadas')}
 async function onlineForm(){
-cancelLookup()
+cancelLookup();fillOwnNick()
 if(fonte!=='pgn'&&!nick(activeSite)&&nick(activeSite==='cc'?'li':'cc'))fonte=activeSite=activeSite==='cc'?'li':'cc'
 let now=new Date(),year=now.getFullYear(),months=Array.from({length:12},(_,i)=>new Date(year,i,1).toLocaleString(locale(),{month:'long'})).join(',')
 html('#sources',[['cc','Chess.com'],['li','Lichess'],['pgn','PGN']].map(([k,n])=>'<button role="tab" data-source="'+k+'">'+n+'</button>').join(''))
 $('#sources').setAttribute('aria-label',t('Fonte da partida|Origen de la partida|Game source'))
-html('#online',['cc','li'].map(s=>nickField(s).replace('<label>','<label data-for="'+s+'">')).join('')+'<input type="hidden" id="site"><div class="row"><button id="search" class="main">'+t('Buscar partidas recentes|Buscar partidas recientes|Find recent games')+'</button><button id="lastGame">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div><details id="older"><summary>'+t('Buscar outro mês|Buscar otro mes|Find another month')+'</summary><div class="row">'+options('month','Mês|Mes|Month',months,now.getMonth())+options('year','Ano|Año|Year',Array.from({length:year-C.firstYear+1},(_,i)=>year-i).join(','),0)+'<button id="searchMonth">'+t('Buscar|Buscar|Find')+'</button></div></details><div id="filters"></div><div id="results" aria-live="polite"></div>')
+html('#online',['cc','li'].map(s=>nickField(s).replace('<label>','<label data-for="'+s+'">')).join('')+'<div id="nickChips"></div><input type="hidden" id="site"><div class="row"><button id="search" class="main">'+t('Buscar partidas recentes|Buscar partidas recientes|Find recent games')+'</button><button id="lastGame">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div><details id="older"><summary>'+t('Buscar outro mês|Buscar otro mes|Find another month')+'</summary><div class="row">'+options('month','Mês|Mes|Month',months,now.getMonth())+options('year','Ano|Año|Year',Array.from({length:year-C.firstYear+1},(_,i)=>year-i).join(','),0)+'<button id="searchMonth">'+t('Buscar|Buscar|Find')+'</button></div></details>')
 for(let input of document.querySelectorAll('#online [data-site]')){
 input.oninput=()=>{try{localStorage.setItem('paw.'+input.dataset.site,input.value.trim())}catch{}}
 input.onkeydown=e=>{if(e.key==='Enter')$('#search').click()}}
-setSource(fonte)
+setSource(fonte);drawHomeTabs();drawFace();if(homeTab==='plano')drawPlan()
 html('#pasteTitle',t('Cole ou abra um PGN|Pega o abre un PGN|Paste or open a PGN'))
 html('#drop',t('Arraste um arquivo .pgn aqui|Arrastra un archivo .pgn aquí|Drop a .pgn file here'))
-html('#recentTitle',t('Partidas analisadas|Partidas analizadas|Analyzed games'))
 html('#historyList','…');html('#continue','')
 await refreshHistory()}
 

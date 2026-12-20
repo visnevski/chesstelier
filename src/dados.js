@@ -61,6 +61,7 @@ if(k==='paw.accounts')requireData(JSON.parse(v).every(([id,a])=>/^(cc|li):[\w-]{
 if(k==='paw.days')for(let day of Object.values(JSON.parse(v))){
 requireData(!day.answers||Array.isArray(day.answers)&&day.answers.every(a=>typeof a.id==='string'))
 requireData(!day.plan||Array.isArray(day.plan)&&day.plan.every(x=>['round','opening','loss','theme'].includes(x.k)&&(!x.ids||Array.isArray(x.ids))&&(!x.n||Number.isInteger(x.n))))}
+if(k==='paw.me'){let x=JSON.parse(v);requireData(typeof (x.name??'')==='string'&&(!x.photo||photoOk(x.photo)))}
 if(k.startsWith('paw.sound')){let x=JSON.parse(v);requireData(Number.isFinite(x.volume)&&x.volume>=0&&x.volume<=100)}
 if(k.startsWith('paw.recent.'))requireData(JSON.parse(v).rows.every(x=>typeof x.pgn==='string'&&['w','l','d','*'].includes(x.result)))}
 for(let name of backupStores){

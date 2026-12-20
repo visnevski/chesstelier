@@ -26,7 +26,7 @@ body[data-look]{
 & :is(#tests,.tests) button{color:var(--ink)}
 & #continue button{background:var(--control)}
 }
-body:is([data-look=current],[data-look=chess],[data-look=mare],[data-tint=dark]) .summary .classRow button:not(:disabled){color:color-mix(in srgb,var(--rowTint,var(--ink)) 78%,var(--ink))!important}
+body:is([data-look=current],[data-look=chess],[data-look=mare],[data-look=brasa],[data-tint=dark]) .summary .classRow button:not(:disabled){color:color-mix(in srgb,var(--rowTint,var(--ink)) 78%,var(--ink))!important}
 body[data-look] header{border-bottom:1px solid var(--line)}
 body[data-look=apple] .tabs button.active{background:var(--panel)}
 body{overflow-wrap:anywhere}
@@ -393,3 +393,12 @@ dialog.asPage>*,#home .card,#homeTabs{animation:page6 .2s ease-out}
 @media(max-width:480px){#home .hello .pet,.pet .pup{width:84px;height:84px}.hero .notes{grid-template-columns:1fr}.quick button{flex:1 1 130px}.quick button:first-child{flex-basis:100%}}
 #noteTrend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}#noteTrend>div{max-width:620px}.bk .trend+small{margin-bottom:0}
 .planCard{margin:10px 16px;padding:13px 15px;border-radius:var(--buttonRadius,10px);background:var(--field);border-left:4px solid var(--mint)}.planCard p{margin:5px 0 0;line-height:1.5;font-size:14px}
+/* Brasa: carvão quente com âmbar. Paleta própria; fonte Nunito (SIL OFL), já incluída. */
+body[data-look=brasa]{color-scheme:dark;--canvas:#14120f;--panel:#1e1b17;--ink:#f6f0e6;--mut:#b9ad9b;--line:#352f27;--control:#2c2720;--hover:#3a332a;--field:#262119;--mint:#f7b23b;--actionInk:#241701;--picked:#46351a;--pickedInk:#ffdf9f;--bubble:#2e2820;--bubbleInk:#f6f0e6;--radius:20px;--buttonRadius:14px;--gap:10px;--elevation:0 10px 30px #0005;--ui:"Paw Nunito","Segoe UI",system-ui,sans-serif;--weight:800;--graphBg:#3a332a;--graphFill:#f3e6cc;--graphLine:#a08f76}
+.s-brasa{background:linear-gradient(#f7b23b,#f7b23b) 8px 22px/18px 5px no-repeat,linear-gradient(#2c2720,#2c2720) 5px 5px/100% 100% no-repeat,#14120f}
+body[data-look=brasa]{
+& #menu{background:#191613}& #menu [aria-current]{box-shadow:inset 3px 0 var(--mint)}
+& #home .card,& .bk,& dialog{border:1px solid var(--line)}& .bk{background:var(--panel)}
+& button.main{font-weight:800}& #home .hello{background:linear-gradient(120deg,#3a2b12,#262119 65%);border-radius:18px;padding:16px}
+& .planIco,& .week .hit b,& .weekDots .hit{background:var(--mint);color:var(--actionInk)}
+& #homeTabs button.active,& #listTabs button.active{box-shadow:inset 0 -3px var(--mint)}}

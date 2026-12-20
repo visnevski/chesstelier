@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.17.0-beta','2026-12-20',
+'Tema novo: Brasa, escuro com detalhes em âmbar. Escolha em Configurações, em Aparência.|Tema nuevo: Brasa, oscuro con detalles en ámbar. Elígelo en Configuración, en Apariencia.|New theme: Ember, dark with amber accents. Pick it in Settings, under Appearance.'],
 ['7.16.0-beta','2026-12-20',
 '12 aberturas em 38 ramos, com linhas longas e respostas variadas do adversário.|12 aperturas en 38 ramas, con líneas largas y respuestas variadas del rival.|12 openings in 38 branches, with long lines and varied replies.',
 'Depois da teoria, você joga a posição contra o motor seguindo o plano.|Tras la teoría, juegas la posición contra el motor siguiendo el plan.|After theory, you play the position against the engine, following the plan.',

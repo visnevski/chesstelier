@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.17.0-beta (20/12/2026) — Fase 6D — Tema Brasa (fim da Fase 6)
+
+[Publicada e verificada](https://0f325249.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **6.1 e 6.2:** tema novo "Brasa", escuro, com âmbar, cartões arredondados e menu lateral. Entra ao lado de Atual, Apple, Chess.com e Maré; o tema de quem já usa o site não muda. Cores próprias e tabuleiro "Brasa" novo.
+- Fonte Nunito (SIL OFL), que já estava no projeto e no CREDITOS.md. Nenhuma fonte nova foi baixada.
+- Cores, fonte, tamanho, densidade, bordas, tabuleiro, peças e perfis continuam funcionando por cima dele.
+
+Testes (**6.3**): todas as telas em 360, 390, 430, 1024 e 1440 px, nos 3 idiomas, sem contraste baixo nem transbordo; escolha, personalização e recarga; os outros 5 visuais repetidos.
+
+**Não testado:** iPhone e Android reais, Safari, som e voz de ouvido, instalação real como app.
+
 ## 7.16.0-beta (20/12/2026) — Fase 6, itens 6.29 a 6.36 — Treino de aberturas mais fundo
 
 [Publicada e verificada](https://9910f8f8.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

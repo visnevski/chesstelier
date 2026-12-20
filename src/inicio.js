@@ -101,7 +101,7 @@ drawStreak()}
 async function startPlan(i){
 let x=planSteps()[i];if(!x)return
 if(x.k==='lines')return startLesson(x.side,x.fam);startStep(x.i)}
-const daysWord=n=>n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row')
+const daysWord=n=>lang===3?['день подряд','дня подряд','дней подряд'][ruForm(n)]:n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row')
 function drawStreak(){
 let n=streak(),log=diary(),now=new Date(),first=addDays(dayKey(),-(now.getDay()+6)%7)
 html('#streakCard','<span><b>'+n+'</b> <small>'+daysWord(n)+'</small></span><span class="weekDots">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i);return '<i class="'+(activeDay(log[k])?'hit':'')+(k===dayKey()?' now':'')+'">'+new Date(k+'T12:00:00').toLocaleDateString(locale(),{weekday:'narrow'})+'</i>'}).join('')+'</span>')}

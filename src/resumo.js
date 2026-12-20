@@ -133,6 +133,7 @@ if(plural)adjectives=adjectives.map(a=>/[aeo]$/.test(a)?a+'s':a.replace(/al$/,'a
 return [[type?.[l+1],...complements,...adjectives].filter(Boolean).join(' '),gender]}
 function translateOpening(name){
 if(lang===2||!name)return name
+if(lang===3)return openingRu(name)
 let [family,...rest]=name.split(': '),head=openingFamilies.get(family)?.[lang]
 if(!head)head=family.split(', ').map((part,i)=>{let x=translatePart(part)[0];return i?x:lang?x[0].toUpperCase()+x.slice(1):capitals(x)}).join(', ')
 let gender=masculine(head)?'m':'f'

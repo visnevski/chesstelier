@@ -20,7 +20,7 @@ return w&&b?'ask':w?'w':b?'b':r.checked?'none':'ask'}
 function ownedSide(r){let v=ownership(r);return v==='w'||v==='b'?v:null}
 function accountPanel(){
 let rows=[...accounts].map(([k,v])=>'<div class="row"><span class="sp">'+siteName(k.split(':')[0])+' · '+esc(k.split(':')[1])+(v==='yes'?'':' · '+t('Só vendo|Solo mirando|Viewing only'))+'</span><button data-forget="'+esc(k)+'">'+t('Remover|Quitar|Remove')+'</button></div>').join('')
-return '<h3>'+accountTitle()+'</h3>'+rows+'<div class="row"><select id="accountSite" aria-label="'+t('Plataforma|Plataforma|Platform')+'"><option value="cc">Chess.com</option><option value="li">Lichess</option></select><input id="accountNick" class="sp" maxlength="40" aria-label="Nick" placeholder="Nick"><button id="addAccount">'+t('Adicionar|Añadir|Add')+'</button></div><small>'+t('Só as contas confirmadas e as partidas marcadas como suas entram nas notas e no treino. As alterações são salvas na hora.|Solo las cuentas confirmadas y las partidas marcadas como tuyas cuentan para las notas y el entrenamiento. Los cambios se guardan al instante.|Only confirmed accounts and games marked as yours count for scores and practice. Changes are saved immediately.')+'</small>'}
+return '<h3>'+accountTitle()+'</h3>'+rows+'<div class="row"><select id="accountSite" aria-label="'+t('Plataforma|Plataforma|Platform')+'"><option value="cc">Chess.com</option><option value="li">Lichess</option></select><input id="accountNick" class="sp" maxlength="40" aria-label="'+t('Nick|Nick|Username')+'" placeholder="'+t('Nick|Nick|Username')+'"><button id="addAccount">'+t('Adicionar|Añadir|Add')+'</button></div><small>'+t('Só as contas confirmadas e as partidas marcadas como suas entram nas notas e no treino. As alterações são salvas na hora.|Solo las cuentas confirmadas y las partidas marcadas como tuyas cuentan para las notas y el entrenamiento. Los cambios se guardan al instante.|Only confirmed accounts and games marked as yours count for scores and practice. Changes are saved immediately.')+'</small>'}
 function changeAccount(k,v){
 if(v)accounts.set(k,v);else accounts.delete(k)
 keep('paw.accounts',JSON.stringify([...accounts]));fillOwnNick();if($('#nick'+activeSite))$('#nick'+activeSite).value=nick(activeSite);nickChips();drawFace()
@@ -33,6 +33,7 @@ sidePending=x
 let tags=tagsOf(x.pgn)
 detail(t('Qual foi o seu lado?|¿Cuál fue tu color?|Which side did you play?'),'<p class="row">'+['w','b','none'].map(c=>'<button data-side="'+c+'">'+(c==='none'?t('Nenhum|Ninguno|Neither'):colorWord(c)+' · '+esc(tags[c==='w'?'White':'Black']||'—'))+'</button>').join('')+'</p>')}
 function importChoice(pgn,item=null,source=null){
+pgn=latinMoves(pgn)
 let prior=item||historyRows.find(r=>histID(r.pgn)===histID(pgn)),site=source?.site||prior?.site||siteOf(pgn)
 let x={pgn,item,site,pick:prior?.pick,checked:prior?.checked}
 if(item){if(ownership(x)==='ask')return chooseOwner(x);return enterGame(x)}

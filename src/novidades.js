@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.24.0-beta','2026-12-20',
+'PawChess em russo: interface, guias, treinador, planos de abertura e novidades. Escolha em Configurações, Idioma.|PawChess en ruso: interfaz, guías, entrenador, planes de apertura y novedades. Elígelo en Ajustes, Idioma.|PawChess in Russian: interface, guides, coach, opening plans and news. Pick it in Settings, Language.|PawChess теперь на русском: интерфейс, подсказки, тренер, планы дебютов и новости. Выбирается в настройках, раздел «Язык».',
+'PGN com peças em russo (Кр, Ф, Л, С, К) também abre.|También se abren PGN con piezas en ruso (Кр, Ф, Л, С, К).|PGN with Russian piece letters (Кр, Ф, Л, С, К) opens too.|PGN с русскими обозначениями фигур (Кр, Ф, Л, С, К) тоже открывается.'],
 ['7.23.0-beta','2026-12-20',
 'Converse com o treinador sobre um lance da sua partida ou do livro. Usa a IA que você escolheu e começa desligado.|Conversa con el entrenador sobre una jugada de tu partida o del libro. Usa la IA que elegiste y empieza desactivado.|Chat with the coach about a move from your game or your book. It uses the AI you chose and starts off.',
 'Pergunte “por que não Dh5?”: o Stockfish confere esse lance antes da resposta, e as linhas aparecem junto.|Pregunta “¿por qué no Dh5?”: Stockfish revisa esa jugada antes de responder, y las líneas aparecen al lado.|Ask “why not Qh5?”: Stockfish checks that move before the answer, and the lines are shown with it.'],

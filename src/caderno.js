@@ -50,7 +50,7 @@ let used=games.filter(g=>g.notes[k][1]),ok=used.reduce((s,g)=>s+g.notes[k][0],0)
 return {ok,n,games:used.length,value:used.length>=NOTES.minGames&&n>=NOTES.need[k]?Math.round(100*ok/n):null}}
 function missing(x,k){
 let a=Math.max(0,NOTES.minGames-x.games),b=Math.max(0,NOTES.need[k]-x.n),n=k===3?Math.max(a,b):a||b
-return (n===1?t('Falta |Falta |'):t('Faltam |Faltan |'))+n+' '+(k===3?t('partidas com vantagem clara|partidas con ventaja clara|more games with a clear advantage'):a?t('partidas suas com esse dado|partidas tuyas con ese dato|more of your games with this data'):noteUnits()[k]+t('|| more'))}
+return (n===1?t('Falta |Falta ||Нужно ещё '):t('Faltam |Faltan ||Нужно ещё '))+n+' '+(k===3?t('partidas com vantagem clara|partidas con ventaja clara|more games with a clear advantage'):a?t('partidas suas com esse dado|partidas tuyas con ese dato|more of your games with this data'):noteUnits()[k]+t('|| more'))}
 let noteShown=-1
 function trendOf(games,k){
 let points=k===-2?games.map((g,i)=>({g,y:i<games.length-NOTES.games?null:overallOf(games.slice(0,i+1)).value})).filter(p=>p.y!=null):k<0?games.map((g,i)=>({g,y:games.slice(Math.max(0,i-4),i+1).reduce((s,x)=>s+x.acc,0)/Math.min(5,i+1),dot:g.acc})):games.map((g,i)=>({g,y:noteOf(games.slice(Math.max(0,i+1-NOTES.window),i+1),k).value})).filter(p=>p.y!=null)

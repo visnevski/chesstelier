@@ -28,7 +28,7 @@ if(/^([pnbrqk1-8]{1,8}\/){7}[pnbrqk1-8]{1,8}(\s|$)/i.test(text)){
 let fen=tidyFen(text),problem=positionProblem(fen);if(problem)throw Error(problem)
 return {fen,line:[]}}
 let c=new Chess()
-try{c.loadPgn(text.replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/}\s*{/g,' '))}catch{throw Error(t('Não reconheci esse texto como FEN nem como PGN.|No reconocí ese texto como FEN ni como PGN.|That text is neither a FEN nor a PGN.'))}
+try{c.loadPgn(latinMoves(text).replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/}\s*{/g,' '))}catch{throw Error(t('Não reconheci esse texto como FEN nem como PGN.|No reconocí ese texto como FEN ni como PGN.|That text is neither a FEN nor a PGN.'))}
 let hist=c.history({verbose:true});if(!hist.length)throw Error(t('O PGN não tem lances.|El PGN no tiene jugadas.|The PGN has no moves.'))
 return {fen:hist[0].before,line:hist.map(m=>m.lan)}}
 

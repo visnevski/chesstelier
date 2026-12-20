@@ -89,7 +89,7 @@ $('#topP').insertAdjacentHTML('beforeend',(custom.pibble===false?'':'<button id=
 // Voz opcional. O catálogo do navegador pode incluir síntese remota.
 const speech=()=>window.speechSynthesis,noVoice=()=>t('Este aparelho não tem uma voz disponível em português.|Este dispositivo no tiene una voz disponible en español.|This device has no available English voice.')
 function bestVoice(){
-let code=['pt','es','en'][lang],region=['pt-BR','es-ES','en-US'][lang],list=[];try{list=speech()?.getVoices()||[]}catch{}
+let code=LANGS[lang],region=locale(),list=[];try{list=speech()?.getVoices()||[]}catch{}
 let like=coachNow().voice.like,score=v=>(like?.test(v.name)?20:0)+(v.localService===false?2:0)+(v.lang.replace('_','-')===region?4:0)+(/premium|enhanced|natural|neural|online/i.test(v.name)?8:0)+(/daniel|antonio|felipe|luciano|jorge|diego|pablo|raul|david|mark|guy|aaron|reed|rocko|eddy/i.test(v.name)?1:0)-(/compact|eloquence|whisper|novelty/i.test(v.voiceURI+v.name)?1:0)
 return list.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===code).sort((a,b)=>score(b)-score(a))[0]}
 function hush(){
@@ -98,12 +98,12 @@ if(utterance){utterance=null;try{speech()?.cancel()}catch{}}}
 try{speech()?.addEventListener?.('voiceschanged',()=>{if(!home){soundButtons();talk()}drawSounds()})}catch{}
 // troca a notação por palavras, para a voz não soletrar “Cf3”
 function spoken(text){
-let alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang],word=l=>noun('rnbqk'[alphabet.indexOf(l)]).replace(/^(o|a|el|la|the) /,'')
-return text.replace(new RegExp('(?:\\d+\\.(?:\\.\\.)?)?\\b(?:(O-O-O|O-O)|(['+alphabet+'])?([a-h]?[1-8]?)(x?)([a-h])([1-8])(?:=(['+alphabet+']))?)([+#]?)','g'),(_,castle,p,from,x,file,rank,up,end)=>
-(castle?castle.length>3?t('roque grande|enroque largo|castles queenside'):t('roque pequeno|enroque corto|castles kingside'):(p?word(p)+' ':x?t('peão |peón |pawn '):'')+(x?t('captura em |captura en |takes on '):'')+file+' '+rank+(up?t(' e promove a | y corona | promoting to ')+word(up):''))+(end==='#'?t(', xeque-mate|, jaque mate|, checkmate'):end?t(', xeque|, jaque|, check'):'')).replace(/((?:captura em|captura en|takes on) [a-h] [1-8]) (?:captura com o|captura com a|captura con el|captura con la|captures with the) [^\s.,;]+/g,'$1').replace(/\b[A-E]\d\d\s*·\s*/g,'').replace(/\s*·/g,',')}
+let alphabet=pieceLetters(),letters='(?:'+[...alphabet].sort((a,b)=>b.length-a.length).join('|')+')',word=l=>lang===3?pieceWord('rnbqk'[alphabet.indexOf(l)]):noun('rnbqk'[alphabet.indexOf(l)]).replace(/^(o|a|el|la|the) /,'')
+return text.replace(new RegExp('(?:\\d+\\.(?:\\.\\.)?)?(?<![\\p{L}\\d])(?:(O-O-O|O-O)|('+letters+')?([a-h]?[1-8]?)(x?)([a-h])([1-8])(?:=('+letters+'))?)([+#]?)','gu'),(_,castle,p,from,x,file,rank,up,end)=>
+(castle?castle.length>3?t('roque grande|enroque largo|castles queenside'):t('roque pequeno|enroque corto|castles kingside'):(p?word(p)+' ':x?t('peão |peón |pawn '):'')+(x?t('captura em |captura en |takes on '):'')+file+' '+rank+(up?t(' e promove a | y corona | promoting to ')+(lang===3?noun('rnbqk'[alphabet.indexOf(up)]):word(up)):''))+(end==='#'?t(', xeque-mate|, jaque mate|, checkmate'):end?t(', xeque|, jaque|, check'):'')).replace(/((?:captura em|captura en|takes on) [a-h] [1-8]) (?:captura com o|captura com a|captura con el|captura con la|captures with the) [^\s.,;]+/g,'$1').replace(/\b[A-E]\d\d\s*·\s*/g,'').replace(/\s*·/g,',')}
 function coachText(){
 let box=$('#coach>div');if(!box)return ''
-let copy=box.cloneNode(true),alphabet=['TCBDR','TCADR','RNBQK'][notation?notation-1:lang]
+let copy=box.cloneNode(true),alphabet=pieceLetters()
 for(let e of copy.querySelectorAll('small:not(.drillStory),button,svg,.provTag,.mark'))e.remove()
 for(let e of copy.querySelectorAll('piece'))e.replaceWith(alphabet[['rook','knight','bishop','queen','king'].findIndex(x=>e.classList.contains(x))]||'')
 return [...copy.querySelectorAll('strong,p,.drillStory')].map(e=>e.textContent.trim()).filter(Boolean).join('. ').replace(/([.!?…])\. /g,'$1 ')}

@@ -63,7 +63,7 @@ async function importStudy(files){
 let last=null
 for(let f of files){
 if(f.size>BOOK_LIMITS.bytes){toast(t('Arquivo grande demais. O limite é 30 MB.|Archivo demasiado grande. El límite es 30 MB.|File too large. The limit is 30 MB.'));continue}
-let caps=capitulos(await f.text()).slice(0,BOOK_LIMITS.caps)
+let caps=capitulos(latinMoves(await f.text())).slice(0,BOOK_LIMITS.caps)
 if(!caps.some(c=>c.cab.FEN||/(^|[\s.])([KQRBN][a-h1-8]{0,2}x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/.test(c.txt))){toast(t('Este arquivo não tem partidas em PGN.|Este archivo no tiene partidas en PGN.|This file has no PGN games.'));continue}
 let cab=caps[0].cab,ev=cab.Event||'',cut=ev.indexOf(': '),pre=cut>0?ev.slice(0,cut):'',id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 let nome=cab.StudyName||(pre&&caps.every(c=>(c.cab.Event||'').startsWith(pre+': '))?pre:f.name.replace(/\.(pgn|txt)$/i,'').replace(/_/g,' '))

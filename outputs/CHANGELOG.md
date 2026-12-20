@@ -1,5 +1,21 @@
 # Mudanças
 
+## 7.24.0-beta (20/12/2026) — 7.5 — Russo
+
+[Publicada e verificada](https://c147ffb1.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Quarto idioma:** russo em toda a interface, guias, Novidades, planos de abertura, Livros, IA e comentários do treinador. Entra sozinho em navegador russo, ou em Configurações, Idioma.
+- Os comentários do treinador usam os casos do russo ("выигрывает коня", "усиливает защиту пешки") e plural de três formas.
+- **Notação russa:** lances aparecem com Кр, Ф, Л, С, К (dá para trocar em Notação). PGN com essas letras, com casas digitadas em cirílico ou com captura ":" também abre, inclusive nos Livros.
+- Nomes de abertura: famílias e variantes mais comuns em russo; nomes raros ficam como na base do Lichess.
+- Fontes com letras russas, servidas pelo próprio site.
+- Correção: o Caderno em inglês mostrava "Falta/Faltam" em português na contagem de partidas que faltam.
+- Tradução feita por agente, marcada no CREDITOS.md para revisão com falante nativo.
+
+Testes: cobertura dos 1.456 textos; passeio por todas as telas em russo, 1440 e 390 px; contraste e largura em 3 temas; PGN russo; bateria anterior repetida.
+
+**Não testado:** revisão por falante nativo, voz em russo de ouvido, livro russo real, iPhone e Android reais.
+
 ## 7.23.0-beta (20/12/2026) — Fase 9, E8 — Conversa com o treinador
 
 [Publicada e verificada](https://706ca6e2.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

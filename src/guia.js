@@ -1,5 +1,5 @@
 // ---------- Idioma: escolha manual > ?lang= > salvo automaticamente > navegador
-const LANGS=['pt','es','en'],LANG_NAMES=['Português','Español','English']
+const LANGS=['pt','es','en','ru'],LANG_NAMES=['Português','Español','English','Русский']
 const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},kept=k=>{try{return localStorage.getItem(k)}catch{return null}}
 let langUnknown=false,langBarOpen=false
 // quem já tinha dados antes desta versão não é primeira visita: não recebe os guias sozinho
@@ -21,9 +21,9 @@ if(spot)arrive(spot);else if($('#settings').open)settings()
 drawGuide()}
 function langLabels(){
 $('#langCode').textContent=LANGS[lang].toUpperCase();$('#langBar').hidden=!langBarOpen
-if(langBarOpen)html('#langBar','<span>'+t('Detectamos português.|Detectamos español.|We detected English.')+'</span>'+[0,1,2].filter(i=>i!==lang).map(i=>'<button data-lang="'+i+'" lang="'+LANGS[i]+'">'+LANG_NAMES[i]+'</button>').join('')+'<button id="langBarClose" aria-label="'+t('Fechar|Cerrar|Close')+'">×</button>')}
+if(langBarOpen)html('#langBar','<span>'+t('Detectamos português.|Detectamos español.|We detected English.')+'</span>'+LANGS.map((_,i)=>i).filter(i=>i!==lang).map(i=>'<button data-lang="'+i+'" lang="'+LANGS[i]+'">'+LANG_NAMES[i]+'</button>').join('')+'<button id="langBarClose" aria-label="'+t('Fechar|Cerrar|Close')+'">×</button>')}
 function pickLang(){
-html('#langPick','<h2><span lang="pt">Escolha o idioma</span><span lang="es">Elige el idioma</span><span lang="en">Choose your language</span></h2>'+LANG_NAMES.map((n,i)=>'<button data-lang="'+i+'" lang="'+LANGS[i]+'">'+n+'</button>').join(''))
+html('#langPick','<h2><span lang="pt">Escolha o idioma</span><span lang="es">Elige el idioma</span><span lang="en">Choose your language</span><span lang="ru">Выберите язык</span></h2>'+LANG_NAMES.map((n,i)=>'<button data-lang="'+i+'" lang="'+LANGS[i]+'">'+n+'</button>').join(''))
 $('#langPick').showModal()}
 $('#langPick').oncancel=e=>{e.preventDefault();$('#langPick').close();setLang(2,'auto');autoGuide()}
 document.addEventListener('click',e=>{

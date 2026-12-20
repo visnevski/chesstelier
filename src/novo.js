@@ -1,6 +1,6 @@
 // ---------- Casa: fontes, partidas recentes e filtros
 let shownGames=30,fonte='cc',recentAt=0
-const locale=()=>['pt-BR','es-ES','en-US'][lang]
+const locale=()=>['pt-BR','es-ES','en-US','ru-RU'][lang]
 try{if(localStorage.getItem('pawSite')==='li')fonte=activeSite='li'}catch{}
 function speedOf(tc){
 let m=String(tc||'').match(/^(\d+)(?:\+(\d+))?$/);if(!m)return /\//.test(tc||'')?'daily':'other'
@@ -80,3 +80,10 @@ let blob=await new Promise(r=>cv.toBlob(r,'image/png')),a=document.createElement
 // ---------- Transparência
 function transparency(){
 return '<h3>'+t('Em poucas palavras|En pocas palabras|In short')+'</h3><ul class="plain">'+t('Abre no navegador e não instala nada automaticamente. Você pode adicionar o site à tela inicial. Só o motor de análise (cerca de 100 MB) é carregado e fica no cache do navegador;Não pede login nem senha;Não tem anúncio nem assinatura;A análise roda no seu navegador;Só nicks e links de partidas passam pelo Cloudflare, para buscar as partidas;É um beta: notas e rating estimado ainda estão sendo calibrados|Se abre en el navegador y puedes añadirlo a la pantalla de inicio. Solo se carga el motor de análisis (unos 100 MB), que queda en la caché del navegador;No pide cuenta ni contraseña;No tiene anuncios ni suscripción;El análisis se ejecuta en tu navegador;Solo los usuarios y enlaces de partidas pasan por Cloudflare, para buscar las partidas;Es una beta: las notas y el rating estimado aún se están calibrando|It opens in your browser and you can add it to your home screen. Only the analysis engine (about 100 MB) is loaded and kept in the browser cache;No login or password;No ads or subscription;Analysis runs in your browser;Only usernames and game links go through Cloudflare, to fetch the games;It is a beta: scores and estimated ratings are still being calibrated').split(';').map(s=>'<li>'+s+'.</li>').join('')+'</ul><p>'+voiceNotice()+'</p>'}
+
+// PGN com peças em russo (Кр Ф Л С К), casas digitadas em cirílico e roque com О: vira notação internacional. Comentários e cabeçalhos ficam como estão.
+const CYR={'а':'a','в':'b','с':'c','е':'e','Кр':'K','Ф':'Q','Л':'R','С':'B','К':'N'}
+function latinMoves(s){
+if(!/[а-яА-Я]/.test(s))return s
+let up=x=>x?CYR[x]||x:''
+return s.split(/(\{[^}]*\}|^[ \t]*\[[^\n]*\][ \t]*$|;[^\n]*)/m).map((x,i)=>i%2?x:x.replace(/(?<![\p{L}\d-])[0ОO]-[0ОO](-[0ОO])?(?![\p{L}\d-])/gu,(_,l)=>l?'O-O-O':'O-O').replace(/(?<![\p{L}\d])(Кр|[ФЛСКKQRBN])?([a-hавсе]?)([1-8]?)([x:х×]?)([a-hавсе])([1-8])(?:=?([ФЛСКQRBN]))?(?![\p{L}\d])/gu,(_,p,f,r,x,a,b,q)=>up(p)+up(f)+r+(x?'x':'')+up(a)+b+(q?'='+up(q):''))).join('')}

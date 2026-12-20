@@ -22,3 +22,7 @@ O PawChess é software livre sob a [GNU GPL versão 3](LICENSE). · PawChess is 
 Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a do aparelho. · Sounds are synthesized in the browser; there are no audio files. The voice is the device's own.
 
 PawChess não é afiliado ao Chess.com nem ao Lichess. · PawChess is not affiliated with Chess.com or Lichess.
+
+## Traduções
+
+- Russo (interface, guias, treinador, planos de abertura e novidades): tradução feita por agente. **Revisar com falante nativo.** Nomes de variantes sem tradução conhecida ficam como na base do Lichess.

@@ -4,12 +4,13 @@ const other=c=>c==='w'?'b':'w',worth=p=>C.material[p]||0
 const turned=(fen,color)=>{let f=fen.split(' ');if(f[1]!==color){f[1]=color;f[3]='-'}return f.join(' ')}
 const female=p=>p==='q'||p==='r'
 // artigo + peça: '' sujeito, 'de' posse, 'por' troca
-function noun(p,mode=''){let i=female(p)?1:0,word=lang===2&&p==='k'?'king':pieceWord(p)
+function noun(p,mode=''){if(lang===3)return (mode==='por'?'на ':'')+RU_PIECES[p][mode==='de'?1:mode==='com'?2:0]
+let i=female(p)?1:0,word=lang===2&&p==='k'?'king':pieceWord(p)
 if(lang===2)return (mode==='de'?'of the ':mode==='por'?'for the ':'the ')+word
 if(lang===1)return (mode==='de'?['del ','de la ']:mode==='por'?['por el ','por la ']:['el ','la '])[i]+word
 return (mode==='de'?['do ','da ']:mode==='por'?['pelo ','pela ']:['o ','a '])[i]+word}
 const onSq=sq=>t(' em | en | on ')+sq
-const sideOf=(c,mode='')=>{let w=c==='w';return lang===2?(mode==='cap'?'':'')+(w?'White':'Black'):(mode==='de'?lang?'de las ':'das ':mode==='cap'?lang?'Las ':'As ':lang?'las ':'as ')+(lang?w?'blancas':'negras':w?'brancas':'pretas')}
+const sideOf=(c,mode='')=>{let w=c==='w';if(lang===3)return mode==='de'?w?'белых':'чёрных':mode==='cap'?w?'Белые':'Чёрные':w?'белые':'чёрные';return lang===2?(mode==='cap'?'':'')+(w?'White':'Black'):(mode==='de'?lang?'de las ':'das ':mode==='cap'?lang?'Las ':'As ':lang?'las ':'as ')+(lang?w?'blancas':'negras':w?'brancas':'pretas')}
 const many=p=>t('peões,cavalos,bispos,torres,damas|peones,caballos,alfiles,torres,damas|pawns,knights,bishops,rooks,queens').split(',')['pnbrq'.indexOf(p)]
 const capital=s=>s[0].toUpperCase()+s.slice(1)
 function pick(list,seed){let n=0;for(let x of seed)n=(n*31+x.charCodeAt(0))>>>0;return t(list[n%list.length])}
@@ -55,10 +56,10 @@ function passed(c,m){let f=m.to.charCodeAt(0),r=+m.to[1],dir=m.color==='w'?1:-1;
 function purposes(m,line=[],previous=null){
 let out=[],add=(k,s)=>out.push({k,s}),enemy=other(m.color),c=new Chess(m.after),next=follow(m.after,line,7)
 if(m.san.includes('#')){add('mate',t('dá xeque-mate|da jaque mate|delivers checkmate'));return out}
-let mateAt=next.findIndex(x=>x.san.includes('#'));if(mateAt>=0&&next[mateAt].color===m.color)add('mate',t('leva ao xeque-mate em |lleva al jaque mate en |leads to checkmate in ')+(mateAt+3>>1)+t(' lances| jugadas| moves'))
+let mateAt=next.findIndex(x=>x.san.includes('#'));if(mateAt>=0&&next[mateAt].color===m.color)add('mate',t('leva ao xeque-mate em |lleva al jaque mate en |leads to checkmate in ')+(mateAt+3>>1)+t(' lances| jugadas| moves|'))
 let fork=forkTargets(m)
 if(m.captured){let back=taking(m.after,m.to,enemy),net=worth(m.captured)-Math.max(0,back?.gain||0),again=previous?.captured&&previous.to===m.to
-add(!again&&net>0?'capture':'exchange',again?t('recaptura |recaptura |recaptures ')+noun(m.captured)+onSq(m.to):net>0?t('ganha |gana |wins ')+noun(m.captured)+onSq(m.to):net===0&&back?m.piece===m.captured?t('troca |cambia |trades ')+many(m.piece)+onSq(m.to):t('troca |cambia |trades ')+noun(m.piece)+' '+noun(m.captured,'por')+onSq(m.to):t('captura |captura |captures ')+noun(m.captured)+onSq(m.to))}
+add(!again&&net>0?'capture':'exchange',again?t('recaptura |recaptura |recaptures ')+noun(m.captured)+onSq(m.to):net>0?t('ganha |gana |wins ')+noun(m.captured)+onSq(m.to):net===0&&back?m.piece===m.captured?t('troca |cambia |trades |идёт на размен ')+many(m.piece)+onSq(m.to):t('troca |cambia |trades ')+noun(m.piece)+' '+noun(m.captured,'por')+onSq(m.to):t('captura |captura |captures ')+noun(m.captured)+onSq(m.to))}
 if(m.promotion)add('promotion',t('promove o peão|corona el peón|promotes the pawn'))
 if(fork.length>1)add('fork',t('ataca |ataca |attacks ')+fork.slice(0,2).map(p=>noun(p.type)).join(t(' e | y | and '))+t(' ao mesmo tempo| a la vez| at the same time'))
 if(castled(m))add('castle',t('protege o rei com o roque e ativa a torre|protege al rey con el enroque y activa la torre|tucks the king away by castling and activates the rook'))
@@ -93,7 +94,7 @@ let swap=next.slice(0,3).findIndex((x,i)=>x.captured&&next[i+1]?.captured&&next[
 if(swap>=0)add('swap',t('prepara a troca de |prepara el cambio de |prepares a trade of ')+many(next[swap].captured)+onSq(next[swap].to))
 else if(next[1]?.color===m.color)add('plan',t('prepara |prepara |prepares ')+formatMove(next[1]))
 else{let sq=c.board().flatMap((row,i)=>row.map((_,j)=>String.fromCharCode(97+j)+(8-i))).find(s=>c.attackers(s,m.color).includes(m.to))
-add('active',sq?t('controla |controla |controls ')+sq+t(' a partir de | desde | from ')+m.to:t('leva |lleva |moves ')+noun(m.piece)+t(' para | a | to ')+m.to)}
+add('active',sq?t('controla |controla |controls ')+sq+t(' a partir de | desde | from ')+m.to:t('leva |lleva |moves |переводит ')+noun(m.piece)+t(' para | a | to ')+m.to)}
 return out}
 const joined=list=>list.slice(0,2).map(x=>x.s).join(t(' e | y | and '))
 function trainingPurpose(m,line){
@@ -110,7 +111,7 @@ if(g.mate){let n=C.mateBase+g.y;return {k:'mate',s:t('permite xeque-mate em |per
 if(g.x>=C.mateThreshold&&g.y<C.mateThreshold){let n=C.mateBase-g.x;return {k:'missedMate',s:t('deixa passar um xeque-mate em |deja pasar un jaque mate en |misses checkmate in ')+n+(top&&!secret?t(', que começava com |, que empezaba con |, which started with ')+formatMove(top):'')}}
 let hit=g.trade.hit
 if(hit&&g.trade.net<0&&worth(hit.captured)>0){
-let sq=hit.to,fall=noun(hit.captured)+onSq(sq),by=': '+formatMove(hit)+t(' captura com | captura con | captures with ')+noun(hit.piece)
+let sq=hit.to,fall=noun(hit.captured)+onSq(sq),by=': '+formatMove(hit)+t(' captura com | captura con | captures with ')+noun(hit.piece,'com')
 let already=loose(m.before,m.color).some(x=>x.square===sq),left=new Chess(m.before).attackers(sq,m.color).includes(m.from)
 if(m.to===sq&&m.captured)return {k:'trade',s:t('faz uma troca ruim: entrega |hace un mal cambio: entrega |makes a bad trade: it gives up ')+noun(m.piece)+' '+noun(m.captured,'por')+onSq(sq)}
 if(m.to===sq)return {k:'hang',s:t('põe |pone |puts ')+noun(m.piece)+t(' em uma casa sem segurança| en una casilla insegura| on an unsafe square')+by}
@@ -142,6 +143,8 @@ function shiftText(g,m){
 let c=m.color,o=other(c),x=g.before,y=g.after,zone=v=>v>=.75?2:v>=.58?1:v>.42?0:v>.25?-1:-2,p=zone(x),q=zone(y),me1=sideOf(c,'de'),cap1=sideOf(c,'cap'),capO=sideOf(o,'cap')
 if(lang===2){let poss=sideOf(c)+'’s'
 return p===q?p>0?poss+' advantage shrank.':p===0?'The balance tilted a little toward '+sideOf(o)+'.':'A hard position for '+sideOf(c)+' got harder.':q>0?poss+' advantage shrank.':q===0?sideOf(c)+' lost the advantage.':q===-1?capO+' is now better.':capO+' is now winning.'}
+if(lang===3){let mine=sideOf(c,'de'),his=sideOf(o,'de')
+return p===q?p>0?'Преимущество '+mine+' уменьшилось.':p===0?'Равновесие немного сместилось в пользу '+his+'.':'Трудная позиция '+mine+' стала ещё хуже.':q>0?'Преимущество '+mine+' уменьшилось.':q===0?cap1+' упустили преимущество.':q===-1?'Теперь у '+his+' лучше.':'Теперь у '+his+' выиграно.'}
 let pt=!lang
 return p===q?p>0?(pt?'A vantagem ':'La ventaja ')+me1+(pt?' diminuiu.':' se redujo.'):p===0?(pt?'O equilíbrio pendeu um pouco para ':'El equilibrio se inclinó un poco hacia ')+sideOf(o)+'.':(pt?'A posição já difícil ':'La posición ya difícil ')+me1+(pt?' piorou.':' empeoró.'):q>0?(pt?'A vantagem ':'La ventaja ')+me1+(pt?' diminuiu.':' se redujo.'):q===0?cap1+(pt?' perderam a vantagem.':' perdieron la ventaja.'):q===-1?capO+(pt?' ficaram melhor.':' quedaron mejor.'):capO+(pt?' passaram a ganhar.':' pasaron a ganar.')}
 const goodLeads={2:['Melhor lance: |La mejor jugada: |Best move: ','O motor faria o mesmo: |El motor haría lo mismo: |The engine agrees: ','Escolha certa: |Elección correcta: |Right choice: '],3:['Ótima escolha: |Gran elección: |Great choice: ','Quase igual ao melhor: |Casi igual a la mejor: |Nearly as good as the best: ','Muito bem: |Muy bien: |Very good: '],4:['Lance sólido: |Jugada sólida: |Solid move: ','Dá conta do recado: |Cumple su función: |It does the job: ','Boa ideia: |Buena idea: |Good idea: ']}

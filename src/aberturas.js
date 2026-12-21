@@ -110,6 +110,7 @@ l.note=whyMove(m,t('Certo: |Correcto: |Right: '))||t('Certo.|Correcto.|Right.')
 moveFeedback(cur(),{auto:true});lessonNext()}
 function lessonDone(){
 let l=lesson,id=l.side+'|'+l.line.seq,x=lineProgress.lines[id]||{box:0,n:0,ok:0},good=!l.misses
+logTry('aberturas',id,good,null,'outro')
 x.n++;if(good)x.ok++;x.box=good?Math.min(LESSON.days.length,x.box+1):0
 x.due=dayKey(Date.now()+864e5*(good?LESSON.days[x.box-1]:1));lineProgress.lines[id]=x;saveLines()
 if(good)l.ok++;l.mood=good?2:null

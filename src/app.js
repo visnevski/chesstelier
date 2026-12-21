@@ -570,10 +570,11 @@ function keepReview(n){try{localStorage.setItem('paw.review',n)}catch{}}
 function weakTip(){return weak&&!savedReview()&&review===C.reviewOptions[0]&&!match?'<div id="weakTip"><span>'+t('Este aparelho começou no Rápido para poupar recursos. A análise pode ser menos precisa.|Este dispositivo empezó en Rápido para ahorrar recursos. El análisis puede ser menos preciso.|Quick review saves resources on this device but may be less accurate.')+'</span><button data-preset="'+C.reviewDepth+'">'+t('Usar Padrão|Usar Estándar|Use Standard')+'</button><button data-preset="'+C.reviewOptions[0]+'">'+t('Manter Rápido|Mantener Rápido|Keep Quick')+'</button></div>':''}
 let full=isolated&&!liteOnly,review=preferredReview(),extra=null,failed=false,pool=[],version=0,scanning=true,pass=1,completed=0,elapsed=0,started=0,attempt=null,me=null,arrowMode=1,hover=-1,liveJob=null,gameKey='',fallback=false
 const visible=p=>extra?.owner===p&&extra.lines.length?extra:p
-const SCHEMA_VERSION=2
+const SCHEMA_VERSION=3
 function migrate(database,from){
 if(from<1)for(let name of ['games','positions','history'])if(!database.objectStoreNames.contains(name))database.createObjectStore(name)
-if(from<2&&!database.objectStoreNames.contains('meta'))database.createObjectStore('meta')}
+if(from<2&&!database.objectStoreNames.contains('meta'))database.createObjectStore('meta')
+if(from<3&&!database.objectStoreNames.contains('attempts'))database.createObjectStore('attempts')}
 const db=new Promise(resolve=>{try{let r=indexedDB.open('pawchess3',SCHEMA_VERSION);r.onupgradeneeded=e=>migrate(r.result,e.oldVersion);r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result)};r.onerror=()=>resolve(null)}catch{resolve(null)}})
 async function storage(store,key,value){let d=await db;if(!d)return
 return new Promise(resolve=>{try{let o=d.transaction(store,value?'readwrite':'readonly').objectStore(store),r=value?o.put(value,key):key?o.get(key):o.getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve()}catch{resolve()}})}
@@ -677,7 +678,7 @@ function progressOnly(){
 working()
 
 if($('#progress div'))$('#progress div').style.width=progressValue()+'%'
-let status=$('[role=status]');if(status)status.textContent=statusText()
+let status=$('#analysisStatus');if(status)status.textContent=statusText()
 if(scanning&&tab===1&&$('#coach>div'))$('#coach>div').textContent=statusText()}
 const downloading=()=>engineLoading&&transfer&&transfer.loaded<transfer.total&&window.performance.now()-transfer.start>700
 function almost(){return t('quase lá|ya casi|almost there')+' · '+Math.floor((window.performance.now()-started)/1000)+t(' s decorridos| s transcurridos| s elapsed')}
@@ -1104,7 +1105,7 @@ if(match){matchView();return}if(editing){editorView();return}if(free){freeView()
 let tabNames=t('Análise,Resumo,Insights|Análisis,Resumen,Insights|Analysis,Summary,Insights').split(',')
 html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'" class="'+(tab==i?'active':'')+'">'+ico(['review','chart','bulb'][i])+tabNames[i]+'</button>').join(''))
 document.body.classList.toggle('provisional',scanning)
-let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
+let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small id="analysisStatus" role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
 html('#content',tab?progress+'<div class="list"><div class="scroll">'+(tab==1?summary():insights()+'<div id="times"><h4>'+t('Uso do tempo|Uso del tiempo|Time usage')+'</h4><p style="padding:0 15px" class="mut">'+(timed?t('Tempo gasto · vermelho indica apuro de tempo|Tiempo usado · rojo indica apuro de tiempo|Time spent · red means time trouble'):noClock())+'</p>'+turns(true)+'</div>')+'</div></div>':
 '<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+lines+' PV</button></div>'+lineControls()+'<div id="lines"></div></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(h.Result)+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
 if(!tab)coach()

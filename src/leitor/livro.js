@@ -282,7 +282,8 @@ let cru=pgs.slice(0,400).map(p=>p.linhas.map(l=>l.s).join('\n')).join('\n'),sujo
 let jogos=partidas(T.s,opts).map((g,k)=>{let pag=paginaDe(T.marcas,g.i),before=T.s.slice(Math.max(0,g.i-260),g.i).split('\n').map(x=>x.trim()).filter(Boolean).slice(-3)
 return {id:'p'+g.i,tipo:'partida',pag,i:g.i,ate:g.ate??g.nos.at(-1).f,fen:START,nos:comenta(g.nos,T.s,g.ate),titulo:titulo(before),ruins:g.erros.map(({i,f,outra})=>({i,f,...(outra?{outra}:{})})),erros:g.erros.filter(e=>!e.outra).length,outras:g.erros.filter(e=>e.outra).length,pulados:g.pulados||0,fim:g.fim,...juizo(g)}})
 let porPos=new Map();for(let g of jogos)for(let [j,n] of g.nos.entries()){let k=n.fen.split(' ')[0];if(!porPos.has(k))porPos.set(k,{g,j})}
-let testes=enunciados(T.s),out=[]
+let testes=enunciados(T.s),sols=solucoes(T.s),out=[]
+let answers=[...T.s.matchAll(/(?:^|\n)[ \t]*(?:soluciones|soluções|solutions|answers|respuestas|respostas|решения|ответы)[ \t]*[:.]?[ \t]*(?=\n)/giu)].map(m=>m.index)
 for(let [q,d] of T.diags.entries()){
 let next=T.diags[q+1]?.i??T.s.length,prev=T.diags[q-1]?.i??0,ate=Math.min(next,d.i+5000),antes=T.s.slice(Math.max(prev,d.i-260),d.i),depois=T.s.slice(d.i,ate),perto=(d.acima+d.abaixo).trim()||antes.slice(-160)+'\n'+depois.slice(0,220)
 let it={id:'d'+d.pag+'.'+d.k,tipo:'exercicio',pag:d.pag,i:d.i,placement:d.placement,caixa:[d.x,d.y,d.w,d.h],conf:d.conf,...(d.fonte?{fonte:1}:{}),duvidosas:d.duvidosas||[],motivos:[]}
@@ -321,6 +322,8 @@ if(eTeste&&ditos.length>1)ditos=ditos.slice(1)
 // O gabarito numerado pode estar em outra página. O enunciado nunca é gabarito.
 let local=T.s.slice(d.i,Math.min(ate,d.stop??Infinity,T.marcas.find(m=>m.n>d.pag)?.i??Infinity)).split(/\b(?:testes?|tests?|ejercicios?|exercises?|задачи)\b/iu)[0]
 let cand=eTeste?ditos.filter(s=>s.i>d.i&&testes.t.get(it.rotulo)?.length>1):[]
+// “Exercise 5” no diagrama e “5. 1. Kd4” sob o próximo título de soluções. O lance ainda tem de ser legal.
+if(it.rotulo&&!eTeste&&!eDiag){let k=answers.findIndex(i=>i>d.i);if(k>=0)for(let s of sols.get(it.rotulo)||[])if(s.i>answers[k]&&s.i<(answers[k+1]??Infinity))cand.push(s)}
 cand.sort((a,b)=>(a.i<d.i)-(b.i<d.i)||Math.abs(a.i-d.i)-Math.abs(b.i-d.i))
 let r=null,onde=null;for(let s of cand.slice(0,eTeste||eDiag?6:4)){let x=resolve(d.placement,s.txt,opts,dito,eTeste&&d.fonte);if(x&&!x.cedo&&(!r||x.nota>r.nota)){r=x;onde=s}}
 if(!r){r=eTeste||d.noLoose?null:resolve(d.placement,local,opts,dito);onde={i:d.i,txt:local}}

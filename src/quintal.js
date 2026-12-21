@@ -115,6 +115,7 @@ if(!drill||drill.answered)return
 let card=drill.list[drill.at],repeat=drill.again.has(drill.at);drill.spent=drillMs();drill.answered=true;drill.last=ok
 if(!repeat){drill.done++;drill.ms+=drill.spent;if(ok)drill.ok++
 logDay(d=>{(d.answers??=[]).push({played,id:card.id,key:card.id.slice(0,card.id.lastIndexOf(':')),side:card.color});d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
+logTry('quintal',card.id,ok,drill.spent,themeOfCause[whyOf(card)])
 if(drill.kind!=='lap'){schedule1(card.id,ok);saveYard()
 if(!ok){drill.again.add(drill.list.length);drill.list.push(card)}}}}
 function nextDrill(){if(!drill.answered)return;drill.at++;if(drill.at<drill.list.length)seat();else endDrill()}

@@ -362,7 +362,7 @@ function doneBook(visto){
 let me=bk,it=me.fila[me.at],ok=!visto&&!me.erros&&!me.dica;if(me.feito||me.trava)return
 if(me.P.ex&&!visto&&!me.trocou){if(me.dica)me.erros++;if(nextStep())return}
 me.feito=true;me.visto=visto;me.feitos++;if(ok)me.certos++
-let chave=cardKey(it.cap,me.P.ex?me.P.fen:me.fen),tempo=Date.now()-me.inicio;bookSound(me.P.nos[me.k].san);me.salva=(me.salva||Promise.resolve()).then(()=>me.tipo==='mestre'?0:markCard(it.id,chave,ok)).then(()=>me.tipo==='ciclo'?cycleDone(it.id,it.cap,ok,tempo,me.total):0);drawBookDrill()}
+let chave=cardKey(it.cap,me.P.ex?me.P.fen:me.fen),tempo=Date.now()-me.inicio;logTry(me.tipo==='ciclo'?'ciclo':'livro',it.id+'|'+chave,ok,tempo,'outro');bookSound(me.P.nos[me.k].san);me.salva=(me.salva||Promise.resolve()).then(()=>me.tipo==='mestre'?0:markCard(it.id,chave,ok)).then(()=>me.tipo==='ciclo'?cycleDone(it.id,it.cap,ok,tempo,me.total):0);drawBookDrill()}
 async function endBookDrill(){
 let me=bk;await me.salva;if(bk!==me||!bkOpen('treino'))return
 if(!me.feitos)return shelf()

@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.29.0-beta (20/12/2026) — Registro único de treinos
+
+[Publicada e verificada](https://c5c3eab6.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Cada tentativa de treino fica guardada** neste aparelho, com acerto, tempo, tema e dia: Quintal, aberturas, exercícios e ciclos dos livros. Nenhuma tela lê esse registro ainda. É a base das próximas telas de pontos fracos e evolução.
+- **Banco local na versão 3**, sem apagar nem reescrever nada. O backup leva o registro, e um backup antigo continua restaurando.
+- **Corrigido, livros:** livro com as soluções numeradas no fim ("Solutions / 5. 1. Kd4") tinha perdido os exercícios prontos desde a 7.28.4. A solução só vale com o mesmo número, abaixo do próximo título de soluções, e com lance legal. Quem importou nesse período precisa importar o PDF de novo.
+- **Corrigido, análise:** o andamento da análise era escrito no aviso de datas da lista de Partidas e ficava parado ali.
+
+Testes: `tentativas.cjs` (banco antigo, treino real, backup antigo e novo), bateria completa e 532 cliques aleatórios. "Xadrez Vitorioso" e "Xadrez Básico" leem igual à 7.28.43. **Ainda não grava:** Treino de casas e Mates e finais. **Não testado:** iPhone, Android e Safari reais.
+
 ## 7.28.43-beta (20/12/2026)
 
 - Marque capítulos durante a leitura e reabra os marcados pelo índice do livro.

@@ -1,5 +1,5 @@
 // Dados pessoais e caches de análise. O binário do motor não faz parte do backup.
-const backupStores=['history','meta','games','positions']
+const backupStores=['history','meta','games','positions','attempts']
 const installTitle=()=>t('Adicionar à tela inicial|Añadir a la pantalla de inicio|Add to Home Screen')
 let installRequest
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequest=e;refreshInstall()})
@@ -66,6 +66,7 @@ requireData(Array.isArray(a.moves)&&a.moves.every(m=>typeof m.san==='string'&&/^
 for(let c of ['white','black']){let x=a.appSummary?.[c]?.accuracy;requireData(x==null||Number.isFinite(x))}}}
 if(store==='games')requireData(Array.isArray(v.base)&&Array.isArray(v.ids)&&v.deep&&typeof v.deep==='object')
 if(store==='positions')requireData(Array.isArray(v.lines))
+if(store==='attempts')requireData(tryOk(v))
 if(store==='meta'&&key==='aberturas')requireData(v.lines&&typeof v.lines==='object'&&Object.values(v.lines).every(x=>[x.box,x.n,x.ok].every(Number.isInteger)&&/^\d{4}-\d\d-\d\d$/.test(x.due)))
 if(store==='meta'&&key==='treino'){
 requireData(v.cards&&typeof v.cards==='object'&&(!v.lap||Array.isArray(v.lap.ids)&&Array.isArray(v.lap.rounds)))
@@ -91,7 +92,8 @@ if(k.startsWith('paw.sound')){let x=JSON.parse(v);requireData(Number.isFinite(x.
 if(k.startsWith('paw.recent.'))requireData(JSON.parse(v).rows.every(x=>typeof x.pgn==='string'&&['w','l','d','*'].includes(x.result)))}
 if(p.livros!==undefined)validBooks(p.livros)
 for(let name of backupStores){
-let entries=p.stores[name],seen=new Set()
+// backup anterior à 7.29.0 não tem o registro de tentativas
+let entries=p.stores[name]??(name==='attempts'?[]:undefined),seen=new Set()
 requireData(Array.isArray(entries))
 for(let [key,v] of entries){requireData(!seen.has(key));seen.add(key);validateEntry(name,key,v)}}
 return p}
@@ -105,7 +107,7 @@ tx.onabort=()=>{try{setLocalPrefs(previous)}finally{no(tx.error)}}
 try{
 for(let name of backupStores){
 let store=tx.objectStore(name);store.clear()
-for(let [k,v] of p.stores[name])store.put(v,k)}
+for(let [k,v] of p.stores[name]||[])store.put(v,k)}
 setLocalPrefs(p.local)
 }catch{tx.abort()}})}
 async function restoreBackup(file){

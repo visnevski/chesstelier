@@ -23,6 +23,10 @@ Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a 
 
 PawChess não é afiliado ao Chess.com nem ao Lichess. · PawChess is not affiliated with Chess.com or Lichess.
 
+## Dados de medição
+
+- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): usado só fora do site, para medir o acerto do reconhecimento de temas. Nenhum problema vai no site. As regras de reconhecimento (src/temas.js) são próprias; nenhum código do Lichess foi copiado.
+
 ## Traduções
 
 - Russo (interface, guias, treinador, planos de abertura e novidades): tradução feita por agente. **Revisar com falante nativo.** Nomes de variantes sem tradução conhecida ficam como na base do Lichess.

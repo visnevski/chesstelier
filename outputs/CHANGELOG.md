@@ -1,5 +1,18 @@
 # Mudanças
 
+## 7.30.0-beta (21/12/2026) — Fraquezas no Caderno (G1)
+
+[Publicada e verificada](https://27c8b887.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Caderno: área nova "Fraquezas", sem mexer nas 5 notas. Mostra, nas últimas 30 partidas, quantas vezes você permitiu ou deixou passar peça pendurada, garfo e xeque-mate, com tendência (10 últimas partidas contra as anteriores).
+- Cada tema tem exemplos com a posição real do erro, o lance jogado e a partida. "Treinar isto" leva as posições para o treino do Quintal.
+- Você pode anotar por que errou. A anotação fica no navegador e entra no backup.
+- Com menos de 5 partidas aparece "Dados insuficientes".
+- Medição em 20 mil problemas públicos do Lichess (CC0) que não foram usados no ajuste. Encontrou / acertou quando disse: mate 100% / 100%, peça pendurada 97,3% / 89,6%, garfo 87,3% / 89,2%.
+- Cravada (76,3% / 87,3%) e espeto (95,2% / 80,2%) ficaram abaixo de 85% em um dos lados e não aparecem. Erro sem tema claro fica sem tema.
+- Limite conhecido: a medição usou problemas, não erros de partidas comuns. O acerto nas suas partidas pode ser diferente.
+- Classificação dos lances, precisão e calibração não mudaram.
+
 ## 7.29.1-beta (20/12/2026) — Casas, mates e finais no registro
 
 [Publicada e verificada](https://e29b91ee.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

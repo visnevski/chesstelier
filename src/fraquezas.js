@@ -1,0 +1,46 @@
+// ---------- Fraquezas: em que tipo de golpe você mais cai ou deixa passar. Só temas medidos em temas.js; o resto fica sem tema.
+const WEAK={games:30,min:5,recent:10,shown:4,drill:10,note:160}
+let whyNotes=null
+const weakTitle=()=>t('Fraquezas|Debilidades|Weaknesses|Слабые места')
+const weakName=k=>({pendurada:t('Peça pendurada|Pieza colgada|Hanging piece|Незащищённая фигура'),garfo:t('Garfo e ataque duplo|Horquilla y ataque doble|Fork and double attack|Вилка и двойной удар'),mate:t('Xeque-mate|Jaque mate|Checkmate|Мат')})[k]
+// side: 'fell' = seu lance permitiu o golpe; 'missed' = o golpe era seu e passou.
+function weakOf(c){
+if(c.weak)return c.weak
+let none=c.weak={theme:'outro',side:''}
+try{
+let m=new Chess(c.fen).move(c.san),sign=c.color==='w'?1:-1,x=sign*c.lines[0].v,y=sign*c.after
+if(y<=-C.mateThreshold&&x>-C.mateThreshold)return c.weak={theme:'mate',side:'fell'}
+if(x>=C.mateThreshold&&y<C.mateThreshold)return c.weak={theme:'mate',side:'missed'}
+let find=(side,fen,line,prev)=>{let s=motifs(fen,line||[],prev),k=PROVADOS.find(k=>k!=='mate'&&s.has(k));return k?{theme:k,side}:null}
+let fell=()=>find('fell',m.after,c.reply,m),missed=()=>find('missed',c.fen,c.lines[0].seq)
+return c.weak=(-y>x?fell()||missed():missed()||fell())||none}catch{return none}}
+// Tema para o registro único: o provado quando existe; senão, só os motivos que não dependem de golpe.
+function tryTheme(c){let w=weakOf(c),k=themeOfCause[whyOf(c)];return w.theme==='mate'?w.side==='fell'?'mateIgnorado':'matePerdido':w.theme!=='outro'?w.theme:['troca','reiExposto'].includes(k)?k:'outro'}
+function weakRows(games){
+let used=games.slice(-WEAK.games),rows=Object.fromEntries(PROVADOS.map(k=>[k,{k,list:[],fell:0,missed:0,now:0,old:0}])),all=0,cut=used.length-WEAK.recent
+used.forEach((g,i)=>{cardsOf(g);for(let c of g.cards){if(c.k<7)continue;all++;let w=weakOf(c),r=rows[w.theme];if(!r)continue;r.list.push({c:yardCards.get(c.id)||c,g});r[w.side]++;if(i>=cut)r.now++;else r.old++}})
+let list=Object.values(rows).filter(r=>r.list.length).sort((a,b)=>b.list.length-a.list.length)
+// Tendência por partida: as 10 últimas contra as anteriores. Com pouco dado, não opina.
+for(let r of list){let a=r.now/WEAK.recent,b=r.old/cut;r.trend=cut<WEAK.recent||r.list.length<4?null:a<b*.75?-1:a>b*1.25?1:0}
+return {games:used.length,all,list}}
+const trendWord=x=>x==null?t('poucos dados para tendência|pocos datos para la tendencia|not enough data for a trend|мало данных для тенденции'):x<0?t('↓ diminuindo|↓ disminuyendo|↓ going down|↓ реже'):x>0?t('↑ aumentando|↑ aumentando|↑ going up|↑ чаще'):t('→ estável|→ estable|→ steady|→ без изменений')
+const saveNotes=()=>metaStore('readwrite',s=>s.put(whyNotes,'motivos')).catch(()=>{})
+async function drawWeak(games){
+let box=$('#weak');if(!box)return
+// Em pedaços curtos, para a tela nunca travar.
+let rest=()=>new Promise(ok=>setTimeout(ok)),at=Date.now(),recent=new Set(games.slice(-WEAK.games));await rest()
+for(let g of games){cardsOf(g);if(recent.has(g))for(let c of g.cards)if(c.k>=7)weakOf(c);if(Date.now()-at>25){await rest();at=Date.now()}}
+await rest();await loadYard();if(!whyNotes){let x=null;try{x=await metaStore('readonly',s=>s.get('motivos'))}catch{}whyNotes=x||{}}
+box=$('#weak');if(!box)return
+if(games.length<WEAK.min){let n=WEAK.min-games.length;return html('#weak','<p class="mut">'+t('Dados insuficientes. Analise mais |Datos insuficientes. Analiza |Not enough data. Analyze |Недостаточно данных. Проанализируйте ещё партий: ')+n+(n===1?t(' partida sua.| partida tuya más.| more game of yours.|.'):t(' partidas suas.| partidas tuyas más.| more games of yours.|.'))+'</p>')}
+let {games:n,all,list}=weakRows(games),named=list.reduce((s,r)=>s+r.list.length,0)
+html('#weak','<p class="mut">'+t('Últimas partidas: |Últimas partidas: |Recent games: |Последние партии: ')+n+' · '+t('erros graves: |errores graves: |serious mistakes: |серьёзные ошибки: ')+all+' · '+t('com tema reconhecido: |con tema reconocido: |with a recognized theme: |с распознанной темой: ')+named+'</p>'+
+(list.length?list.map(r=>'<details class="weak" data-weak="'+r.k+'"><summary><b>'+weakName(r.k)+'</b><span class="weakN">'+r.list.length+'</span><small>'+[r.fell&&t('permitiu |permitiste |allowed |допустили ')+r.fell,r.missed&&t('deixou passar |dejaste pasar |missed |упустили ')+r.missed,trendWord(r.trend)].filter(Boolean).join(' · ')+'</small></summary>'+
+'<button class="main" data-weakdrill="'+r.k+'">'+t('Treinar isto|Entrenar esto|Practice this|Тренировать')+' · '+Math.min(WEAK.drill,r.list.length)+'</button><div class="weakList">'+
+r.list.slice(-WEAK.shown).reverse().map(({c,g})=>{let w=weakOf(c),day=new Date(g.when).toLocaleDateString(locale(),{day:'2-digit',month:'2-digit'}),m=new Chess(c.fen).move(c.san);return '<article><button class="weakPos" data-weakone="'+esc(c.id)+'" aria-label="'+t('Treinar esta posição|Entrenar esta posición|Practice this position|Тренировать эту позицию')+'">'+miniBoard(c.fen.split(' ')[0],weakName(r.k)).split('<small>')[0]+'</button><div><b>'+(w.side==='fell'?t('Permitiu|Permitiste|Allowed|Допустили'):t('Deixou passar|Dejaste pasar|Missed|Упустили'))+'</b><p>'+t('Você jogou |Jugaste |You played |Вы сыграли ')+Math.ceil(c.ply/2)+(c.color==='w'?'. ':'… ')+formatMove(m)+'</p><button class="link" data-history="'+g.row+'">'+esc(g.foe||'—')+' · '+day+'</button><input maxlength="'+WEAK.note+'" data-whynote="'+esc(c.id)+'" value="'+esc(whyNotes[c.id]?.txt||'')+'" placeholder="'+t('Por que errei?|¿Por qué fallé?|Why did I miss it?|Почему я ошибся?')+'" aria-label="'+t('Por que errei?|¿Por qué fallé?|Why did I miss it?|Почему я ошибся?')+'"></div></article>'}).join('')+'</div></details>').join(''):'<p>'+t('Nenhum golpe conhecido nos seus erros recentes.|Ningún golpe conocido en tus errores recientes.|No known tactic in your recent mistakes.|В недавних ошибках нет известных тактических приёмов.')+'</p>')+
+'<details class="how"><summary>'+t('Como o tema é reconhecido|Cómo se reconoce el tema|How themes are recognized|Как определяется тема')+'</summary><p>'+t('O PawChess compara o seu lance com a linha do motor. Só mostra temas que acertou em pelo menos 85% dos casos em problemas públicos do Lichess. Erro sem tema claro não entra na lista.|PawChess compara tu jugada con la línea del motor. Solo muestra temas que acertó en al menos el 85% de los casos en problemas públicos de Lichess. Un error sin tema claro no entra en la lista.|PawChess compares your move with the engine line. It only shows themes it got right at least 85% of the time on public Lichess puzzles. Mistakes with no clear theme are left out.|PawChess сравнивает ваш ход с линией движка. Показаны только темы, распознанные верно не менее чем в 85% случаев на открытых задачах Lichess. Ошибки без ясной темы в список не входят.')+'</p></details>')
+let rowOf=k=>list.find(r=>r.k===k).list.map(x=>x.c),late=c=>yard.cards[c.id]?.last||''
+box.onclick=e=>{let b=e.target.closest('[data-weakdrill],[data-weakone]');if(!b)return
+if(b.dataset.weakone){let c=list.flatMap(r=>r.list).find(x=>x.c.id===b.dataset.weakone)?.c;return c&&startDrill('weak',[c])}
+startDrill('weak',rowOf(b.dataset.weakdrill).sort((a,b)=>late(a)<late(b)?-1:late(a)>late(b)?1:b.when-a.when).slice(0,WEAK.drill))}
+box.onchange=e=>{let id=e.target.dataset?.whynote;if(!id)return;let txt=e.target.value.trim().slice(0,WEAK.note);if(txt)whyNotes[id]={txt,at:Date.now()};else delete whyNotes[id];saveNotes()}}

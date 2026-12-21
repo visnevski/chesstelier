@@ -5,6 +5,7 @@ import {capitulos,lerCapitulo,nomeDe,filhos,linhaMestra,paraPGN} from './leitor/
 import {suspeita,glifos,grades,aprende,mapaDe,decifraGrade,sabe,MAPAS} from './leitor/fonte.js'
 import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
+import {motifs,PROVADOS} from './temas.js'
 import {IA_LIMITES,iaDados,iaPedido,iaResposta,iaModelo,iaTexto} from './ia-regras.js'
 const $=s=>document.querySelector(s),html=(s,v)=>$(s).innerHTML=v,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let lang=0,t=s=>{let p=s.split('|');return lang===3?p[3]??RU[p[2]]??p[2]??p[0]:p[lang]??p[0]},labelSets=('Brilhante,Excelente,Melhor,Ótimo,Bom,Livro,Imprecisão,Erro,Capivarada,Chance Perdida|Brillante,Gran jugada,Mejor,Excelente,Bueno,Libro,Imprecisión,Error,Error grave,Oportunidad perdida|Brilliant,Great,Best,Excellent,Good,Book,Inaccuracy,Mistake,Blunder,Miss|'+RU['Brilliant,Great,Best,Excellent,Good,Book,Inaccuracy,Mistake,Blunder,Miss']).split('|').map(x=>x.split(',')),labels=()=>labelSets[lang]

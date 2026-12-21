@@ -115,20 +115,20 @@ if(!drill||drill.answered)return
 let card=drill.list[drill.at],repeat=drill.again.has(drill.at);drill.spent=drillMs();drill.answered=true;drill.last=ok
 if(!repeat){drill.done++;drill.ms+=drill.spent;if(ok)drill.ok++
 logDay(d=>{(d.answers??=[]).push({played,id:card.id,key:card.id.slice(0,card.id.lastIndexOf(':')),side:card.color});d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
-logTry('quintal',card.id,ok,drill.spent,themeOfCause[whyOf(card)])
+logTry('quintal',card.id,ok,drill.spent,tryTheme(card))
 if(drill.kind!=='lap'){schedule1(card.id,ok);saveYard()
 if(!ok){drill.again.add(drill.list.length);drill.list.push(card)}}}}
 function nextDrill(){if(!drill.answered)return;drill.at++;if(drill.at<drill.list.length)seat();else endDrill()}
 function leaveDrill(){drill=null;clearInterval(drillTick);document.body.classList.remove('drilling')}
 function endDrill(){
-let x=drill;if(x.kind==='lap'){yard.lap.rounds.push({at:Date.now(),ok:x.ok,n:x.done,ms:Math.round(x.ms)});saveYard()}else finishStep(x.kind)
+let x=drill;if(x.kind==='weak'){}else if(x.kind==='lap'){yard.lap.rounds.push({at:Date.now(),ok:x.ok,n:x.done,ms:Math.round(x.ms)});saveYard()}else finishStep(x.kind)
 leaveDrill();entrance()
 let text=x.ok+t(' de | de | of ')+x.done+t(' certas na primeira · média de | correctas a la primera · media de | solved first try · average ')+Math.round(x.ms/x.done/1000)+t(' s por posição| s por posición| s per position'),old=x.kind==='lap'&&yard.lap.rounds.at(-2)
 detail(t('Treino concluído|Entrenamiento completado|Practice complete'),'<div class="drillEnd">'+(custom.pibble===false?'':dog(x.ok*2>=x.done?1:4,true))+'<p><b>'+text+'</b></p>'+(old?'<p>'+t('Volta anterior: |Vuelta anterior: |Previous lap: ')+old.ok+' / '+old.n+' · '+Math.round(old.ms/old.n/1000)+' s</p>':'')+week()+'<button id="yardBack" class="main">'+t('Voltar ao quintal|Volver al patio|Back to the yard')+'</button></div>');dayParty()}
 function quitDrill(){leaveDrill();entrance();openYard()}
 function drillTop(){
 let card=drill.list[drill.at],again=drill.again.has(drill.at)
-return '<div class="drillTop"><b>'+Math.min(drill.at+1,drill.total)+' / '+drill.total+'</b><span class="cut">'+(drill.kind==='lap'?lapName():drill.kind==='round'?roundName():walkName())+(again?' · '+t('de novo|otra vez|again')+' '+(drill.at-drill.total+1):'')+'</span><span id="drillClock" role="timer">'+clock(drillMs()/1000)+'</span><button id="quitDrill">'+t('Sair|Salir|Exit')+'</button></div>'}
+return '<div class="drillTop"><b>'+Math.min(drill.at+1,drill.total)+' / '+drill.total+'</b><span class="cut">'+(drill.kind==='lap'?lapName():drill.kind==='round'?roundName():drill.kind==='weak'?weakTitle():walkName())+(again?' · '+t('de novo|otra vez|again')+' '+(drill.at-drill.total+1):'')+'</span><span id="drillClock" role="timer">'+clock(drillMs()/1000)+'</span><button id="quitDrill">'+t('Sair|Salir|Exit')+'</button></div>'}
 function drillBar(){
 let wait=attempt&&!attempt.ready
 return (attempt||shown?quizButtons():'')+'<button class="main" id="'+(drill.answered?'nextDrill':'train')+'" '+(wait?'disabled':'')+'>'+(drill.answered?drill.at+1<drill.list.length?t('Próxima posição|Siguiente posición|Next position'):t('Concluir|Terminar|Finish'):t('Revelar resposta|Mostrar respuesta|Reveal answer'))+'</button>'}

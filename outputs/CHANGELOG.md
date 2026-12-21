@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.31.0-beta (21/12/2026) — Problemas, vidas e chama (G2)
+
+[Publicada e verificada](https://6d13c59a.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Aba nova "Problemas", para quem tem ou não partidas analisadas: problema do dia (o mesmo para todos), 15 temas, "Subir de nível" com nota própria e revisão dos errados em intervalos crescentes.
+- Banco: 25.652 problemas públicos do Lichess (CC0), 2 MB no total em 76 arquivos de até 89 KB, baixados só quando preciso e guardados no aparelho. Sem internet, usa os que já foram baixados.
+- Lance diferente da solução é conferido pelo motor. Vale se também dá mate ou se o resultado é praticamente o mesmo.
+- 5 vidas por dia, só nesta aba. Erro, dica ou solução tira uma; 3 acertos seguidos devolvem uma. Problema do dia e revisão não gastam vida.
+- A nota de problemas é separada do rating e das notas do Caderno. Em simulação de 500 tentativas chegou a menos de 12 pontos da força real, em média.
+- A sequência de dias virou uma chama que muda em 3, 7, 30 e 100 dias. O dia conta com 3 posições jogadas ou com o problema do dia. Uma falha a cada 7 dias fica congelada.
+- "Parecidos com os seus erros" sugere temas a partir das Fraquezas.
+- Tudo entra no backup.
+- Corrigido: o cartão da sequência ficava por cima de "Novidades" no menu em telas baixas.
+- Fora desta versão: problemas por abertura.
+
 ## 7.30.1-beta (21/12/2026) — Cravada nas Fraquezas (G1)
 
 [Publicada e verificada](https://81385c7f.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

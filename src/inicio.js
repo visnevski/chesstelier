@@ -160,9 +160,9 @@ if(stale())return
 if(!historyRows.some(ownedSide))return html('#plan',hello(tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.'))+'<ol class="first"><li>'+t('Busque suas partidas pelo nick.|Busca tus partidas por usuario.|Find your games by username.')+'</li><li>'+t('Analise uma delas.|Analiza una de ellas.|Analyze one of them.')+'</li><li>'+t('Volte aqui para treinar.|Vuelve aquí para entrenar.|Come back here to practice.')+'</li></ol><button class="main big" data-home="partidas">'+t('Buscar minhas partidas|Buscar mis partidas|Find my games')+'</button>')
 if(!await warmGames(stale))return
 await loadYard();await loadLines();if(stale())return
-let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=playedToday(diary()[dayKey()])
+let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=dayCount(diary()[dayKey()])
 html('#plan',hello(pupLine(!next))+quickLinks()+
-'<div class="planWeek"><div class="planDays"><b>'+n+'</b><small>'+daysWord(n)+'</small></div>'+week()+'</div><p class="mut">'+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'</p>'+
+'<div class="planWeek"><div class="planDays">'+flame(n)+'<b>'+n+'</b><small>'+daysWord(n)+'</small></div>'+week()+'</div><p class="mut">'+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</p>'+
 '<h3 class="planHead"><span>'+t('Conjunto de hoje|Plan de hoy|Today’s set')+'</span><small>'+ok+' / '+steps.length+'</small></h3><div class="planSet">'+steps.map((x,i)=>'<button data-plan="'+i+'" class="'+(x.ok?'done':'')+'"><span class="planIco">'+(x.ok?'✓':ico({round:'paw',theme:'bulb',opening:'book',loss:'retry',lines:'book'}[x.k]))+'</span><b>'+x.title+'</b><small>'+x.what+'</small><small class="planMin">'+(x.n?x.n+' '+(x.k==='lines'?t('linhas|líneas|lines'):x.n===1?t('posição|posición|position'):t('posições|posiciones|positions'))+' · ':'')+x.min+' min</small></button>').join('')+'</div>'+
 (next?'<button class="main big" data-plan="'+steps.indexOf(next)+'">'+(ok?t('Continuar o treino de hoje|Continuar el entrenamiento de hoy|Continue today’s practice'):t('Começar o treino de hoje|Empezar el entrenamiento de hoy|Start today’s practice'))+' · '+steps.reduce((a,x)=>a+(x.ok?0:x.min),0)+' min</button>':'<button class="big" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>'))
 drawStreak()}
@@ -172,7 +172,7 @@ if(x.k==='lines')return startLesson(x.side,x.fam);startStep(x.i)}
 const daysWord=n=>lang===3?['день подряд','дня подряд','дней подряд'][ruForm(n)]:n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row')
 function drawStreak(){
 let n=streak(),log=diary(),now=new Date(),first=addDays(dayKey(),-(now.getDay()+6)%7)
-html('#streakCard','<span><b>'+n+'</b> <small>'+daysWord(n)+'</small></span><span class="weekDots">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i);return '<i class="'+(activeDay(log[k])?'hit':'')+(k===dayKey()?' now':'')+'">'+new Date(k+'T12:00:00').toLocaleDateString(locale(),{weekday:'narrow'})+'</i>'}).join('')+'</span>')}
+html('#streakCard','<span>'+flame(n)+'<b>'+n+'</b> <small>'+daysWord(n)+'</small></span><span class="weekDots">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i);return '<i class="'+(activeDay(log[k])?'hit':'')+(k===dayKey()?' now':'')+'">'+new Date(k+'T12:00:00').toLocaleDateString(locale(),{weekday:'narrow'})+'</i>'}).join('')+'</span>')}
 
 // ---------- Perfil: nome e foto só neste aparelho; entram no backup.
 const photoOk=s=>typeof s==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<200000

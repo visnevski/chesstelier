@@ -68,6 +68,7 @@ if(store==='games')requireData(Array.isArray(v.base)&&Array.isArray(v.ids)&&v.de
 if(store==='positions')requireData(Array.isArray(v.lines))
 if(store==='attempts')requireData(tryOk(v))
 if(store==='meta'&&key==='aberturas')requireData(v.lines&&typeof v.lines==='object'&&Object.values(v.lines).every(x=>[x.box,x.n,x.ok].every(Number.isInteger)&&/^\d{4}-\d\d-\d\d$/.test(x.due)))
+if(store==='meta'&&key==='problemas')requireData(pzOk(v))
 if(store==='meta'&&key==='motivos')requireData(Object.values(v).every(x=>typeof x?.txt==='string'&&x.txt.length<=200&&Number.isFinite(x.at)))
 if(store==='meta'&&key==='treino'){
 requireData(v.cards&&typeof v.cards==='object'&&(!v.lap||Array.isArray(v.lap.ids)&&Array.isArray(v.lap.rounds)))
@@ -87,6 +88,7 @@ requireData((k==='pawSite'||k.startsWith('paw.'))&&typeof v==='string')
 if(k==='paw.accounts')requireData(JSON.parse(v).every(([id,a])=>/^(cc|li):[\w-]{1,40}$/.test(id)&&['yes','no'].includes(a)))
 if(k==='paw.days')for(let day of Object.values(JSON.parse(v))){
 requireData(!day.answers||Array.isArray(day.answers)&&day.answers.every(a=>typeof a.id==='string'))
+requireData(!day.puz||Array.isArray(day.puz)&&day.puz.every(x=>/^\w{5}$/.test(x)))
 requireData(!day.plan||Array.isArray(day.plan)&&day.plan.every(x=>['round','opening','loss','theme'].includes(x.k)&&(!x.ids||Array.isArray(x.ids))&&(!x.n||Number.isInteger(x.n))))}
 if(k==='paw.me'){let x=JSON.parse(v);requireData(typeof (x.name??'')==='string'&&(!x.photo||photoOk(x.photo)))}
 if(k.startsWith('paw.sound')){let x=JSON.parse(v);requireData(Number.isFinite(x.volume)&&x.volume>=0&&x.volume<=100)}

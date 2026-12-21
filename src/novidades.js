@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.31.0-beta','2026-12-21',
+'Chegou a aba Problemas: problema do dia, 15 temas, modo para subir de nível, 5 vidas por dia e revisão do que você errou. A sequência de dias virou uma chama que cresce, e uma falha por semana fica congelada.|Llegó la pestaña Problemas: problema del día, 15 temas, modo para subir de nivel, 5 vidas al día y repaso de lo que fallaste. La racha de días ahora es una llama que crece, y un fallo por semana queda congelado.|The Puzzles tab is here: puzzle of the day, 15 themes, a level-up mode, 5 hearts a day and review of what you missed. Your day streak is now a growing flame, and one miss a week is frozen.|Появился раздел «Задачи»: задача дня, 15 тем, режим роста уровня, 5 жизней в день и повторение ошибок. Серия дней стала растущим огнём, а один пропуск в неделю замораживается.'],
 ['7.30.1-beta','2026-12-21',
 'Fraquezas agora também reconhece a cravada: quando você a permite e quando a deixa passar.|Debilidades ahora también reconoce la clavada: cuando la permites y cuando la dejas pasar.|Weaknesses now recognizes pins too: when you allow one and when you miss one.|«Слабые места» теперь распознают и связку: когда вы её допускаете и когда упускаете.'],
 ['7.30.0-beta','2026-12-21',

@@ -23,9 +23,9 @@ Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a 
 
 PawChess não é afiliado ao Chess.com nem ao Lichess. · PawChess is not affiliated with Chess.com or Lichess.
 
-## Dados de medição
+## Problemas de xadrez
 
-- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): usado só fora do site, para medir o acerto do reconhecimento de temas. Nenhum problema vai no site. As regras de reconhecimento (src/temas.js) são próprias; os pesos da cravada (src/cravada.js) foram treinados por nós com esses problemas. Nenhum código do Lichess foi copiado.
+- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): 25.652 problemas escolhidos por tema e nível estão na aba Problemas (src/problemas); outros foram usados fora do site, para treinar e medir o reconhecimento de temas. As regras de reconhecimento (src/temas.js) são próprias; os pesos da cravada (src/cravada.js) foram treinados por nós com esses problemas. Nenhum código do Lichess foi copiado.
 
 ## Traduções
 

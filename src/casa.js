@@ -11,6 +11,7 @@ partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, anal
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
 mates:['paw',t('Mates e finais|Mates y finales|Mates and endings|Маты и эндшпили'),t('Mate em um e finais de peões|Mate en una y finales de peones|Mate in one and pawn endings|Мат в один ход и пешечные окончания'),'mateLabLink'],
 casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colores y diagonales|Coordinates, colors and diagonals|Координаты, цвета и диагонали'),'squareGames'],
+problemas:['bulb',pzTitle(),t('Problema do dia, temas e subir de nível, com vidas|Problema del día, temas y subir de nivel, con vidas|Puzzle of the day, themes and leveling up, with hearts|Задача дня, темы и рост уровня, с жизнями'),'puzzles'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
 livros:['shelf',booksTitle(),t('Livros em PDF, estudos e cursos, com tabuleiro ao lado e exercícios|Libros en PDF, estudios y cursos, con tablero al lado y ejercicios|PDF books, studies and courses, with a board beside the text and exercises'),'books'],
@@ -22,14 +23,14 @@ config:['gear',settingsTitle(),t('Contas, backup, apagar dados, instalar, motor,
 function placeButton(k){let [icon,name,,id]=PLACES()[k];return '<button data-go="'+k+'" id="'+id+'" title="'+name+'">'+ico(icon)+'<span>'+name+'</span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}
 function drawMenu(){
 let group=(title,list)=>'<small class="menuGroup">'+title+'</small>'+list.map(placeButton).join('')
-html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['quintal','aberturas','livros','casas','mates'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
+html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['problemas','quintal','aberturas','livros','casas','mates'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
 $('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Atalhos|Accesos|Shortcuts'))
 html('#dock',[['inicio','home',PLACES().inicio[1]],['partidas','games',gamesTitle()],['treinar','paw',trainTitle()],['caderno','user',t('Caderno|Cuaderno|Notebook')],['mais','more',t('Mais|Más|More')]].map(([k,i,n])=>'<button data-go="'+k+'">'+ico(i)+'<span>'+n+'</span>'+(k==='mais'?'<i class="newDot"></i>':'')+'</button>').join(''))
 html('#settingsOpen',ico('gear'));$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
 markMenu();newsDot();drawStreak();drawFace();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['quintal','aberturas','livros','casas','mates'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
+let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['problemas','quintal','aberturas','livros','casas','mates'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
 for(let b of document.querySelectorAll('#menu [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
 for(let b of document.querySelectorAll('#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===tab)}
 function foldMenu(on){document.body.classList.toggle('menuFold',on);keep('paw.menu',on?'1':'0')}
@@ -77,6 +78,7 @@ if(k==='partidas'){closePage();setHomeTab('partidas');window.scrollTo(0,0)}
 if(k==='caderno')showReport()
 if(k==='mates')mateLab()
 if(k==='casas')squareGamesPage()
+if(k==='problemas')openPuzzles()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
 if(k==='livros')showBooks()
@@ -87,7 +89,7 @@ if(k==='livre'){closePage();resumeFree()}
 if(k==='editor'){closePage();openEditor(START)}}
 // Trocar de lugar com algo em andamento pergunta antes, como a logo.
 function visit(k){
-if(k==='treinar')return detail(trainTitle(),placeList(['quintal','aberturas','livros','casas','mates']))
+if(k==='treinar')return detail(trainTitle(),placeList(['problemas','quintal','aberturas','livros','casas','mates']))
 if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','elo','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)

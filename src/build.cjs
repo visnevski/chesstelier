@@ -14,7 +14,7 @@ const out=process.env.OUT||'../outputs'
 if(read('novidades.js').match(/\['([^']+)'/)[1]!==JSON.parse(read('package.json')).version)throw Error('novidades.js sem a versão atual')
 fs.writeFileSync(out+'/openings.json',JSON.stringify(eco))
 let sf='node_modules/stockfish/bin/stockfish-19-lite-single'
-let app=require('esbuild').buildSync({charset:'utf8',stdin:{contents:read('app.js').replace('/*NOVO*/',()=>read('elenco.js')+'\n'+read('novidades.js')+'\n'+read('novo.js')+'\n'+read('resumo.js')+'\n'+read('treinador.js')+'\n'+read('material.js')+'\n'+read('som.js')+'\n'+read('contas.js')+'\n'+read('dados.js')+'\n'+read('caderno.js')+'\n'+read('quintal.js')+'\n'+read('tentativas.js')+'\n'+read('fraquezas.js')+'\n'+read('tema.js')+'\n'+read('guia.js')+'\n'+read('navega.js')+'\n'+read('livre.js')+'\n'+read('linhas.js')+'\n'+read('aberturas.js')+'\n'+read('livros.js')+'\n'+read('livros-pdf.js')+'\n'+read('livros-diagramas.js')+'\n'+read('livros-ex.js')+'\n'+read('ia.js')+'\n'+read('conversa.js')+'\n'+read('foto.js')+'\n'+read('casa.js')+'\n'+read('inicio.js')+'\n'+read('vida.js')),resolveDir:process.cwd()},bundle:true,write:false,define:Object.fromEntries(Object.entries({ECO:eco,SF:read(sf+'.js'),WASM:b64(sf+'.wasm'),LICENSE:licenses}).map(([k,v])=>[k,JSON.stringify(v)]))}).outputFiles[0].text
+let app=require('esbuild').buildSync({charset:'utf8',stdin:{contents:read('app.js').replace('/*NOVO*/',()=>read('elenco.js')+'\n'+read('novidades.js')+'\n'+read('novo.js')+'\n'+read('resumo.js')+'\n'+read('treinador.js')+'\n'+read('material.js')+'\n'+read('som.js')+'\n'+read('contas.js')+'\n'+read('dados.js')+'\n'+read('caderno.js')+'\n'+read('quintal.js')+'\n'+read('tentativas.js')+'\n'+read('fraquezas.js')+'\n'+read('problemas.js')+'\n'+read('tema.js')+'\n'+read('guia.js')+'\n'+read('navega.js')+'\n'+read('livre.js')+'\n'+read('linhas.js')+'\n'+read('aberturas.js')+'\n'+read('livros.js')+'\n'+read('livros-pdf.js')+'\n'+read('livros-diagramas.js')+'\n'+read('livros-ex.js')+'\n'+read('ia.js')+'\n'+read('conversa.js')+'\n'+read('foto.js')+'\n'+read('casa.js')+'\n'+read('inicio.js')+'\n'+read('vida.js')),resolveDir:process.cwd()},bundle:true,write:false,define:Object.fromEntries(Object.entries({ECO:eco,SF:read(sf+'.js'),WASM:b64(sf+'.wasm'),LICENSE:licenses}).map(([k,v])=>[k,JSON.stringify(v)]))}).outputFiles[0].text
 // Leitor de PDF: só é baixado por quem abre um livro em PDF.
 const pdf='node_modules/pdfjs-dist/',put=(to,from)=>{fs.mkdirSync(require('path').dirname(out+'/leitor/'+to),{recursive:true});fs.copyFileSync(pdf+from,out+'/leitor/'+to)}
 fs.rmSync(out+'/leitor',{recursive:true,force:true})
@@ -24,6 +24,8 @@ for(let f of ['pdf.min.mjs','pdf.worker.min.mjs'])put(f,'legacy/build/'+f)
 for(let f of fs.readdirSync(pdf+'wasm'))if(!/quickjs/i.test(f))put('wasm/'+f,'wasm/'+f)
 for(let f of fs.readdirSync(pdf+'standard_fonts'))put('fontes/'+f,'standard_fonts/'+f)
 put('LICENSE-pdfjs','LICENSE')
+// Pacotes de problemas (CC0): baixados só quando preciso.
+fs.cpSync('problemas',out+'/leitor/problemas',{recursive:true})
 for(let [a,b] of [['trabalho','leitor'],['olho','diagramas']])require('esbuild').buildSync({entryPoints:['leitor/'+a+'.js'],bundle:true,minify:true,charset:'utf8',legalComments:'none',banner:b==='diagramas'?{js:'/* PawChess, GPL-3.0. Includes chess-diagram-net, AGPL-3.0-or-later. Source: /leitor/codigo-fonte.zip */'}:{},outfile:out+'/leitor/'+b+'.js'})
 fs.copyFileSync('leitor/diagrama/LICENSE',out+'/leitor/LICENSE-chess-diagram-net')
 // Código-fonte completo, oferecido no próprio site (AGPL-3.0, seção 13).

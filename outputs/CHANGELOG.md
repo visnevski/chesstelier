@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.30.1-beta (21/12/2026) — Cravada nas Fraquezas (G1)
+
+[Publicada e verificada](https://81385c7f.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- "Fraquezas" passa a reconhecer a cravada. Um modelo pequeno (9 KB), treinado por nós com 53 mil problemas públicos do Lichess (CC0), pesa 40 sinais da posição.
+- Medição em 45 mil problemas que não entraram no treino. Encontrou / acertou quando disse: cravada 89,6% / 89,7%, peça pendurada 98,2% / 89,5%, garfo 88,7% / 89,8%, mate 100% / 99,7%.
+- Correção da medição da 7.30.0: o filtro usava colunas trocadas e media problemas menos populares. Refeito com o filtro certo; os três temas daquela versão também passam.
+- Espeto (95,6% / 77,5%) continua fora da tela.
+- Classificação dos lances, precisão e calibração não mudaram.
+
 ## 7.30.0-beta (21/12/2026) — Fraquezas no Caderno (G1)
 
 [Publicada e verificada](https://27c8b887.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

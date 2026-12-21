@@ -25,7 +25,7 @@ PawChess não é afiliado ao Chess.com nem ao Lichess. · PawChess is not affili
 
 ## Dados de medição
 
-- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): usado só fora do site, para medir o acerto do reconhecimento de temas. Nenhum problema vai no site. As regras de reconhecimento (src/temas.js) são próprias; nenhum código do Lichess foi copiado.
+- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): usado só fora do site, para medir o acerto do reconhecimento de temas. Nenhum problema vai no site. As regras de reconhecimento (src/temas.js) são próprias; os pesos da cravada (src/cravada.js) foram treinados por nós com esses problemas. Nenhum código do Lichess foi copiado.
 
 ## Traduções
 

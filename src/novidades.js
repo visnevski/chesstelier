@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.30.1-beta','2026-12-21',
+'Fraquezas agora também reconhece a cravada: quando você a permite e quando a deixa passar.|Debilidades ahora también reconoce la clavada: cuando la permites y cuando la dejas pasar.|Weaknesses now recognizes pins too: when you allow one and when you miss one.|«Слабые места» теперь распознают и связку: когда вы её допускаете и когда упускаете.'],
 ['7.30.0-beta','2026-12-21',
 'O Caderno ganhou a área Fraquezas: em que golpes você mais cai ou deixa passar (peça pendurada, garfo e xeque-mate), se está melhorando, exemplos das suas partidas e um botão para treinar cada um. Anote por que errou.|El Cuaderno tiene un área de Debilidades: en qué golpes caes o dejas pasar más (pieza colgada, horquilla y jaque mate), si estás mejorando, ejemplos de tus partidas y un botón para entrenar cada uno. Anota por qué fallaste.|The Notebook has a new Weaknesses area: which tactics you fall for or miss most (hanging piece, fork and checkmate), whether you are improving, examples from your games and a button to practice each one. Write down why you missed it.|В Дневнике появился раздел «Слабые места»: на какие приёмы вы чаще попадаетесь или упускаете (незащищённая фигура, вилка, мат), есть ли улучшение, примеры из ваших партий и кнопка для тренировки. Запишите, почему ошиблись.'],
 ['7.29.1-beta','2026-12-20',

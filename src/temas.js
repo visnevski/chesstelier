@@ -1,6 +1,7 @@
 // ---------- Tema de um golpe: dada a posição e a linha do motor, diz qual motivo tático aparece.
 // Regras próprias, a partir da definição de cada motivo. Sem certeza, não marca nada.
 import {Chess} from 'chess.js'
+import {PIN_MODEL,PIN_CUT} from './cravada.js'
 const VAL={p:1,n:3,b:3,r:5,q:9,k:99},FILES='abcdefgh'
 const at=(x,y)=>x>=0&&x<8&&y>=0&&y<8?FILES[x]+(y+1):null,xy=s=>[FILES.indexOf(s[0]),+s[1]-1]
 const flip=c=>c==='w'?'b':'w'
@@ -15,8 +16,6 @@ else if(p.type==='k')for(let [a,b] of STEP.q)see(at(x+a,y+b))
 else for(let [a,b] of STEP[p.type])for(let k=1;k<8;k++){let s=at(x+a*k,y+b*k);if(!s)break;if(c.get(s)){see(s);break}}
 return out}
 const guarded=(c,sq,color)=>c.attackers(sq,color).length>0
-// Peça da casa sem defesa, ou atacada por outra de valor menor.
-function weak(c,p){let foe=flip(p.color);return !guarded(c,p.sq,p.color)||c.attackers(p.sq,foe).some(s=>VAL[c.get(s).type]<VAL[p.type])}
 // Raio x: a peça de longo alcance em sq vê uma inimiga e, atrás dela na mesma linha, outra inimiga.
 function rays(c,sq){
 let p=c.get(sq),out=[];if(!STEP[p.type])return out
@@ -29,6 +28,41 @@ out.push({from:sq,front,back:{sq:s,...q}});break}}
 return out}
 function replay(fen,line){let c=new Chess(fen),steps=[];for(let u of line){let before=c.fen(),m;try{m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}catch{break}steps.push({m,before,after:c.fen()})}return {steps,mate:c.isCheckmate()}}
 function material(fen,color){let n=0;for(let ch of fen.split(' ')[0]){let v=VAL[ch.toLowerCase()];if(v&&v<99)n+=(ch<'a')===(color==='w')?v:-v}return n}
+// Sinais de cravada de uma linha. Cada sinal é uma contagem ou sim/não, juntando todos os pares cravador/presa.
+function pinSigns(steps,me){
+let foe=flip(me),out=new Array(PIN_SIGNS).fill(0),hit=(i,v=1)=>{if(v>out[i])out[i]=v}
+let mine=steps.filter(s=>s.m.color===me)
+mine.forEach((s,n)=>{let c=new Chess(s.after),i=steps.indexOf(s),r=steps[i+1]?.m,z=steps[i+2]?.m,y=steps[i+4]?.m
+for(let row of c.board())for(let p of row||[]){if(!p||p.color!==me||!STEP[p.type])continue
+for(let q of rays(c,p.square)){let f=q.front,abs=q.back.type==='k',b=abs?0:16
+if(!abs&&(f.type==='p'||VAL[q.back.type]<VAL[f.type]||VAL[q.back.type]<3||VAL[q.back.type]<=VAL[p.type]&&guarded(c,q.back.sq,foe)))continue
+let made=s.m.to===q.from,sees=reach(c,f.sq),legal=c.moves({square:f.sq,verbose:true}).map(m=>m.to),stuck=x=>!abs||!legal.includes(x),onMe=sees.some(x=>x.sq===s.m.to),V1=VAL[f.type],Vp=VAL[p.type],pawn=f.type==='p'
+let loose=!guarded(c,f.sq,foe),hits=c.attackers(f.sq,me).length,def=c.attackers(f.sq,foe).length
+if(made)hit(b+0,pawn?1:2)
+if(onMe&&stuck(s.m.to))hit(b+1,s.m.captured?2:1)
+if(onMe&&stuck(s.m.to)&&c.attackers(s.m.to,foe).length===1)hit(b+2)
+if(made&&!pawn)hit(b+3,V1>Vp?3:V1===Vp?2:1)
+if(made&&!pawn&&hits>def)hit(b+4)
+if(z?.captured&&z.to===f.sq&&r?.from!==f.sq)hit(b+5,pawn?1:z.from===p.square?3:2)
+if(y?.captured&&y.to===f.sq&&r?.from!==f.sq)hit(b+6,pawn?1:2)
+if(!pawn&&!made&&c.get(s.m.to)&&reach(c,s.m.to).some(x=>x.sq===f.sq))hit(b+7,VAL[c.get(s.m.to).type]<V1?2:1)
+if(sees.some(x=>x.sq!==s.m.to&&VAL[x.type]>=3&&stuck(x.sq)&&(VAL[x.type]>V1||!guarded(c,x.sq,me))))hit(b+8,made?2:1)
+if(z&&stuck(z.to)&&sees.some(x=>x.sq===z.to)||z&&f.type!=='p'&&STEP[f.type]&&r?.from!==f.sq&&stuck(z.to)&&z.captured&&c.attackers(z.to,foe).includes(f.sq))hit(b+9)
+if(r?.from===f.sq)hit(b+10,r.to===p.square?2:1)
+if(r?.from===f.sq&&z?.to===q.back.sq&&z.captured)hit(b+11)
+if(r?.piece==='k')hit(b+12,made?2:1)
+if(loose&&!pawn)hit(b+13)
+if(!pawn&&!legal.length)hit(b+14)
+if(!pawn)hit(b+15,n===0?2:1)}}})
+let o=32,f=steps[0];out[o]=mine.length;out[o+1]=f.m.captured?VAL[f.m.captured]:0;out[o+2]=f.m.san.includes('+')?1:0;out[o+3]=VAL[f.m.piece]===99?0:VAL[f.m.piece]
+out[o+4]=material(steps.at(-1).after,me)-material(f.before,me)
+let c0=new Chess(f.before);for(let row of c0.board())for(let p of row||[])if(p&&p.color===me&&STEP[p.type])for(let q of rays(c0,p.square))if(q.back.type==='k')hit(o+5,q.front.type==='p'?1:2)
+out[o+6]=steps[1]?.m.captured?VAL[steps[1].m.captured]:0
+// alguma peça presa está num ataque que a linha explora de novo
+for(let s of mine.slice(1)){let c=new Chess(s.before);for(let row of c.board())for(let p of row||[])if(p&&p.color===me&&STEP[p.type])for(let q of rays(c,p.square))if(q.back.type==='k'&&(s.m.to===q.front.sq))hit(o+7,q.front.type==='p'?1:s.m.from===p.square?3:2)}
+return out}
+const PIN_SIGNS=40
+const pinScore=x=>PIN_MODEL.trees.reduce((f,t)=>{while(t.length>1)t=x[t[0]]>=t[1]?t[3]:t[2];return f+t[0]},PIN_MODEL.base)
 // fen: quem joga é quem dá o golpe. line: lances em uci. prev: lance que chegou aqui, se houver.
 export function motifs(fen,line,prev){
 let {steps,mate}=replay(fen,line),out=new Set();if(!steps.length)return out
@@ -51,14 +85,8 @@ if(t.length>1&&(took?sold:won))out.add('garfo')}
 // Espeto: a peça da frente vale mais e sai; a de trás cai para a mesma peça.
 let r=steps[i+1],z=steps[i+2]
 if(r&&z&&z.m.captured)for(let q of rays(c,s.m.to))if(q.back.type!=='p'&&VAL[q.front.type]>VAL[q.back.type]&&r.m.from===q.front.sq&&z.m.from===s.m.to&&z.m.to===q.back.sq)out.add('espeto')}
-// Cravada: peça inimiga presa ao rei, e isso conta no golpe.
-for(let s of mine){let c=new Chess(s.after),i=steps.indexOf(s),next=steps.slice(i+1).find(x=>x.m.color===me)
-for(let row of c.board())for(let p of row||[]){if(!p||p.color!==me||!STEP[p.type])continue
-for(let q of rays(c,p.square)){let f=q.front,sees=reach(c,f.sq).some(x=>x.sq===s.m.to),r=steps[i+1]?.m
-if(q.back.type!=='k')continue
-let frozen=!c.moves({square:f.sq,verbose:true}).some(m=>m.to===s.m.to)
-// 1) a presa não pode capturar quem acabou de jogar; 2) o lance criou a cravada numa peça que vale mais ou não tem para onde ir; 3) a presa cai em seguida
-if(sees&&frozen||f.type!=='p'&&s.m.to===q.from&&VAL[f.type]>VAL[p.type]||f.type!=='p'&&next?.m.captured&&next.m.to===f.sq&&r?.from!==f.sq&&r?.piece!=='k'&&!c.moves({square:f.sq,verbose:true}).some(m=>m.to===p.square))out.add('cravada')}}}
+// Cravada: muitos sinais fracos somados por um modelo pequeno.
+if(pinScore(pinSigns(steps,me))>=PIN_CUT)out.add('cravada')
 return out}
 // Temas medidos com os problemas do Lichess (CC0), na metade nunca usada no ajuste: só entra na tela quem passou de 85% nos dois sentidos.
-export const PROVADOS=['mate','garfo','pendurada']
+export const PROVADOS=['mate','garfo','pendurada','cravada']

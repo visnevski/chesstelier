@@ -2,7 +2,7 @@
 const WEAK={games:30,min:5,recent:10,shown:4,drill:10,note:160}
 let whyNotes=null
 const weakTitle=()=>t('Fraquezas|Debilidades|Weaknesses|Слабые места')
-const weakName=k=>({pendurada:t('Peça pendurada|Pieza colgada|Hanging piece|Незащищённая фигура'),garfo:t('Garfo e ataque duplo|Horquilla y ataque doble|Fork and double attack|Вилка и двойной удар'),mate:t('Xeque-mate|Jaque mate|Checkmate|Мат')})[k]
+const weakName=k=>({pendurada:t('Peça pendurada|Pieza colgada|Hanging piece|Незащищённая фигура'),garfo:t('Garfo e ataque duplo|Horquilla y ataque doble|Fork and double attack|Вилка и двойной удар'),cravada:t('Cravada|Clavada|Pin|Связка'),mate:t('Xeque-mate|Jaque mate|Checkmate|Мат')})[k]
 // side: 'fell' = seu lance permitiu o golpe; 'missed' = o golpe era seu e passou.
 function weakOf(c){
 if(c.weak)return c.weak

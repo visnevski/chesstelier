@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.29.1-beta (20/12/2026) — Casas, mates e finais no registro
+
+[Publicada e verificada](https://e29b91ee.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- **Treino de casas e Mates e finais** também guardam cada tentativa: coordenadas, cores, diagonais, cavalo, reconstrução, mate em um e finais de peões. Só a primeira resposta conta, e pedir a dica não vale como acerto. Com isso, todos os treinos alimentam o registro único.
+- **Corrigido:** mudar a profundidade ou a memória do motor nas Configurações sem partida aberta dava erro interno. Agora só guarda os ajustes.
+
+Testes: `tentativas2.cjs` (PC e celular), `config-sem-partida.cjs`, bateria completa e cliques aleatórios. **Não testado:** iPhone, Android e Safari reais.
+
 ## 7.29.0-beta (20/12/2026) — Registro único de treinos
 
 [Publicada e verificada](https://c5c3eab6.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

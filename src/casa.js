@@ -163,7 +163,7 @@ $('#sqTip').textContent=tips[i]+' · 10 ×'
 $('#sqStart').textContent=t('Começar|Empezar|Start|Начать')
 for(let id of ['#sqTask','#sqPlay','#sqResult'])html(id,'')
 record()}
-let horse,steps,clean
+let horse,steps,clean,asked,item
 function jump(a,b){return Math.abs(a%8-b%8)*Math.abs((a>>3)-(b>>3))===2}
 function distances(target){
 let queue=[target],dist=Array(64).fill(-1)
@@ -176,6 +176,7 @@ let i=+b.dataset.answer
 b.classList.toggle('horse',i===horse);b.classList.toggle('target',i===goal)}
 $('#sqTask').textContent=(count+1)+'/10 · '+name(horse)+' → '+name(goal)+' · '+steps[horse]}
 function next(){
+asked=window.performance.now()
 let a=random(),b=random()
 while(a===previous)a=random()
 previous=a
@@ -183,13 +184,14 @@ if(mode===3){
 horse=a;clean=true
 let dist=distances(a)
 while(dist[b]<2||dist[b]>4)b=random()
-goal=b;steps=distances(b);markHorse();return}
+goal=b;steps=distances(b);item=name(a)+'-'+name(b);markHorse();return}
 let prompt=name(a)
 goal=mode===0?a:(a%8+(a>>3))%2
 if(mode===2){
 let same=Math.random()<.5
 while(a===b||(Math.abs(a%8-b%8)===Math.abs((a>>3)-(b>>3)))!==same)b=random()
 goal=Number(same);prompt+=' · '+name(b)}
+item=mode===2?name(a)+'-'+name(b):name(a)
 $('#sqTask').textContent=(count+1)+'/10 · '+prompt}
 function begin(){
 count=correct=0;active=true
@@ -213,6 +215,7 @@ if(steps[choice]>=steps[horse])clean=false
 horse=choice
 if(!hit){markHorse();$('#sqResult').textContent=clean?'✓':'↺';return}
 hit=clean}
+logTry('casas',['coordenada','cor','diagonal','cavalo'][mode]+':'+item,hit,window.performance.now()-asked)
 if(hit)correct++
 let answer=mode===0||mode===3?name(goal):mode===1?(goal?light:dark):(goal?yes:no)
 $('#sqResult').textContent=(hit?'✓ ':'✗ ')+$('#sqTask').textContent.split(' · ').slice(1).join(' · ')+(mode===1||mode===2?' → '+answer:'')
@@ -234,9 +237,11 @@ let lessons=[
 ['7k/5K2/7B/8/8/3B4/8/8','Dois bispos|Dos alfiles|Two bishops|Два слона','O bispo de d3 controla h7. Dê xeque com o outro.|El alfil de d3 controla h7. Da jaque con el otro.|The d3 bishop covers h7. Give check with the other bishop.|Слон d3 держит h7. Дайте шах вторым слоном.'],
 ['6rk/6pp/8/4N3/8/8/8/4K3','Mate abafado|Mate de la coz|Smothered mate|Спёртый мат','O rei está cercado pelas próprias peças. O cavalo pode saltar.|El rey está rodeado por sus piezas. El caballo puede saltar.|The king is boxed in by its own pieces. A knight can jump over them.|Король окружён своими фигурами. Конь может перепрыгнуть через них.']]
 sheet('mates',mateLabTitle(),'<section id="mateLab"><button id="pawnLessons">'+pawnTitle()+'</button><div class="row"><select id="mateSide" aria-label="'+t('Quem joga|Quién juega|Side to move|Чей ход')+'"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select><select id="matePick" aria-label="'+mateLabTitle()+'">'+lessons.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / 6 · '+t(l[1])+'</option>').join('')+'</select><button id="mateHint">'+t('Dica|Pista|Hint|Подсказка')+'</button></div><p id="mateHelp"></p><div id="mateBoard"></div><p id="mateMsg" role="status"></p><button id="mateNext" hidden></button></section>')
-let pos,i,from,done,black,pick=$('#matePick'),msg=$('#mateMsg')
+let pos,i,from,done,black,since,counted,pick=$('#matePick'),msg=$('#mateMsg')
+// Só a primeira tentativa conta. Quem pediu a dica não acertou sozinho.
+function first(ok){if(!counted){counted=true;logTry('mates','mate:'+i+(black?':b':':w'),ok,window.performance.now()-since,'matePerdido')}}
 function reset(){
-i=+pick.value;from=null;done=false;black=$('#mateSide').value==='b'
+i=+pick.value;from=null;done=counted=false;since=window.performance.now();black=$('#mateSide').value==='b'
 let placement=lessons[i][0]
 if(black)placement=placement.split('/').reverse().join('/').replace(/[A-Za-z]/g,c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase())
 pos=new Chess(placement+(black?' b':' w')+' - - 0 1')
@@ -248,7 +253,7 @@ let sq='abcdefgh'[k%8]+(8-(k>>3)),piece=pos.get(sq)
 return '<button data-square="'+sq+'" aria-label="'+sq+(piece?' '+colorWord(piece.color)+' '+piece.type.toUpperCase():'')+'"></button>'}).join('')+'</div>')}
 function lessonHint(){return t(lessons[i][2]).replace(/([a-h])([1-8])/g,(s,file,rank)=>black?file+(9-rank):s)}
 $('#pawnLessons').onclick=pawnLessons;$('#mateSide').onchange=pick.onchange=reset
-$('#mateHint').onclick=()=>{$('#mateHelp').textContent=lessonHint()}
+$('#mateHint').onclick=()=>{first(false);$('#mateHelp').textContent=lessonHint()}
 $('#mateNext').onclick=()=>{pick.value=(i+1)%lessons.length;reset()}
 $('#mateBoard').onclick=e=>{
 let b=e.target.closest('[data-square]')
@@ -263,8 +268,9 @@ let move=pos.moves({square:from,verbose:true}).find(m=>m.to===to)
 if(!move){msg.textContent=t('Lance ilegal|Jugada ilegal|Illegal move|Недопустимый ход');return}
 pos.move(move.san)
 if(!pos.isCheckmate()){
+first(false)
 pos.undo();msg.textContent=t('Ainda não é mate. Tente de novo.|No es mate. Vuelve a intentarlo.|No mate yet. Try again.|Это не мат. Попробуйте ещё раз.');return}
-done=true
+done=true;first(true)
 html('#mateBoard',miniBoard(pos.fen().split(' ')[0],t(lessons[i][1])))
 html('#mateMsg','✓ '+formatMove(move.san,move.color))
 $('#mateHelp').textContent=lessonHint();$('#mateHint').disabled=true
@@ -283,14 +289,14 @@ let lines=[
 ['8/8/4k3/8/4K3/4P3/8/8 b','Kd6 Kf5',true,t('O rei preto precisa ceder espaço. Se for para d6, o branco avança por f5.|El rey negro debe ceder espacio. Si va a d6, el blanco avanza por f5.|Black must yield ground. After the king goes to d6, White advances to f5.|Чёрные уступают место. После ухода короля на d6 белый король идёт на f5.')],
 ['8/8/4k3/8/4K3/4P3/8/8 w','Kd4 Kd6',false,t('As pretas têm a oposição. Ao ir para d6, o rei preto mantém uma casa entre os reis.|Las negras tienen la oposición. En d6 el rey negro mantiene una casilla entre los reyes.|Black has the opposition. Moving to d6 keeps one square between the kings.|Оппозиция у чёрных. Ход на d6 оставляет одно поле между королями.')]]
 sheet('mates',pawnTitle(),'<section id="pawnLab"><button id="backMates">'+mateLabTitle()+'</button><h3 id="pawnTopic"></h3><p id="pawnQuestion"></p><div id="pawnBoard"></div><div class="row" id="pawnAnswer"><button id="pawnYes">'+t('Sim|Sí|Yes|Да')+'</button><button id="pawnNo">'+t('Não|No|No|Нет')+'</button></div><p id="pawnFeedback" role="status"></p><div id="pawnSteps" hidden><div class="row"><button id="pawnPrev">'+ico('left')+backWord()+'</button><button id="pawnForward">'+t('Ver lance|Ver jugada|Show move|Показать ход')+ico('right')+'</button></div><button id="pawnNew"></button></div></section>')
-let index=0,step,frames
+let index=0,step,frames,since
 function draw(){
 let f=frames[step]
 html('#pawnBoard',miniBoard(f.fen.split(' ')[0],step+' / '+(frames.length-1))+'<div>'+f.label+'</div>')
 $('#pawnPrev').disabled=step===0;$('#pawnForward').disabled=step===frames.length-1}
 function loadLesson(){
 let [start,seq]=lines[index],c=new Chess(start+' - - 0 1')
-step=0;frames=[{fen:c.fen(),label:c.turn()==='w'?t('Brancas jogam|Juegan blancas|White to move|Ход белых'):t('Pretas jogam|Juegan negras|Black to move|Ход чёрных')}]
+since=window.performance.now();step=0;frames=[{fen:c.fen(),label:c.turn()==='w'?t('Brancas jogam|Juegan blancas|White to move|Ход белых'):t('Pretas jogam|Juegan negras|Black to move|Ход чёрных')}]
 for(let san of seq.split(' ')){let m=c.move(san,{strict:true});frames.push({fen:c.fen(),label:formatMove(m.san,m.color)})}
 $('#pawnQuestion').textContent=index<3?t('O rei preto alcança o peão se ele avançar sempre?|¿Alcanza el rey negro al peón si avanza siempre?|Can the black king catch the pawn if it keeps pushing?|Догонит ли чёрный король пешку, если она идёт без остановки?'):t('As brancas têm a oposição nesta posição?|¿Tienen las blancas la oposición?|Does White have the opposition here?|У белых оппозиция?')
 $('#pawnTopic').textContent=(index+1)+' / '+lines.length+' · '+(index<3?square:opposition)
@@ -298,6 +304,7 @@ $('#pawnNew').textContent=index===lines.length-1?t('Recomeçar|Reiniciar|Restart
 $('#pawnSteps').hidden=true;$('#pawnAnswer').hidden=false;$('#pawnFeedback').textContent='';draw()}
 function answer(value){
 let line=lines[index]
+logTry('mates','peoes:'+index,line[2]===value,window.performance.now()-since,'final')
 $('#pawnFeedback').textContent=(line[2]===value?'✓ ':'✗ ')+line[3]
 $('#pawnSteps').hidden=false;$('#pawnAnswer').hidden=true}
 $('#pawnYes').onclick=()=>answer(true);$('#pawnNo').onclick=()=>answer(false)
@@ -325,7 +332,7 @@ if(c.inCheck()||c.isAttacked(Object.keys(board).find(s=>board[s]==='k'),'w')||c.
 memorySeen.add(fen);return board}
 return null}
 sheet('casas',memoryTitle(),'<section id="memoryLab"><div class="row"><button id="memoryBack">'+backWord()+'</button><select id="memorySize" aria-label="'+t('Peças|Piezas|Pieces|Фигуры')+'">'+[3,4,6,8].map(n=>'<option value="'+n+'">'+n+' · '+t('Peças|Piezas|Pieces|Фигуры')+'</option>').join('')+'</select><button id="memoryNew">'+t('Nova posição|Nueva posición|New position|Новая позиция')+'</button></div><p id="memoryTask" role="status"></p><div id="memoryBoard"></div><div class="row" id="memoryPieces"></div><button id="memoryAction"></button></section>')
-let target,placed,selected,stage,size=$('#memorySize'),task=$('#memoryTask'),action=$('#memoryAction')
+let target,placed,selected,stage,since,scored,size=$('#memorySize'),task=$('#memoryTask'),action=$('#memoryAction')
 function draw(){
 let board=stage===0?target:placed
 html('#memoryBoard',miniBoard(placement(board),memoryTitle()).split('<small>')[0]+(stage===0?'':'<div class="mateCells">'+squares.map(s=>'<button data-memory="'+s+'" aria-label="'+s+'" class="'+(stage===2&&board[s]!==target[s]?'miss':'')+'"></button>').join('')+'</div>'))
@@ -333,7 +340,7 @@ html('#memoryPieces',stage===1?pieces.slice(0,+size.value).map((p,i)=>'<button d
 function fresh(){
 target=randomBoard(+size.value)
 if(!target){task.textContent=t('Tente outra posição|Prueba otra posición|Try another position|Попробуйте другую позицию');action.disabled=true;return}
-stage=0;placed={};selected=pieces[0];action.disabled=false
+stage=0;scored=false;placed={};selected=pieces[0];action.disabled=false
 task.textContent=t('Memorize as casas e cores das peças.|Memoriza las casillas y los colores.|Remember the squares and piece colors.|Запомните поля и цвета фигур.')
 action.textContent=t('Ocultar peças|Ocultar piezas|Hide pieces|Скрыть фигуры');draw()}
 $('#memoryBack').onclick=squareGamesPage
@@ -350,10 +357,11 @@ selected=pieces.slice(0,+size.value).find(p=>!Object.values(placed).includes(p))
 draw()}
 action.onclick=()=>{
 if(stage===0){
-stage=1;task.textContent=t('Escolha a peça e toque na casa. Repita para remover.|Elige la pieza y toca la casilla. Repite para quitarla.|Pick a piece and tap a square. Repeat to remove it.|Выберите фигуру и поле. Повторите для удаления.')
+stage=1;since=window.performance.now();task.textContent=t('Escolha a peça e toque na casa. Repita para remover.|Elige la pieza y toca la casilla. Repite para quitarla.|Pick a piece and tap a square. Repeat to remove it.|Выберите фигуру и поле. Повторите для удаления.')
 action.textContent=t('Conferir|Comprobar|Check|Проверить');draw();return}
 if(stage===2){stage=0;action.onclick();return}
 let hits=Object.keys(target).filter(s=>placed[s]===target[s]).length,perfect=hits===+size.value
+if(!scored){scored=true;logTry('casas','memoria:'+placement(target),perfect,window.performance.now()-since)}
 stage=2;task.textContent=(perfect?'✓ ':'✗ ')+hits+' / '+size.value+' · '+t('Posição original abaixo|Posición original abajo|Original position below|Исходная позиция ниже')
 draw();html('#memoryPieces',miniBoard(placement(target),memoryTitle()))
 action.textContent=t('Tentar de novo|Volver a intentar|Try again|Повторить')}

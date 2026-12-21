@@ -411,6 +411,7 @@ let modeChanged=reproducible!==$('#repro').checked
 if(modeChanged){reproducible=$('#repro').checked;keep('paw.repro',reproducible?'1':'0')}
 if(!modeChanged&&values.join()==[review,depth,lines,full?threads:1,hash].join())return
 let restart=modeChanged||review!==values[0]||threads!==values[3]||hash!==values[4];if(review!==values[0])keepReview(values[0]);[review,depth,lines,threads,hash]=values;dirty=true;training=false
+if(!game.length)return // sem partida aberta, só guarda os ajustes
 if(restart)begin();else{extra=null;attempt=null;branch=[]}render()}
 
 

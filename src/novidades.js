@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.35.0-beta','2026-12-22',
+'Academia de finais com 28 posições jogadas até o fim, laboratório de cálculo sem mexer as peças, e Meu repertório: árvore das suas aberturas, favoritas, teste final e medalhas.|Academia de finales con 28 posiciones jugadas hasta el fin, laboratorio de cálculo sin mover las piezas, y Mi repertorio: árbol de tus aperturas, favoritas, prueba final y medallas.|Endgame academy with 28 positions played to the finish, a calculation lab with frozen pieces, and My repertoire: a tree of your openings, favorites, a final test and medals.|Школа эндшпиля с 28 позициями до самого конца, лаборатория расчёта без движения фигур и «Мой репертуар»: дерево ваших дебютов, избранное, экзамен и медали.'],
 ['7.34.0-beta','2026-12-22',
 'Pensar primeiro: escolha a ideia e o lance numa posição sem aviso, julgue quem está melhor e analise as suas partidas com o motor calado até a sua resposta.|Pensar primero: elige la idea y la jugada en una posición sin aviso, juzga quién está mejor y analiza tus partidas con el motor callado hasta tu respuesta.|Think first: pick the idea and the move in a position with no hints, judge who is better, and analyze your games with the engine silent until you answer.|Сначала подумать: выберите идею и ход без подсказок, оцените, у кого лучше, и разбирайте свои партии, пока движок молчит до вашего ответа.'],
 ['7.33.0-beta','2026-12-22',

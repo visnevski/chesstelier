@@ -149,7 +149,7 @@ function planSteps(){
 let names=themes(),done=new Set(diary()[dayKey()]?.done||[]),n=x=>x.k==='round'?x.n:x.ids?.length||0
 let list=walk().map((x,i)=>({...x,i,title:x.k==='round'?roundName():x.k==='theme'?capital(names[x.why]):x.k==='opening'?esc(openingFamily(x.op)):t('Rever a última derrota|Revisar la última derrota|Review your last loss'),
 what:x.k==='round'?t('Posições dos seus erros para rever|Posiciones de tus errores para repasar|Positions from your mistakes to review'):x.k==='theme'?t('Seu erro mais comum ultimamente|Tu error más común últimamente|Your most common mistake lately'):x.k==='opening'?t('Onde você mais erra no começo|Donde más fallas al inicio|Where you slip most early on'):t('Contra |Contra |Against ')+esc(x.foe||'—'),n:n(x)}))
-let mine=myOpenings()[0];if(mine)list.push({k:'lines',title:openingsTitle(),what:esc(translateOpening(mine.fam)),side:mine.side,fam:mine.fam,n:DEEP[mine.fam]?LESSON.deepRound:LESSON.perRound})
+let mine=planOpening();if(mine)list.push({k:'lines',title:openingsTitle(),what:esc(translateOpening(mine.fam))+(mine.due?' · '+t('para rever: |para repasar: |due: |к повторению: ')+mine.due:''),side:mine.side,fam:mine.fam,n:DEEP[mine.fam]?LESSON.deepRound:LESSON.perRound})
 return list.map(x=>({...x,ok:done.has(x.k),min:minutes(x)}))}
 function greeting(){let h=new Date().getHours(),who=me1().name;return (h>=5&&h<12?t('Bom dia|Buenos días|Good morning'):h>=12&&h<18?t('Boa tarde|Buenas tardes|Good afternoon'):t('Boa noite|Buenas noches|Good evening'))+(who?', '+esc(who):'')+'!'}
 async function drawPlan(){

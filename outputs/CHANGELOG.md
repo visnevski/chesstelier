@@ -1,5 +1,31 @@
 # Mudanças
 
+## 7.35.0-beta (22/12/2026) — Academia de finais, laboratório de cálculo e Meu repertório (G6, G7 e G8)
+
+[Publicada e verificada](https://7fa96f28.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+Três entregas publicadas juntas, numa versão só.
+
+**G6 Laboratório de cálculo**
+- Calcule a linha inteira sem mexer as peças e escreva os lances. Fica dentro de Pensar primeiro. Progresso no backup.
+
+**G7 Meu repertório**
+- Árvore das suas aberturas, de brancas e de pretas, com as partidas analisadas e as linhas treinadas: quantas partidas, aproveitamento, memória e o que rever. Sem dado, não aparece número.
+- Respostas do adversário que já apareceram nas suas partidas e você ainda não estudou.
+- Estrela para favoritar. A favorita sem medalha ocupa a vaga de abertura do plano do dia, uma só.
+- Teste final em três partes, com o critério na tela antes de começar: 3 linhas sem erro, 4 de 5 respostas e uma partida contra o motor enfraquecido. Quem passa ganha a medalha da abertura e do lado, que aparece no repertório e no Caderno. Quem não passa vê onde errou, e a linha volta para o treino.
+
+**G8 Academia de finais**
+- 28 posições em sete níveis, do mate de dama a Lucena e Philidor, jogadas até o fim. O resultado de cada uma foi conferido na tablebase pública do Lichess.
+- Com internet, cada lance é conferido na tablebase: só a posição é enviada, um pedido por vez, com pausa se o serviço pedir. Sem internet, o Stockfish avalia, com aviso de resultado aproximado. O texto de privacidade foi atualizado.
+
+**Ficou pela metade**
+- G7: o nível do motor no teste final é fixo, não ajustável; as favoritas ainda não ganham repetições extras no Quintal; as medalhas aparecem no repertório e no Caderno, sem página de perfil.
+
+**Não testado:** iPhone, Android e Safari reais.
+
+**Ponto de parada:** nada novo começado. A próxima do plano é a G9 (defesa e conversão), só com ordem do Eduardo.
+
 ## 7.34.0-beta (22/12/2026) — Lance seguro?, Pensar primeiro e aba Iniciante (G3, G4 e G5)
 
 [Publicada e verificada](https://e22b43ea.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

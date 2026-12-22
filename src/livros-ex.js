@@ -133,7 +133,7 @@ if(x.serie){delete novo.falha;delete novo.conflito;await verifySeries({exercicio
 await shelfPut('partes',exKey(id,ex),novo)}
 function fixExercise(){
 let me=bk,x=me.x,f=x.fen||(/k/.test(x.placement)&&/K/.test(x.placement)?x.placement:'4k3/8/8/8/8/8/8/4K3')+' w - - 0 1',img=$('.bkCrop img')?.src
-me.volta=true;closePage();openFree({side:me.vira?'b':'w'});openEditor(f);editing.livro={id:me.id,ex:x.id,img:isCrop(img)?img:''};render()}
+me.volta=true;closePage();openFree({side:me.vira?'b':'w'});openEditor(f,!!me.vira);editing.livro={id:me.id,ex:x.id,img:isCrop(img)?img:''};render()}
 async function doneEditor(fen){
 let {id,ex}=editing.livro;closeEditor();if(fen)try{await setExFen(id,ex,fen,true)}catch{bookError()}
 leaveForHome();arrive('livros')}

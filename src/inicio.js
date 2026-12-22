@@ -34,6 +34,10 @@ $('#clearGames').onclick=()=>{
 for(let el of document.querySelectorAll('#filters input,#filters select'))el.value=''
 $('#foe').oninput();$('#foe').focus()}
 $('#sortGame').onchange=$('#fromGame').onchange=$('#toGame').onchange=$('#myMistake').onchange=$('#gameFolder').onchange=$('#gameColor').onchange=$('#foe').oninput=$('#rate').onchange=$('#outcome').onchange=()=>{shownGames=30;drawLists()}}
+// Partida sem nomes: 'Brancas' e 'Pretas' ficaram gravados no idioma da época. Só traduz quando os dois são o nome padrão.
+const SIDE_NAMES={w:['Brancas','Blancas','White','Белые'],b:['Pretas','Negras','Black','Чёрные']}
+const sideTags=h=>(!h.White||SIDE_NAMES.w.includes(h.White))&&(!h.Black||SIDE_NAMES.b.includes(h.Black))?{...h,White:colorWord('w'),Black:colorWord('b')}:h
+const paceText=g=>!g.rate||g.rate==='?'?t('Ritmo não informado|Ritmo no indicado|No time control given|Контроль не указан'):g.rate==='-'?t('Sem relógio|Sin reloj|No clock|Без часов'):speedName(g.speed)+' '+tcText(g.rate)
 const factCache=new Map()
 // Abertura e número de lances lidos direto do texto, sem refazer a partida.
 function pgnFacts(pgn){
@@ -49,7 +53,7 @@ let f=pgnFacts(g.pgn),[w,b]=accOf(g.row),mine=g.side==='b'?b:w,foe=g.side==='b'?
 if(!g.row)right='<span class="gmGo">'+t('Analisar|Analizar|Analyze')+'</span>'
 else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+mine.toFixed(1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
 else right='<span class="gmAcc"><b>'+(w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
-let meta=[speedName(g.speed)+' '+tcText(g.rate),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
+let meta=[paceText(g),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
 let group=g.row&&gameFolder(g.pgn)
 if(group?.folder)meta.push('▸ '+group.folder)
 if(group?.tags.length)meta.push(group.tags.map(x=>'#'+x).join(' '))
@@ -103,7 +107,7 @@ function historyHtml(){
 if(!historyRows.length)return pupSays(5,t('Nenhuma partida analisada ainda.|Aún no hay partidas analizadas.|No analyzed games yet.'))
 return dayList(historyMatches())||none()}
 function historyMatches(){
-let list=historyRows.map((r,i)=>{let h=tagsOf(r.pgn),side=ownedSide(r),x=remoteRow(r.pgn,h,side!=='b');return {...x,when:x.when||r.time,side,both:[h.White||colorWord('w'),h.Black||colorWord('b')].join(' × '),elo2:side==='w'?h.WhiteElo:h.BlackElo,row:r,at:i,attr:'data-history="'+i+'"'}}).sort((a,b)=>b.when-a.when)
+let list=historyRows.map((r,i)=>{let h=sideTags(tagsOf(r.pgn)),side=ownedSide(r),x=remoteRow(r.pgn,h,side!=='b');return {...x,when:x.when||r.time,side,both:[h.White||colorWord('w'),h.Black||colorWord('b')].join(' × '),elo2:side==='w'?h.WhiteElo:h.BlackElo,row:r,at:i,attr:'data-history="'+i+'"'}}).sort((a,b)=>b.when-a.when)
 return filtered(list)}
 document.addEventListener('click',e=>{
 let button=e.target.closest('[data-export-games]')
@@ -114,7 +118,7 @@ if(list.length)download(list.map(g=>g.pgn.trim()).join('\n\n')+'\n','PawChess-'+
 function drawLists(){showList();html('#historyList',historyHtml())}
 function gameMenu(i){
 let r=historyRows[i];if(!r)return
-let h=tagsOf(r.pgn),title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
+let h=sideTags(tagsOf(r.pgn)),title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
 detail(esc([h.White||'—',h.Black||'—'].join(' × ')),'<div class="gameMenu"><button class="main" data-history="'+i+'">'+t('Abrir análise|Abrir análisis|Open analysis')+'</button><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button id="organizeGame">'+t('Pasta e etiquetas|Carpeta y etiquetas|Folder and tags|Папка и метки')+'</button><button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>')
 $('#organizeGame').onclick=()=>organizeGame(r)}
 function organizeGame(r){

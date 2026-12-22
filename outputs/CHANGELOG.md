@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.35.1-beta (22/12/2026) — Correções: tamanho dos tabuleiros, Montar posição e lista de partidas
+
+[Publicada e verificada](https://19b42c41.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+- Tabuleiros maiores que o cartão e cortados em Iniciante, Problemas, Lance seguro?, Pensar primeiro, Academia de finais e no teste final do repertório, quando o tamanho da interface está acima de 100%. O tabuleiro media a moldura já ampliada e era ampliado de novo. A correção é uma regra só, compartilhada com os Livros.
+- Montar posição abre com as brancas embaixo, mesmo que o último tabuleiro estivesse virado. Ao corrigir um diagrama de livro, segue a orientação do livro.
+- Lista de partidas: sem nome dos jogadores, "Brancas × Pretas" aparece no idioma escolhido. No lugar de "Outro —" aparece "Ritmo não informado" ou, quando a partida registra que não teve relógio, "Sem relógio".
+
+Medido no Chrome em 2560, 1366 e 390 px, com a interface em 100%, 115% e 130%. **Não testado:** iPhone, Android e Safari reais.
+
 ## 7.35.0-beta (22/12/2026) — Academia de finais, laboratório de cálculo e Meu repertório (G6, G7 e G8)
 
 [Publicada e verificada](https://7fa96f28.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

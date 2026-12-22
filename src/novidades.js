@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.35.1-beta','2026-12-22',
+'Correções: tabuleiros dos treinos no tamanho certo com a interface ampliada, Montar posição com as brancas embaixo, e textos da lista de partidas.|Correcciones: tableros de los entrenamientos con el tamaño correcto al ampliar la interfaz, Crear posición con las blancas abajo y textos de la lista de partidas.|Fixes: practice boards sized correctly when the interface is enlarged, Set up position opens with White at the bottom, and game list texts.|Исправления: доски в тренировках верного размера при увеличенном интерфейсе, редактор позиции открывается белыми снизу, тексты в списке партий.'],
 ['7.35.0-beta','2026-12-22',
 'Academia de finais com 28 posições jogadas até o fim, laboratório de cálculo sem mexer as peças, e Meu repertório: árvore das suas aberturas, favoritas, teste final e medalhas.|Academia de finales con 28 posiciones jugadas hasta el fin, laboratorio de cálculo sin mover las piezas, y Mi repertorio: árbol de tus aperturas, favoritas, prueba final y medallas.|Endgame academy with 28 positions played to the finish, a calculation lab with frozen pieces, and My repertoire: a tree of your openings, favorites, a final test and medals.|Школа эндшпиля с 28 позициями до самого конца, лаборатория расчёта без движения фигур и «Мой репертуар»: дерево ваших дебютов, избранное, экзамен и медали.'],
 ['7.34.0-beta','2026-12-22',

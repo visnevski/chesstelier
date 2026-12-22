@@ -37,3 +37,12 @@ DIAGNOSTICO-*.md
 /outputs/leitor/
 /outputs/stockfish-19.js
 /outputs/stockfish-19.wasm
+
+# outputs: só o que o projeto usa. Referências, logos de trabalho e zips nunca entram.
+/outputs/*
+!/outputs/CHANGELOG.md
+!/outputs/Iniciar.cmd
+!/outputs/Publicar.cmd
+!/outputs/functions/
+!/outputs/publicacao/
+!/outputs/server.cjs

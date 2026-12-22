@@ -87,8 +87,9 @@ enterGame({pgn:c.pgn(),site:'pgn',pick:'none',checked:true})}
 
 // ---------- Editor
 const editPieces=['K','Q','R','B','N','P'],roleOf={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
-function openEditor(fen){
+function openEditor(fen,black=false){
 if(home)resumeFree()
+flip=black
 let [rows,turn,castle]=fen.split(' ');stop();hush();raceEnd(false);version++;clearPool()
 editing={rows,turn,castle,tool:''};document.body.classList.add('editing');render()}
 function closeEditor(){

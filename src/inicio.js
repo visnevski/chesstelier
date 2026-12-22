@@ -113,7 +113,7 @@ document.addEventListener('click',e=>{
 let button=e.target.closest('[data-export-games]')
 if(!button)return
 let list=button.closest('#historyList')?historyMatches():recentMatches()
-if(list.length)download(list.map(g=>g.pgn.trim()).join('\n\n')+'\n','PawChess-'+list.length+'.pgn')
+if(list.length)download(list.map(g=>g.pgn.trim()).join('\n\n')+'\n','Chesstelier-'+list.length+'.pgn')
 })
 function drawLists(){showList();html('#historyList',historyHtml())}
 function gameMenu(i){

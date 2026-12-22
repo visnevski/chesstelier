@@ -1,4 +1,4 @@
-// Lições para quem está começando e contas do diagnóstico. Textos do PawChess em PT|ES|EN|RU. Sem tela, para testar à parte.
+// Lições para quem está começando e contas do diagnóstico. Textos do Chesstelier em PT|ES|EN|RU. Sem tela, para testar à parte.
 // Passos: t = texto; s = tocar em casas; m = jogar (lances aceitos, '#' = qualquer mate, '*' = qualquer lance legal); q = escolher; p = dar mate no motor.
 const S0='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',E='8/8/8/8/8/8/8/8 w - - 0 1',w=' w - - 0 1',b=' b - - 0 1'
 const YES='Sim|Sí|Yes|Да',NO='Não|No|No|Нет'

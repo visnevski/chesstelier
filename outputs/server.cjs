@@ -7,7 +7,7 @@ if(q.method!=='GET'||'http://'+q.headers.host!==origin)return fail(403)
 const direct=q.url.match(/^\/chess\/([0-9]{1,18}|[0-9a-fA-F-]{36})$/)
 if(direct){
 if(q.headers['sec-fetch-site']!=='same-origin')return fail(403)
-const id=direct[1],opts={signal:AbortSignal.timeout(45000),headers:{'User-Agent':'PawChess/5.0 (local PGN viewer)',Accept:'application/json'}}
+const id=direct[1],opts={signal:AbortSignal.timeout(45000),headers:{'User-Agent':'Chesstelier/5.0 (local PGN viewer)',Accept:'application/json'}}
 try{
 const resp=await fetch('https://www.chess.com/callback/live/game/'+id,opts)
 if(!resp.ok)return fail(resp.status)
@@ -33,7 +33,7 @@ if(q.headers['sec-fetch-site']!=='same-origin')return fail(403)
 const [,site,u,y,month]=m||[],cc=site==='cc'||link?.[1]==='archives',params='?clocks=true&since='+Date.UTC(+y,+month-1)+'&until='+(Date.UTC(+y,+month)-1)
 let url=cc?'https://api.chess.com/pub/player/'+u+'/games/'+y+'/'+month:'https://lichess.org/api/games/user/'+u+params
 if(link){const [,kind,x]=link;url=cc?'https://api.chess.com/pub/player/'+x+'/games/archives':kind==='export'?'https://lichess.org/game/export/'+x+'?clocks=true':'https://lichess.org/api/games/user/'+x+'?clocks=true&max=10'}
-const options={redirect:'error',headers:{'User-Agent':'PawChess/1.0 (local PGN viewer)',Accept:cc?'application/json':'application/x-chess-pgn'},signal:AbortSignal.timeout(180000)}
+const options={redirect:'error',headers:{'User-Agent':'Chesstelier/1.0 (local PGN viewer)',Accept:cc?'application/json':'application/x-chess-pgn'},signal:AbortSignal.timeout(180000)}
 try{
 let res=await fetch(url,options)
 if(!link&&!cc&&res.status===404)res=await fetch('https://lichess.org/games/export/'+u+params,options)

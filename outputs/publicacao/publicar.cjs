@@ -7,11 +7,12 @@ function wrangler(args,capture=false){
 const r=spawnSync(process.execPath,[bin,...args],{cwd:root,env,encoding:'utf8',stdio:capture?['ignore','pipe','pipe']:'inherit'})
 if(r.error)throw r.error
 return {ok:r.status===0,text:(r.stdout||'')+(r.stderr||'')}}
-async function verify(){
+const OLD='pawchess' // endereço antigo: recebe a mesma versão, com o aviso de mudança
+async function verify(url){
 for(let i=0;i<12;i++){
 try{
 const r=await fetch(url,{cache:'no-store'}),h=n=>r.headers.get(n)||'',body=await r.text()
-const checks={'HTTP 200':r.status===200,'COOP same-origin':h('cross-origin-opener-policy')==='same-origin','COEP require-corp':h('cross-origin-embedder-policy')==='require-corp',noindex:h('x-robots-tag').includes('noindex'),['versão '+version]:body.includes('version: "'+version+'"')||body.includes('version:"'+version+'"')}
+const checks={'HTTP 200':r.status===200,'COOP same-origin':h('cross-origin-opener-policy')==='same-origin','COEP require-corp':h('cross-origin-embedder-policy')==='require-corp','aberto ao Google':!h('x-robots-tag').includes('noindex')&&!body.includes('noindex'),'canonical':body.includes('rel="canonical" href="https://chesstelier.pages.dev/"'),['versão '+version]:body.includes('version: "'+version+'"')||body.includes('version:"'+version+'"')}
 if(Object.values(checks).every(Boolean)){for(const k in checks)console.log('  OK',k);return}
 if(i===11)throw Error('Conferência falhou: '+Object.keys(checks).filter(k=>!checks[k]).join(', '))
 }catch(e){if(i===11)throw e}
@@ -30,6 +31,7 @@ const host=new URL(url).host,row=find()
 if(!row||!row.some(c=>c.split(/[,\s]+/).includes(host)))throw Error('O Cloudflare não deu o endereço '+host+' a este projeto: '+(row||[]).filter(Boolean).join(' · '))
 console.log('\n3/4 Publicando...')
 if(!wrangler(['pages','deploy','dist','--project-name',slug,'--branch','main','--commit-dirty=true']).ok)throw Error('A publicação falhou')
-console.log('\n4/4 Conferindo o site...');await verify()
+if(!wrangler(['pages','deploy','dist','--project-name',OLD,'--branch','main','--commit-dirty=true']).ok)throw Error('A publicação no endereço antigo falhou')
+console.log('\n4/4 Conferindo os sites...');await verify(url);await verify('https://'+OLD+'.pages.dev')
 console.log('\nPublicado: '+url)}
 main().catch(e=>{console.error('\nERRO: '+e.message);process.exitCode=1})

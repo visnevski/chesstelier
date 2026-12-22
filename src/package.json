@@ -1,6 +1,6 @@
 {
-  "name": "pawchess",
-  "version": "7.35.1-beta",
+  "name": "chesstelier",
+  "version": "7.36.0-beta",
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {
@@ -8,7 +8,10 @@
     "start": "node ../outputs/server.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "chess.js": "^1.4.0",

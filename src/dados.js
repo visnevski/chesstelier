@@ -21,7 +21,7 @@ if(!seenInstallVisit||state==='never'||Number(state)>Date.now()||appInstalled||n
 let ua=navigator.userAgent,ios=(/iPad|iPhone|iPod/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&/Safari|CriOS/.test(ua)&&!/FxiOS|EdgiOS|OPiOS/.test(ua)
 if(!installRequest&&!ios)return
 let later=t('Agora não|Ahora no|Not now|Не сейчас'),never=t('Não perguntar mais|No volver a preguntar|Don’t ask again|Больше не спрашивать')
-let offer=ios?'<span><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v12h18V10h-4"/></svg> '+t('Compartilhar|Compartir|Share|Поделиться')+' → ⊞ '+installTitle()+'</span>':'<button class="installApp">'+t('Instalar PawChess|Instalar PawChess|Install PawChess|Установить PawChess')+'</button>'
+let offer=ios?'<span><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v12h18V10h-4"/></svg> '+t('Compartilhar|Compartir|Share|Поделиться')+' → ⊞ '+installTitle()+'</span>':'<button class="installApp">'+t('Instalar Chesstelier|Instalar Chesstelier|Install Chesstelier|Установить Chesstelier')+'</button>'
 $('#homeTabs').insertAdjacentHTML('afterend','<aside id="installInvite" class="row">'+offer+'<button id="inviteLater">'+later+'</button><button id="inviteNever">'+never+'</button></aside>')
 $('#inviteLater').onclick=()=>{keep(key,String(Date.now()+14*86400000));$('#installInvite')?.remove()}
 $('#inviteNever').onclick=()=>{keep(key,'never');$('#installInvite')?.remove()}}
@@ -43,7 +43,13 @@ for(let [k,v] of Object.entries(values))localStorage.setItem(k,v)}
 async function backupHash(payload){
 let bytes=new TextEncoder().encode(JSON.stringify(payload))
 return audioBase64(await crypto.subtle.digest('SHA-256',bytes))}
-async function exportBackup(){
+// Só aparece no endereço antigo. Não redireciona: os dados ficam presos ao endereço e precisam do backup.
+const oldAddress=()=>/(^|\.)pawchess\.pages\.dev$/.test(location.hostname),NEW_ADDRESS='https://chesstelier.pages.dev'
+function moveNotice(){
+$('#moved')?.remove();if(!oldAddress())return
+$('#banner').insertAdjacentHTML('beforebegin','<section id="moved"><h2>'+t('PawChess agora é Chesstelier|PawChess ahora es Chesstelier|PawChess is now Chesstelier|PawChess теперь называется Chesstelier')+'</h2><p>'+t('É a evolução do mesmo projeto, do mesmo criador, Eduardo Visnevski. Este é o novo endereço oficial:|Es la evolución del mismo proyecto, del mismo creador, Eduardo Visnevski. Esta es la nueva dirección oficial:|It is the next step of the same project, by the same creator, Eduardo Visnevski. This is the new official address:|Это развитие того же проекта от того же автора, Eduardo Visnevski. Новый официальный адрес:')+' <a href="'+NEW_ADDRESS+'">chesstelier.pages.dev</a></p><p>'+t('As suas partidas e preferências não vão sozinhas. Para levar tudo:|Tus partidas y preferencias no se mueven solas. Para llevarte todo:|Your games and preferences do not move by themselves. To take everything with you:|Ваши партии и настройки сами не переносятся. Чтобы забрать всё:')+'</p><ol><li><button class="main" id="movedSave">'+t('Exportar backup|Exportar copia|Export backup|Сохранить копию')+'</button> <label><input type="checkbox" id="movedBooks"> '+t('Incluir os meus livros|Incluir mis libros|Include my books|Включить мои книги')+'</label></li><li>'+t('Abra|Abre|Open|Откройте')+' <a href="'+NEW_ADDRESS+'">chesstelier.pages.dev</a></li><li>'+t('Lá, vá em Configurações, Meus dados, Restaurar backup, e escolha o arquivo.|Allí, ve a Configuración, Mis datos, Restaurar copia, y elige el archivo.|There, go to Settings, My data, Restore backup, and choose the file.|Там откройте «Настройки», «Мои данные», «Восстановить копию» и выберите файл.')+'</li></ol><p class="mut">'+t('Sua chave de IA não vai no backup; cadastre de novo se usar. Este endereço continua funcionando.|Tu clave de IA no va en la copia; regístrala de nuevo si la usas. Esta dirección sigue funcionando.|Your AI key is not in the backup; add it again if you use one. This address keeps working.|Ключ ИИ в копию не входит, добавьте его заново, если пользуетесь. Этот адрес продолжает работать.')+'</p></section>')
+$('#movedSave').onclick=async e=>{let b=e.currentTarget;b.disabled=true;try{await exportBackup($('#movedBooks').checked)}catch{toast(t('Não consegui gerar o backup.|No pude crear la copia.|Could not create the backup.|Не удалось создать копию.'))}b.disabled=false}}
+async function exportBackup(books=!!$('#backupBooks')?.checked){
 let d=await db
 let payload=await new Promise((ok,no)=>{
 let tx=d.transaction(backupStores,'readonly'),stores={}
@@ -53,7 +59,7 @@ values.onsuccess=()=>{stores[name]=keys.result.map((k,i)=>[k,values.result[i]])}
 tx.onabort=()=>no(tx.error)
 tx.oncomplete=()=>ok({local:localPrefs(),stores})})
 for(let [k,v] of payload.stores.meta)if(k.startsWith('sound:'))v.data=audioBase64(v.data)
-if($('#backupBooks')?.checked)payload.livros=await booksDump()
+if(books===true)payload.livros=await booksDump()
 let file={type:'pawchess-backup',format:1,version:C.version,date:new Date().toISOString(),payload,sha256:await backupHash(payload)}
 download(JSON.stringify(file),APP_NAME+'-backup-'+dayKey()+'.json')}
 function requireData(ok){if(!ok)throw Error('backup')}
@@ -119,7 +125,7 @@ setLocalPrefs(p.local)
 }catch{tx.abort()}})}
 async function restoreBackup(file){
 let p=await parseBackup(file)
-if(!confirm(t('Substituir todos os dados do PawChess neste navegador? A sessão atual será fechada. Partidas no backup: |¿Reemplazar todos los datos de PawChess de este navegador? Se cerrará la sesión actual. Partidas en la copia: |Replace all PawChess data in this browser? This closes the current session. Games in backup: ')+p.stores.history.length))return
+if(!confirm(t('Substituir todos os dados do Chesstelier neste navegador? A sessão atual será fechada. Partidas no backup: |¿Reemplazar todos los datos de Chesstelier de este navegador? Se cerrará la sesión actual. Partidas en la copia: |Replace all Chesstelier data in this browser? This closes the current session. Games in backup: ')+p.stores.history.length))return
 entrance()
 await replaceData(p)
 if(p.livros)await booksRestore(p.livros)

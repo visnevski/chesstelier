@@ -538,3 +538,30 @@ body[data-look] .cast button[aria-pressed=true] small{color:inherit}
 .mineForm{display:grid;gap:10px;width:100%}.mineForm label{display:grid;gap:4px}.mineForm input{width:100%}.mineForm [aria-pressed=true]{outline:2px solid var(--ink)}.mineNav button{min-width:52px;font-size:18px}.mineRes p{margin:0 0 8px}
 .endList{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.endList button{display:grid;gap:4px;justify-items:center;padding:8px}.endList button .bkMini{display:block;width:112px;height:112px;max-width:100%}.endList small{color:var(--mut)}
 .repKids{padding-left:16px;border-left:2px solid var(--line)}#repTree summary,.repLeaf{display:flex;gap:10px;justify-content:space-between;align-items:center;min-height:40px;padding:4px 6px;flex-wrap:wrap}#repTree summary{cursor:pointer}#repTree small{color:var(--mut)}.repStar{font-size:20px;min-width:44px}.repMedals{display:flex;flex-wrap:wrap;gap:16px}.repMedals figure{margin:0;display:grid;justify-items:center;gap:4px;max-width:150px;text-align:center}.repMedals small{display:block;color:var(--mut)}.repMedal{width:64px;height:80px}.drillEnd .repMedal{margin:auto;display:block}
+
+/* ---- 7.36: identidade Chesstelier. O vermelho fica só em detalhes; botão principal em tinta. ---- */
+body[data-look=original]{color-scheme:light dark;--canvas:light-dark(#F1EEE7,#0E0E0E);--panel:light-dark(#F9F7F2,#181817);--ink:light-dark(#111111,#F1EEE7);--mut:light-dark(#625E57,#A8A399);--line:light-dark(#D3CEC2,#32302C);--control:light-dark(#E3DED2,#272623);--hover:light-dark(#D6D0C2,#35332F);--field:light-dark(#ECE8DE,#131312);--mint:light-dark(#111111,#F1EEE7);--actionInk:light-dark(#F1EEE7,#111111);--picked:light-dark(#D9D3C5,#3A3732);--pickedInk:var(--ink);--bubble:light-dark(#ECE8DE,#232220);--bubbleInk:var(--ink);--red:#E0321C;--radius:6px;--buttonRadius:4px;--gap:8px;--elevation:none;--ui:-apple-system,BlinkMacSystemFont,"Paw Inter","Segoe UI",system-ui,sans-serif;--title:"Paw Archivo","Paw Inter","Segoe UI",sans-serif;--note:"Paw Newsreader",Georgia,"Times New Roman",serif;--weight:650;--graphBg:light-dark(#8A867E,#3A3835);--graphFill:light-dark(#FFFFFF,#E9E4D8);--graphLine:light-dark(#625E57,#8A867E)}
+body[data-look=original][data-scheme=light]{color-scheme:light}body[data-look=original][data-scheme=dark]{color-scheme:dark}
+body[data-look] :is(h1,h2,h3,h4){font-family:var(--title,var(--ui))}
+body[data-look] #content #coach>div>p{font-family:var(--note,var(--ui))}
+body[data-base=original]{
+& :is(h1,h2,h3){font-weight:800;font-stretch:88%;letter-spacing:-.025em;line-height:1.1}
+& #content #coach>div>p{font-size:1.1em;line-height:1.42}
+& .tabs button.active{border-color:var(--red);background:none}
+& #betaTag{background:var(--red)!important;color:#fff;border-radius:3px}
+& :is(input,select,textarea,button,a):focus-visible{outline-color:var(--red)}
+& .planCard{border-left-color:var(--red)}
+& #menu [aria-current]{box-shadow:inset 3px 0 var(--red)}
+& :is(#homeTabs,#listTabs) button.active{box-shadow:inset 0 -3px var(--red)}
+& :is(#home .card,.bk){border:1px solid var(--line)}
+& .helloText h2{font-size:clamp(24px,3vw,34px)!important}}
+.s-original{background:linear-gradient(#E0321C,#E0321C) 8px 8px/6px 6px no-repeat,linear-gradient(#111,#111) 8px 22px/60% 6px no-repeat,#F1EEE7}
+header .mark{display:none}header .wordmark{height:27px;width:auto;display:block}header #goHome{display:flex;align-items:center}
+header #goHome .logo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:480px){header .wordmark{height:20px}body:not(.home) header .mark{display:block;width:32px;height:32px}body:not(.home) header .wordmark{display:none}}
+.modes{display:flex;gap:8px;flex-wrap:wrap}.modes button{flex:1 1 140px;min-height:42px;justify-content:center;font-weight:var(--weight)}
+.fall{position:absolute;pointer-events:none;z-index:12;transform:translate(-65%,-30%);}.fall svg{display:block;width:clamp(20px,2.35vw,36px);height:auto;filter:drop-shadow(0 2px 2px #2226)}.editing .fall{display:none}
+#moved{box-sizing:border-box;width:min(1080px,94%);margin:18px auto 0;padding:18px 22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--red,var(--mint));border-radius:var(--radius);line-height:1.5;zoom:var(--zoom,1)}#moved h2{margin:0 0 6px;font-size:21px}#moved p{margin:6px 0}#moved ol{margin:8px 0;padding-left:22px}#moved li{margin:7px 0}#moved a{font-weight:700}#moved label{white-space:nowrap}body:not(.home) #moved{display:none}
+body[data-base=original] #filters select{font-size:13.5px;white-space:nowrap;text-overflow:ellipsis;padding-inline:9px 4px}
+#home #begCall{min-height:0!important;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}#home #begCall>*{flex:none;height:auto}
+#what{box-sizing:border-box;width:min(1080px,94%);margin:26px auto 0;color:var(--mut);line-height:1.55;font-size:15px;zoom:var(--zoom,1)}#what h1{margin:0 0 8px;font-size:22px;color:var(--ink)}#what p{margin:6px 0;max-width:76ch}body:not(.home) #what{display:none}

@@ -45,7 +45,7 @@ c.header('Event',exName(x),'Site','?','Date','????.??.??','Round','?','White','?
 for(let k of x.main)c.move(x.nos[k].uci)
 if(c.isCheckmate())c.header('Result',c.turn()==='w'?'0-1':'1-0')
 return c.pgn()})
-download(lines.join('\n\n')+'\n','PawChess-'+verified.length+'.pgn')}
+download(lines.join('\n\n')+'\n','Chesstelier-'+verified.length+'.pgn')}
 html('#bkGrid',l.slice(0,bk.mostra).map(x=>{let k=exState(x);return '<button class="bkEx" data-bk="exercicio" data-ex="'+x.id+'">'+((x.fonte||x.ia||x.lido)&&boardText(x.placement)?miniBoard(x.placement):'<img alt="" data-crop="'+x.id+'">')+'<span>'+(x.favoriteV1?'★ ':'')+(x.noteV1?'✎ ':'')+exName(x)+'</span><em class="bkTag '+k+'">'+exWord(k)+'</em>'+(x.motor?.ok||x.motor?.livro?'<small>'+t('o motor confirma|el motor confirma|engine agrees')+'</small>':'')+'</button>'}).join('')+(l.length>bk.mostra?'<button data-bk="maisEx">'+t('Mostrar mais|Mostrar más|Show more')+'</button>':''));fillCrops(bk.id)}
 const patchEx=(id,ex,d)=>shelfTx('readwrite',s=>{let r=s('partes').get(exKey(id,ex));r.onsuccess=()=>{if(r.result)s('partes').put({...r.result,...d},exKey(id,ex))}})
 // A resposta impressa serve quando é a do motor, dá mate, ganha com folga ou fica a até 0,6 peão da melhor.

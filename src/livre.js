@@ -82,7 +82,7 @@ else if(!$('#details').open)showDetail()
 $('#freeInput').value=value;$('#freeError').textContent=error;$('#freeInput').focus()}
 function reviewFree(){
 let c=new Chess(free.fen);for(let p of free.line)c.move(p.m.lan)
-c.setHeader('Event','PawChess');c.setHeader('White',t('Brancas|Blancas|White'));c.setHeader('Black',t('Pretas|Negras|Black'))
+c.setHeader('Event','Chesstelier');c.setHeader('White',t('Brancas|Blancas|White'));c.setHeader('Black',t('Pretas|Negras|Black'))
 enterGame({pgn:c.pgn(),site:'pgn',pick:'none',checked:true})}
 
 // ---------- Editor

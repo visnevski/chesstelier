@@ -1,4 +1,4 @@
-// ---------- Elenco de treinadores. Desenhos, nomes e falas originais do PawChess, em SVG. O Pibble é o padrão.
+// ---------- Elenco de treinadores. Desenhos, nomes e falas originais do Chesstelier, em SVG. O Pibble é o padrão.
 // voice: tom e velocidade da síntese do navegador; like: nomes de voz preferidos, quando o aparelho os tem.
 const softVoices=/maria|francisca|luciana|fernanda|helena|sabina|elvira|monica|mónica|paulina|dalia|zira|samantha|jenny|aria|susan|karen|female|mujer|mulher/i
 const CAST={

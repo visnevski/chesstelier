@@ -1,6 +1,6 @@
 
 import {Chess,validateFen} from 'chess.js'
-import {Chessground} from 'chessground'
+import {Chessground as RawBoard} from 'chessground'
 import {capitulos,lerCapitulo,nomeDe,filhos,linhaMestra,paraPGN} from './leitor/estudo.js'
 import {suspeita,glifos,grades,aprende,mapaDe,decifraGrade,sabe,MAPAS} from './leitor/fonte.js'
 import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
@@ -485,10 +485,12 @@ function warmEngine(){if(!navigator.connection?.saveData)prepareEngine().catch((
 
 
 function betaText(){engineNotice();
-document.title=APP_NAME+' · Beta'
-$('#brand').textContent=APP_NAME
+document.title=APP_NAME+' · '+t('Análise de xadrez grátis com Stockfish|Análisis de ajedrez gratis con Stockfish|Free chess analysis with Stockfish|Бесплатный анализ шахматных партий со Stockfish')
+html('#what','<h1>'+t('Chesstelier: revise suas partidas de xadrez de graça|Chesstelier: revisa tus partidas de ajedrez gratis|Chesstelier: review your chess games for free|Chesstelier: бесплатный разбор ваших партий')+'</h1><p>'+t('O Chesstelier (antes PawChess) analisa suas partidas com o Stockfish, direto no navegador, sem conta e sem anúncios. Cole um PGN ou busque suas partidas do Chess.com ou do Lichess, veja a classificação de cada lance e entenda onde a partida virou.|Chesstelier (antes PawChess) analiza tus partidas con Stockfish, directo en el navegador, sin cuenta y sin anuncios. Pega un PGN o busca tus partidas de Chess.com o Lichess, mira la clasificación de cada jugada y entiende dónde cambió la partida.|Chesstelier (formerly PawChess) analyzes your games with Stockfish right in your browser, with no account and no ads. Paste a PGN or fetch your games from Chess.com or Lichess, see how each move is rated, and find out where the game turned.|Chesstelier (ранее PawChess) анализирует ваши партии со Stockfish прямо в браузере, без аккаунта и рекламы. Вставьте PGN или загрузите партии с Chess.com или Lichess, посмотрите оценку каждого хода и найдите переломный момент.')+'</p><p>'+t('Depois, treine os seus próprios erros, resolva problemas, estude aberturas e finais e leia livros de xadrez em PDF ou PGN. Suas partidas ficam no seu aparelho.|Después, entrena tus propios errores, resuelve problemas, estudia aperturas y finales y lee libros de ajedrez en PDF o PGN. Tus partidas se quedan en tu dispositivo.|Then practice your own mistakes, solve puzzles, study openings and endgames, and read chess books in PDF or PGN. Your games stay on your device.|Затем тренируйтесь на своих ошибках, решайте задачи, изучайте дебюты и эндшпиль, читайте шахматные книги в PDF или PGN. Ваши партии остаются на вашем устройстве.')+'</p>')
+$('#brand').textContent=APP_NAME;document.querySelector('header .wordmark').setAttribute('data-name',APP_NAME)
 html('#banner','<b>'+esc(APP_NAME)+' · v'+C.version+'</b> <span>'+t('Beta: as notas e o rating estimado ainda estão sendo calibrados em relação ao Chess.com. Se algo parecer estranho, conte pra gente.|Beta: las notas y el rating estimado se están calibrando con respecto a Chess.com. Si algo parece extraño, cuéntanoslo.|Beta: scores and estimated ratings are still being calibrated against Chess.com. If something looks off, let us know.')+'</span>'+feedbackLink())
-html('#footbeta',esc(APP_NAME)+' · v'+C.version+' '+feedbackLink()+'<button id="aboutBeta">'+t('Sobre e licenças|Información y licencias|About & licenses')+'</button>')}
+moveNotice()
+html('#footbeta',esc(APP_NAME)+' · v'+C.version+' · '+madeBy()+' '+feedbackLink()+'<button id="aboutBeta">'+t('Sobre e licenças|Información y licencias|About & licenses')+'</button>')}
 async function copyInfo(){
 let browser=navigator.userAgent.match(/(?:Edg|Firefox|Chrome|Version)\/[\d.]+/g)?.at(-1)||navigator.userAgent
 let data=[APP_NAME+' v'+C.version,browser,document.documentElement.lang,$('#reviewDepth')?.value||review,original?histID(original):'—'].join(' · ')
@@ -498,7 +500,7 @@ try{await navigator.clipboard.writeText(data);toast(t('Informações copiadas|In
 function about(){
 html('#modal h3',esc(APP_NAME)+' · GPL v3')
 let msg=t('A precisão estimada usa as categorias. O método Lichess combina médias ponderada e harmônica. O rating é uma estimativa.|La precisión estimada usa categorías. El método Lichess combina medias ponderada y armónica. El rating es una estimación.|Estimated accuracy uses categories. Lichess combines weighted and harmonic means. Ratings are estimates.')
-html('#info',transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
+html('#info','<p><b>'+madeBy()+'</b></p>'+transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
 $('#info').insertAdjacentHTML('beforeend',privacy()+installPanel()+'<p>'+feedbackLink()+'</p>'+(home?'':'<button id="copyInfo">'+t('Copiar informações da partida|Copiar datos de la partida|Copy game information')+'</button>'))
 $('#modal').showModal();$('#info').scrollTop=0}
 const poses=['euphoric','delighted','proud','pleased','nod','reading','dubious','sad','crying','shocked','win','loss','ponder','idle']
@@ -903,6 +905,24 @@ return (pass==1?t('Prévia provisória · as notas podem mudar|Vista previa prov
 let queued=false
 function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;if(scanning&&pass>1)progressOnly();else paint()},160)}}
 function san(p,line){let c=new Chess(p.fen),a=[];for(let u of line.slice(0,9)){try{a.push(c.move(u).san)}catch{break}}return a}
+// Selo do rei deitado na casa de quem perdeu. Vale para todos os tabuleiros: o mate sai da posição; a desistência, dos dados da partida (cg.fall).
+const FALL_SEAL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#E0321C"/><g fill="#fff" transform="rotate(-14 12 12)"><path d="M2.900 10.900h1.700V9h2.100v1.900h2v2.200h-2V15H4.600v-1.900H2.900z"/><path d="M16.200 8.700 11.400 6.100C8 4.700 6.700 8.300 8.700 12c-2 3.700-.7 7.300 2.700 5.900l4.800-2.600z"/><rect x="17.100" y="6.700" width="3" height="10.600" rx="1"/></g></svg>'
+const kingSquare=(c,color)=>{for(let row of c.board())for(let x of row)if(x&&x.type==='k'&&x.color===color)return x.square}
+function resignedKing(){
+if(match||lesson||free||drill||editing||training||branch.length||!moves.length||idx!==moves.length||!/^(1-0|0-1)$/.test(h.Result||''))return null
+let end=String(h.Termination||'');if(!/resign|desist|abandono|rendi/i.test(end)&&!/^normal$/i.test(end.trim()))return null
+let c=new Chess(cur().fen);return c.isGameOver()?null:kingSquare(c,h.Result==='1-0'?'b':'w')}
+function Chessground(el,cfg){
+let api=RawBoard(el,cfg),set=api.set,all=api.redrawAll,fen=cfg?.fen
+let show=()=>{
+el.querySelector('.fall')?.remove();let sq=api.fall
+if(!sq&&fen?.includes(' '))try{let c=new Chess(fen);if(c.isCheckmate())sq=kingSquare(c,c.turn())}catch{}
+let box=el.querySelector('cg-container');if(!sq||!box)return
+let col=sq.charCodeAt(0)-97,row=8-sq[1];if(api.state.orientation==='black'){col=7-col;row=7-row}
+box.insertAdjacentHTML('beforeend','<i class="fall" role="img" aria-label="'+t('Rei derrotado|Rey derrotado|Defeated king|Поверженный король')+'" style="left:'+(col+.94)*12.5+'%;top:'+(row+.06)*12.5+'%">'+FALL_SEAL+'</i>')}
+api.set=c=>{if(c.fen!=null)fen=c.fen;set(c);show()};api.redrawAll=()=>{all();show()}
+show();return api}
+const madeBy=()=>t('Criado por|Creado por|Created by|Автор:')+' Eduardo Visnevski'
 let cg=Chessground($('#cg'),{animation:{duration:210,enabled:!calm()},movable:{free:false,rookCastle:false,events:{after:play}},premovable:{enabled:false},disableContextMenu:true,drawable:{enabled:true,visible:true}})
 ;[1,.78,.59,.43,.3].forEach((opacity,i)=>cg.state.drawable.brushes['rank'+i]={key:'rank'+i,color:'#18a65d',opacity,lineWidth:14-2*i})
 cg.state.drawable.brushes.focus={key:'focus',color:'#18a65d',opacity:1,lineWidth:18}
@@ -994,7 +1014,7 @@ function stop(){clearInterval(timer);timer=null}
 function go(i,auto=false,jump=false){raceEnd(false);let oldIdx=idx;lastAttempt=null;attempt=null;cycle=null;if(!auto)stop();idx=Math.max(0,Math.min(moves.length,i));branch=[];training=shown=wrong=solved=false;render();if(oldIdx!==idx)moveFeedback(cur(),{auto,jump})}
 function render(){if(racing())return;raceSettling=false;if(editing){editorBoard();return paint()}syncFree();let p=cur(),c=new Chess(p.fen),dests=new Map()
 if(!p.end&&(!match||match.side===c.turn())&&!(training&&(attempt||shown))&&(!lesson||lessonTurn()))for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
-cg.set({fen:p.fen,orientation:flip?'black':'white',turnColor:side(c.turn()),check:c.inCheck(),lastMove:p.m?[p.m.from,p.m.to]:undefined,movable:{color:side(c.turn()),dests},drawable:{shapes:[]}})
+cg.fall=resignedKing();cg.set({fen:p.fen,orientation:flip?'black':'white',turnColor:side(c.turn()),check:c.inCheck(),lastMove:p.m?[p.m.from,p.m.to]:undefined,movable:{color:side(c.turn()),dests},drawable:{shapes:[]}})
 paint(true);pump()}
 let stats=[],errors=[],arrows=true,paintedTab=-1
 const hide=()=>training&&!shown
@@ -1139,12 +1159,17 @@ if(n==2){clearTimeout(barkTimer);if(timer)stop();else{if(idx==moves.length)go(0)
 if(free&&!match){freeNav(n);return}if(lesson)return
 if(n==1&&!training&&branch.length){branch.pop();render();return}
 go([0,idx-1,0,idx+1,moves.length][n],false,n===0||n===4)}
-let appearance='current',scheme='auto'
-try{appearance=localStorage.getItem('paw.appearance')||(matchMedia('(prefers-color-scheme: light)').matches?'apple':appearance);scheme=localStorage.getItem('paw.scheme')||scheme}catch{}
+let appearance='original',scheme='auto'
+try{let was=localStorage.getItem('paw.appearance'),auto=matchMedia('(prefers-color-scheme: light)').matches?'apple':'current',own={};scheme=localStorage.getItem('paw.scheme')||scheme
+try{own=JSON.parse(localStorage.getItem('paw.custom'))||{}}catch{}
+appearance=was||appearance
+// Antes da 7.36 o tema automático também ficava gravado. Só quem estava nele, sem mudar cor nem fonte, passa ao original; o visual antigo fica guardado em Meu estilo.
+if(was&&!localStorage.getItem('paw.identity')&&was===auto&&scheme==='auto'&&!['accent','bg','surface','text','font','radius','graphBg','graphFill','graphLine'].some(k=>own[k]!=null)){appearance='original';if(!localStorage.getItem('paw.meu'))localStorage.setItem('paw.meu',JSON.stringify({base:was,scheme}))}
+localStorage.setItem('paw.identity','1')}catch{}
 let boardChoice='auto'
 try{boardChoice=localStorage.getItem('paw.board')||'auto'}catch{}
 function chooseLook(){
-if(!LOOKS.includes(appearance))appearance='current'
+if(!LOOKS.includes(appearance))appearance='original'
 if(!['auto','light','dark'].includes(scheme))scheme='auto'
 try{localStorage.setItem('paw.appearance',appearance);localStorage.setItem('paw.scheme',scheme)}catch{}
 applyTheme();if(!home)requestAnimationFrame(()=>cg.redrawAll())}

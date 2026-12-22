@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.36.0-beta (22/12/2026) — Nova identidade: PawChess agora é Chesstelier
+
+[Publicada e verificada](https://c0d1eb37.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
+- **Nome e marca:** Chesstelier em todo o site, no manifesto, nas meta tags e nos arquivos exportados. Ícones novos (favicon, iPhone, PWA e maskable) e imagem de compartilhamento. Chaves de dados e formato do backup não mudaram: backups do PawChess continuam entrando.
+- **Identidade padrão:** papel, tinta, cinza e vermelho só em detalhes, no claro e no escuro. Fontes Archivo, Inter e Newsreader servidas pelo próprio site.
+- **Original e Meu estilo:** trocar cor ou fonte leva ao Meu estilo, e voltar ao original não apaga as escolhas. Quem escolheu tema, cor, tabuleiro ou peças continua com eles; só quem estava no tema automático antigo passa ao novo, com o anterior guardado em Meu estilo.
+- **Peças:** oito conjuntos novos (Cartilha, Livro, Gravura, Pincel, Diagrama, Facetada, Bloco, Traço). Origem de cada um em THIRD_PARTY.md.
+- **Fim de partida:** selo do rei deitado na casa de quem perdeu por mate ou desistência, em todos os tabuleiros. Derrota no tempo não recebe selo.
+- **Endereço:** chesstelier.pages.dev. O antigo continua no ar com aviso e botão de backup, sem redirecionar.
+- **Busca:** título e descrição próprios, canonical, sitemap.xml, robots.txt liberado e texto de apresentação na página inicial. Crédito no Sobre e no rodapé.
+- **Correções:** convite "Começando no xadrez?" abria um vão enorme no celular.
+- **Não testado:** iPhone, Android e Safari reais.
+
 ## 7.35.1-beta (22/12/2026) — Correções: tamanho dos tabuleiros, Montar posição e lista de partidas
 
 [Publicada e verificada](https://19b42c41.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

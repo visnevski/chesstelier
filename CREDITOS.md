@@ -1,6 +1,6 @@
 # Créditos e licenças · Credits and licenses
 
-O PawChess é software livre sob a [GNU GPL versão 3](LICENSE). · PawChess is free software under the GNU GPL version 3.
+O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chesstelier is free software under the GNU GPL version 3.
 
 | Componente · Component | Autoria · Author | Licença · License | Origem · Source |
 |---|---|---|---|
@@ -14,14 +14,15 @@ O PawChess é software livre sob a [GNU GPL versão 3](LICENSE). · PawChess is 
 | Aberturas · Openings (`src/*.tsv`) | Lichess chess-openings | CC0-1.0 | <https://github.com/lichess-org/chess-openings> |
 | Peças · Pieces: Cburnett | Colin M. L. Burnett | GPL-2.0-or-later | Chessground |
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |
-| Peças · Pieces: Geométrica | PawChess | GPL-3.0 | `src/build.cjs` |
-| Fontes · Fonts: Nunito, Lora, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
-| Treinadores · Entrenadores · Coaches: Pibble, Farofa, Mingau, Íris, Nilo | PawChess | GPL-3.0 | Desenhos originais em SVG · Dibujos originales · Original drawings (`src/elenco.js`, `src/app.js`) |
-| Sons · Sounds | PawChess | GPL-3.0 | `src/som.js`, `src/app.js` |
+| Peças · Pieces: Geométrica | Chesstelier | GPL-3.0 | `src/build.cjs` |
+| Peças · Pieces: Cartilha, Livro, Gravura, Pincel, Diagrama, Facetada, Bloco, Traço | Vários · Various | Ver · See [THIRD_PARTY.md](THIRD_PARTY.md) | `src/pecas/` |
+| Fontes · Fonts: Archivo, Inter, Newsreader, Nunito, Lora, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
+| Treinadores · Entrenadores · Coaches: Pibble, Farofa, Mingau, Íris, Nilo | Chesstelier | GPL-3.0 | Desenhos originais em SVG · Dibujos originales · Original drawings (`src/elenco.js`, `src/app.js`) |
+| Sons · Sounds | Chesstelier | GPL-3.0 | `src/som.js`, `src/app.js` |
 
 Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a do aparelho. · Sounds are synthesized in the browser; there are no audio files. The voice is the device's own.
 
-PawChess não é afiliado ao Chess.com nem ao Lichess. · PawChess is not affiliated with Chess.com or Lichess.
+Chesstelier não é afiliado ao Chess.com nem ao Lichess. · Chesstelier is not affiliated with Chess.com or Lichess.
 
 ## Problemas de xadrez
 

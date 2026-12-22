@@ -15,25 +15,25 @@ let release={sha,size:wasm.length,engine:base+'.js',parts:[],sounds:[]}
 const partSize=24*1024*1024
 for(let i=0;i<wasm.length;i+=partSize){let file=base+'-'+release.parts.length+'.bin';release.parts.push(file);files.set(file,wasm.subarray(i,i+partSize))}
 files.set(release.engine,js)
-let icon=html.match(/<header><a[^>]*>(<svg.*?<\/svg>)/)[1].replace('<svg class="mark" aria-hidden="true" ','<svg xmlns="http://www.w3.org/2000/svg" ')
+let icon=fs.readFileSync(path.join(root,'../src/marca/icone.svg'),'utf8').trim(),square=icon.replace(' rx="112"',''),logo=fs.readFileSync(path.join(root,'../src/marca/logo.svg'),'utf8').trim()
 files.set('favicon.svg',icon)
-let sizes=[192,512],icons=sizes.map(px=>({src:'/paw-'+px+'.png',sizes:px+'x'+px,type:'image/png'}))
-files.set('manifest.webmanifest',JSON.stringify({id:'/',name,short_name:name,start_url:'/',scope:'/',display:'standalone',background_color:'#101318',theme_color:'#161a20',icons}))
-let image='share-'+version+'.png',title=escape(name)+' · Beta',desc='Revise partidas de xadrez com Stockfish e treine seus erros com o Pibble. Grátis, direto no navegador.'
-let meta='<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/paw-180.png"><meta name="theme-color" content="#161a20"><meta name="apple-mobile-web-app-capable" content="yes"><title>'+title+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+url+'/'+image+'"><meta property="og:url" content="'+url+'/"><meta name="twitter:card" content="summary_large_image">'
+let sizes=[192,512],icons=['any','maskable'].flatMap(purpose=>sizes.map(px=>({src:'/icone-'+(purpose==='any'?'':'cheio-')+px+'.png',sizes:px+'x'+px,type:'image/png',purpose})))
+files.set('manifest.webmanifest',JSON.stringify({id:'/',name,short_name:name,start_url:'/',scope:'/',display:'standalone',background_color:'#F1EEE7',theme_color:'#F1EEE7',icons}))
+let image='share-'+version+'.png',title=escape(name)+' · Análise de xadrez grátis com Stockfish',desc='Analise suas partidas do Chess.com, do Lichess ou em PGN com o Stockfish e treine os seus erros. Grátis, sem conta e sem anúncios, no navegador. Antes PawChess.'
+let meta='<link rel="canonical" href="'+url+'/"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icone-180.png"><meta name="theme-color" content="#F1EEE7"><meta name="apple-mobile-web-app-capable" content="yes"><title>'+title+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+url+'/'+image+'"><meta property="og:url" content="'+url+'/"><meta name="twitter:card" content="summary_large_image">'
 let pub=html.replace(/<link rel="icon".*?<\/title>/,()=>meta).replace('const WEB_RELEASE = null;',()=> 'const WEB_RELEASE = '+JSON.stringify(release)+';')
-if(!pub.includes(release.engine)||!pub.includes('noindex')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
+if(!pub.includes(release.engine)||pub.includes('noindex')||!pub.includes('rel="canonical" href="https://chesstelier.pages.dev/"')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
 files.set('index.html',pub)
 // Leitor de PDF, em pasta própria.
 let reader=path.join(root,'leitor'),walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)])
 for(let f of walk(reader))files.set('leitor/'+path.relative(reader,f).replaceAll('\\','/'),fs.readFileSync(f))
-files.set('robots.txt','User-agent: *\nDisallow: /\n')
+files.set('robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+url+'/sitemap.xml\n')
+files.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url+'/</loc></url></urlset>\n')
 files.set('_routes.json',JSON.stringify({version:1,include:['/api/*'],exclude:[]}))
 files.set('_headers',`/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   X-Content-Type-Options: nosniff
-  X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
 /
   Cache-Control: no-cache
@@ -46,15 +46,17 @@ let b=await chrome().launch({channel:'chrome'})
 try{let p=await b.newPage({viewport:{width:1200,height:630}})
 await p.goto(require('node:url').pathToFileURL(path.join(root,'index.html')).href)
 let dog=await p.evaluate(()=>{document.querySelector('#settings')?.close();return null})
-await p.setContent('<style>body{margin:0;background:#121215;color:#fafafa;font:600 38px Segoe UI;overflow:hidden}main{padding:84px 80px;position:relative}h1{font-size:88px;letter-spacing:-5px;margin:45px 0 20px}span{color:#72dfbc}svg{vertical-align:middle;width:76px;height:76px}aside{position:absolute;right:-30px;top:0;display:grid;grid-template-columns:repeat(5,112px);transform:rotate(-14deg);opacity:.21}i{height:112px}</style><aside>'+Array.from({length:40},(_,i)=>'<i style="background:'+(i%2?'#72dfbc':'transparent')+'"></i>').join('')+'</aside><main>'+icon+' '+escape(name)+' &nbsp; <span style="font-size:23px">BETA</span><h1>Reveja a partida.<br><span>Treine seus erros.</span></h1>Stockfish 19 &nbsp; · &nbsp; PT &nbsp; ES &nbsp; EN</main>')
+let fonts=(html.match(/@font-face\{font-family:"Paw (?:Archivo|Inter)"[^}]*\}/g)||[]).join('')
+await p.setContent('<style>'+fonts+'body{margin:0;background:#F1EEE7;color:#111;font:500 27px "Paw Inter"}main{box-sizing:border-box;width:1200px;height:630px;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between}main>svg{width:560px;height:auto;margin:-16px 0 0 -10px}h1{font:800 104px/.94 "Paw Archivo";font-stretch:80%;letter-spacing:-.04em;margin:0}p{margin:0;border-top:3px solid #111;padding-top:20px;display:flex;justify-content:space-between}i{width:20px;height:20px;background:#E0321C;align-self:center}</style><main>'+logo+'<h1>Reveja a partida.<br>Treine seus erros.</h1><p><span>Stockfish 19 · PT ES EN RU</span><i></i></p></main>')
+await p.evaluate(()=>document.fonts.ready)
 files.set(image,await p.screenshot())
-await p.setContent('<style>body{margin:0;background:#101318;display:grid;place-items:center;height:100vh}svg{width:72vw;height:72vw}</style>'+icon)
-for(let px of [180,...sizes]){
+for(let [file,px,art] of [['icone-180',180,square],...sizes.flatMap(px=>[['icone-'+px,px,icon],['icone-cheio-'+px,px,square]])]){
 await p.setViewportSize({width:px,height:px})
-files.set('paw-'+px+'.png',await p.screenshot())}}finally{await b.close()}
+await p.setContent('<style>body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style>'+art)
+files.set(file+'.png',await p.screenshot({omitBackground:art===icon}))}}finally{await b.close()}
 fs.mkdirSync(dist,{recursive:true})
 if(fs.lstatSync(dist).isSymbolicLink())throw Error('dist inválida')
-for(let f of fs.readdirSync(dist))if(/^share-[\w.-]+\.png$/.test(f)&&!files.has(f))fs.unlinkSync(path.join(dist,f))
+for(let f of fs.readdirSync(dist))if(/^share-[\w.-]+\.png$/.test(f)&&!files.has(f)||/^paw-\d+\.png$/.test(f))fs.unlinkSync(path.join(dist,f))
 let old=walk(dist).map(f=>path.relative(dist,f).replaceAll('\\','/'));for(let f of old)if(f.startsWith('leitor/')&&!files.has(f))fs.unlinkSync(path.join(dist,f));else if(!files.has(f))throw Error('Arquivo fora da lista de publicação: '+f)
 for(let [f,data] of files){let target=path.join(dist,f);if(fs.existsSync(target)&&!fs.lstatSync(target).isFile())throw Error(f)
 if(Buffer.byteLength(data)>25*1024*1024)throw Error('Arquivo maior que 25 MiB: '+f)

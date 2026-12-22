@@ -1,4 +1,4 @@
-// ---------- Ramos principais das 14 aberturas do treino. Textos originais do PawChess; lances de teoria comum, conferidos com o Stockfish.
+// ---------- Ramos principais das 14 aberturas do treino. Textos originais do Chesstelier; lances de teoria comum, conferidos com o Stockfish.
 // [nome, lances, plano das brancas, plano das pretas]. Tudo em PT|ES|EN.
 const DEEP={
 'Ruy Lopez':[

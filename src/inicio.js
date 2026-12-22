@@ -4,7 +4,7 @@ const planTitle=()=>t('Plano do dia|Plan del día|Today’s plan'),gamesTitle=()
 const ownNicks=site=>[...accounts].filter(([k,v])=>v==='yes'&&k.startsWith(site+':')).map(([k])=>k.slice(3))
 function setHomeTab(k){homeTab=k;keep('paw.homeTab',k);drawHomeTabs();if(k==='plano')drawPlan()}
 function drawHomeTabs(){
-$('#home').dataset.tab=homeTab;installInvite()
+$('#home').dataset.tab=homeTab;installInvite();begInvite()
 html('#homeTabs',[['plano','paw',planTitle()],['partidas','games',gamesTitle()]].map(([k,i,n])=>'<button role="tab" data-home="'+k+'" aria-selected="'+(homeTab===k)+'" class="'+(homeTab===k?'active':'')+'">'+ico(i)+n+'</button>').join(''));markMenu()}
 
 // ---------- Partidas
@@ -157,7 +157,7 @@ let run=++planRun,stale=()=>run!==planRun||!home||homeTab!=='plano',hello=(text)
 if(!$('#plan').children.length)html('#plan',hello(t('Preparando o seu plano…|Preparando tu plan…|Preparing your plan…')))
 if(!historyRows.length)await historyList()
 if(stale())return
-if(!historyRows.some(ownedSide))return html('#plan',hello(tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.'))+'<ol class="first"><li>'+t('Busque suas partidas pelo nick.|Busca tus partidas por usuario.|Find your games by username.')+'</li><li>'+t('Analise uma delas.|Analiza una de ellas.|Analyze one of them.')+'</li><li>'+t('Volte aqui para treinar.|Vuelve aquí para entrenar.|Come back here to practice.')+'</li></ol><button class="main big" data-home="partidas">'+t('Buscar minhas partidas|Buscar mis partidas|Find my games')+'</button>')
+if(!historyRows.some(ownedSide))return html('#plan',hello(tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.'))+'<ol class="first"><li>'+t('Busque suas partidas pelo nick.|Busca tus partidas por usuario.|Find your games by username.')+'</li><li>'+t('Analise uma delas.|Analiza una de ellas.|Analyze one of them.')+'</li><li>'+t('Volte aqui para treinar.|Vuelve aquí para entrenar.|Come back here to practice.')+'</li></ol><button class="main big" data-home="partidas">'+t('Buscar minhas partidas|Buscar mis partidas|Find my games')+'</button> <button class="big" data-go="iniciante">'+begCall()+'</button>')
 if(!await warmGames(stale))return
 await loadYard();await loadLines();if(stale())return
 let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=dayCount(diary()[dayKey()])

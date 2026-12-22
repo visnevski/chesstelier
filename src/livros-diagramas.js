@@ -96,16 +96,19 @@ for(let [k,x] of velhos)if(!x.ia)s('partes').delete(exKey(b.id,k));else s('parte
 
 // ---------- Motor dos livros: um Stockfish leve só daqui, fechado ao voltar para a estante
 let bkSf=null,bkSfLine=Promise.resolve()
-function closeBookEngine(){bkSf?.terminate();bkSf=null}
+// Fechar no meio de uma busca avisa quem esperava; sem isso, o próximo pedido ficava preso até o limite de 30 s.
+let bkSfStop=null
+function closeBookEngine(){bkSf?.terminate();bkSf=null;let stop=bkSfStop;bkSfStop=null;stop?.()}
 function askEngine(fen,{depth=15,multi=1,moves}={}){
 let run=()=>new Promise((ok,no)=>{
 let first=!bkSf,w=bkSf||=new Worker(workerURL(true)),out=[],clock=setTimeout(()=>{closeBookEngine();no(Error('motor'))},30000)
+bkSfStop=()=>{clearTimeout(clock);no(Error('motor'))}
 let go=()=>{w.postMessage('ucinewgame');w.postMessage('setoption name MultiPV value '+multi);w.postMessage('position fen '+fen);w.postMessage('go depth '+depth+(moves?' searchmoves '+moves.join(' '):''))}
 w.onerror=()=>{clearTimeout(clock);closeBookEngine();no(Error('motor'))}
 w.onmessage=({data:s})=>{if(typeof s!=='string')return
 if(s==='uciok')return go()
 let m=/ depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (?!lowerbound|upperbound).*? pv (.+)/.exec(s);if(m)out[m[2]-1]={[m[3]]:+m[4],d:+m[1],pv:m[5].trim().split(' ').slice(0,10)}
-if(s.startsWith('bestmove')){clearTimeout(clock);ok(out.filter(Boolean))}}
+if(s.startsWith('bestmove')){clearTimeout(clock);bkSfStop=null;ok(out.filter(Boolean))}}
 first?w.postMessage('uci'):go()})
 let p=bkSfLine.then(run);bkSfLine=p.catch(()=>{});return p}
 // A nota do motor, sempre do ponto de vista das brancas.

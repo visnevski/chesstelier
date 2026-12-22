@@ -1,5 +1,30 @@
 # Mudanças
 
+## 7.34.0-beta (22/12/2026) — Lance seguro?, Pensar primeiro e aba Iniciante (G3, G4 e G5)
+
+[Publicada e verificada](https://e22b43ea.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.
+
+Três entregas publicadas juntas.
+
+**7.34.0 (G5) Pensar primeiro**
+- Partida real: posição sem aviso de tática; escolha a ideia e jogue. Aceita todas as ideias das linhas do motor até 0,3 peão da melhor.
+- Quem está melhor?: cinco níveis e o motivo. Só entram posições em que duas profundidades do motor concordam e fora da fronteira entre níveis.
+- Minha análise: percorra uma partida sua em tabuleiro próprio, sem nada do motor até responder. Respostas guardadas por partida e no backup.
+
+**7.33.0 (G4) Lance seguro?**
+- Decida se um lance é seguro ou perigoso, diga o motivo e veja a punição. De 4 a 6 seguras em cada 10. Só entra como perigosa a posição em que o motor prova mate ou perda de 2 pontos ou mais.
+- Fraquezas mostra o acerto nos treinos de 30 dias, por tema.
+
+**7.32.0 (G3) Iniciante**
+- 13 lições curtas no tabuleiro, das casas ao mate contra o motor, com uma abertura por cor e revisão em dias.
+- Teste de nível de até 12 minutos, refazível, ou escolha do nível à mão. Define a nota inicial dos Problemas.
+
+**Correções**
+- Sair de um treino com o motor pensando travava o próximo pedido por até 30 segundos.
+- O arquivo baixado fica disponível por 60 segundos, para aparelhos lentos.
+
+Não testado em iPhone, Android nem Safari reais.
+
 ## 7.31.0-beta (21/12/2026) — Problemas, vidas e chama (G2)
 
 [Publicada e verificada](https://6d13c59a.pawchess.pages.dev) com HTTP 200, COOP, COEP, noindex e versão.

@@ -26,7 +26,7 @@ const pzItem=q=>!!q&&/^\w{5}$/.test(q.id)&&/^[\w\/ -]{15,90}$/.test(q.fen)&&Arra
 const pzOk=v=>v.v===1&&(v.r===null||Number.isFinite(v.r))&&[v.rd,v.n,v.ok,v.h,v.run].every(Number.isFinite)&&typeof v.day==='string'&&Array.isArray(v.seen)&&v.seen.every(x=>/^\w{5}$/.test(x))&&!!v.due&&!!v.daily&&Object.values(v.daily).every(x=>typeof x==='boolean')&&Object.values(v.due).every(x=>Number.isInteger(x.box)&&/^\d{4}-\d\d-\d\d$/.test(x.due)&&pzItem(x.q))&&(v.now===null||pzItem(v.now?.q)&&/^\w{4,5}$/.test(v.now.mode)&&/^\w{0,12}$/.test(v.now.theme))
 async function pzLoad(){
 if(!pz){let x=null;try{x=await metaStore('readonly',s=>s.get('problemas'))}catch{}pz=x&&pzOk(x)?x:pzFresh()}
-if(pz.r===null){let mine=myGames().filter(g=>g.elo).at(-1)?.elo;pz.r=mine?Math.max(PZ.min,Math.min(2400,mine)):PZ.start}
+await begLoad();if(pz.r===null){let mine=myGames().filter(g=>g.elo).at(-1)?.elo;pz.r=mine?Math.max(PZ.min,Math.min(2400,mine)):beg.level!=null?LEVEL_START[beg.level]:PZ.start}
 hearts(pz,dayKey());return pz}
 const pzSave=()=>metaStore('readwrite',s=>s.put(pz,'problemas')).catch(()=>{})
 // Pacote: primeiro o cache do aparelho, depois a rede.

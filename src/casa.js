@@ -1,7 +1,7 @@
 // ---------- Estrutura do site: menu lateral, barra inferior, páginas e configurações
 // spot é a página aberta; vazio é o início ou uma partida. Cada página usa um <dialog> não modal, no fluxo da tela.
 let spot='',wanted=''
-Object.assign(paths,{home:'M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10',gear:'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M10 2.500h4l.6 2.700 2 1.100 2.600-.8 2 3.500-2 1.800v2.400l2 1.800-2 3.500-2.600-.8-2 1.100-.6 2.700h-4l-.6-2.700-2-1.100-2.600.8-2-3.500 2-1.800v-2.400l-2-1.800 2-3.500 2.600.8 2-1.100z',news:'M4 10v4h4l8 5V5l-8 5zM19 9q2 3 0 6M8 14l1 6h3l-1-4',paw:'M8 16q0-4 4-4t4 4-2 4-2-1-2 1-2-4M6 12q-2-1-1-3t2 1-1 2M9 9q-1-3 1-4t1 3-2 1M15 9q1-3-1-4t-1 3 2 1M18 12q2-1 1-3t-2 1 1 2',games:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',board:'M4 4h16v16H4zM4 12h16M12 4v16',build:'M5 21h14M7 21l1-7h8l1 7M9 14V9h6v5M12 9V3M9 5h6',more:'M4 7h16M4 12h16M4 17h16',fold:'M13 6l-6 6 6 6M19 6l-6 6 6 6',flip:'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4'})
+Object.assign(paths,{mind:'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',flag:'M5 21V4M5 4h13l-3 4 3 4H5',home:'M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10',gear:'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M10 2.500h4l.6 2.700 2 1.100 2.600-.8 2 3.500-2 1.800v2.400l2 1.800-2 3.500-2.600-.8-2 1.100-.6 2.700h-4l-.6-2.700-2-1.100-2.600.8-2-3.500 2-1.800v-2.400l-2-1.800 2-3.500 2.600.8 2-1.100z',news:'M4 10v4h4l8 5V5l-8 5zM19 9q2 3 0 6M8 14l1 6h3l-1-4',paw:'M8 16q0-4 4-4t4 4-2 4-2-1-2 1-2-4M6 12q-2-1-1-3t2 1-1 2M9 9q-1-3 1-4t1 3-2 1M15 9q1-3-1-4t-1 3 2 1M18 12q2-1 1-3t-2 1 1 2',games:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',board:'M4 4h16v16H4zM4 12h16M12 4v16',build:'M5 21h14M7 21l1-7h8l1 7M9 14V9h6v5M12 9V3M9 5h6',more:'M4 7h16M4 12h16M4 17h16',fold:'M13 6l-6 6 6 6M19 6l-6 6 6 6',flip:'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4'})
 const settingsTitle=()=>t('Configurações|Configuración|Settings'),newsTitle=()=>t('Novidades|Novedades|What’s new')
 const flipTitle=()=>t('Virar tabuleiro|Girar tablero|Flip board')
 const trainTitle=()=>t('Treinar|Entrenar|Practice'),toolsTitle=()=>t('Ferramentas|Herramientas|Tools')
@@ -11,6 +11,9 @@ partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, anal
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
 mates:['paw',t('Mates e finais|Mates y finales|Mates and endings|Маты и эндшпили'),t('Mate em um e finais de peões|Mate en una y finales de peones|Mate in one and pawn endings|Мат в один ход и пешечные окончания'),'mateLabLink'],
 casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colores y diagonales|Coordinates, colors and diagonals|Координаты, цвета и диагонали'),'squareGames'],
+iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Lecciones cortas desde cero y prueba de nivel|Short lessons from scratch and a level test|Короткие уроки с нуля и тест уровня'),'beginner'],
+prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Decide si una jugada pierde algo antes de jugarla|Decide whether a move loses something before playing it|Решите, теряет ли ход что-то, до того как сыграть'),'prevent'],
+pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
 problemas:['bulb',pzTitle(),t('Problema do dia, temas e subir de nível, com vidas|Problema del día, temas y subir de nivel, con vidas|Puzzle of the day, themes and leveling up, with hearts|Задача дня, темы и рост уровня, с жизнями'),'puzzles'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
 aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
@@ -23,14 +26,14 @@ config:['gear',settingsTitle(),t('Contas, backup, apagar dados, instalar, motor,
 function placeButton(k){let [icon,name,,id]=PLACES()[k];return '<button data-go="'+k+'" id="'+id+'" title="'+name+'">'+ico(icon)+'<span>'+name+'</span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}
 function drawMenu(){
 let group=(title,list)=>'<small class="menuGroup">'+title+'</small>'+list.map(placeButton).join('')
-html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['problemas','quintal','aberturas','livros','casas','mates'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
+html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['iniciante','problemas','prevenir','pensar','quintal','aberturas','livros','casas','mates'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
 $('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Atalhos|Accesos|Shortcuts'))
 html('#dock',[['inicio','home',PLACES().inicio[1]],['partidas','games',gamesTitle()],['treinar','paw',trainTitle()],['caderno','user',t('Caderno|Cuaderno|Notebook')],['mais','more',t('Mais|Más|More')]].map(([k,i,n])=>'<button data-go="'+k+'">'+ico(i)+'<span>'+n+'</span>'+(k==='mais'?'<i class="newDot"></i>':'')+'</button>').join(''))
 html('#settingsOpen',ico('gear'));$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
 markMenu();newsDot();drawStreak();drawFace();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['problemas','quintal','aberturas','livros','casas','mates'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
+let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['iniciante','problemas','prevenir','pensar','quintal','aberturas','livros','casas','mates'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
 for(let b of document.querySelectorAll('#menu [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
 for(let b of document.querySelectorAll('#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===tab)}
 function foldMenu(on){document.body.classList.toggle('menuFold',on);keep('paw.menu',on?'1':'0')}
@@ -78,7 +81,10 @@ if(k==='partidas'){closePage();setHomeTab('partidas');window.scrollTo(0,0)}
 if(k==='caderno')showReport()
 if(k==='mates')mateLab()
 if(k==='casas')squareGamesPage()
+if(k==='iniciante')openBeginner()
 if(k==='problemas')openPuzzles()
+if(k==='prevenir')openPrevent()
+if(k==='pensar')openThink()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
 if(k==='livros')showBooks()
@@ -89,7 +95,7 @@ if(k==='livre'){closePage();resumeFree()}
 if(k==='editor'){closePage();openEditor(START)}}
 // Trocar de lugar com algo em andamento pergunta antes, como a logo.
 function visit(k){
-if(k==='treinar')return detail(trainTitle(),placeList(['problemas','quintal','aberturas','livros','casas','mates']))
+if(k==='treinar')return detail(trainTitle(),placeList(['iniciante','problemas','prevenir','pensar','quintal','aberturas','livros','casas','mates']))
 if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','elo','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)

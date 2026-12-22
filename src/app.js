@@ -6,6 +6,9 @@ import {suspeita,glifos,grades,aprende,mapaDe,decifraGrade,sabe,MAPAS} from './l
 import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
+import {LESSONS,LEVEL_START,tierOf,DIAG,JUDGE,diagResult} from './licoes.js'
+import {THINK,IDEAS,FACTORS,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
+import {SAFE,verdict,mixRound} from './seguro.js'
 import {PZ,rate,bandOf,hearts,beat,dayItem,choose,readPack,daysRun} from './nota.js'
 import {IA_LIMITES,iaDados,iaPedido,iaResposta,iaModelo,iaTexto} from './ia-regras.js'
 const $=s=>document.querySelector(s),html=(s,v)=>$(s).innerHTML=v,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -275,7 +278,7 @@ try{reproducible=localStorage.getItem('paw.repro')==='1'}catch{}
 function stamp(s){if(!s)return null;let a=s.replace(',','.').split(':').map(Number);return a.length<=3&&a.every(Number.isFinite)?a.reduce((x,n)=>60*x+n,0):null}
 function duration(n){if(n==null)return '—';n=Math.round(n*10)/10;return (n>=60?Math.floor(n/60)+'m ':'')+ +(n%60).toFixed(1)+'s'}
 function noClock(){return t('PGN sem dados de relógio (%clk ou %emt).|PGN sin datos de reloj (%clk o %emt).|No clock data in this PGN (%clk or %emt).')}
-function download(data,file){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function download(data,file){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=file;a.hidden=true;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},6e4)}
 function annotated(){
 let nags={0:3,1:1,6:6,7:2,8:4,9:2},c=new Chess();c.loadPgn(original);let comments=new Map(c.getComments().map(x=>[x.fen,x.comment]))
 while(c.undo()){}

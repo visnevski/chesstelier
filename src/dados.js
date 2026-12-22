@@ -68,6 +68,8 @@ if(store==='games')requireData(Array.isArray(v.base)&&Array.isArray(v.ids)&&v.de
 if(store==='positions')requireData(Array.isArray(v.lines))
 if(store==='attempts')requireData(tryOk(v))
 if(store==='meta'&&key==='aberturas')requireData(v.lines&&typeof v.lines==='object'&&Object.values(v.lines).every(x=>[x.box,x.n,x.ok].every(Number.isInteger)&&/^\d{4}-\d\d-\d\d$/.test(x.due)))
+if(store==='meta'&&key==='minhas')requireData(mineOk(v))
+if(store==='meta'&&key==='iniciante')requireData(begOk(v))
 if(store==='meta'&&key==='problemas')requireData(pzOk(v))
 if(store==='meta'&&key==='motivos')requireData(Object.values(v).every(x=>typeof x?.txt==='string'&&x.txt.length<=200&&Number.isFinite(x.at)))
 if(store==='meta'&&key==='treino'){

@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.36.1-beta (22/12/2026) — Instalação no endereço antigo e ícones
+
+[Publicada e verificada](https://71000f43.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
+- **Endereço antigo:** pawchess.pages.dev não oferece mais instalar o app: sem convite, sem painel em Meus dados e sem manifesto na página. Ficam o aviso de mudança e o backup. Em chesstelier.pages.dev nada mudou.
+- **Livros:** os ícones de Adicionar livro, Importar estudo e Como funciona voltaram ao tamanho dos outros botões (19 px; estavam com 130).
+- **Calculadora de Elo:** ganhou ícone no menu.
+- **Testes:** bateria completa e teste novo destes três itens. Não testado em iPhone, Android nem Safari reais.
+
 ## 7.36.0-beta (22/12/2026) — Nova identidade: PawChess agora é Chesstelier
 
 [Publicada e verificada](https://c0d1eb37.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.

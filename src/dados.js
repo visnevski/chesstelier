@@ -6,12 +6,12 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installRequ
 window.addEventListener('appinstalled',()=>{installRequest=null;appInstalled=true;refreshInstall()})
 let appInstalled=false
 function installPanel(){
-let install=WEB_RELEASE&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches
+let install=WEB_RELEASE&&!oldAddress()&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches
 return install&&!appInstalled?'<section class="installPanel">'+'<h3>'+installTitle()+'</h3><p>'+t('iPhone no Safari → Compartilhar → Adicionar à Tela de Início. Android no Chrome → ⋮ → Adicionar à tela inicial → Instalar. Abra com internet. Se o histórico não aparecer no app, restaure seu backup.|En Safari para iPhone → Compartir → Añadir a pantalla de inicio. En Chrome para Android → ⋮ → Añadir a pantalla de inicio → Instalar. Abre con conexión. Si falta el historial, restaura la copia.|iPhone Safari → Share → Add to Home Screen. Android Chrome → ⋮ → Add to Home screen → Install. Open while online. If your history is missing in the app, restore your backup.')+'</p>'+(installRequest?'<button class="installApp">'+t('Instalar|Instalar|Install')+'</button>':'')+'</section>':''
 }
 let seenInstallVisit
 function installInvite(){
-if(!WEB_RELEASE||!$('#homeTabs'))return
+if(!WEB_RELEASE||oldAddress()||!$('#homeTabs'))return
 let key='paw.install.v1',state=kept(key)
 if(seenInstallVisit===undefined){
 seenInstallVisit=!!state
@@ -45,6 +45,8 @@ let bytes=new TextEncoder().encode(JSON.stringify(payload))
 return audioBase64(await crypto.subtle.digest('SHA-256',bytes))}
 // Só aparece no endereço antigo. Não redireciona: os dados ficam presos ao endereço e precisam do backup.
 const oldAddress=()=>/(^|\.)pawchess\.pages\.dev$/.test(location.hostname),NEW_ADDRESS='https://chesstelier.pages.dev'
+// Sem manifesto o navegador também não oferece instalar por conta própria.
+if(oldAddress())for(let x of document.querySelectorAll('link[rel=manifest],meta[name=apple-mobile-web-app-capable]'))x.remove()
 function moveNotice(){
 $('#moved')?.remove();if(!oldAddress())return
 $('#banner').insertAdjacentHTML('beforebegin','<section id="moved"><h2>'+t('PawChess agora é Chesstelier|PawChess ahora es Chesstelier|PawChess is now Chesstelier|PawChess теперь называется Chesstelier')+'</h2><p>'+t('É a evolução do mesmo projeto, do mesmo criador, Eduardo Visnevski. Este é o novo endereço oficial:|Es la evolución del mismo proyecto, del mismo creador, Eduardo Visnevski. Esta es la nueva dirección oficial:|It is the next step of the same project, by the same creator, Eduardo Visnevski. This is the new official address:|Это развитие того же проекта от того же автора, Eduardo Visnevski. Новый официальный адрес:')+' <a href="'+NEW_ADDRESS+'">chesstelier.pages.dev</a></p><p>'+t('As suas partidas e preferências não vão sozinhas. Para levar tudo:|Tus partidas y preferencias no se mueven solas. Para llevarte todo:|Your games and preferences do not move by themselves. To take everything with you:|Ваши партии и настройки сами не переносятся. Чтобы забрать всё:')+'</p><ol><li><button class="main" id="movedSave">'+t('Exportar backup|Exportar copia|Export backup|Сохранить копию')+'</button> <label><input type="checkbox" id="movedBooks"> '+t('Incluir os meus livros|Incluir mis libros|Include my books|Включить мои книги')+'</label></li><li>'+t('Abra|Abre|Open|Откройте')+' <a href="'+NEW_ADDRESS+'">chesstelier.pages.dev</a></li><li>'+t('Lá, vá em Configurações, Meus dados, Restaurar backup, e escolha o arquivo.|Allí, ve a Configuración, Mis datos, Restaurar copia, y elige el archivo.|There, go to Settings, My data, Restore backup, and choose the file.|Там откройте «Настройки», «Мои данные», «Восстановить копию» и выберите файл.')+'</li></ol><p class="mut">'+t('Sua chave de IA não vai no backup; cadastre de novo se usar. Este endereço continua funcionando.|Tu clave de IA no va en la copia; regístrala de nuevo si la usas. Esta dirección sigue funcionando.|Your AI key is not in the backup; add it again if you use one. This address keeps working.|Ключ ИИ в копию не входит, добавьте его заново, если пользуетесь. Этот адрес продолжает работать.')+'</p></section>')

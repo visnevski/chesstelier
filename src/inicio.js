@@ -1,11 +1,11 @@
 // ---------- Início: abas Plano do dia e Partidas, lista de partidas, sequência e perfil. Tudo local.
-let homeTab=kept('paw.homeTab')||(accounts.size||kept('paw.days')?'plano':'partidas'),listTab='recentes',proView=kept('paw.pro')==='1'
+let homeTab=kept('paw.homeTab')||'plano',listTab='recentes',proView=kept('paw.pro')==='1'
 const planTitle=()=>t('Plano do dia|Plan del día|Today’s plan'),gamesTitle=()=>t('Partidas|Partidas|Games')
 const ownNicks=site=>[...accounts].filter(([k,v])=>v==='yes'&&k.startsWith(site+':')).map(([k])=>k.slice(3))
-function setHomeTab(k){homeTab=k;keep('paw.homeTab',k);drawHomeTabs();if(k==='plano')drawPlan()}
+function setHomeTab(k){homeTab=k;keep('paw.homeTab',k);drawHomeTabs();if(k==='plano')drawPlan();else autoGuide()}
 function drawHomeTabs(){
-$('#home').dataset.tab=homeTab;installInvite();begInvite()
-html('#homeTabs',[['plano','paw',planTitle()],['partidas','games',gamesTitle()]].map(([k,i,n])=>'<button role="tab" data-home="'+k+'" aria-selected="'+(homeTab===k)+'" class="'+(homeTab===k?'active':'')+'">'+ico(i)+n+'</button>').join(''));markMenu()}
+$('#home').dataset.tab=homeTab;installInvite()
+html('#homeTabs',homeTab==='partidas'?'<h1>'+gamesTitle()+'</h1>'+boardLinks():'');begInvite();markMenu()}
 
 // ---------- Partidas
 function pickList(k){
@@ -145,7 +145,8 @@ let planRun=0
 // Lê as partidas aos poucos para não travar a tela, principalmente no celular.
 async function warmGames(stale){
 for(let [i,r] of historyRows.filter(ownedSide).slice(0,150).entries()){
-let x=digest(r);if(x&&x.acc!=null&&!x.cards)cardsOf(Object.assign(x,{row:historyRows.indexOf(r)}))
+let x=digest(r),row=historyRows.indexOf(r);if(row<0)return false
+if(x&&x.acc!=null&&!x.cards)cardsOf(Object.assign(x,{row}))
 if(i%2)await new Promise(ok=>setTimeout(ok));if(stale())return false}
 return true}
 const minutes=x=>x.k==='loss'?5:x.k==='lines'?4:Math.max(1,Math.round((x.k==='round'?x.n:x.ids.length)*25/60))
@@ -157,24 +158,31 @@ let mine=planOpening();if(mine)list.push({k:'lines',title:openingsTitle(),what:e
 return list.map(x=>({...x,ok:done.has(x.k),min:minutes(x)}))}
 function greeting(){let h=new Date().getHours(),who=me1().name;return (h>=5&&h<12?t('Bom dia|Buenos días|Good morning'):h>=12&&h<18?t('Boa tarde|Buenas tardes|Good afternoon'):t('Boa noite|Buenas noches|Good evening'))+(who?', '+esc(who):'')+'!'}
 async function drawPlan(){
-let run=++planRun,stale=()=>run!==planRun||!home||homeTab!=='plano',hello=(text)=>'<div class="hello">'+(custom.pibble===false?'':'<button class="pet" aria-label="'+coachName()+'">'+dog(13,true)+'</button>')+'<div class="helloText"><h2>'+greeting()+'</h2><p>'+text+'</p></div></div>'
-if(!$('#plan').children.length)html('#plan',hello(t('Preparando o seu plano…|Preparando tu plan…|Preparing your plan…')))
+let run=++planRun,stale=()=>run!==planRun||!home||homeTab!=='plano',margin=text=>'<div class="margem">'+(custom.pibble===false?'':'<button class="pet" aria-label="'+coachName()+'">'+dog(13,true)+'</button>')+'<p>'+text+'</p></div>'
+if(!$('#plan').children.length)html('#plan','<p class="mut">'+t('Preparando o seu plano…|Preparando tu plan…|Preparing your plan…')+'</p>')
 if(!historyRows.length)await historyList()
 if(stale())return
-if(!historyRows.some(ownedSide))return html('#plan',hello(tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.'))+'<ol class="first"><li>'+t('Busque suas partidas pelo nick.|Busca tus partidas por usuario.|Find your games by username.')+'</li><li>'+t('Analise uma delas.|Analiza una de ellas.|Analyze one of them.')+'</li><li>'+t('Volte aqui para treinar.|Vuelve aquí para entrenar.|Come back here to practice.')+'</li></ol><button class="main big" data-home="partidas">'+t('Buscar minhas partidas|Buscar mis partidas|Find my games')+'</button> <button class="big" data-go="iniciante">'+begCall()+'</button>')
+let story=latestStory(),top=story?storyHero(story):newHero()
+if(!historyRows.some(ownedSide)){
+// Quem já treinou sem trazer partida continua vendo a sequência de dias.
+await loadYard();if(stale())return
+let kept1=streak()>0||dayCount(diary()[dayKey()])>0
+html('#plan',top+(kept1?'<div class="hojeTopo"><h2>'+t('Sua sequência|Tu racha|Your streak|Ваша серия')+'</h2><button id="streakCard" data-go="quintal"></button></div>':'')+lastGames()+margin(greeting()+' '+tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.')))
+if(kept1)drawStreak()
+return}
 if(!await warmGames(stale))return
 await loadYard();await loadLines();if(stale())return
-let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=dayCount(diary()[dayKey()])
-html('#plan',hello(pupLine(!next))+quickLinks()+
-'<div class="planWeek"><div class="planDays">'+flame(n)+'<b>'+n+'</b><small>'+daysWord(n)+'</small></div>'+week()+'</div><p class="mut">'+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</p>'+
-'<h3 class="planHead"><span>'+t('Conjunto de hoje|Plan de hoy|Today’s set')+'</span><small>'+ok+' / '+steps.length+'</small></h3><div class="planSet">'+steps.map((x,i)=>'<button data-plan="'+i+'" class="'+(x.ok?'done':'')+'"><span class="planIco">'+(x.ok?'✓':ico({round:'paw',theme:'bulb',opening:'book',loss:'retry',lines:'book'}[x.k]))+'</span><b>'+x.title+'</b><small>'+x.what+'</small><small class="planMin">'+(x.n?x.n+' '+(x.k==='lines'?t('linhas|líneas|lines'):x.n===1?t('posição|posición|position'):t('posições|posiciones|positions'))+' · ':'')+x.min+' min</small></button>').join('')+'</div>'+
-(next?'<button class="main big" data-plan="'+steps.indexOf(next)+'">'+(ok?t('Continuar o treino de hoje|Continuar el entrenamiento de hoy|Continue today’s practice'):t('Começar o treino de hoje|Empezar el entrenamiento de hoy|Start today’s practice'))+' · '+steps.reduce((a,x)=>a+(x.ok?0:x.min),0)+' min</button>':'<button class="big" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>'))
+let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=dayCount(diary()[dayKey()]),left=steps.reduce((a,x)=>a+(x.ok?0:x.min),0)
+html('#plan',top+'<section id="hoje"><div class="hojeTopo"><h2>'+(next?t('Hoje, |Hoy, |Today, |Сегодня, ')+left+' '+(left===1?t('minuto|minuto|minute|минута'):t('minutos|minutos|minutes|мин')):t('Hoje, tudo feito|Hoy, todo hecho|All done today|На сегодня всё'))+'</h2><button id="streakCard" data-go="quintal"></button></div>'+
+'<div class="planSet">'+steps.map((x,i)=>'<button data-plan="'+i+'" class="'+(x.ok?'done':x===next?'main big':'')+'"><small class="planMin">'+(x.ok?'✓ ':'')+x.min+' min'+(x.n?' · '+x.n+' '+(x.k==='lines'?t('linhas|líneas|lines'):x.n===1?t('posição|posición|position'):t('posições|posiciones|positions')):'')+'</small><b>'+x.title+'</b><small>'+x.what+'</small></button>').join('')+'</div>'+
+'<p class="mut regra"><span>'+ok+' / '+steps.length+' · '+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</span>'+(next?'':'<button class="sublinha" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>')+'</p></section>'+lastGames()+margin(greeting()+' '+pupLine(!next)))
 drawStreak()}
 async function startPlan(i){
 let x=planSteps()[i];if(!x)return
 if(x.k==='lines')return startLesson(x.side,x.fam);startStep(x.i)}
 const daysWord=n=>lang===3?['день подряд','дня подряд','дней подряд'][ruForm(n)]:n===1?t('dia seguido|día seguido|day in a row'):t('dias seguidos|días seguidos|days in a row')
 function drawStreak(){
+if(!$('#streakCard'))return
 let n=streak(),log=diary(),now=new Date(),first=addDays(dayKey(),-(now.getDay()+6)%7)
 html('#streakCard','<span>'+flame(n)+'<b>'+n+'</b> <small>'+daysWord(n)+'</small></span><span class="weekDots">'+Array.from({length:7},(_,i)=>{let k=addDays(first,i);return '<i class="'+(activeDay(log[k])?'hit':'')+(k===dayKey()?' now':'')+'">'+new Date(k+'T12:00:00').toLocaleDateString(locale(),{weekday:'narrow'})+'</i>'}).join('')+'</span>')}
 
@@ -186,7 +194,7 @@ const myName=()=>me1().name||ownNicks('cc')[0]||ownNicks('li')[0]||''
 function initials(name){let parts=String(name||'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);return (parts.length>1?[...parts[0]][0]+[...parts[1]][0]:[...(parts[0]||'')].slice(0,2).join('')).toUpperCase()}
 function face(){let {photo}=me1(),name=myName();return photo?'<img class="face" alt="" src="'+photo+'">':'<span class="face" aria-hidden="true">'+(esc(initials(name))||ico('user'))+'</span>'}
 const profileTitle=()=>t('Seu perfil|Tu perfil|Your profile')
-function drawFace(){for(let q of ['#meMenu','#meTop'])if($(q)){html(q,face()+'<span class="cut">'+esc(myName()||profileTitle())+'</span>');$(q).title=profileTitle();$(q).setAttribute('aria-label',profileTitle())}}
+function drawFace(){for(let q of ['#meMenu'])if($(q)){html(q,face()+'<span class="cut">'+esc(myName()||profileTitle())+'</span>');$(q).title=profileTitle();$(q).setAttribute('aria-label',profileTitle())}}
 function saveMe(x){keep('paw.me',JSON.stringify({...me1(),...x}));drawFace()}
 function openProfile(){
 detail(profileTitle(),'<div class="profileTop">'+face()+'<div><button id="pickPhoto">'+t('Escolher foto|Elegir foto|Choose photo')+'</button><button id="dropPhoto" '+(me1().photo?'':'disabled')+'>'+t('Usar iniciais|Usar iniciales|Use initials')+'</button></div></div><label>'+t('Como quer ser chamado?|¿Cómo quieres que te llame?|What should I call you?')+'<input type="text" id="myName" maxlength="30" autocomplete="off" value="'+esc(me1().name)+'"></label><p class="mut">'+t('Nome e foto ficam só neste aparelho e entram no backup.|El nombre y la foto quedan solo en este dispositivo y entran en la copia de seguridad.|Your name and photo stay on this device and are included in backups.')+'</p><div class="gameMenu"><button data-go="config">'+ico('gear')+settingsTitle()+'</button><button data-mydata="1">'+t('Backup|Copia de seguridad|Backup')+'</button><button data-mydata="1">'+eraseTitle()+'</button></div>')
@@ -208,7 +216,7 @@ if(d.nick)useNick(d.nick)
 if(d.more!=null)gameMenu(+d.more)
 if(d.plan!=null)startPlan(+d.plan)
 if(b.id==='proView'){proView=!proView;keep('paw.pro',proView?'1':'0');b.classList.toggle('on',proView);b.setAttribute('aria-pressed',proView);drawLists()}
-if(b.id==='meMenu'||b.id==='meTop')openProfile()
+if(b.id==='meMenu')openProfile()
 if(b.id==='pickPhoto')$('#photoFile').click()
 if(b.id==='dropPhoto'){saveMe({photo:''});openProfile()}
 if(d.mydata){arrive('config');$('.localData').scrollIntoView({block:'start'})}})

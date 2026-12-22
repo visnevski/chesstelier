@@ -127,5 +127,5 @@ if(d.beg==='pular'&&begAt){begAt.slips++;return begDone('')}
 begLesson(d.beg)})
 // Convite no início para quem ainda não tem partidas; dá para dispensar para sempre. O menu continua com a aba.
 function begInvite(){
-$('#begCall')?.remove();if(kept('paw.beg')||!$('#homeTabs')||accounts.size)return
+$('#begCall')?.remove();if(homeTab==='plano'||kept('paw.beg')||!$('#homeTabs')||accounts.size)return
 $('#homeTabs').insertAdjacentHTML('afterend','<aside id="begCall" class="row"><span>'+t('Começando no xadrez?|¿Empiezas en el ajedrez?|New to chess?|Только начинаете?')+'</span><button data-go="iniciante">'+begCall()+'</button><button id="begHide" aria-label="'+t('Não mostrar mais|No mostrar más|Don’t show again|Больше не показывать')+'">×</button></aside>')}

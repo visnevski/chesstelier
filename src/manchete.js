@@ -1,0 +1,149 @@
+// ---------- Início: a manchete conta o que a análise salva mostra. Só leitura; nenhuma conta ou classificação muda aqui.
+const storyData=r=>{let a=r?.analyses?.[r.review]||Object.values(r?.analyses||{})[0];return a&&!a.partial&&a.moves?.length?a:null}
+// Escolhe o momento da manchete. rows: lances salvos; mine: 'w', 'b' ou null; res: 'w', 'd', 'l' ou '*'.
+// k é o índice da classe; grave = Erro, Capivarada ou Chance Perdida. As chances vão de 0 a 100, do lado de quem lê.
+function pickStory(rows,mine,res){
+let pov=mine||'w',see=x=>x==null?null:pov==='w'?win(x):100-win(x)
+let list=rows.map((m,i)=>({ply:i+1,own:m.color===pov,k:m.k,a:see(m.before),b:see(m.after)})).filter(x=>x.a!=null&&x.b!=null),bad=list.filter(x=>x.k>=7&&x.k<=9)
+let big=l=>l.reduce((x,y)=>!x||Math.abs(y.b-y.a)>Math.abs(x.b-x.a)?y:x,null),last=l=>l.at(-1)||null,made=(kind,x)=>({kind,at:x})
+if(!mine||!'wdl'.includes(res)){let x=big(bad);return x?made('change',x):made('clean',null)}
+let own=bad.filter(x=>x.own),his=bad.filter(x=>!x.own)
+if(res==='l'){
+let turn=last(own.filter(x=>x.a>=45&&x.b<45));if(turn)return made('lossTurn',turn)
+return own.length?made('lossError',big(own)):made('lossClean',null)}
+if(res==='w'){
+if(!own.length)return made('winClean',big(his))
+let turn=last(his.filter(x=>x.a<45&&x.b>=50));if(turn)return made('winTurn',turn)
+return his.length?made('winError',big(his)):made('winScare',big(own))}
+if(!own.length)return his.length&&big(his).a<=30?made('drawSaved',big(his)):made('drawClean',null)
+let lost=last(own.filter(x=>x.a>=70&&x.b<70));if(lost)return made('drawLost',lost)
+let saved=last(his.filter(x=>x.a<=30&&x.b>30));if(saved)return made('drawSaved',saved)
+return made('drawError',big(own))}
+const STORY={
+lossTurn:'A partida virou/no lance #|La partida giró/en la jugada #|The game turned/on move #|Перелом случился/на ходу #',
+lossError:'O maior erro/foi no lance #|El mayor error/fue en la jugada #|The biggest mistake/was move #|Главная ошибка —/на ходу #',
+lossClean:'Derrota sem/erro grave|Derrota sin/errores graves|A loss with no/serious mistake|Поражение без/грубых ошибок',
+winClean:'Vitória sem/erro grave|Victoria sin/errores graves|A win with no/serious mistake|Победа без/грубых ошибок',
+winTurn:'Você virou/no lance #|Le diste la vuelta/en la jugada #|You turned it/on move #|Вы переломили игру/на ходу #',
+winError:'A vitória veio/no lance #|La victoria llegó/en la jugada #|The win came/on move #|Победа пришла/на ходу #',
+winScare:'Vitória com susto/no lance #|Victoria con susto/en la jugada #|A win with a scare/on move #|Победа с испугом/на ходу #',
+drawLost:'A vitória escapou/no lance #|La victoria se escapó/en la jugada #|The win slipped away/on move #|Победа ускользнула/на ходу #',
+drawSaved:'O empate veio/no lance #|Las tablas llegaron/en la jugada #|The draw was saved/on move #|Ничья спасена/на ходу #',
+drawError:'Empate, com erro/no lance #|Tablas, con error/en la jugada #|A draw, with a slip/on move #|Ничья, ошибка/на ходу #',
+drawClean:'Empate sem/erro grave|Tablas sin/errores graves|A draw with no/serious mistake|Ничья без/грубых ошибок',
+change:'A partida mudou/no lance #|La partida cambió/en la jugada #|The game changed/on move #|Игра изменилась/на ходу #',
+clean:'Partida sem/erro grave|Partida sin/errores graves|A game with no/serious mistake|Партия без/грубых ошибок'}
+// Número do lance como na partida, também quando ela começa de uma posição montada.
+function plyName(r,ply){let f=(tagsOf(r.pgn).FEN||'').split(' '),black=f[1]==='b',n=(ply-1+(black?1:0));return {no:(+f[5]||1)+Math.floor(n/2),dots:n%2?'…':'.'}}
+function storyOf(r){
+let a=storyData(r);if(!a)return null
+let key=histID(r.pgn)+a.preset+a.moves.length+lang+ownedSide(r)+style+notation+a.moves.at(-1).depth;if(storyCache.has(key))return storyCache.get(key)
+let side=ownedSide(r),tags=sideTags(tagsOf(r.pgn)),R=tags.Result,res=!side||!R||R==='*'?'*':R==='1/2-1/2'?'d':(R==='1-0')===(side==='w')?'w':'l'
+let hits=labelSets.map(x=>a.moves.filter(m=>x.includes(m.classification)).length),names=labelSets[hits.indexOf(Math.max(...hits))]
+let rows=a.moves.map(m=>({color:m.color,k:names.indexOf(m.classification),before:scoreOf(m.before),after:scoreOf(m.after)})),x=pickStory(rows,side,res),at=x.at,out={...x,ply:at?.ply||0,row:historyRows.indexOf(r),side,res,rows,tags,acc:accOf(r)}
+let foe=side?tags[side==='w'?'Black':'White']:'',acc=out.acc[side==='b'?1:0],n=Math.ceil(rows.length/2),pct=v=>Math.round(v)+'%'
+if(at){
+let m=a.moves[at.ply-1],p=plyName(r,at.ply),k=rows[at.ply-1].k;out.no=p.no;out.k=k;out.move=p.no+p.dots+formatMove(m.san,m.color)
+let best;try{let u=m.bestLines?.[0]?.uci?.[0];if(at.own&&u){let c=new Chess(tags.FEN||undefined);for(let y of a.moves.slice(0,at.ply-1))c.move(y.san);let b=c.move(u);if(b.san!==m.san)best=p.no+p.dots+formatMove(b)}}catch{}
+let who=!side?t('a chance das brancas foi de |la probabilidad de las blancas pasó de |White’s chances went from |шансы белых: с '):t('a sua chance de vitória foi de |tu probabilidad de victoria pasó de |your winning chances went from |ваши шансы на победу: с ')
+out.lead=out.move+' ('+labels()[k]+'): '+who+pct(at.a)+t(' para | a | to | до ')+pct(at.b)+'.'+(best&&side?' '+t('Melhor era |Lo mejor era |Better was |Лучше было ')+best+'.':'')
+if(x.kind==='winClean')out.lead=t('O adversário errou em |El rival falló en |Your opponent slipped with |Соперник ошибся: ')+out.move+t(', e você não devolveu.|, y tú no fallaste después.|, and you gave nothing back.|, а вы не вернули долг.')}
+else out.lead=(foe?t('Contra |Contra |Against |Соперник: ')+esc(foe)+'. ':'')+n+t(' lances| jugadas| moves')+(Number.isFinite(acc)?', '+t('precisão de |precisión de |accuracy |точность ')+acc.toFixed(1)+'%':'')+'.'
+let [one,two]=t(STORY[x.kind]).split('/');out.title=one+'<br>'+two.replace('#','<em>'+out.no+'</em>')
+storyCache.set(key,out);return out}
+const storyCache=new Map()
+function latestStory(){let own=historyRows.find(r=>ownedSide(r)&&storyData(r))||historyRows.find(storyData);return own?storyOf(own):null}
+// Linha da avaliação em miniatura. Claro: vantagem das brancas.
+function sparkline(rows){
+let w=Math.max(1,rows.length),last=50,pts=rows.map((m,i)=>{if(m.after!=null)last=100-win(m.after);return 'L'+(100*(i+1)/w).toFixed(1)+' '+last.toFixed(1)}).join('')
+return '<svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100"/><path d="M0 50'+pts+'V100H0z"/></svg>'}
+const pawnArt=()=>'<i class="peao" aria-hidden="true"></i>'
+function storyHero(s){
+let go=s.ply?t('Rever o lance |Revisar la jugada |Review move |Смотреть ход ')+s.no:t('Rever a partida|Revisar la partida|Review the game|Смотреть партию')
+return '<div id="capa" data-kind="'+s.kind+'"><h1>'+s.title+'</h1><p class="lead">'+s.lead+'</p><div class="acts"><button class="main cta" data-history="'+s.row+'" data-ply="'+s.ply+'">'+go+'</button><button class="sublinha" data-home="partidas">'+t('Trazer outra partida|Traer otra partida|Bring another game|Добавить другую партию')+'</button><button class="sublinha" data-quick="last">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div>'+pawnArt()+'</div>'}
+let heroFrom=''
+function newHero(){
+heroFrom=heroFrom||activeSite
+return '<div id="capa" class="novo"><h1>'+t('Reveja a<br>sua partida|Revisa<br>tu partida|Review<br>your game|Разберите<br>свою партию')+'</h1><p class="lead">'+t('Cole uma partida ou busque pelo seu nick. O Stockfish mostra onde ela virou, e você treina a partir daí.|Pega una partida o búscala por tu usuario. Stockfish muestra dónde giró, y entrenas a partir de ahí.|Paste a game or search by username. Stockfish shows where it turned, and you practice from there.|Вставьте партию или найдите её по нику. Stockfish покажет перелом, и вы начнёте тренировку с него.')+'</p><div class="heroFrom" role="group">'+[['cc','Chess.com'],['li','Lichess'],['pgn','PGN']].map(([k,n])=>'<button data-hero="'+k+'" aria-pressed="'+(heroFrom===k)+'">'+n+'</button>').join('')+'</div><form id="heroForm"><input id="heroNick" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" placeholder="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" value="'+esc(heroFrom==='pgn'?'':nick(heroFrom))+'"><button class="main">'+t('Buscar|Buscar|Find')+'</button></form><button class="sublinha" data-go="iniciante">'+t('Estou começando no xadrez|Estoy empezando en el ajedrez|I am new to chess|Я только начинаю')+'</button>'+pawnArt()+'</div>'}
+function heroSource(k){
+if(k==='pgn'){setHomeTab('partidas');setSource('pgn');$('#form textarea').focus();return}
+heroFrom=k;for(let b of document.querySelectorAll('[data-hero]'))b.setAttribute('aria-pressed',b.dataset.hero===k)
+$('#heroNick').value=nick(k);$('#heroNick').focus()}
+document.addEventListener('submit',e=>{
+if(e.target.id!=='heroForm')return
+e.preventDefault();let u=$('#heroNick').value.trim();if(!u)return $('#heroNick').focus()
+let site=heroFrom==='li'?'li':'cc';setHomeTab('partidas');setSource(site);$('#nick'+site).value=u;keep('paw.'+site,u);search(false,null,true)})
+// As últimas partidas, com o desenho da avaliação e onde cada uma virou.
+function lastGames(){
+let list=historyRows.filter(storyData).slice(0,4);if(!list.length)return ''
+return '<div id="minhas"><h2>'+t('Suas partidas|Tus partidas|Your games|Ваши партии')+'</h2><div>'+list.map(r=>{let s=storyOf(r),a=s.acc[s.side==='b'?1:0],who=s.side?s.tags[s.side==='w'?'Black':'White']||'—':[s.tags.White,s.tags.Black].join(' × ')
+return '<button class="jogo" data-history="'+s.row+'"'+(s.ply?' data-ply="'+s.ply+'"':'')+'><span><b>'+esc(who)+'</b><small>'+(s.side&&s.res!=='*'?outcomeName(s.res)+' · ':'')+new Date(r.time).toLocaleDateString(locale(),{day:'numeric',month:'short'})+'</small></span>'+sparkline(s.rows)+'<span class="num" title="'+t('Precisão|Precisión|Accuracy')+'">'+(Number.isFinite(a)?a.toFixed(1):'—')+'</span><span class="vira">'+(s.ply?mark(s.k)+s.move:t('sem erro grave|sin errores graves|no serious mistake|без грубых ошибок'))+'</span></button>'}).join('')+'<button class="sublinha" data-home="partidas">'+t('Ver todas|Ver todas|See all|Показать все')+'</button></div></div>'}
+// O peão claro aparece nos temas escuros.
+function paintPawn(){document.body.classList.toggle('escuro',lum(cssColor('--canvas'))<.2)}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>paintPawn())
+
+// ---------- Análise: lance grande, avaliação em número, legenda da figura, Aparência e Mais
+const reviewing=()=>!home&&!match&&!editing&&!free&&!lesson
+function scoreWords(x){
+if(x==null)return ''
+if(Math.abs(x)>=C.mateThreshold){let n=C.mateBase-Math.abs(x);return n?t('Mate em |Mate en |Mate in |Мат в ')+n:t('Xeque-mate|Jaque mate|Checkmate')}
+return Math.abs(x)<50?t('Posição igual|Posición igualada|Equal position|Равная позиция'):x>0?t('Brancas melhor|Mejor las blancas|White is better|У белых лучше'):t('Pretas melhor|Mejor las negras|Black is better|У чёрных лучше')}
+const moveTag=m=>m.before.split(' ')[5]+(m.color==='b'?'…':'.')+formatMove(m)
+function moveHead(){
+if(!reviewing()||training||drill)return ''
+let p=cur(),g=branch.length?p.grade:stats[idx]
+return '<div class="lanceTop"><h2 class="lance">'+(p.m?moveTag(p.m)+(g?mark(g.k):''):t('Posição inicial|Posición inicial|Starting position'))+'</h2><div id="nota"></div></div>'}
+function drawScore(x){let el=$('#nota');if(el)el.innerHTML=x==null?'':'<b>'+(Math.abs(x)>=C.mateBase?'#':fmt(x))+'</b><small>'+scoreWords(x)+'</small>'}
+function figRow(){
+let on=reviewing(),p=game[idx],m=cur()?.m;$('#figRow').hidden=!on;if(!on)return
+let start=!m?t('Posição inicial|Posición inicial|Starting position'):t('Posição depois de |Posición tras |Position after |Позиция после ')+moveTag(m)
+html('#figRow','<small class="leg">'+(training?'':m?t('Fig. |Fig. |Fig. |Рис. ')+m.before.split(' ')[5]+'. '+start:start)+'</small><button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+'<span>'+t('Virar|Girar|Flip')+'</span></button><button id="lookOpen">'+ico('board')+'<span>'+t('Aparência|Apariencia|Appearance')+'</span></button>'+(training?'':'<button id="moreOpen">'+ico('more')+'<span>'+t('Mais|Más|More')+'</span></button>'))}
+function moreMenu(){
+let ready=!scanning&&!failed
+detail(t('Mais|Más|More'),'<div class="gameMore"><button id="playHere" '+(cur().end||scanning?'disabled':'')+'>'+t('Jogar a partir daqui|Jugar desde aquí|Play from here')+'</button><button data-nav="2">'+(timer?t('Pausar a reprodução|Pausar la reproducción|Pause playback|Остановить показ'):t('Reproduzir a partida|Reproducir la partida|Play the game through|Показать партию'))+'</button><button id="fen">'+t('Copiar FEN|Copiar FEN|Copy FEN')+'</button><button id="pgn">'+t('Baixar PGN anotado|Descargar PGN anotado|Download annotated PGN')+'</button><button id="shareImage" '+(ready?'':'disabled')+'>'+t('Baixar imagem|Descargar imagen|Download image')+'</button><button id="infoGame">'+t('Informações da partida|Información de la partida|Game information')+'</button></div><h4>'+t('Motor|Motor|Engine|Движок')+'</h4>'+depthControls()+'<div class="row wrap">'+options('focusSide','Destacar|Destacar|Highlight','Eu,Adversário,Ambos|Yo,Rival,Ambos|Me,Opponent,Both',focusSide)+'</div>')}
+// Fecha o Mais antes de a ação do botão rodar.
+document.addEventListener('click',e=>{if(e.target.closest('.gameMore button:not(:disabled),#details #deeper:not(:disabled)'))$('#details').close()},true)
+function lookPanel(){
+let top=$('#details').scrollTop
+detail(t('Aparência|Apariencia|Appearance'),'<div class="lookQuick">'+(appearance==='original'?'<h4>'+t('Tema|Tema|Theme')+'</h4><div class="modes">'+[['auto','Sistema|Sistema|System|Система'],['light','Claro|Claro|Light|Светлая'],['dark','Escuro|Oscuro|Dark|Тёмная']].map(([k,n])=>'<button data-qs="'+k+'" aria-pressed="'+(scheme===k)+'" class="'+(scheme===k?'on':'')+'">'+t(n)+'</button>').join('')+'</div>':'')+'<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+boardGallery()+'<h4>'+t('Peças|Piezas|Pieces')+'</h4>'+pieceGallery()+'<h4>'+t('Coordenadas|Coordenadas|Coordinates|Координаты')+'</h4><div class="modes">'+t('Dentro,Fora,Ocultas|Dentro,Fuera,Ocultas|Inside,Outside,Hidden|Внутри,Снаружи,Скрыть').split(',').map((n,i)=>'<button data-qc="'+i+'" aria-pressed="'+(coords===i)+'" class="'+(coords===i?'on':'')+'">'+n+'</button>').join('')+'</div><button class="sublinha" id="allLook">'+t('Todas as opções|Todas las opciones|All options|Все настройки')+'</button></div>')
+$('#details').scrollTop=top}
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');if(!b)return
+let d=b.dataset
+if(d.hero)heroSource(d.hero)
+if(b.id==='moreOpen')moreMenu()
+if(b.id==='lookOpen')lookPanel()
+if(b.id==='allLook'){$('#details').close();settings();$('#look')?.scrollIntoView({block:'start'})}
+if(!b.closest('.lookQuick'))return
+if(d.board){if(d.board==='custom'&&boardChoice!=='custom')for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice=d.board}
+if(d.piece)custom.pieces=d.piece
+if(d.qs){scheme=d.qs;chooseLook()}
+if(d.qc){coords=+d.qc;$('.board').className='board coord'+coords}
+if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPanel();$('.lookQuick [data-'+(d.board?'board="'+d.board:d.piece?'piece="'+d.piece:d.qs?'qs="'+d.qs:'qc="'+d.qc)+'"]')?.focus()}})
+
+// ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
+const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates']
+const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor'].includes(k)?'partidas':k
+function trainIndex(){
+let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'><b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'</button>'
+let groups=[
+[t('Dos seus erros|De tus errores|From your mistakes|Из ваших ошибок'),place('quintal'),place('prevenir'),place('pensar'),
+['pensar',t('Laboratório de cálculo|Laboratorio de cálculo|Calculation lab|Лаборатория расчёта'),t('Calcule a linha inteira sem mexer as peças|Calcula la línea entera sin mover las piezas|Calculate the whole line without moving the pieces|Рассчитайте весь вариант, не двигая фигур'),'[data-th=lab]'],
+['pensar',t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'),t('Julgue a posição antes do motor|Juzga la posición antes que el motor|Judge the position before the engine does|Оцените позицию раньше движка'),'[data-th=nota]'],
+['pensar',t('Minha análise de uma partida|Mi análisis de una partida|My own game analysis|Мой разбор партии'),t('O motor fica calado até você responder|El motor calla hasta que respondas|The engine stays quiet until you answer|Движок молчит, пока вы не ответите')]],
+[pzTitle(),['problemas',t('Problema do dia|Problema del día|Puzzle of the day|Задача дня'),t('Um por dia, sem gastar vida|Uno al día, sin gastar vidas|One a day, no heart spent|Одна в день, без потери жизни'),'[data-pz=dia]'],
+['problemas',t('Quinze temas|Quince temas|Fifteen themes|Пятнадцать тем'),t('Mate, garfo, cravada, finais e outros|Mate, doble, clavada, finales y otros|Mates, forks, pins, endgames and more|Мат, вилка, связка, эндшпиль и другие')],
+['problemas',t('Subir de nível|Subir de nivel|Level up|Рост уровня'),t('Com nota própria e cinco vidas por dia|Con nota propia y cinco vidas al día|With its own rating and five hearts a day|Со своим рейтингом и пятью жизнями в день'),'[data-pz=nivel]'],
+['problemas',t('Revisar os que errei|Repasar los que fallé|Review the ones I missed|Повторить ошибки'),'','[data-pz=rever]']],
+[t('Aberturas|Aperturas|Openings'),place('aberturas'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
+['aberturas',t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по дебютам'),t('Onde você sai da teoria|Dónde sales de la teoría|Where you leave theory|Где вы выходите из теории'),'#openExplore']],
+[t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates'),['mates',t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания'),'','#pawnLessons']],
+[t('Base|Base|Basics|Основы'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
+return '<div class="places indice">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
+// goRun muda a cada saída: um atalho antigo não abre nada na visita seguinte à mesma página.
+let goAfter=null,goRun=0
+function followStep(k){
+if(goAfter?.[0]!==k)return
+let [,q]=goAfter,run=goRun,end=Date.now()+6000;goAfter=null
+let look=()=>{if(run!==goRun||k==='livre'?!free:spot!==k)return;let b=$(q);if(b&&!b.disabled)return b.click();if(Date.now()<end)setTimeout(look,60)};look()}
+const boardLinks=()=>'<div class="tools3">'+[['livre',freeTitle()],['livre',t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'#playHere'],['editor',editTitle()]].map(([k,n,then])=>'<button class="sublinha" data-go="'+k+'"'+(then?' data-then="'+then+'"':'')+'>'+n+'</button>').join('')+'</div>'

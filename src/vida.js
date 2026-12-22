@@ -14,7 +14,6 @@ if(n>1)return say('Você vem treinando todo dia. Bora manter?|Entrenas todos los
 if(h>=5&&h<12)return say('Um treino curto antes do dia começar?|¿Un entrenamiento corto para empezar el día?|A short practice before the day begins?','O que vamos analisar hoje?|¿Qué analizamos hoy?|What shall we analyze today?')
 if(h>=12&&h<18)return say('Uma pausa com xadrez cai bem agora.|Una pausa con ajedrez viene bien ahora.|A chess break sounds good right now.','Separei posições das suas partidas.|Preparé posiciones de tus partidas.|I picked positions from your games.')
 return say('Dá tempo de um treino curto antes de dormir.|Hay tiempo para un entrenamiento corto antes de dormir.|There is time for a short practice before bed.','Como foram as partidas de hoje?|¿Cómo fueron las partidas de hoy?|How were today’s games?')}
-const quickLinks=()=>'<div class="quick"><button data-quick="last">'+ico('games')+t('Analisar a última partida|Analizar la última partida|Analyze last game')+'</button><button data-go="iniciante">'+ico('flag')+begCall()+'</button><button data-go="problemas">'+ico('bulb')+pzTitle()+'</button><button data-go="quintal">'+ico('paw')+t('Treinar|Entrenar|Practice')+'</button><button data-go="caderno">'+ico('user')+t('Ver o Caderno|Ver el Cuaderno|Open the Notebook')+'</button></div>'
 
 // Confete leve: poucos quadradinhos em CSS, uma vez, e some sozinho.
 function confetti(){

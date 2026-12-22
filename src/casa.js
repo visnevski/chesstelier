@@ -1,14 +1,15 @@
 // ---------- Estrutura do site: menu lateral, barra inferior, páginas e configurações
 // spot é a página aberta; vazio é o início ou uma partida. Cada página usa um <dialog> não modal, no fluxo da tela.
 let spot='',wanted=''
-Object.assign(paths,{calc:'M5 3h14v18H5zM8.500 7.500h7M8.500 12.500h.01M12 12.500h.01M15.500 12.500h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01',crown:'M4 8l4 4 4-7 4 7 4-4-2 11H6z',mind:'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',flag:'M5 21V4M5 4h13l-3 4 3 4H5',home:'M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10',gear:'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M10 2.500h4l.6 2.700 2 1.100 2.600-.8 2 3.500-2 1.800v2.400l2 1.800-2 3.500-2.600-.8-2 1.100-.6 2.700h-4l-.6-2.700-2-1.100-2.600.8-2-3.500 2-1.800v-2.400l-2-1.800 2-3.500 2.600.8 2-1.100z',news:'M4 10v4h4l8 5V5l-8 5zM19 9q2 3 0 6M8 14l1 6h3l-1-4',paw:'M8 16q0-4 4-4t4 4-2 4-2-1-2 1-2-4M6 12q-2-1-1-3t2 1-1 2M9 9q-1-3 1-4t1 3-2 1M15 9q1-3-1-4t-1 3 2 1M18 12q2-1 1-3t-2 1 1 2',games:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',board:'M4 4h16v16H4zM4 12h16M12 4v16',build:'M5 21h14M7 21l1-7h8l1 7M9 14V9h6v5M12 9V3M9 5h6',more:'M4 7h16M4 12h16M4 17h16',fold:'M13 6l-6 6 6 6M19 6l-6 6 6 6',flip:'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4'})
-const settingsTitle=()=>t('Configurações|Configuración|Settings'),newsTitle=()=>t('Novidades|Novedades|What’s new')
+Object.assign(paths,{tune:'M3 7h4M12 7h9M3 17h9M17 17h4M9.500 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M14.500 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',calc:'M5 3h14v18H5zM8.500 7.500h7M8.500 12.500h.01M12 12.500h.01M15.500 12.500h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01',crown:'M4 8l4 4 4-7 4 7 4-4-2 11H6z',mind:'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5',shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',flag:'M5 21V4M5 4h13l-3 4 3 4H5',home:'M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10',gear:'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M10 2.500h4l.6 2.700 2 1.100 2.600-.8 2 3.500-2 1.800v2.400l2 1.800-2 3.500-2.600-.8-2 1.100-.6 2.700h-4l-.6-2.700-2-1.100-2.600.8-2-3.500 2-1.800v-2.400l-2-1.800 2-3.500 2.600.8 2-1.100z',news:'M4 10v4h4l8 5V5l-8 5zM19 9q2 3 0 6M8 14l1 6h3l-1-4',paw:'M8 16q0-4 4-4t4 4-2 4-2-1-2 1-2-4M6 12q-2-1-1-3t2 1-1 2M9 9q-1-3 1-4t1 3-2 1M15 9q1-3-1-4t-1 3 2 1M18 12q2-1 1-3t-2 1 1 2',games:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',board:'M4 4h16v16H4zM4 12h16M12 4v16',build:'M5 21h14M7 21l1-7h8l1 7M9 14V9h6v5M12 9V3M9 5h6',more:'M4 7h16M4 12h16M4 17h16',fold:'M13 6l-6 6 6 6M19 6l-6 6 6 6',flip:'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4'})
+const settingsTitle=()=>t('Ajustes|Ajustes|Settings'),newsTitle=()=>t('Novidades|Novedades|What’s new')
 const flipTitle=()=>t('Virar tabuleiro|Girar tablero|Flip board')
-const trainTitle=()=>t('Treinar|Entrenar|Practice'),toolsTitle=()=>t('Ferramentas|Herramientas|Tools')
+const trainTitle=()=>t('Treinar|Entrenar|Practice')
 const PLACES=()=>({
 inicio:['home',t('Início|Inicio|Home'),t('Seu plano do dia, com o que treinar agora|Tu plan del día, con lo que toca entrenar|Your plan for today, with what to practice now'),'navHome'],
 partidas:['games',gamesTitle(),t('Buscar, analisar e rever partidas|Buscar, analizar y repasar partidas|Find, analyze and revisit games'),'navGames'],
 caderno:['user',bookName(),t('Suas notas, evolução e erros por fase|Tus notas, evolución y errores por fase|Your scores, progress and mistakes by phase'),'report'],
+treinar:['paw',trainTitle(),t('Tudo para treinar, em uma página|Todo para entrenar, en una página|All practice, on one page|Все тренировки на одной странице'),'navTrain'],
 mates:['paw',t('Mates e finais|Mates y finales|Mates and endings|Маты и эндшпили'),t('Mate em um e finais de peões|Mate en una y finales de peones|Mate in one and pawn endings|Мат в один ход и пешечные окончания'),'mateLabLink'],
 casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colores y diagonales|Coordinates, colors and diagonals|Координаты, цвета и диагонали'),'squareGames'],
 iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Lecciones cortas desde cero y prueba de nivel|Short lessons from scratch and a level test|Короткие уроки с нуля и тест уровня'),'beginner'],
@@ -24,21 +25,19 @@ elo:['calc',eloTitle(),t('Variação por partida e desempenho em torneios|Variac
 editor:['build',editTitle(),t('Coloque as peças e analise a posição|Coloca las piezas y analiza la posición|Place the pieces and analyze the position'),'editBoard'],
 novidades:['news',newsTitle(),t('O que mudou em cada versão|Qué cambió en cada versión|What changed in each version'),'newsOpen'],
 config:['gear',settingsTitle(),t('Contas, backup, apagar dados, instalar, motor, sons, idioma e aparência|Cuentas, copia de seguridad, borrar datos, instalar, motor, sonidos, idioma y apariencia|Accounts, backup, delete data, install, engine, sounds, language and appearance'),'homeSettings']})
-function placeButton(k){let [icon,name,,id]=PLACES()[k];return '<button data-go="'+k+'" id="'+id+'" title="'+name+'">'+ico(icon)+'<span>'+name+'</span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}
+const AREAS=['inicio','partidas','treinar','livros','caderno']
 function drawMenu(){
-let group=(title,list)=>'<small class="menuGroup">'+title+'</small>'+list.map(placeButton).join('')
-html('#menu',placeButton('inicio')+placeButton('partidas')+placeButton('caderno')+group(trainTitle(),['iniciante','problemas','prevenir','pensar','quintal','aberturas','livros','casas','finais','mates'])+group(toolsTitle(),['livre','editor','elo'])+'<span class="menuGap"></span><button id="streakCard" data-go="quintal"></button>'+placeButton('novidades')+placeButton('config')+'<button id="foldMenu">'+ico('fold')+'<span>'+t('Recolher menu|Contraer menú|Collapse menu')+'</span></button><button id="meMenu"></button>')
-$('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Atalhos|Accesos|Shortcuts'))
-html('#dock',[['inicio','home',PLACES().inicio[1]],['partidas','games',gamesTitle()],['treinar','paw',trainTitle()],['caderno','user',t('Caderno|Cuaderno|Notebook')],['mais','more',t('Mais|Más|More')]].map(([k,i,n])=>'<button data-go="'+k+'">'+ico(i)+'<span>'+n+'</span>'+(k==='mais'?'<i class="newDot"></i>':'')+'</button>').join(''))
-html('#settingsOpen',ico('gear'));$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
-markMenu();newsDot();drawStreak();drawFace();if(home)drawHomeTabs()}
+let name=k=>k==='caderno'?t('Caderno|Cuaderno|Notebook'):k==='livros'?t('Livros|Libros|Books'):PLACES()[k][1]
+html('#menu',AREAS.map(k=>'<button data-go="'+k+'" id="'+PLACES()[k][3]+'">'+name(k)+'</button>').join(''))
+$('#menu').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'));$('#dock').setAttribute('aria-label',t('Menu principal|Menú principal|Main menu'))
+html('#dock',AREAS.map(k=>'<button data-go="'+k+'">'+ico(PLACES()[k][0])+'<span>'+name(k)+'</span></button>').join(''))
+html('#settingsOpen',ico('tune')+'<i class="newDot"></i>');$('#settingsOpen').title=settingsTitle();$('#settingsOpen').setAttribute('aria-label',settingsTitle())
+markMenu();newsDot();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=spot||(home?homeTab==='plano'?'inicio':'partidas':''),tab=['iniciante','problemas','prevenir','pensar','quintal','aberturas','livros','casas','finais','mates'].includes(now)?'treinar':['config','novidades','elo'].includes(now)?'mais':now
-for(let b of document.querySelectorAll('#menu [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
-for(let b of document.querySelectorAll('#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===tab)}
-function foldMenu(on){document.body.classList.toggle('menuFold',on);keep('paw.menu',on?'1':'0')}
-document.body.classList.toggle('menuFold',kept('paw.menu')==='1')
+let now=areaOf(spot||(home?homeTab==='plano'?'inicio':'partidas':lesson||drill?'treinar':'partidas'))
+for(let b of document.querySelectorAll('#menu [data-go],#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
+$('#settingsOpen').toggleAttribute('aria-current',now==='config')}
 function setMotion(on){keep('paw.still',on?'0':'1');document.body.classList.toggle('still',!on);cg.set({animation:{enabled:!calm()}})}
 document.body.classList.toggle('still',kept('paw.still')==='1')
 $('#settings').addEventListener('change',e=>{if(e.target.id==='motion')setMotion(e.target.checked)})
@@ -58,7 +57,8 @@ if(!el.open)el.showModal()
 el.scrollTop=0}
 function sheet(name,title,body){
 if(!home)return detail(title,body)
-html('#details','<div class="row pageHead"><h2 class="sp">'+title+'</h2></div>'+body);openPage($('#details'),name)}
+let up=areaOf(name),back=up!==name?'<button class="sublinha crumb" data-go="'+up+'">← '+PLACES()[up][1]+'</button>':''
+html('#details',back+'<div class="row pageHead"><h2 class="sp">'+title+'</h2>'+(name==='caderno'?'<button class="sublinha" data-go="elo">'+eloTitle()+'</button>':'')+'</div>'+body);openPage($('#details'),name)}
 // A pessoa saiu, ou abriu outra janela por cima, enquanto a página carregava.
 const away=name=>spot!==name||!$('#details').classList.contains('asPage')
 function closePage(){
@@ -80,6 +80,7 @@ if(!spot)return window.scrollTo({top:0,behavior:calm()?'auto':'smooth'})
 closePage();window.scrollTo(0,0)}
 if(k==='partidas'){closePage();setHomeTab('partidas');window.scrollTo(0,0)}
 if(k==='caderno')showReport()
+if(k==='treinar')sheet('treinar',trainTitle(),trainIndex())
 if(k==='mates')mateLab()
 if(k==='casas')squareGamesPage()
 if(k==='iniciante')openBeginner()
@@ -94,11 +95,10 @@ if(k==='elo')showElo()
 if(k==='novidades')showNews()
 if(k==='config')settings()
 if(k==='livre'){closePage();resumeFree()}
-if(k==='editor'){closePage();openEditor(START)}}
+if(k==='editor'){closePage();openEditor(START)}
+followStep(k)}
 // Trocar de lugar com algo em andamento pergunta antes, como a logo.
 function visit(k){
-if(k==='treinar')return detail(trainTitle(),placeList(['iniciante','problemas','prevenir','pensar','quintal','aberturas','livros','casas','finais','mates']))
-if(k==='mais')return detail(t('Mais|Más|More'),placeList(['livre','editor','elo','novidades','config'])+'<button id="help2">? '+t('Ajuda e guias|Ayuda y guías|Help and guides')+'</button>')
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)
 if(busyWith()){goHome();wanted=k;return}
@@ -108,9 +108,8 @@ document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 if(b.dataset.go){
 if(b.closest('.places')&&!$('#details').classList.contains('asPage'))$('#details').close()
-return visit(b.dataset.go)}
+goRun++;goAfter=b.dataset.then?[b.dataset.go,b.dataset.then]:null;return visit(b.dataset.go)}
 if(b.id==='settingsOpen')visit('config')
-if(b.id==='foldMenu')foldMenu(!document.body.classList.contains('menuFold'))
 if(b.id==='help2')help()})
 
 // Novidades: um ponto avisa; nada abre sozinho. Quem chega pela primeira vez não recebe aviso.

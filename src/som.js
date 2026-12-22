@@ -70,7 +70,7 @@ mediaLoop=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));media
 mediaLoop.play().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();mediaLoop?.pause()}})
 function testAudio(){
-let message=()=>!prefs.volume?t('Volume do app em zero. Ajuste em Configurações.|Volumen de la aplicación en cero. Ajústalo en Configuración.|App volume is zero. Adjust it in Settings.'):!ctx||ctx.state!=='running'?t('Som bloqueado. Toque para tentar de novo.|Sonido bloqueado. Toca para reintentar.|Sound blocked. Tap to retry.'):t('Se não ouviu, confira o volume de mídia e o modo silencioso.|Si no oíste nada, comprueba el volumen multimedia y el modo silencio.|If you heard nothing, check media volume and silent mode.')
+let message=()=>!prefs.volume?t('Volume do app em zero. Ajuste em Ajustes.|Volumen de la aplicación en cero. Ajústalo en Ajustes.|App volume is zero. Adjust it in Settings.'):!ctx||ctx.state!=='running'?t('Som bloqueado. Toque para tentar de novo.|Sonido bloqueado. Toca para reintentar.|Sound blocked. Tap to retry.'):t('Se não ouviu, confira o volume de mídia e o modo silencioso.|Si no oíste nada, comprueba el volumen multimedia y el modo silencio.|If you heard nothing, check media volume and silent mode.')
 if(prefs.volume&&ctx)playSound('move',true)
 setTimeout(()=>{let el=$('#settings[open] #audioStatus');if(el)el.textContent=message();else toast(message())},350)}
 document.addEventListener('click',e=>{if(e.target.closest('#testAudio,#testAudioSettings'))testAudio()})

@@ -71,6 +71,7 @@ for(let k of ['font','title','note'])if(custom[k])set({font:'--ui',title:'--titl
 if(custom.radius!=null){set('--radius',custom.radius+'px');set('--buttonRadius',Math.round(custom.radius*.7)+'px')}
 set('--zoom',(custom.size||100)/100);b.dataset.density=custom.density||'comfortable';b.classList.toggle('noPup',custom.pibble===false)
 b.dataset.pieces=custom.pieces&&custom.pieces!=='auto'?custom.pieces:boardChoice==='green'||boardChoice==='auto'&&appearance==='chess'?'chessnut':'cburnett'
+paintPawn()
 let bar=$('meta[name=theme-color]');if(bar)bar.content=cssColor('--canvas')
 let note=$('#contrast');if(!note)return
 note.hidden=!fixes.length

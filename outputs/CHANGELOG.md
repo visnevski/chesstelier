@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.37.0-beta (22/12/2026) — Menu novo, Início e Análise
+
+- **Menu com cinco áreas:** Início, Partidas, Treinar, Livros e Caderno, no topo no computador e fixo embaixo no celular. A engrenagem virou "Ajustes" e guarda também conta, Novidades e ajuda. A coluna lateral saiu.
+- **Treinar** é um índice com todos os treinos, separados por assunto. Tabuleiro livre, jogar contra o motor e montar posição ficam em Partidas. A Calculadora de Elo fica no Caderno. As telas de dentro não mudaram.
+- **Início:** a manchete conta a sua última partida e abre direto no lance citado. Ela sai da análise guardada, com 13 versões: derrota, vitória, empate, partida sem erro grave e partida sem dono ou sem resultado. O treino do dia aparece sem rolar no computador e no celular.
+- **Análise:** lance em letra grande, avaliação em número, linhas do motor ao lado dos lances, "Próxima virada", Virar, Aparência e Mais junto do tabuleiro, e o gráfico em toda a largura. A figura é numerada pelo lance da partida.
+- **Peão do Início** sem a faixa diagonal.
+- **Corrigido:** as medalhas podiam não aparecer no Caderno quando ele era aberto logo depois de carregar o site.
+- Sem mudança em classificação, precisão, calibração, dados salvos e backup.
+- **Testes:** cada item do mapa das funções foi procurado pelo menu novo, com cliques de verdade, em 1440 e 390 px. Fotos conferidas também em 1366, 1280, 1024 e 360 px, claro, escuro e texto a 130%.
+- **Falha intermitente conhecida:** no teste de livros, o Chrome automatizado às vezes não inicia o download do PGN dos exercícios. Medido lado a lado, acontece igual na 7.36.1 (1 em 10 em cada versão). Causa ainda não encontrada.
+- **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://7c7c832d.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 7.36.1-beta (22/12/2026) — Instalação no endereço antigo e ícones
 
 [Publicada e verificada](https://71000f43.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.

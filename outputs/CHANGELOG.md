@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.37.1-beta (22/12/2026) — Correções da tela de análise
+
+- **Linhas do Stockfish** aparecem inteiras no computador e no celular: quebram para a linha de baixo em vez de serem cortadas na lateral.
+- **"Preguntar"** e os outros atalhos do comentário não quebram mais em duas linhas em 390 px, nos 4 idiomas.
+- **Telas baixas e 1024 px:** o comentário não cobre mais a lista, que mostra pelo menos 6 lances.
+- **Girar o tabuleiro:** conferido em 7 tamanhos de tela, as peças param nas casas certas. Não havia defeito.
+- **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://3df5e820.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 7.37.0-beta (22/12/2026) — Menu novo, Início e Análise
 
 - **Menu com cinco áreas:** Início, Partidas, Treinar, Livros e Caderno, no topo no computador e fixo embaixo no celular. A engrenagem virou "Ajustes" e guarda também conta, Novidades e ajuda. A coluna lateral saiu.

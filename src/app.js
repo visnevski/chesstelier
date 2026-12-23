@@ -922,6 +922,7 @@ let box=el.querySelector('cg-container');if(!sq||!box)return
 let col=sq.charCodeAt(0)-97,row=8-sq[1];if(api.state.orientation==='black'){col=7-col;row=7-row}
 box.insertAdjacentHTML('beforeend','<i class="fall" role="img" aria-label="'+t('Rei derrotado|Rey derrotado|Defeated king|Поверженный король')+'" style="left:'+(col+.94)*12.5+'%;top:'+(row+.06)*12.5+'%">'+FALL_SEAL+'</i>')}
 api.set=c=>{if(c.fen!=null)fen=c.fen;set(c);show()};api.redrawAll=()=>{all();show()}
+let off=null,gone=api.destroy;queueMicrotask(()=>{off=watchMarks(el)});api.destroy=()=>{off?.();gone()}
 show();return api}
 const madeBy=()=>t('Criado por|Creado por|Created by|Автор:')+' Eduardo Visnevski'
 let cg=Chessground($('#cg'),{animation:{duration:210,enabled:!calm()},movable:{free:false,rookCastle:false,events:{after:play}},premovable:{enabled:false},disableContextMenu:true,drawable:{enabled:true,visible:true}})

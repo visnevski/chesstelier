@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.39.0-beta (22/12/2026) — Livros e Caderno novos, visão tática e marcações
+
+- **Livros e Caderno** no visual do Início: título grande, seções por linha, sem cartão dentro de cartão. Só aparência; notas, contas e textos são os mesmos.
+- **Visão tática** (11.31a e 11.32): dois modos, "O que pode ser capturado?" e "Quem pode dar xeque?". Oito níveis de tempo, de livre a 1 s, e o tempo que a pessoa quiser. Um toque errado encerra a posição. Recorde separado por modo e nível. As faixas de rating são sugestão, não medida.
+- **Marcações** (11.35): casa em círculo ou pintada, cor da casa e da seta, seta do cavalo reta ou em L, com prévia em Personalizar. O padrão não mudou.
+- **Vidas:** o coração quebra ao errar, respeitando "reduzir animações".
+- **Relógio** vermelho com décimos no fim, na visão tática e no teste de nível.
+- Dados salvos, backup, classificação, precisão e calibração não mudaram.
+- Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://c5f6f40f.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.38.0-beta (22/12/2026) — Fischer: treinador, treino e bot
 
 - **Treinador Fischer**, em Ajustes, Personalizar. Desenho próprio em preto e branco, com dez expressões. No lance brilhante, surpresa contida; na capivarada, sentado no chão. Respeita "reduzir animações".

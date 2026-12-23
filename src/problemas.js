@@ -78,7 +78,7 @@ pzCg=Chessground($('.pzCg'),{animation:{enabled:!calm(),duration:210}});pzDraw()
 pzSay(t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.|Найдите лучший ход.'));pzTop();pzActs()
 setTimeout(()=>{if(run!==pzRun)return;pzMove(q.line[0]);pq.i=1;pq.busy=false;pzDraw()},calm()?0:450)}
 const pzSay=(x,k='')=>{let e=$('#pzMsg');if(e){e.textContent=x;e.className=k}}
-function pzTop(){html('#pzHearts',pzCosts(pq.mode)?heartRow():'');$('#pzRating').textContent=pq.mode==='nivel'?pzRate():''}
+function pzTop(){html('#pzHearts',pzCosts(pq.mode)?heartRow():'');if(pq.heart<0&&!calm()){let h=document.querySelectorAll('#pzHearts svg')[pz.h];if(h&&!pq.broke){pq.broke=pq.q;h.classList.add('broke');h.innerHTML='<path d="M12 20.500C5 15 2.500 11.500 2.500 8A5 5 0 0 1 12 6.500L10 10.500L13.500 13L11.500 16Z"/><path d="M12 20.500C19 15 21.500 11.500 21.500 8A5 5 0 0 0 12 6.500L10 10.500L13.500 13L11.500 16Z"/>'}}else pq.broke=null;$('#pzRating').textContent=pq.mode==='nivel'?pzRate():''}
 function pzActs(){html('#pzActs',pq.over?'<button class="main" data-pz="mais">'+(pq.mode==='dia'?t('Concluir|Terminar|Finish'):nextWord())+'</button>':'<button data-pz="dica">'+t('Dica|Pista|Hint|Подсказка')+'</button><button data-pz="ver">'+t('Ver solução|Ver solución|Show solution|Показать решение')+'</button>')}
 const uciMove=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})
 function pzMove(u){let m=pq.c.move(uciMove(u));pq.last=[m.from,m.to];let k=m.captured?'capture':'move';if(prefs.volume&&prefs[k])playSound(k,true);return m}

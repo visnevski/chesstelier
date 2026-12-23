@@ -15,6 +15,7 @@ casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colo
 iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Lecciones cortas desde cero y prueba de nivel|Short lessons from scratch and a level test|Короткие уроки с нуля и тест уровня'),'beginner'],
 prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Decide si una jugada pierde algo antes de jugarla|Decide whether a move loses something before playing it|Решите, теряет ли ход что-то, до того как сыграть'),'prevent'],
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
+visao:['bulb',visTitle(),t('Capturas e xeques à vista, contra o relógio|Capturas y jaques a la vista, contrarreloj|Spot captures and checks, against the clock|Взятия и шахи, на время'),'visaoGo'],
 fischer:['crown',fiTitle(),t('Lances de partidas reais, aberturas dele e um bot de |Jugadas de partidas reales, sus aperturas y un bot de |Moves from real games, his openings and a bot rated |Ходы из реальных партий, его дебюты и бот силой ')+FI_ELO,'fischerGo'],
 finais:['crown',endTitle(),t('Do mate de dama a Lucena, jogados até o fim|Del mate de dama a Lucena, jugados hasta el fin|From the queen mate to Lucena, played to the finish|От мата ферзём до Лусены, до самого конца'),'endings'],
 problemas:['bulb',pzTitle(),t('Problema do dia, temas e subir de nível, com vidas|Problema del día, temas y subir de nivel, con vidas|Puzzle of the day, themes and leveling up, with hearts|Задача дня, темы и рост уровня, с жизнями'),'puzzles'],
@@ -48,7 +49,7 @@ function openPage(el,name){
 let fresh=spot!==name
 for(let d of document.querySelectorAll('dialog.asPage[open]'))if(d!==el){d.classList.remove('asPage');d.close()}
 if(el.open&&!el.classList.contains('asPage'))el.close()
-el.classList.add('asPage');el.setAttribute('role','region');spot=name;closeGuide();markPlace();markMenu()
+el.classList.add('asPage');el.dataset.lugar=name;el.setAttribute('role','region');spot=name;closeGuide();markPlace();markMenu()
 if(!el.open)el.show()
 if(fresh){let top=el.querySelector('h2');top.tabIndex=-1;top.focus({preventScroll:true});window.scrollTo(0,0)}}
 function showDetail(){
@@ -90,6 +91,7 @@ if(k==='prevenir')openPrevent()
 if(k==='pensar')openThink()
 if(k==='finais')openEnds()
 if(k==='fischer')openFischer()
+if(k==='visao')openVision()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
 if(k==='livros')showBooks()

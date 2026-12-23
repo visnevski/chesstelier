@@ -76,8 +76,8 @@ let train=a.l[3],next=begNext();begDrop();sheet('iniciante',begTitle(),'<div cla
 // ---------- Diagnóstico: 12 questões, até 12 minutos, uma resposta por questão
 async function startDiag(){
 begDrop();let run=begRun;await begLoad();diag={i:0,s:{r:DIAG.r,rd:DIAG.rd},log:[],used:new Set(),end:Date.now()+DIAG.ms,judge:[...JUDGE].sort(()=>Math.random()-.5),run}
-begBoard(t('Teste de nível|Prueba de nivel|Level test|Тест уровня'));diagTick=setInterval(()=>{if(!diag||away('iniciante'))return clearInterval(diagTick);if(Date.now()>=diag.end)return diagEnd();diagClock()},500);diagNext()}
-const diagClock=()=>{let e=$('#begCount');if(e&&diag)e.textContent=Math.min(diag.i+1,DIAG.plan.length)+' / '+DIAG.plan.length+' · '+clock(Math.max(0,(diag.end-Date.now())/1000))}
+begBoard(t('Teste de nível|Prueba de nivel|Level test|Тест уровня'));diagTick=setInterval(()=>{if(!diag||away('iniciante'))return clearInterval(diagTick);if(Date.now()>=diag.end)return diagEnd();diagClock()},100);diagNext()}
+const diagClock=()=>{let e=$('#begCount');if(e&&diag)e.textContent=Math.min(diag.i+1,DIAG.plan.length)+' / '+DIAG.plan.length+' · '+clockText(Math.max(0,(diag.end-Date.now())/1000),600);if(e&&diag)e.classList.toggle('clockRed',diag.end-Date.now()<1e4)}
 async function diagNext(){
 let d=diag,k=DIAG.plan[d.i];if(!k)return diagEnd()
 diagClock();html('#begActs','');begText('#begMsg','')

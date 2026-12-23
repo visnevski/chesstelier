@@ -122,7 +122,7 @@ if(d.qc){coords=+d.qc;$('.board').className='board coord'+coords}
 if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPanel();$('.lookQuick [data-'+(d.board?'board="'+d.board:d.piece?'piece="'+d.piece:d.qs?'qs="'+d.qs:'qc="'+d.qc)+'"]')?.focus()}})
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
-const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer']
+const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao']
 const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor'].includes(k)?'partidas':k
 function trainIndex(){
 let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'><b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'</button>'
@@ -139,7 +139,7 @@ let groups=[
 ['aberturas',t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по дебютам'),t('Onde você sai da teoria|Dónde sales de la teoría|Where you leave theory|Где вы выходите из теории'),'#openExplore']],
 [t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates'),['mates',t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания'),'','#pawnLessons']],
 ...(fischerOn()?[[t('Mestres|Maestros|Masters|Мастера'),place('fischer')]]:[]),
-[t('Base|Base|Basics|Основы'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
+[t('Base|Base|Basics|Основы'),place('visao'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
 return '<div class="places indice">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
 // goRun muda a cada saída: um atalho antigo não abre nada na visita seguinte à mesma página.
 let goAfter=null,goRun=0

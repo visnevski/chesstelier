@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.47.0-beta','2026-12-23',
+'O motor não é mais reiniciado só porque o computador está ocupado.|El motor ya no se reinicia solo porque el ordenador está ocupado.|The engine is no longer restarted just because the computer is busy.|Движок больше не перезапускается только из-за занятого компьютера.',
+'Análise interrompida fica marcada em Partidas, com o último valor visto, e continua ao abrir.|El análisis interrumpido queda marcado en Partidas, con el último valor visto, y continúa al abrirlo.|An interrupted analysis is marked in Games, with the last value you saw, and continues when opened.|Прерванный анализ отмечен в «Партиях» с последним показанным значением и продолжится при открытии.'],
 ['7.46.0-beta','2026-12-23',
 'As 41 partidas históricas agora têm comentários próprios nos lances decisivos. Em Fraquezas, cada tema mostra o mesmo golpe em partidas famosas.|Las 41 partidas históricas ya tienen comentarios propios en las jugadas decisivas. En Debilidades, cada tema muestra el mismo golpe en partidas famosas.|All 41 famous games now have original comments on the key moves. In Weaknesses, each theme shows the same tactic in famous games.|Во всех 41 знаменитой партии теперь есть собственные комментарии к ключевым ходам. В «Слабых местах» каждая тема показывает тот же приём в знаменитых партиях.'],
 ['7.45.2-beta','2026-12-23',

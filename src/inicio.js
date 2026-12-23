@@ -51,6 +51,7 @@ function accOf(r){let s=r?.analyses?.[r.review]?.appSummary;return ['white','bla
 function gameRow(g){
 let f=pgnFacts(g.pgn),[w,b]=accOf(g.row),mine=g.side==='b'?b:w,foe=g.side==='b'?w:b,d=new Date(g.when),op=f.op.replace(/^[A-E]\d\d · /,''),right
 if(!g.row)right='<span class="gmGo">'+t('Analisar|Analizar|Analyze')+'</span>'
+else if(g.row.analyses?.[g.row.review]?.partial)right='<span class="gmAcc half"><b>'+(g.side&&mine!=null?mine.toFixed(1)+'%':w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('conferência interrompida|verificación interrumpida|check interrupted|проверка прервана')+'</i><i class="go">'+t('Continuar|Continuar|Continue|Продолжить')+' ›</i></span>'
 else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+mine.toFixed(1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
 else right='<span class="gmAcc"><b>'+(w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
 let meta=[paceText(g),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
@@ -119,7 +120,7 @@ function drawLists(){showList();html('#historyList',historyHtml())}
 function gameMenu(i){
 let r=historyRows[i];if(!r)return
 let h=sideTags(tagsOf(r.pgn)),title=ownedSide(r)?t('Minha partida|Mi partida|My game'):ownership(r)==='ask'?t('Você jogou? Indique o lado|¿Jugaste? Elige tu color|Did you play? Choose a side'):otherGame()
-detail(esc([h.White||'—',h.Black||'—'].join(' × ')),'<div class="gameMenu"><button class="main" data-history="'+i+'">'+t('Abrir análise|Abrir análisis|Open analysis')+'</button><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button id="organizeGame">'+t('Pasta e etiquetas|Carpeta y etiquetas|Folder and tags|Папка и метки')+'</button><button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>')
+detail(esc([h.White||'—',h.Black||'—'].join(' × ')),'<div class="gameMenu"><button class="main" data-history="'+i+'">'+(r.analyses?.[r.review]?.partial?t('Continuar a análise|Continuar el análisis|Continue the analysis|Продолжить анализ'):t('Abrir análise|Abrir análisis|Open analysis'))+'</button><button data-edit-owner="'+i+'">'+title+' · '+t('Trocar|Cambiar|Change')+'</button>'+(r.analyses?.[r.review]?.appSummary?'<button data-precision="'+i+'">'+t('Precisão|Precisión|Accuracy')+'</button>':'')+'<button id="organizeGame">'+t('Pasta e etiquetas|Carpeta y etiquetas|Folder and tags|Папка и метки')+'</button><button data-remove-game="'+i+'">'+t('Apagar|Borrar|Delete')+'</button></div>')
 $('#organizeGame').onclick=()=>organizeGame(r)}
 function organizeGame(r){
 let key=folderKey(r.pgn),before=kept(key),group=gameFolder(r.pgn)

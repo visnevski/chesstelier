@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.47.0-beta (23/12/2026) — Motor e histórico confiáveis (QA B01, B02, B03)
+
+- **B01, motor que "parava" no refinamento**: a causa medida era o vigia do site, que derrubava o motor após 30 s sem linha nova. Com o computador ocupado, uma busca normal ficou 22 s calada. Agora, vencido o prazo, o site pergunta ao motor se ele está vivo e só reinicia se não houver resposta.
+- **B02, histórico com valor antigo**: durante a conferência, o que está na tela é guardado. Se ela não terminar, a partida aparece como "Conferência interrompida", com o botão Continuar.
+- **B03, aviso de falha em todas as telas**: fica só na partida em que ocorreu e some quando o motor volta.
+- Testado com a aba escondida, congelada e com a página travada por 34 s.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e backup.
+
+[Publicada e verificada](https://74638eb3.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.46.0-beta (23/12/2026) — Todas as partidas históricas comentadas e ligadas às fraquezas
 
 - **Comentários nas 41 partidas** (fecha a 11.23): 167 textos próprios em quatro idiomas, cada um conferido com as regras e com o Stockfish. Quando o lance da partida não é a escolha do motor, o texto diz qual era.

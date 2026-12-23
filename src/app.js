@@ -123,9 +123,9 @@ let home=true,expanded=false,focusSide=2,rawAcc=null,recordMeta=new Map(),lastUR
 function nickField(site){let label=site==='cc'?'Chess.com':'Lichess'
 return '<label>'+t('Nick do |Usuario de |Username on ')+label+'<input type="text" data-site="'+site+'" id="nick'+site+'" placeholder="'+label+'" value="'+esc(nick(site))+'" autocomplete="off" spellcheck="false"></label>'}
 function remember(){return nick($('#site').value)}
-function entrance(id){if(drill)leaveDrill();silence();cg.setAutoShapes([]);closeMatch();document.body.classList.remove('sparring');
+function entrance(id){keepProgress(true);if(drill)leaveDrill();silence();cg.setAutoShapes([]);closeMatch();document.body.classList.remove('sparring');
 version++;clearPool();stop();scanning=verifying=false;home=true;game=[];branch=[];attempt=null;training=false;original=''
-working();document.body.classList.add('home');document.body.classList.remove('provisional');html('#err','');$('textarea').value='';html('#content','');document.body.classList.remove('rev');html('#graph','');html('#chartTitle','');html('footer','')
+engineNotice();working();document.body.classList.add('home');document.body.classList.remove('provisional');html('#err','');$('textarea').value='';html('#content','');document.body.classList.remove('rev');html('#graph','');html('#chartTitle','');html('footer','')
 raceEnd(false);endFree();if(!id&&location.search)history.replaceState(history.state,'',location.href.split('?')[0])
 onlineForm(!id);markMenu();if(!id)autoGuide()
 if(id){let link=parseLink(id);if(link)search(false,link)}
@@ -443,7 +443,8 @@ service:'O serviço não respondeu. Tente mais tarde ou cole o PGN.|El servicio 
 }[kind])}
 function engineNotice(){
 let note=$('#engineNotice')
-note.textContent=failed||typeof WebAssembly==='undefined'?friendly('wasm'):unverified?friendly('incomplete'):retried?friendly('restart'):full?'':friendly(liteOnly||fallback?'lite':'slow')
+// Falhas pertencem à partida em que ocorreram: fora dela, só valem os avisos gerais.
+note.textContent=!home&&failed||typeof WebAssembly==='undefined'?friendly('wasm'):!home&&unverified?friendly('incomplete'):!home&&restarting?friendly('restart'):full?'':friendly(liteOnly||fallback?'lite':'slow')
 note.hidden=!note.textContent}
 function privacy(){
 return '<h3>'+t('Privacidade|Privacidad|Privacy')+'</h3><p>'+t('A análise roda no navegador. Nicks, histórico, preferências e avaliações ficam no armazenamento local deste navegador, separado por endereço. Não sincronizamos esses dados. Na Academia de finais, com internet, só a posição do tabuleiro vai para a tablebase pública do Lichess. Ao buscar por nick ou link, o servidor intermediário recebe o nick, mês ou ID e consulta a plataforma escolhida. No Chess.com, ele também busca a foto pública dos jogadores da partida aberta, só para mostrar. Ele não grava partidas em banco. Na beta pública, a Cloudflare processa as requisições e pode manter registros técnicos. A importação por arquivo ou texto não envia seu PGN. Nos Livros, o PDF é lido no aparelho e não é enviado nem guardado; ficam só o texto e os lances. A IA é opcional e começa desligada: se você ligar, a posição, os lances e um trecho curto do texto vão para o Google, sem nomes de jogadores. A foto de uma página só é enviada no modo “Minha chave”, uma por vez, depois que você a vê e confirma. As conversas com o treinador ficam só neste aparelho. Com a sua chave, direto do navegador; no modo compartilhado, pelo nosso servidor, que não guarda o conteúdo em registro nem o seu IP (só um código do dia, para contar os pedidos) e usa a verificação do Cloudflare. Não usamos analytics, rastreadores nem fontes externas. O formulário abre no Google Forms. Você escolhe o que enviar. Para apagar o que ficou neste aparelho, use Ajustes, “Apagar meus dados”.|El análisis se realiza en tu navegador. Usuarios, historial, preferencias y evaluaciones se guardan en el navegador por dirección, sin sincronización. En la Academia de finales, con internet, solo la posición del tablero va a la tablebase pública de Lichess. Al buscar por usuario o enlace, el servidor recibe el nombre, mes o ID y consulta la plataforma. En Chess.com también busca la foto pública de los jugadores de la partida abierta, solo para mostrarla. No almacena partidas en una base de datos. En la beta pública, Cloudflare procesa las solicitudes y puede conservar registros técnicos. Pegar o cargar un PGN no lo envía. En Libros, el PDF se lee en el dispositivo y no se envía ni se guarda; solo quedan el texto y las jugadas. La IA es opcional y empieza desactivada: si la activas, la posición, las jugadas y un fragmento corto del texto van a Google, sin nombres de jugadores. La foto de una página solo se envía en el modo “Mi clave”, una por vez, después de que la ves y confirmas. Las conversaciones con el entrenador quedan solo en este dispositivo. Con tu clave, directo desde el navegador; en el modo compartido, por nuestro servidor, que no registra el contenido ni guarda tu IP (solo un código del día, para contar consultas) y usa la verificación de Cloudflare. Sin analíticas, rastreadores ni fuentes externas. Tú decides qué enviar a Google Forms. Para borrar lo guardado en este dispositivo, usa Ajustes, “Borrar mis datos”.|Analysis runs in your browser. Usernames, history, preferences and evaluations stay in browser storage for this address, without sync. In the Endgame academy, when online, only the board position goes to the public Lichess tablebase. For username and link searches the proxy receives the username, month or ID and queries the selected platform. On Chess.com it also fetches the public photo of the players in the open game, only to show it. It does not save games to a database. Cloudflare handles public beta requests and may retain technical logs. File and pasted PGNs stay local. In Books, the PDF is read on your device and is neither sent nor stored; only the text and the moves remain. AI is optional and starts off: if you turn it on, the position, the moves and a short passage of text go to Google, without player names. A page photo is sent only in “My key” mode, one at a time, after you see it and confirm. Chats with the coach stay on this device only. With your key, straight from the browser; in shared mode, through our server, which does not log the content or store your IP (only a code for the day, to count requests) and uses Cloudflare’s check. No analytics, trackers or external fonts. You decide what to send through Google Forms. To erase what is stored on this device, use Settings, “Delete my data”.')+'</p><p><a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19.0.2 · GPL-3.0 · '+t('Código-fonte|Código fuente|Source code')+'</a></p><p>'+t('Fontes servidas pelo próprio site, sem CDN. Efeitos próprios sintetizados por Web Audio, GPL-3.0. Nenhum MP3 distribuído.|Fuentes servidas por el propio sitio, sin CDN. Efectos propios de Web Audio, GPL-3.0. Sin MP3 distribuidos.|Fonts served by this site, no CDN. Original Web Audio effects, GPL-3.0. No bundled MP3s.')+'</p>'}
@@ -596,8 +597,14 @@ function workerURL(lite){
 let blob=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
 return full&&!lite?(WEB_RELEASE?WEB_RELEASE.engine+'#'+encodeURIComponent(engineBlob):'stockfish-19.js'):(liteURL??=blob('self.fetch=()=>Promise.resolve(new Response(Uint8Array.from(atob('+JSON.stringify(WASM)+'),c=>c.charCodeAt(0)),{headers:{'+JSON.stringify('Content-Type')+':'+JSON.stringify('application/wasm')+'}}));'+SF,'text/javascript'))}
 // Uma busca longa pode continuar enquanto chega progresso. Um worker morto pode nunca emitir "error".
+// Silêncio não prova que ele morreu: com o computador ocupado, uma busca normal passa de 20 s sem linha nova.
+// Vencido o prazo, o site pergunta "isready" e só desiste se também não vier resposta. O limite evita uma espera sem fim.
 function watch(w,no,ms){
-let arm=()=>{clearTimeout(w.deadline);w.deadline=setTimeout(()=>w.reject?.(Error('stalled')),ms)}
+let asked=false,alive=0
+let set=x=>{clearTimeout(w.deadline);w.deadline=setTimeout(late,x)}
+let late=()=>{if(asked)return w.reject?.(Error('stalled'));asked=true;w.postMessage('isready');set(C.engineReplyMs)}
+let arm=()=>{asked=false;alive=0;set(ms)}
+arm.alive=()=>{if(asked&&++alive<=C.engineMaxReplies){asked=false;set(ms)}}
 w.reject=e=>{release(w);no(e)};arm();return arm}
 function release(w){clearTimeout(w.deadline);w.reject=null;w.onmessage=null}
 function dispose(w){clearTimeout(w.back);w.reject?.(Error('cancel'));release(w);w.terminate()}
@@ -625,19 +632,22 @@ w.onmessage=({data:s})=>{
 if(typeof s!='string')return
 // Numa posição difícil o motor pode levar mais de 30 s sem linha nova; "info ... currmove" mostra que ele segue vivo.
 if(s.startsWith('info '))renew()
+else if(s==='readyok')renew.alive()
 let r=s.match(/^info depth (\d+).*?multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)/)
 if(r){let [,dep,num,type,x,line]=r;nodes=w.nodes=+(s.match(/ nodes (\d+)/)?.[1]||0)
 if(num==1){batch=[];level=+dep}
 batch[num-1]={v:(type=='cp'?+x:Math.sign(+x)*(C.mateBase-Math.abs(x)))*(p.fen.includes(' w ')?1:-1),seq:line.trim().split(' ')}
 if(ondata&&(num==n||num==1&&level==1))ondata({lines:batch.filter(Boolean),d:level})}
-if(s.startsWith('bestmove')){release(w);if(match&&batch[0]&&s.split(' ')[1])batch[0].seq=[s.split(' ')[1]];if(!batch.length){if(liveJob?.stopped||w.preempt)return ok(null);return no(Error('empty'))};ok({lines:batch.filter(Boolean),d:level,nodes,done:true})}}
+if(s.startsWith('bestmove')){release(w);engineBack();if(match&&batch[0]&&s.split(' ')[1])batch[0].seq=[s.split(' ')[1]];if(!batch.length){if(liveJob?.stopped||w.preempt)return ok(null);return no(Error('empty'))};ok({lines:batch.filter(Boolean),d:level,nodes,done:true})}}
 if(reproducible)w.postMessage('ucinewgame')
 for(let msg of ['setoption name MultiPV value '+n,'position fen '+p.fen,ms?'go movetime '+ms:d?'go depth '+d:'go infinite'])w.postMessage(msg)})}
 function key(p,d,n,lite){let prefix=reproducible?'clean1-'+(lite?16:hashPerWorker())+'|':''
 return prefix+['19.0.2',full&&!lite,d,n,p.fen].join('|')}
 function snapshot(p){return {lines:p.lines,d:p.d,done:true}}
 function put(p,data){Object.assign(p,data);p.sac=null}
-let retried=false
+let retried=false,restarting=false
+// O aviso de reinício some assim que o motor volta a responder.
+function engineBack(){if(restarting){restarting=false;engineNotice()}}
 // Avaliações já feitas, por posição, para responder na hora ao explorar. Só ajudam no texto e na nota da variante.
 const known=new Map(),place=fen=>fen.split(' ').slice(0,4).join(' ')
 function keepSeen(p){if(p.lines.length&&!((known.get(place(p.fen))?.d||0)>p.d)){if(known.size>800)known.clear();known.set(place(p.fen),{lines:p.lines,d:p.d})}}
@@ -650,7 +660,7 @@ if(base&&!p.end&&(line||seen)){put(p,line?{lines:[{v:line.v,seq:line.seq.slice(1
 if(base&&(p.end||p.quick))gradeVariant(p,prior,base,before)
 else setTimeout(()=>{if(cur()===p&&!p.grade&&!tab&&!home)coach()},520)
 return p}
-function begin(retry=false){if(drill)return seat();if(free)return restartFree();silence();engineLoading=false;if(!retry)retried=false
+function begin(retry=false){if(drill)return seat();if(free)return restartFree();silence();engineLoading=false;if(!retry)retried=restarting=false
 stop();branch=[];let token=++version;clearPool();failed=false;scanning=true;verifying=deepDone=unverified=false;plan=new Map();pendingDeep.clear();deepBuffer.clear();effort=null;readyTime=0;if(!retry)started=window.performance.now();pass=1;completed=passFrom=0;engineNotice();attempt=null;training=false;cycle=null
 for(let p of game){p.report=null;if(!p.end)put(p,{done:false,d:0,lines:[]})}
 known.clear();verified={};chosen=new Set();gameKey='r4-'+C.verifyDepth[review]+'-'+key(game[0],review,2)+'|'+moves.map(m=>m.lan).join(' ')
@@ -662,7 +672,7 @@ if(retried){
 if(verifying){unverified=deepDone=true;pendingDeep.clear();elapsed=(window.performance.now()-started)/1000;engineNotice();conclude()}
 else{failed=true;scanning=false;engineNotice();paint()}
 return}
-retried=fallback=true;threads=1;hash=16
+retried=restarting=fallback=true;threads=1;hash=16
 // Na conferência, manter a rede do resultado já exibido. Na varredura, refazer com o Lite.
 if(!verifying)full=false
 engineNotice();toast(friendly('restart'))
@@ -796,7 +806,13 @@ let refreshing=null,pressing=false
 addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup','pointercancel','blur'])addEventListener(n,()=>pressing=false,true)
 function refresh(){
 if(refreshing)return
-refreshing=setTimeout(()=>{refreshing=null;if(!verifying||deepDone||training||match)return;if(pressing||$('aside select:focus,aside :focus-visible'))return refresh();paint()},600)}
+refreshing=setTimeout(()=>{refreshing=null;if(!verifying||deepDone||training||match)return;if(pressing||$('aside select:focus,aside :focus-visible'))return refresh();paint();keepProgress()},600)}
+// Guarda o que está na tela durante a conferência, para o histórico não mostrar um valor mais antigo.
+let keptAt=0
+function keepProgress(now){
+if(!verifying||deepDone||training||match||example||legacy||!stats.length||!now&&window.performance.now()-keptAt<3000)return
+keptAt=window.performance.now();saveReview(true)}
+addEventListener('pagehide',()=>keepProgress(true))
 async function borrow(w){
 clearTimeout(w.back);w.held=true
 if(w.task){w.preempt=true;w.postMessage('stop');await w.task}

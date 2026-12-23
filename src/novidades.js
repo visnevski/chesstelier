@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.42.0-beta','2026-12-22',
+'Preparar contra um rival: digite o nick público e veja o que ele joga, onde pontua menos e o que treinar.|Prepararte contra un rival: escribe su nombre público y mira qué juega, dónde puntúa menos y qué entrenar.|Prepare for an opponent: enter a public username to see what they play, where they score worst and what to practice.|Подготовка к сопернику: введите открытый ник и узнайте, что он играет, где набирает меньше и что тренировать.',
+'Problemas: cada tema mostra quantos você fez e quantos acertou.|Problemas: cada tema muestra cuántos hiciste y cuántos acertaste.|Puzzles: each theme shows how many you attempted and solved.|Задачи: в каждой теме видно, сколько вы решали и сколько решили верно.'],
 ['7.41.0-beta','2026-12-22',
 'Partidas históricas: 41 partidas famosas já avaliadas, para assistir, adivinhar o lance ou jogar daqui.|Partidas históricas: 41 partidas famosas ya evaluadas, para ver, adivinar la jugada o jugar desde ahí.|Famous games: 41 pre-evaluated classics to watch, guess the move or play from there.|Знаменитые партии: 41 партия с готовой оценкой, чтобы смотреть, угадывать ход или играть с любой позиции.',
 'Defesa e conversão, com posições das suas partidas, e armadilhas de abertura para aplicar e evitar.|Defensa y conversión, con posiciones de tus partidas, y trampas de apertura para aplicar y evitar.|Defense and conversion with positions from your games, plus opening traps to set and avoid.|Защита и реализация на позициях из ваших партий и дебютные ловушки: поставить и избежать.',

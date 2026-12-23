@@ -122,7 +122,7 @@ if(d.qc){coords=+d.qc;$('.board').className='board coord'+coords}
 if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPanel();$('.lookQuick [data-'+(d.board?'board="'+d.board:d.piece?'piece="'+d.piece:d.qs?'qs="'+d.qs:'qc="'+d.qc)+'"]')?.focus()}})
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
-const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao','historicas','defesa','armadilhas','modos']
+const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao','historicas','defesa','armadilhas','modos','rival']
 const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor'].includes(k)?'partidas':k
 function trainIndex(){
 let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'><b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'</button>'
@@ -135,7 +135,7 @@ let groups=[
 ['problemas',t('Quinze temas|Quince temas|Fifteen themes|Пятнадцать тем'),t('Mate, garfo, cravada, finais e outros|Mate, doble, clavada, finales y otros|Mates, forks, pins, endgames and more|Мат, вилка, связка, эндшпиль и другие')],
 ['problemas',t('Subir de nível|Subir de nivel|Level up|Рост уровня'),t('Com nota própria e cinco vidas por dia|Con nota propia y cinco vidas al día|With its own rating and five hearts a day|Со своим рейтингом и пятью жизнями в день'),'[data-pz=nivel]'],
 ['problemas',t('Revisar os que errei|Repasar los que fallé|Review the ones I missed|Повторить ошибки'),'','[data-pz=rever]']],
-[t('Aberturas|Aperturas|Openings'),place('aberturas'),place('armadilhas'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
+[t('Aberturas|Aperturas|Openings'),place('aberturas'),place('armadilhas'),place('rival'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
 ['aberturas',t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по дебютам'),t('Onde você sai da teoria|Dónde sales de la teoría|Where you leave theory|Где вы выходите из теории'),'#openExplore']],
 [t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates'),['mates',t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания'),'','#pawnLessons']],
 [t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],

@@ -47,7 +47,7 @@ p.i++;if(p.c.isCheckmate()||p.i>=p.q.line.length)return mdEnd(true)
 p.busy=true;mdDraw();setTimeout(()=>{if(md!==p||p.over||away('modos'))return;let r=p.c.move(uciMove(p.q.line[p.i++]));p.last=[r.from,r.to];p.busy=false;mdDraw();begText('#begMsg',t('Isso! Continue.|¡Eso es! Sigue.|Yes! Keep going.|Верно! Продолжайте.'),'ok');if(p.hidden)begText('#begMsg',t('Certo. Resposta: |Bien. Respuesta: |Right. Reply: |Верно. Ответ: ')+formatMove(r).replace(/<[^>]*>/g,'')+'.','ok')},calm()?0:300)}
 function mdEnd(ok){
 let p=md;p.over=true;p.n++;ok?p.ok++:p.miss++;clearInterval(p.mode==='cegas'?mdTick:0)
-let q=p.q,best=new Chess(q.fen),shown=[];q.line.forEach((u,i)=>{let m=best.move(uciMove(u));if(i)shown.push(formatMove(m))})
+let q=p.q,best=new Chess(q.fen),shown=[];pzMark(q,ok);q.line.forEach((u,i)=>{let m=best.move(uciMove(u));if(i)shown.push(formatMove(m))})
 if(!ok)pz.due[q.id]??={q,box:0,due:addDays(dayKey(),1)};if(!pz.seen.includes(q.id))pz.seen.push(q.id);pz.seen=pz.seen.slice(-4000);let ids=Object.keys(pz.due);if(ids.length>400)delete pz.due[ids[0]];pzSave()
 logTry('modos',p.mode+':'+q.id,ok,window.performance.now()-p.since,pzTry(q.th));logDay(d=>{d.puz=[...new Set([...d.puz||[],q.id])]})
 mdHide(false);mdHead();p.list.push([q.id,ok]);mdDraw();html('#begMsg',(ok?'✓ '+t('Isso. |Eso es. |Yes. |Верно. '):t('A solução é |La solución es |The solution is |Решение: '))+shown.join(' '));$('#begMsg').className=ok?'ok':'no'

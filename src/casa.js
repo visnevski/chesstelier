@@ -15,6 +15,7 @@ casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colo
 iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Lecciones cortas desde cero y prueba de nivel|Short lessons from scratch and a level test|Короткие уроки с нуля и тест уровня'),'beginner'],
 prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Decide si una jugada pierde algo antes de jugarla|Decide whether a move loses something before playing it|Решите, теряет ли ход что-то, до того как сыграть'),'prevent'],
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
+rival:['flag',rvTitle(),t('As aberturas dele e o que treinar, pelo nick público|Sus aperturas y qué entrenar, por su nombre público|Their openings and what to practice, from a public username|Его дебюты и что тренировать, по открытому нику'),'rivalGo'],
 modos:['clock',mdTitle(),t('Sobrevivência, contra o relógio e às cegas|Supervivencia, contrarreloj y a ciegas|Survival, against the clock and blindfold|Выживание, на время и вслепую'),'modosGo'],
 defesa:['shield',defTitle(),t('Converta, sobreviva e resista nas suas próprias posições|Convierte, sobrevive y resiste en tus propias posiciones|Convert, survive and resist in your own positions|Реализация, спасение и защита в ваших позициях'),'defesaGo'],
 armadilhas:['flag',trapTitle(),t('Treze armadilhas, para aplicar e para evitar|Trece trampas, para aplicar y para evitar|Thirteen traps, to set and to avoid|Тринадцать ловушек: поставить и избежать'),'armadilhasGo'],
@@ -99,6 +100,7 @@ if(k==='visao')openVision()
 if(k==='historicas')openHist()
 if(k==='defesa')openDefense()
 if(k==='modos')openModes()
+if(k==='rival')openRival()
 if(k==='armadilhas')openTraps()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()

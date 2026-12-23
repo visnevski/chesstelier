@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.42.0-beta (22/12/2026) — Preparação contra um rival e progresso por tema
+
+- **Preparar contra um rival** (11.19e), em Treinar: digite o nick público no Chess.com ou no Lichess. O site lê até 120 partidas dos últimos 4 meses e mostra o que a pessoa joga com cada cor, os pontos por abertura, onde ela pontua menos e quantas derrotas vieram em até 25 lances. "Praticar" abre a abertura com a cor contrária. Os 5 últimos resumos ficam só no aparelho.
+- **Progresso por tema** (11.31g, parte), em Problemas: certos na primeira tentativa e total feito em cada tema, com barra. Conta a partir desta versão e entra no backup.
+- Não mudaram: classificação dos lances, precisão, calibração e dados salvos.
+- Falta do 11.19e: dizer em que lance o rival costuma errar (exigiria analisar as partidas dele com o motor).
+- Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://7aac4dcc.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.41.0-beta (22/12/2026) — Partidas históricas, defesa e conversão, armadilhas e modos de tática
 
 - **Partidas históricas** (11.23): 41 partidas famosas, de 1851 a 2016, com filtros por época, ideia, dificuldade, jogador e abertura. Abrem já avaliadas pelo Stockfish do site, funcionam sem internet, retomam no lance em que você parou e não entram no seu histórico. Modos: assistir, "Adivinhe o lance" (só lances do vencedor que também são a primeira escolha do motor, com folga) e "Jogar daqui".

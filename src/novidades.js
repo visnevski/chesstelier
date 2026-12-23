@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.55.0-beta','2026-12-23',
+'Em “Por quê?”, o botão “Explicar a fundo com IA” abre uma conversa sobre o lance com as linhas do Stockfish. É opcional e usa a IA que você configurar.|En “¿Por qué?”, el botón “Explicar a fondo con IA” abre una conversación sobre la jugada con las líneas de Stockfish. Es opcional y usa la IA que configures.|Under “Why?”, the “Explain in depth with AI” button opens a chat about the move with the Stockfish lines. It is optional and uses the AI you set up.|В «Почему?» кнопка «Подробный разбор с ИИ» открывает беседу о ходе с линиями Stockfish. Это необязательно и работает с вашим ИИ.'],
 ['7.54.0-beta','2026-12-23',
 'No computador, a análise abre com o tabuleiro grande e um painel estreito ao lado. O botão “Tabuleiro menor” traz o layout anterior.|En el ordenador, el análisis se abre con el tablero grande y un panel estrecho al lado. El botón “Tablero menor” devuelve el diseño anterior.|On desktop, analysis opens with a big board and a narrow side panel. The “Smaller board” button brings back the previous layout.|На компьютере анализ открывается с большой доской и узкой панелью. Кнопка «Доска поменьше» возвращает прежний вид.'],
 ['7.53.0-beta','2026-12-23',

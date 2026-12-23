@@ -1,6 +1,11 @@
 // ---------- Conversa com o treinador (opcional, usa a IA escolhida pela pessoa).
 // Ela só recebe fatos do app: linhas do motor, lances jogados, classes e o texto do autor. A conversa fica neste aparelho.
-const CHAT={guarda:30,conversas:40,envia:6,compartilhado:2},chatTitle=()=>t('Conversar com |Conversar con |Chat with ')+coachName()
+const CHAT={guarda:30,conversas:40,envia:6,compartilhado:2},chatTitle=()=>fischerCoach()?t('Conversar sobre o lance|Conversar sobre la jugada|Chat about the move|Обсудить ход'):t('Conversar com |Conversar con |Chat with ')+coachName()
+// O texto da IA nunca aparece assinado com o nome de uma pessoa real.
+const chatVoice=()=>fischerCoach()?t('Treinador (IA)|Entrenador (IA)|Coach (AI)|Тренер (ИИ)'):coachName()
+const deepLabel=()=>t('Explicar a fundo com IA|Explicar a fondo con IA|Explain in depth with AI|Подробный разбор с ИИ')
+const deepAsk=()=>t('Explique este lance a fundo: o que ele tenta, o que ele permite ao adversário, por que a primeira linha do motor é melhor ou igual, e o que devo lembrar em posições parecidas.|Explica esta jugada a fondo: qué intenta, qué le permite al rival, por qué la primera línea del motor es mejor o igual, y qué debo recordar en posiciones parecidas.|Explain this move in depth: what it tries to do, what it allows the opponent, why the first engine line is better or equal, and what I should remember in similar positions.|Подробно объясните этот ход: что он пытается сделать, что позволяет сопернику, почему первая линия движка лучше или равна, и что запомнить для похожих позиций.')
+const deepButton=()=>training||drill||hide()||!cur().m?'':'<div class="bkActs"><button id="askDeep">'+ico('bulb')+deepLabel()+'</button></div>'
 let chat=null
 const chatKey=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')
 const chatNote=x=>Math.abs(x)>C.mateThreshold?'#'+(x<0?'-':'')+Math.max(1,Math.round(C.mateBase-Math.abs(x))):(x<0?'-':'+')+Math.abs(x/100).toFixed(2)
@@ -16,19 +21,21 @@ if(hit&&!out.includes(hit.lan))out.push(hit.lan)}
 return out.slice(0,2)}
 const asLine=(fen,l)=>({nota:chatNote(l.v),lances:sanLine(fen,l.seq)})
 // Posição aberta na análise ou no tabuleiro livre.
-function boardFacts(){
+function boardFacts(deep){
 let p=cur(),g=branch.length?p.grade:stats[idx],a=branch.length?p.parentEval:pair(idx)[0],b=branch.length?p:pair(idx)[1],m=p.m,fen=m.before
-let linhas=(a?.lines||[]).filter(l=>l.seq?.length).slice(0,2).map(l=>asLine(fen,l))
+let linhas=(a?.lines||[]).filter(l=>l.seq?.length).slice(0,deep?3:2).map(l=>asLine(fen,l))
 if(linhas.length&&b?.lines&&!linhas.some(l=>l.lances[0]===m.san))linhas.push({nota:chatNote(v(b)),lances:[m.san,...sanLine(m.after,b.lines[0]?.seq||[],7)]})
 let fatos=[];if(g)fatos.push('Class of the move in the app: '+labels()[g.k])
 if(!free&&opening)fatos.push(('Opening: '+opening).slice(0,160))
 if(me)fatos.push('The user plays '+(me==='w'?'White':'Black'))
-if(!free)stats.map((s,i)=>({s,i})).filter(({s,i})=>s&&[7,8,9].includes(s.k)&&game[i]?.m&&(!me||game[i].m.color===me)).sort((x,y)=>y.s.peLoss-x.s.peLoss).slice(0,4).forEach(({s,i})=>{let z=game[i].m,best=pair(i)[0]?.lines?.[0]?.seq[0],n=+z.before.split(' ')[5];fatos.push(('Weak move of the game: '+n+(z.color==='w'?'. ':'... ')+z.san+' ('+labels()[s.k]+')'+(best?', engine preferred '+new Chess(z.before).move(best).san:'')).slice(0,160))})
+// A fundo: chance antes e depois e o que o lance deixa capturar, tudo do Stockfish e do app.
+if(deep&&g){fatos.push('Winning chance of the player who moved: '+Math.round(g.before*100)+'% before, '+Math.round(g.after*100)+'% after');if(g.k>=6&&g.trade?.hit?.san)fatos.push('After the move the opponent can play '+g.trade.hit.san)}
+if(!free&&!deep)stats.map((s,i)=>({s,i})).filter(({s,i})=>s&&[7,8,9].includes(s.k)&&game[i]?.m&&(!me||game[i].m.color===me)).sort((x,y)=>y.s.peLoss-x.s.peLoss).slice(0,4).forEach(({s,i})=>{let z=game[i].m,best=pair(i)[0]?.lines?.[0]?.seq[0],n=+z.before.split(' ')[5];fatos.push(('Weak move of the game: '+n+(z.color==='w'?'. ':'... ')+z.san+' ('+labels()[s.k]+')'+(best?', engine preferred '+new Chess(z.before).move(best).san:'')).slice(0,160))})
 let antes=[...(branch.length?game.slice(1,idx+1).map(x=>x.m?.san):game.slice(1,idx).map(x=>x.m?.san)),...branch.slice(0,-1).map(x=>x.m.san)].filter(Boolean).slice(-24)
 return {fen,lance:m.san,depois:m.after,linhas,fatos,partida:antes}}
-async function chatFromBoard(){
+async function chatFromBoard(deep){
 let p=cur();if(!p.m||training||drill||hide())return
-let f=boardFacts(),k='p'+await chatKey(free?f.fen:[h.White,h.Black,h.Date,h.UTCTime,...game.slice(1,60).map(x=>x.m?.san)].join('|'));openChat({k,rotulo:moveNo(f.fen,true)+formatMove(p.m),f})}
+let f=boardFacts(deep===true),k='p'+await chatKey(free?f.fen:[h.White,h.Black,h.Date,h.UTCTime,...game.slice(1,60).map(x=>x.m?.san)].join('|'));await openChat({k,rotulo:moveNo(f.fen,true)+formatMove(p.m),f,fundo:deep===true});if(deep===true&&chat?.f===f&&$('#chatForm'))sendChat(deepAsk())}
 function chatFromBook(){
 let me=bk,n=me.P.nos[me.no];if(!n||me.fora.length)return
 let fen=beforeFen(me.P,me.no),san=new Chess(fen).move(n.uci).san,pages=chapterPages(me.P,n.i||0)[0],livro=[n.com||'',pages?.texto||''].filter(Boolean).join(' ').replace(/\s+/g,' ').slice(0,IA_LIMITES.livro)
@@ -40,9 +47,11 @@ detail(chatTitle(),'<div class="chat"><p class="mut">'+t('Sobre o lance |Sobre l
 drawChat()}
 function drawChat(wait){
 let el=$('#chatLog');if(!el)return
-el.innerHTML=chat.m.map(x=>'<div class="say '+(x.quem==='u'?'mine':'')+'"><small>'+(x.quem==='u'?t('Você|Tú|You')+(x.sobre?' · '+esc(x.sobre):''):coachName())+'</small><p>'+(x.quem==='u'?esc(x.texto):aiMoves(x.texto))+'</p>'+(x.linhas?.length?factLines(x.fen,x.linhas):'')+'</div>').join('')+(wait?aiWait():'')+(chat.m.some(x=>x.quem==='t')?aiLabel():'')
+el.innerHTML=chat.m.map(x=>'<div class="say '+(x.quem==='u'?'mine':'')+'"><small>'+(x.quem==='u'?t('Você|Tú|You')+(x.sobre?' · '+esc(x.sobre):''):chatVoice())+'</small><p>'+(x.quem==='u'?esc(x.texto):aiMoves(x.texto))+'</p>'+(x.linhas?.length?factLines(x.fen,x.linhas):'')+'</div>').join('')+(wait?aiWait():'')+(chat.m.some(x=>x.quem==='t')?aiLabel():'')
 $('#chatClear').hidden=!chat.m.length;$('#chatTips').style.display=chat.m.length?'none':'';el.lastElementChild?.scrollIntoView({block:'nearest'})}
 async function chatLines(c,q){
+if(c.fundo&&!c.pronto&&c.f.depois&&!new Chess(c.f.depois).isGameOver()){c.pronto=1
+for(let x of await askEngine(c.f.depois,{depth:16,multi:2})){let l=[c.f.lance,...sanLine(c.f.depois,x.pv,9)];if(l[1]&&c.f.linhas.length<IA_LIMITES.linhas&&!c.f.linhas.some(o=>o.lances[0]===l[0]&&o.lances[1]===l[1]))c.f.linhas.push({nota:aiNote(x,c.f.depois),lances:l})}}
 let f=c.f,linhas=f.linhas.length?[...f.linhas]:await engineFacts(f.fen,new Chess(f.fen).move(f.lance).lan)
 for(let u of askedMoves(q,f.fen)){if(linhas.some(l=>l.lances[0]===sanLine(f.fen,[u])[0]))continue;let [x]=await askEngine(f.fen,{depth:15,moves:[u]});if(x)linhas.push({nota:aiNote(x,f.fen),lances:sanLine(f.fen,x.pv)})}
 // Também vale perguntar sobre a resposta ao lance.
@@ -61,5 +70,6 @@ BOOK_ACTS.iaConversa=chatFromBook
 document.addEventListener('submit',e=>{if(e.target.id==='chatForm'){e.preventDefault();sendChat($('#chatText').value)}})
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return
 if(b.id==='askCoach')chatFromBoard()
+if(b.id==='askDeep')chatFromBoard(true)
 if(b.dataset.ask!=null)sendChat(b.textContent)
 if(b.id==='chatClear'){aiStore('conversas',chat.k,null).catch(bookError);chat.m=[];drawChat()}})

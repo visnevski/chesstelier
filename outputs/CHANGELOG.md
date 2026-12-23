@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.55.0-beta (23/12/2026) — Explicação a fundo com a IA do usuário
+
+- **"Explicar a fundo com IA"** dentro de "Por quê?": abre a conversa sobre o lance e já pede o que ele tenta, o que permite, por que a linha do motor é melhor e o que lembrar. Depois dá para continuar perguntando.
+- A IA recebe só dados do app: até 5 linhas do Stockfish, a classe do lance e a chance antes e depois. Resposta com lance ou avaliação decimal fora desses dados é recusada, como já era no "Perguntar". Nomes dos jogadores não são enviados.
+- Com o Fischer de treinador, o texto da IA aparece como "Treinador (IA)", nunca com o nome dele.
+- É opcional: sem IA configurada, o botão leva à tela de escolha.
+- Não mudaram: limiares, fórmulas de precisão, calibração e formato do backup.
+
+[Publicada e verificada](https://0c9bad91.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.54.0-beta (23/12/2026) — Análise com tabuleiro grande no computador
 
 - No PC, a análise abre com o tabuleiro ocupando de 80% a 90% da altura útil e um painel estreito ao lado, sem rolar a página para ver o tabuleiro inteiro.

@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.78.0-beta (23/12/2026) — Textos de apresentação e GitHub
+
+- Título da página, texto do rodapé, descrição para buscadores e imagem de compartilhamento refeitos. Falam de aprender, treinar, analisar e jogar, sem "PGN". No site, valem nos 4 idiomas; buscadores e links compartilhados recebem a versão em português.
+- README refeito em português, espanhol, inglês e russo, só com o que já está no ar.
+- Bloco de feedback, linha de versão, créditos, "Sobre e licenças" e aviso de beta não mudaram.
+
+- Início sem partidas: em telas médias e no celular, o peão não passa mais por trás do texto. O título em russo cabe ao lado dele.
+
+[Publicada e verificada](https://f89c4705.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.77.0-beta (23/12/2026) — Diagnóstico das partidas, confirmação ao sair e jogadores famosos
 
 **Diagnóstico das partidas** (Início e Caderno)

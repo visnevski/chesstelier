@@ -59,7 +59,15 @@ function latestStory(){let own=historyRows.find(r=>ownedSide(r)&&storyData(r))||
 function sparkline(rows){
 let w=Math.max(1,rows.length),last=50,pts=rows.map((m,i)=>{if(m.after!=null)last=100-win(m.after);return 'L'+(100*(i+1)/w).toFixed(1)+' '+last.toFixed(1)}).join('')
 return '<svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100"/><path d="M0 50'+pts+'V100H0z"/></svg>'}
-const pawnArt=()=>'<i class="peao" aria-hidden="true"></i>'
+const pawnArt=()=>'<i class="foco" aria-hidden="true"></i><i class="sombra" aria-hidden="true"></i><i class="peao" aria-hidden="true"></i>'
+// A sombra do peão é uma dama: segue a luz do mouse. Parada no toque e com movimento reduzido.
+let lightAt=0
+document.addEventListener('pointermove',e=>{
+if(lightAt||e.pointerType!=='mouse'||!home||calm())return
+lightAt=requestAnimationFrame(()=>{lightAt=0;let box=$('#capa'),pawn=box?.querySelector('.peao');if(!pawn)return
+let c=box.getBoundingClientRect(),p=pawn.getBoundingClientRect();if(e.clientY>c.bottom+80||!p.width)return
+let side=clamp((p.left+p.width/2-e.clientX)/c.width,-1,1),up=clamp((p.bottom-e.clientY)/p.height,0,1.2)
+box.style.setProperty('--skew',(-side*62).toFixed(1)+'deg');box.style.setProperty('--long',(1.02-up*.42).toFixed(3));box.style.setProperty('--lx',((e.clientX-c.left)/c.width*100).toFixed(1)+'%');box.style.setProperty('--ly',((e.clientY-c.top)/c.height*100).toFixed(1)+'%')})})
 function storyHero(s){
 let go=s.ply?t('Rever o lance |Revisar la jugada |Review move |Смотреть ход ')+s.no:t('Rever a partida|Revisar la partida|Review the game|Смотреть партию')
 return '<div id="capa" data-kind="'+s.kind+'"><h1>'+s.title+'</h1><p class="lead">'+s.lead+'</p><div class="acts"><button class="main cta" data-history="'+s.row+'" data-ply="'+s.ply+'">'+go+'</button><button class="sublinha" data-home="partidas">'+t('Trazer outra partida|Traer otra partida|Bring another game|Добавить другую партию')+'</button><button class="sublinha" data-quick="last">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div>'+pawnArt()+'</div>'}

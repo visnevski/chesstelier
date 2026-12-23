@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.50.0-beta (23/12/2026) — Tabuleiro pelo teclado, prévia da última partida e sombra de dama
+
+- **Teclado**: Tab chega ao tabuleiro, as setas andam pelas casas, Enter escolhe e joga, Esc solta. O leitor de tela ouve a casa e a peça. Fora do tabuleiro, as setas continuam andando pelos lances.
+- **Prévia automática da última partida** no Início, só com conta salva como sua. Usa um processo leve do motor, para com a aba oculta e ao sair do Início, não dá notas, não entra no histórico nem no Caderno, e abrir a partida faz a análise completa. Desliga na própria prévia ou em Minhas contas.
+- **Peão do Início**: a sombra é uma dama e segue o mouse. Fica parada no celular e com movimento reduzido.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e formato do backup.
+
+[Publicada e verificada](https://668a5cfd.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.49.0-beta (23/12/2026) — Fischer padrão, bot completo e fim das patinhas
 
 - **Treinador padrão**: Fischer. Quem tem outro treinador gravado continua com ele. O Pibble era o padrão sem registro, então quem o usava precisa escolher de novo, uma vez, em Ajustes.

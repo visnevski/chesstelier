@@ -12,6 +12,8 @@ O Chesstelier analisa suas partidas de xadrez com o Stockfish e mostra o que aco
 - A análise roda no seu navegador. O histórico fica só nele.
 - Ao buscar partidas por nick ou link, o pedido passa por uma função do Cloudflare que consulta o site escolhido e não guarda partidas.
 - Importa do Chess.com, do Lichess ou de um arquivo PGN.
+- Treina com os seus próprios erros, problemas por tema, aberturas, finais, defesa e conversão, visão tática e lições para iniciantes.
+- Traz 41 partidas históricas já avaliadas e um resumo das aberturas de um rival, pelo nick público.
 - Lê livros em PDF com texto e estudos em PGN, com tabuleiro ao lado e exercícios. Os diagramas viram posições, conferidas pela solução impressa. O PDF não sai do seu aparelho.
 
 O treino de aberturas usa a base [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), de domínio público (CC0 1.0), guardada em `src/a.tsv` a `src/e.tsv`.
@@ -43,6 +45,8 @@ Chesstelier analiza tus partidas de ajedrez con Stockfish y muestra qué pasó e
 - El análisis se ejecuta en tu navegador. El historial queda solo ahí.
 - Al buscar partidas por usuario o enlace, la petición pasa por una función de Cloudflare que consulta el sitio elegido y no guarda partidas.
 - Importa desde Chess.com, Lichess o un archivo PGN.
+- Entrena con tus propios errores, problemas por tema, aperturas, finales, defensa y conversión, visión táctica y lecciones para principiantes.
+- Incluye 41 partidas históricas ya evaluadas y un resumen de las aperturas de un rival, por su nombre público.
 - Lee libros en PDF con texto y estudios en PGN, con tablero al lado y ejercicios. Los diagramas se vuelven posiciones, comprobadas con la solución impresa. El PDF no sale de tu dispositivo.
 
 El entrenamiento de aperturas usa la base [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), de dominio público (CC0 1.0).
@@ -61,6 +65,8 @@ Chesstelier reviews your chess games with Stockfish and shows what happened on e
 - Analysis runs in your browser. Your history stays there.
 - When you look up games by username or link, the request goes through a Cloudflare function that queries the chosen site and stores no games.
 - Imports from Chess.com, Lichess or a PGN file.
+- Practice from your own mistakes, themed puzzles, openings, endgames, defense and conversion, tactical vision and beginner lessons.
+- Includes 41 pre-evaluated famous games and a summary of an opponent’s openings from their public username.
 - Reads PDF books with text and PGN studies, with a board beside them and exercises. Diagrams become positions, checked against the printed solution. The PDF never leaves your device.
 
 Opening practice uses the [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) database, dedicated to the public domain (CC0 1.0).

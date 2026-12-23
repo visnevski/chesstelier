@@ -23,6 +23,12 @@ let image='share-'+version+'.png',title=escape(name)+' · Análise de xadrez gr�
 let meta='<link rel="canonical" href="'+url+'/"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icone-180.png"><meta name="theme-color" content="#F1EEE7"><meta name="apple-mobile-web-app-capable" content="yes"><title>'+title+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+url+'/'+image+'"><meta property="og:url" content="'+url+'/"><meta name="twitter:card" content="summary_large_image">'
 let pub=html.replace(/<link rel="icon".*?<\/title>/,()=>meta).replace('const WEB_RELEASE = null;',()=> 'const WEB_RELEASE = '+JSON.stringify(release)+';')
 if(!pub.includes(release.engine)||pub.includes('noindex')||!pub.includes('rel="canonical" href="https://chesstelier.pages.dev/"')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
+// Um único script embutido, liberado pelo próprio resumo: qualquer outro script na página é recusado pelo navegador.
+let inline=[...pub.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+crypto.createHash('sha256').update(m[1]).digest('base64')+"'")
+if(inline.length!==1)throw Error('Esperado um script embutido, achei '+inline.length)
+let csp=["default-src 'self'","script-src 'self' 'wasm-unsafe-eval' blob: https://challenges.cloudflare.com "+inline[0],"worker-src 'self' blob:","style-src 'self' 'unsafe-inline'","img-src 'self' data: blob:","media-src 'self' data: blob:","font-src 'self' data:","connect-src 'self' data: blob: https://api.chess.com https://lichess.org https://tablebase.lichess.ovh https://generativelanguage.googleapis.com https://challenges.cloudflare.com","frame-src https://challenges.cloudflare.com","object-src 'none'","base-uri 'none'","form-action 'self'","frame-ancestors 'none'"].join('; ')
+let facts={'@context':'https://schema.org','@type':'WebApplication',name,url:url+'/',description:desc,applicationCategory:'GameApplication',operatingSystem:'Any',browserRequirements:'JavaScript, WebAssembly',inLanguage:['pt-BR','es','en','ru'],isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},license:'https://www.gnu.org/licenses/gpl-3.0.html',author:{'@type':'Person',name:'Eduardo Visnevski'}}
+pub=pub.replace('<meta property="og:type"',()=>'<script type="application/ld+json">'+JSON.stringify(facts).replaceAll('<','\\u003c')+'</script><meta property="og:type"')
 files.set('index.html',pub)
 // Leitor de PDF, em pasta própria.
 let reader=path.join(root,'leitor'),walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)])
@@ -35,6 +41,8 @@ files.set('_headers',`/*
   Cross-Origin-Embedder-Policy: require-corp
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: ${csp}
 /
   Cache-Control: no-cache
 /index.html

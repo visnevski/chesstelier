@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.44.0-beta','2026-12-22',
+'Mais proteção: o navegador só aceita os scripts e as conexões que o Chesstelier usa.|Más protección: el navegador solo acepta los scripts y las conexiones que usa Chesstelier.|Stronger protection: the browser only accepts the scripts and connections Chesstelier uses.|Больше защиты: браузер принимает только скрипты и соединения, нужные Chesstelier.',
+'Privacidade explica como apagar tudo deste aparelho.|Privacidad explica cómo borrar todo de este dispositivo.|Privacy now explains how to erase everything from this device.|В разделе о приватности сказано, как стереть всё с устройства.'],
 ['7.43.0-beta','2026-12-22',
 'Partidas históricas das aberturas que você joga, na lista e na página de cada abertura.|Partidas históricas de las aperturas que juegas, en la lista y en la página de cada apertura.|Famous games from the openings you play, in the list and on each opening page.|Знаменитые партии из ваших дебютов: в списке и на странице каждого дебюта.',
 'Treino de aberturas às cegas: as peças somem e você segue a linha pela notação.|Entrenamiento de aperturas a ciegas: las piezas desaparecen y sigues la línea por la notación.|Blindfold opening practice: the pieces disappear and you follow the line by notation.|Дебюты вслепую: фигуры исчезают, и вы ведёте вариант по записи.',

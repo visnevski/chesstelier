@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.44.0-beta (22/12/2026) — Proteção do site, privacidade e dados para buscadores
+
+- **Política de conteúdo** (11.36e): o navegador só executa o script do próprio Chesstelier, conferido pelo resumo SHA-256, e só se conecta aos serviços que o site usa (Chess.com, Lichess, tablebase, Google e Cloudflare para a IA opcional). O site também não pode mais ser aberto dentro de outra página.
+- **Privacidade** (11.36b): explica como apagar os dados do aparelho. Em russo, o texto aparecia em inglês; corrigido.
+- **Buscadores** (11.36a): dados estruturados do tipo WebApplication, com preço zero, idiomas, licença e autor.
+- **README** (11.36d): lista de funções atualizada em português, espanhol e inglês.
+- Não mudaram: classificação dos lances, precisão, calibração, dados salvos e backup.
+- Falta do 11.36: título por idioma nos resultados de busca (hoje há um endereço só) e a verificação do Search Console, que depende do Eduardo.
+- Não testado: IA com chave real e modo compartilhado sob a nova política; iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://9be79815.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.43.0-beta (22/12/2026) — Partidas do seu repertório, aberturas às cegas e evolução nos treinos
 
 - **Partidas-modelo** (11.14, parte): as Partidas históricas mostram primeiro até 3 partidas das aberturas que você joga, dizendo quantas vezes e com que cor. A página de cada abertura também lista as partidas famosas dela.

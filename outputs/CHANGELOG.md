@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.61.0-beta (23/12/2026) — Às cegas
+
+- **Partida às cegas** (Treinar, Às cegas): tabuleiro vazio contra o motor, em três forças sem rating medido. O lance pode ser digitado (e4, Cf3, "cavalo f3", g1f3) ou falado, onde o navegador tem reconhecimento de voz. PT, ES, EN e RU.
+- O app diz o lance do adversário em texto e, se você quiser, em voz alta. "Espiar" mostra as peças por 3 segundos e é contado. No fim, o tabuleiro aparece e a partida pode ser analisada.
+- **Aberturas de memória:** leia a linha, esconda as peças e jogue o seu lado. Curtas (4 a 7 lances, do catálogo de aberturas) ou longas (15 a 25 lances, do começo de partidas históricas já creditadas).
+- **Microfone:** só liga no toque. O navegador pode enviar o áudio ao serviço de voz dele, e a tela avisa. O Chesstelier não grava nem recebe nada.
+- Limiares, fórmulas e calibração iguais.
+
+[Publicada e verificada](https://8cc3a941.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.60.0-beta (23/12/2026) — Treinos com relógio
 
 - **Corrida de 10** (Modos de tática): dez problemas no menor tempo, 10 s a mais por erro, e a cada problema quanto você está à frente ou atrás do seu recorde.

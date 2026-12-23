@@ -17,6 +17,7 @@ prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Dec
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
 rival:['flag',rvTitle(),t('As aberturas dele e o que treinar, pelo nick público|Sus aperturas y qué entrenar, por su nombre público|Their openings and what to practice, from a public username|Его дебюты и что тренировать, по открытому нику'),'rivalGo'],
 modos:['clock',mdTitle(),t('Corrida, sem errar, tempo por problema e às cegas|Carrera, sin fallar, tiempo por problema y a ciegas|Race, no misses, time per puzzle and blindfold|Гонка, без ошибок, время на задачу и вслепую'),'modosGo'],
+cegas:['mind',blTitle(),t('Partida e aberturas sem ver as peças, por texto ou voz|Partida y aperturas sin ver las piezas, por texto o voz|A game and openings without seeing the pieces, by text or voice|Партия и дебюты без фигур на доске, текстом или голосом')],
 defesa:['shield',defTitle(),t('Converta, sobreviva e resista nas suas próprias posições|Convierte, sobrevive y resiste en tus propias posiciones|Convert, survive and resist in your own positions|Реализация, спасение и защита в ваших позициях'),'defesaGo'],
 armadilhas:['flag',trapTitle(),t('Treze armadilhas, para aplicar e para evitar|Trece trampas, para aplicar y para evitar|Thirteen traps, to set and to avoid|Тринадцать ловушек: поставить и избежать'),'armadilhasGo'],
 historicas:['book',histTitle(),t('41 partidas famosas para assistir ou adivinhar|41 partidas famosas para ver o adivinar|41 famous games to watch or guess|41 знаменитая партия: смотреть или угадывать'),'historicasGo'],
@@ -99,6 +100,7 @@ if(k==='fischer')openFischer()
 if(k==='visao')openVision()
 if(k==='historicas')openHist()
 if(k==='defesa')openDefense()
+if(k==='cegas')openBlind()
 if(k==='modos')openModes()
 if(k==='rival')openRival()
 if(k==='armadilhas')openTraps()

@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.61.0-beta','2026-12-23',
+'Às cegas: jogue contra o motor sem ver as peças, digitando ou falando o lance, e repita aberturas de memória, em linhas curtas ou longas.|A ciegas: juega contra el motor sin ver las piezas, escribiendo o diciendo la jugada, y repite aperturas de memoria, en líneas cortas o largas.|Blindfold: play the engine without seeing the pieces, by typing or speaking your moves, and replay openings from memory, in short or long lines.|Вслепую: играйте с движком, не видя фигур, вводя или произнося ходы, и повторяйте дебюты по памяти, короткие и длинные.'],
 ['7.60.0-beta','2026-12-23',
 'Treinos com relógio: Corrida de 10 contra o seu recorde, Sem errar, tempo por problema, de 60 s a 1 s, e tempo por casa no Treino de casas.|Entrenos con reloj: Carrera de 10 contra tu récord, Sin fallar, tiempo por problema, de 60 s a 1 s, y tiempo por casilla en Entrena casillas.|Timed practice: a Race of 10 against your best, No misses, time per puzzle from 60 s to 1 s, and time per square in Square drills.|Тренировки на время: гонка на 10 против своего рекорда, «Без ошибок», время на задачу от 60 до 1 с и время на поле в тренировке полей.'],
 ['7.59.0-beta','2026-12-23',

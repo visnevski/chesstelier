@@ -871,3 +871,8 @@ body[data-minhas] .cg-wrap piece{background-size:contain;background-position:cen
 .mdRow .visTimes{margin-top:12px}.sqHead{display:flex;align-items:baseline;gap:18px}.sqHead .clockRed{margin:0;text-align:left}.sqTime{display:flex;align-items:center;gap:10px;margin:8px 0}
 #details .mdRow label.row{margin-top:10px}#mdOwn{width:90px}
 @media(max-width:700px){.mdRow:has(.visTimes){grid-template-columns:minmax(0,1fr)}.mdRow .visTimes{grid-template-columns:repeat(2,minmax(0,1fr))}.mdRow:has(.visTimes)>.main{justify-self:start;min-width:160px}}
+
+/* 7.61: as cegas */
+.blPick{margin:14px 0}.blPick>span{display:block;margin-bottom:6px;font-size:14px}.blPick .modes{flex-wrap:wrap}
+#blForm{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}#blIn{flex:1 1 150px;min-width:0;font-size:16px}#blLast{font-size:22px;font-weight:700;min-height:1.4em;margin:8px 0}
+#blMoves{max-height:220px;overflow:auto;margin:14px 0;padding-left:34px;font-variant-numeric:tabular-nums}#blMoves li{margin:3px 0}#blMoves .on{font-weight:800;text-decoration:underline}

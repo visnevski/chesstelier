@@ -2,7 +2,7 @@
 const EVO={days:28,min:5,log:400}
 // Uma nota por dia: a última. Só o modo que muda a nota grava.
 function pzLog(){let l=pz.log??=[],d=dayKey(),r=Math.round(pz.r);if(l.at(-1)?.[0]===d)l.at(-1)[1]=r;else l.push([d,r]);pz.log=l.slice(-EVO.log)}
-const evoNames=()=>({quintal:yardName(),aberturas:openingsTitle(),livro:booksTitle(),casas:squareTitle(),mates:PLACES().mates[1],problemas:pzTitle(),iniciante:begTitle(),prevenir:prTitle(),pensar:thTitle(),finais:endTitle(),fischer:fiTitle(),visao:visTitle(),historicas:histTitle(),defesa:defTitle(),armadilhas:trapTitle(),modos:mdTitle()})
+const evoNames=()=>({quintal:yardName(),aberturas:openingsTitle(),livro:booksTitle(),casas:squareTitle(),mates:PLACES().mates[1],problemas:pzTitle(),iniciante:begTitle(),prevenir:prTitle(),pensar:thTitle(),finais:endTitle(),fischer:fiTitle(),visao:visTitle(),historicas:histTitle(),defesa:defTitle(),armadilhas:trapTitle(),modos:mdTitle(),cegas:blTitle()})
 function evoRows(all,today){
 let from=addDays(today,1-EVO.days),old=addDays(today,1-2*EVO.days),by=new Map()
 for(let v of all){if(!tryOk(v)||v.day<old||v.day>today)continue;let k=v.src==='ciclo'?'livro':v.src,x=by.get(k)||{k,n:0,ok:0,n0:0,ok0:0};by.set(k,x);if(v.day>=from){x.n++;x.ok+=v.ok}else{x.n0++;x.ok0+=v.ok}}

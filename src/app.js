@@ -522,7 +522,7 @@ try{await navigator.clipboard.writeText(data);toast(t('Informações copiadas|In
 function about(){
 html('#modal h3',esc(APP_NAME)+' · GPL v3')
 let msg=t('A precisão estimada usa as categorias. O método Lichess combina médias ponderada e harmônica. O rating é uma estimativa.|La precisión estimada usa categorías. El método Lichess combina medias ponderada y armónica. El rating es una estimación.|Estimated accuracy uses categories. Lichess combines weighted and harmonic means. Ratings are estimates.')
-html('#info','<p><b>'+madeBy()+'</b></p>'+transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+t('Problemas|Problemas|Puzzles|Задачи')+': <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a> · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
+html('#info','<p><b>'+madeBy()+'</b></p>'+transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+clubName()+': <a href="https://github.com/CSSLab/maia-chess" target="_blank" rel="noopener">Maia Chess</a> · CSSLab, University of Toronto · GPLv3 · <a href="leitor/clube/LICENSE">GPL-3</a><br>'+t('Problemas|Problemas|Puzzles|Задачи')+': <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a> · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
 $('#info').insertAdjacentHTML('beforeend',privacy()+installPanel()+'<p>'+feedbackLink()+'</p>'+'<button id="copyInfo">'+t('Copiar diagnóstico|Copiar diagnóstico|Copy diagnostics|Скопировать диагностику')+'</button> <small class="mut">'+t('Versão, etapa da análise, reinícios do motor e tamanho da tela. Sem dados pessoais.|Versión, etapa del análisis, reinicios del motor y tamaño de pantalla. Sin datos personales.|Version, analysis stage, engine restarts and screen size. No personal data.|Версия, этап анализа, перезапуски движка и размер экрана. Без личных данных.')+'</small>')
 $('#modal').showModal();$('#info').scrollTop=0}
 const poses=['euphoric','delighted','proud','pleased','nod','reading','dubious','sad','crying','shocked','win','loss','ponder','idle']
@@ -852,15 +852,18 @@ pump()}
 let match=null
 function closeMatch(){
 if(!match)return
-let base=match.bot?branch.slice():match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
+let base=match.bot==='fischer'||match.solta?branch.slice():match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
 function beginMatch(fresh){
 if(scanning||!fresh&&cur().end||training)return
 let level=+$('#skill').value,side=$('#playSide').value
 if(fresh)openFree({side})
-$('#details').close();version++;clearPool();stop();cycle=null
+$('#details').close();startMatch({level,side})}
+// Começa na posição da tela. extra: {level, side, bot, solta}.
+function startMatch(extra){
+version++;clearPool();stop();cycle=null
 let c=new Chess(game[0].fen)
 for(let p of [...game.slice(1,idx+1),...branch])c.move(p.m.lan)
-match={base:branch.slice(),c,level,side,thinking:false,moves:[]};flip=side=='b';tab=0;render()}
+match={base:branch.slice(),c,thinking:false,moves:[],...extra};flip=extra.side=='b';tab=0;render()}
 function playTurn(u){
 let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));render();moveFeedback(cur(),{auto:true})}
 async function reply(){
@@ -868,6 +871,7 @@ let a=match,token=version
 if(!a||a.thinking||a.c.isGameOver()||a.side===a.c.turn())return
 a.thinking=true
 try{
+if(a.bot==='clube'){let u=await clubMove(a.c,a.level);if(match!==a)return;a.thinking=false;return playTurn(u)}
 let known=a.bot&&fischerBookMove(a.c);if(known){await new Promise(r=>setTimeout(r,calm()?0:450));if(match!==a)return;a.thinking=false;return playTurn(uciMove(known))}
 let w=pool[0]||createWorker();await w.ready;if(match!==a)return
 if(a.bot){w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+FI_ELO)}else w.postMessage('setoption name Skill Level value '+a.level)
@@ -877,9 +881,9 @@ a.thinking=false;playTurn(result.lines[0].seq[0])}
 catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
-let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
-html('.tabs','<b style="padding:16px">'+(match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
-html('#content','<div id="coach">'+dog(undefined,false,match.bot||'')+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
+let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?match.bot==='clube'?t('Não deu para carregar este nível. Confira a internet e toque em Nova partida.|No se pudo cargar este nivel. Revisa la conexión y toca Nueva partida.|This level could not be loaded. Check your connection and tap New game.|Не удалось загрузить уровень. Проверьте интернет и нажмите «Новая партия».'):t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
+html('.tabs','<b style="padding:16px">'+(match.bot==='clube'?clubName()+' · '+match.level:match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
+html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'?'fischer':'')+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
 html('.bottom',bookReturn()+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
@@ -892,14 +896,14 @@ $('#resignYes').onclick=()=>{$('#details').close();if(match!==a)return;a.resigne
 // Leva a partida jogada para a análise completa, com o lado e o resultado certos.
 function analyzeMatch(){
 let a=match;if(!a||a.moves.length<2)return
-let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
+let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.bot==='clube'?clubName()+' · '+a.level:a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
 let set=(k,v)=>c.setHeader?c.setHeader(k,v):c.header(k,v)
 set('Event','Chesstelier');set('Date',dayKey(now).replaceAll('-','.'));set('White',a.side==='w'?mine:bot);set('Black',a.side==='b'?mine:bot);set('Result',win_?win_==='w'?'1-0':'0-1':c.isGameOver()?'1/2-1/2':'*')
 if(a.resigned)set('Termination',(a.side==='w'?'White':'Black')+' resigned')
 let pgn=c.pgn();closeMatch();enterGame({pgn,site:'pgn',pick:a.side,checked:true})}
 function chooseMatch(){
 let opts=Array.from({length:C.skillMax+1},(_,i)=>i).map(i=>'<option '+(i==C.defaultSkill?'selected':'')+'>'+i+'</option>').join('')
-detail(t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'<p class="row">'+t('Nível|Nivel|Level')+'<select id="skill">'+opts+'</select><select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></p>'+(cur().fen===START?'<button id="beginMatch" class="main">'+t('Jogar|Jugar|Play')+'</button>':'<div class="gameMenu"><button id="newMatch" class="main">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(cur().end?'':'<button id="beginMatch">'+t('Continuar desta posição|Continuar desde esta posición|Continue from this position|Продолжить с этой позиции')+'</button>')+'</div>'))
+detail(t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'<p class="row">'+t('Nível|Nivel|Level')+'<select id="skill">'+opts+'</select><select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></p>'+(cur().fen===START?'<button id="beginMatch" class="main">'+t('Jogar|Jugar|Play')+'</button>':'<div class="gameMenu"><button id="newMatch" class="main">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(cur().end?'':'<button id="beginMatch">'+t('Continuar desta posição|Continuar desde esta posición|Continue from this position|Продолжить с этой позиции')+'</button>')+'</div>')+'<p class="mut">'+t('Prefere um adversário que erra como gente?|¿Prefieres un rival que se equivoca como una persona?|Prefer an opponent that errs like a person?|Хотите соперника, который ошибается как человек?')+' <button class="txtBtn" data-clb="abre">'+clubName()+'</button></p>')
 $('#playSide').value=cur().fen.split(' ')[1]}
 
 
@@ -1324,7 +1328,7 @@ if(b.id=='idea'){
 let a=branch.length?cur().parentEval:pair(idx)[0],u=a?.lines[0]?.seq[0]
 if(u){stop();if(branch.length)branch.pop();else idx--;let c=new Chess(a.fen);extend(c,u);cycle=null;moveFeedback(cur(),{pending:!cur().grade});render()}}
 if(b.id=='previewPibble')reactions()
-if(b.id=='resign')resignMatch();if(b.id=='again'){if(match?.bot)chooseFischer();else chooseMatch()};if(b.id=='analyzeMatch')analyzeMatch();if(d.poses)reactions(d.poses)
+if(b.id=='resign')resignMatch();if(b.id=='again'){if(match?.bot==='clube')chooseClub();else if(match?.bot)chooseFischer();else chooseMatch()};if(b.id=='analyzeMatch')analyzeMatch();if(d.poses)reactions(d.poses)
 if(b.id=='closePoses')$('#reactions').close()
 if(d.pose!=null){html('#featured',dog(+d.pose,true,posesOf)+'<b>'+poseNames()[+d.pose]+'</b>');$('#reactions').scrollTop=0}
 if(d.sound&&ctx){clearTimeout(barkTimer);output.gain.value=+$('#volume').value/100

@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.72.0-beta','2026-12-23',
+'Parceiro de clube: jogue contra quem erra como gente, em cinco níveis de 1100 a 1900. Fica em Treinar, Jogar.|Compañero de club: juega contra alguien que se equivoca como una persona, en cinco niveles de 1100 a 1900. Está en Entrenar, Jugar.|Club partner: play an opponent that errs like a person, at five levels from 1100 to 1900. Find it under Train, Play.|Клубный партнёр: соперник, который ошибается как человек, пять уровней от 1100 до 1900. Раздел «Тренировка», «Играть».'],
 ['7.71.0-beta','2026-12-23',
 'O Início diz de quem foi o erro decisivo e usa o mesmo lance e as mesmas porcentagens do Resumo. Plano do dia e sequência agora aparecem separados.|El Inicio dice de quién fue el error decisivo y usa la misma jugada y los mismos porcentajes que el Resumen. El plan del día y la racha ahora aparecen por separado.|Home now says whose decisive mistake it was, with the same move and percentages as the Summary. The daily plan and the streak are shown separately.|На главной теперь видно, чья это решающая ошибка, а ход и проценты те же, что в итогах. План на день и серия показаны отдельно.'],
 ['7.70.0-beta','2026-12-23',

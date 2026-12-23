@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.72.0-beta (23/12/2026) — Parceiro de clube
+
+- **Adversário que erra como gente:** cinco níveis, de 1100 a 1900. Cada um aprendeu com partidas de pessoas daquela faixa no Lichess. Fica em Treinar, Jogar, e também em "Jogar contra o motor".
+- **Partida nova ou da posição atual.** No fim, "Analisar esta partida" leva tudo para a análise.
+- **Tudo no aparelho:** baixa 1,3 MB só do nível escolhido e depois joga sem enviar nada.
+- **Medido:** a rede de 1500 acertou 51% dos lances de humanos de 1400 a 1600 (300 lances reais). No computador de teste, cerca de 40 ms por lance.
+- **Origem:** redes do projeto Maia (CSSLab, Universidade de Toronto, GPL-3), sem alteração. O executor é código próprio. Crédito em Sobre e licenças e no CREDITOS.md.
+- O número é a faixa das partidas estudadas, não um rating oficial.
+
+[Publicada e verificada](https://a47186c6.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.71.0-beta (23/12/2026) — Teste ao vivo da 7.70.0
 
 - **De quem foi o erro:** o Início agora diz "do adversário" quando a capivarada foi dele. Vale também na lista "Suas partidas".

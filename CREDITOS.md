@@ -6,6 +6,7 @@ O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chessteli
 |---|---|---|---|
 | Stockfish 19 | Stockfish developers | GPL-3.0 | <https://github.com/official-stockfish/Stockfish> |
 | Stockfish.js 19.0.2 (WebAssembly) | Nathan Rugg, Chess.com e colaboradores | GPL-3.0 | <https://github.com/nmrugg/stockfish.js> |
+| Maia Chess, redes de 1100, 1300, 1500, 1700 e 1900 (`src/clube/`, arquivos originais) | CSSLab, University of Toronto (McIlroy-Young, Sen, Kleinberg, Anderson) | GPL-3.0 | <https://github.com/CSSLab/maia-chess> |
 | Chessground 9.2.1 | Lichess | GPL-3.0-or-later | <https://github.com/lichess-org/chessground> |
 | chess.js 1.4.0 | Jeff Hlywa | BSD-2-Clause | <https://github.com/jhlywa/chess.js> |
 | pdf.js 6.5.438 (leitura de PDF, com OpenJPEG, PDFium JBIG2 e qcms) | Mozilla e colaboradores | Apache-2.0 (módulos: BSD, Apache-2.0, MIT; textos em `leitor/wasm/`). Modificado: `getTextContent` também devolve o texto fora da página | <https://github.com/mozilla/pdf.js> |
@@ -51,3 +52,9 @@ OAuth 2 com PKCE, cliente público sem registro nem segredo, sem pedir escopos. 
 ## Notícias
 
 Torneios, resultados e partidas vêm na hora da API pública de transmissões do Lichess (https://lichess.org/api, conferida em 23/12/2026), com link para a fonte. Nada é guardado no site nem copiado para o repositório.
+
+## Parceiro de clube
+
+- O adversário usa as redes do projeto Maia sem alteração. O nome "Parceiro de clube" é do Chesstelier; o projeto Maia não participa do site nem o endossa.
+- O executor (`src/clube-rede.js`) é código próprio, escrito a partir do formato público das redes do Leela Chess Zero.
+- Medido em 23/12/2026 contra partidas reais do Lichess: a rede de 1500 acertou 51% dos lances de jogadores de 1400 a 1600 (300 lances).

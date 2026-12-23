@@ -69,6 +69,7 @@ tx.onabort=()=>no(tx.error)
 tx.oncomplete=()=>ok({local:localPrefs(),stores})})
 for(let [k,v] of payload.stores.meta)if(k.startsWith('sound:'))v.data=audioBase64(v.data)
 if(books===true)payload.livros=await booksDump()
+if($('#backupImgs')?.checked)payload.imagens=await imgDump()
 let file={type:'pawchess-backup',format:1,version:C.version,date:new Date().toISOString(),payload,sha256:await backupHash(payload)}
 download(JSON.stringify(file),APP_NAME+'-backup-'+dayKey()+'.json')
 let n=payload.stores.history?.length||0,books_=payload.livros,m=!books_?0:Array.isArray(books_)?books_.length:(books_.livros||books_.books||Object.values(books_)[0]||[]).length||0
@@ -117,6 +118,7 @@ if(k==='paw.me'){let x=JSON.parse(v);requireData(typeof (x.name??'')==='string'&
 if(k.startsWith('paw.sound')){let x=JSON.parse(v);requireData(Number.isFinite(x.volume)&&x.volume>=0&&x.volume<=100)}
 if(k.startsWith('paw.recent.'))requireData(JSON.parse(v).rows.every(x=>typeof x.pgn==='string'&&['w','l','d','*'].includes(x.result)))}
 if(p.livros!==undefined)validBooks(p.livros)
+if(p.imagens!==undefined)validImages(p.imagens)
 for(let name of backupStores){
 // backup anterior à 7.29.0 não tem o registro de tentativas
 let entries=p.stores[name]??(name==='attempts'?[]:undefined),seen=new Set()
@@ -142,6 +144,7 @@ if(!confirm(t('Substituir todos os dados do Chesstelier neste navegador? A sess�
 entrance()
 await replaceData(p)
 if(p.livros)await booksRestore(p.livros)
+if(p.imagens)await imgRestore(p.imagens)
 location.replace(location.pathname)}
 let managingData=false
 async function manageData(run){

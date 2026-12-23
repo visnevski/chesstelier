@@ -1,9 +1,9 @@
 // ---------- Personalizar: temas, cores, fontes, tabuleiro e perfis
 const LOOKS=['original','current','apple','chess','mare','brasa']
 const FONTS={inter:['Inter','-apple-system,BlinkMacSystemFont,"Paw Inter","Segoe UI",system-ui,sans-serif'],archivo:['Archivo','"Paw Archivo","Paw Inter","Segoe UI",sans-serif'],newsreader:['Newsreader','"Paw Newsreader",Georgia,"Times New Roman",serif'],system:['Sistema|Sistema|System','-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif'],nunito:['Nunito','"Paw Nunito","Segoe UI",sans-serif'],atkinson:['Atkinson Hyperlegible','"Paw Atkinson","Segoe UI",sans-serif'],lora:['Lora','"Paw Lora",Georgia,serif'],serif:['Serif','Georgia,"Times New Roman",serif'],source:['Source Sans 3','"Paw Source","Segoe UI",sans-serif'],manrope:['Manrope','"Paw Manrope","Segoe UI",sans-serif'],literata:['Literata','"Paw Literata",Georgia,serif'],noto:['Noto Serif','"Paw Noto",Georgia,serif'],mono:['Mono','ui-monospace,Consolas,"Courier New",monospace']}
-const BOARDS={atelier:['Ateliê|Taller|Atelier|Ателье','#e9e4d8','#8a867e'],brown:['Clássico Lichess|Clásico Lichess|Classic Lichess','#f0d9b5','#b58863'],green:['Clássico Chess.com|Clásico Chess.com|Classic Chess.com','#eeeed2','#769656'],blue:['Azul|Azul|Blue','#f2f4f8','#8a9bb5'],sand:['Areia|Arena|Sand','#f2e6cf','#c0a06f'],mint:['Menta|Menta|Mint','#e2f0e6','#6aa287'],graphite:['Grafite|Grafito|Graphite','#c9ccd1','#6d737c'],tide:['Maré|Marea|Tide','#e6ddcb','#41707c'],ember:['Brasa|Brasa|Ember','#ddd0ba','#7d6450']}
+const BOARDS={atelier:['Ateliê|Taller|Atelier|Ателье','#e9e4d8','#8a867e'],brown:['Clássico Lichess|Clásico Lichess|Classic Lichess','#f0d9b5','#b58863'],green:['Clássico Chess.com|Clásico Chess.com|Classic Chess.com','#eeeed2','#769656'],blue:['Azul|Azul|Blue','#f2f4f8','#8a9bb5'],sand:['Areia|Arena|Sand','#f2e6cf','#c0a06f'],mint:['Menta|Menta|Mint','#e2f0e6','#6aa287'],graphite:['Grafite|Grafito|Graphite','#c9ccd1','#6d737c'],tide:['Maré|Marea|Tide','#e6ddcb','#41707c'],ember:['Brasa|Brasa|Ember','#ddd0ba','#7d6450'],wood:['Madeira|Madera|Wood|Дерево','#e3c193','#8f5f3a'],marble:['Mármore|Mármol|Marble|Мрамор','#efede8','#9ba1a8'],glass:['Vidro|Vidrio|Glass|Стекло','#dcecf2','#6f9fb3'],neon:['Neon|Neón|Neon|Неон','#d6d2ff','#6a55d8'],paper:['Papel|Papel|Paper|Бумага','#faf7ee','#c9c0ab'],mono:['Monocromático|Monocromo|Monochrome|Чёрно-белая','#ffffff','#949494'],strong:['Alto contraste|Alto contraste|High contrast|Высокий контраст','#ffffff','#565656'],safe:['Daltônico|Daltónico|Colour-blind safe|Для дальтоников','#fbefcf','#3f7ea8']}
 const LOOK_BOARD={original:'atelier',current:'brown',apple:'blue',chess:'green',mare:'tide',brasa:'ember'},PIECES={auto:'Automático|Automático|Automatic',cburnett:'Cburnett',chessnut:'Chessnut',geo:'Geométrica|Geométrica|Geometric',cartilha:'Cartilha|Cartilla|Primer|Букварь',livro:'Livro|Libro|Book|Книга',gravura:'Gravura|Grabado|Engraving|Гравюра',pincel:'Pincel|Pincel|Brush|Кисть',diagrama:'Diagrama|Diagrama|Diagram|Диаграмма',facetada:'Facetada|Facetada|Faceted|Гранёные',bloco:'Bloco|Bloque|Block|Блок',traco:'Traço|Trazo|Line|Линия'}
-const STYLE_KEYS=['accent','bg','surface','text','font','title','note','radius','graphBg','graphFill','graphLine']
+const STYLE_KEYS=['accent','bg','surface','text','font','title','note','radius','graphBg','graphFill','graphLine',...IMG_STYLE]
 const COLOR_FIELDS={accent:['Destaque|Acento|Accent','--mint'],bg:['Fundo|Fondo|Background','--canvas'],surface:['Superfície|Superficie|Surface','--panel'],text:['Texto|Texto|Text','--ink']}
 const GRAPH_FIELDS={graphBg:['Fundo|Fondo|Background','--graphBg'],graphFill:['Vantagem branca|Ventaja blanca|White advantage','--graphFill'],graphLine:['Linha do meio|Línea central|Center line','--graphLine']}
 const SQUARES={light:['Casa clara|Casilla clara|Light square','--light'],dark:['Casa escura|Casilla oscura|Dark square','--dark']}
@@ -40,7 +40,7 @@ if(x.highMark===true)o.highMark=true
 if(x.knightArrow==='L')o.knightArrow='L'
 for(let [k,d] of [['markColor',MARK_INK],['arrowColor',ARROW_INK],['lastColor',LAST_INK],['rimColor',RIM_INK],['pickColor',PICK_INK]])if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==d)o[k]=x[k].toLowerCase()
 if(typeof x.coach==='string'&&Object.hasOwn(CAST,x.coach))o.coach=x.coach
-return o}
+return cleanImages(x,o)}
 const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
 function cleanFull(x){return {...cleanTheme(x),base:LOOKS.includes(x?.base)?x.base:'original',scheme:['auto','light','dark'].includes(x?.scheme)?x.scheme:'auto',board:cleanBoard(x?.board)}}
 // Fischer tem duas versões: preto e branco (o desenho puro) e colorida (tudo em cor). A roupa só tem cor na colorida.
@@ -78,7 +78,7 @@ for(let [k,v] of Object.entries({canvas:bg,panel:surface,ink,control,hover,field
 for(let [k,[,v]] of Object.entries(GRAPH_FIELDS))if(custom[k])set(v,custom[k])
 let [light,dark]=boardChoice==='custom'?[custom.light||'#e6ddcb',custom.dark||'#41707c']:BOARDS[boardChoice==='auto'?LOOK_BOARD[appearance]:boardChoice].slice(1)
 if(contrast(light,dark)<1.35){let d=dark,end=lum(light)>.2?'#000000':'#ffffff';for(let p=.05;contrast(light,d)<1.35&&p<=1;p+=.05)d=mix(dark,end,p);fixes.push(['dark',dark,d]);dark=d}
-set('--light',light);set('--dark',dark);applyMarks(set)
+set('--light',light);set('--dark',dark);applyMarks(set);let photoSquares=[light,dark]
 for(let k of ['font','title','note'])if(custom[k])set({font:'--ui',title:'--title',note:'--note'}[k],FONTS[custom[k]][1])
 if(custom.radius!=null){set('--radius',custom.radius+'px');set('--buttonRadius',Math.round(custom.radius*.7)+'px')}
 set('--zoom',(custom.size||100)/100);b.dataset.density=custom.density||'comfortable';b.classList.toggle('noPup',custom.pibble===false)
@@ -86,6 +86,7 @@ b.dataset.pieces=custom.pieces&&custom.pieces!=='auto'?custom.pieces:boardChoice
 for(let k in SUIT)if(custom[k])set('--f-'+k,custom[k])
 b.dataset.fischer=custom.figure==='color'?'cor':'pb'
 b.dataset.weight=custom.weight||'normal'
+applyImages(set,...photoSquares)
 paintPawn()
 let bar=$('meta[name=theme-color]');if(bar)bar.content=cssColor('--canvas')
 let note=$('#contrast');if(!note)return
@@ -115,7 +116,7 @@ let colors=set=>'<div class="swatches">'+Object.entries(set).map(([k,[title,v]])
 let lookNames={original:'Chesstelier',current:t('Clássico escuro|Clásico oscuro|Classic dark|Классический тёмный'),apple:'Apple',chess:'Chess.com',mare:t('Maré|Marea|Tide'),brasa:t('Brasa|Brasa|Ember')},nameHint=t('Nome do perfil|Nombre del perfil|Profile name')
 let orig=isOriginal(),fontList=[['auto','Do tema|Del tema|From theme|Из темы'],...Object.entries(FONTS).map(([k,f])=>[k,f[0]])]
 html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Estilo|Estilo|Style|Стиль')+'</h4><div class="modes" role="group"><button data-mode="original" aria-pressed="'+orig+'" class="'+(orig?'on':'')+'">'+(orig?t('Original|Original|Original|Оригинал'):t('Voltar ao original|Volver al original|Back to original|Вернуть оригинал'))+'</button><button data-mode="meu" aria-pressed="'+!orig+'" class="'+(orig?'':'on')+'">'+t('Meu estilo|Mi estilo|My style|Мой стиль')+'</button></div><p class="mut">'+t('Mude qualquer cor ou fonte e o site passa para Meu estilo. Trocar de modo não apaga as suas escolhas.|Cambia cualquier color o fuente y el sitio pasa a Mi estilo. Cambiar de modo no borra tus elecciones.|Change any color or font and the site switches to My style. Switching modes never erases your choices.|Измените любой цвет или шрифт, и сайт перейдёт в «Мой стиль». Смена режима не стирает ваш выбор.')+'</p><h4>'+t('Temas prontos|Temas listos|Ready themes')+'</h4><div class="themes">'+LOOKS.map(l=>'<button data-look="'+l+'" aria-pressed="'+(l===appearance)+'" class="'+(l===appearance?'on':'')+'"><i class="sample s-'+l+'"></i>'+lookNames[l]+'</button>').join('')+'</div>'+(['apple','original'].includes(appearance)?pick('scheme','Claro ou escuro|Claro u oscuro|Light or dark|Светлая или тёмная',[['auto','Sistema|Sistema|System'],['light','Claro|Claro|Light'],['dark','Escuro|Oscuro|Dark']],scheme):'')+
-'<h4>'+t('Cores|Colores|Colors')+'</h4>'+colors(COLOR_FIELDS)+
+'<h4>'+t('Cores|Colores|Colors')+'</h4>'+colors(COLOR_FIELDS)+'<div id="imagesPanel"></div>'+
 '<h4>'+t('Texto e espaço|Texto y espacio|Text and spacing')+'</h4>'+pick('font','Fonte da interface|Fuente de la interfaz|Interface font|Шрифт интерфейса',fontList,custom.font||'auto')+pick('title','Fonte dos títulos|Fuente de los títulos|Title font|Шрифт заголовков',fontList,custom.title||'auto')+pick('note','Fonte dos comentários|Fuente de los comentarios|Comment font|Шрифт комментариев',fontList,custom.note||'auto')+pick('weight','Peso do texto|Grosor del texto|Text weight|Толщина текста',[['normal','Normal|Normal|Normal|Обычный'],['bold','Negrito|Negrita|Bold|Полужирный']],custom.weight||'normal')+pick('size','Tamanho do texto|Tamaño del texto|Text size',[[90,'Pequeno|Pequeño|Small'],[100,'Normal'],[115,'Grande|Grande|Large'],[130,'Muito grande|Muy grande|Extra large']],custom.size||100)+pick('density','Densidade|Densidad|Density',[['comfortable','Confortável|Cómoda|Comfortable'],['compact','Compacta|Compacta|Compact']],custom.density||'comfortable')+
 '<label>'+t('Arredondamento|Redondeo|Rounding')+'<input type="range" min="0" max="28" data-set="radius" value="'+(custom.radius??(parseInt(getComputedStyle(document.body).getPropertyValue('--radius'))||14))+'"></label>'+
 '<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+boardGallery()+colors(SQUARES)+'<h4>'+t('Peças|Piezas|Pieces')+'</h4>'+pieceGallery()+
@@ -125,7 +126,7 @@ markPanel()+'<h4>'+t('Gráfico de avaliação|Gráfico de evaluación|Evaluation
 '<h4>'+t('Perfis|Perfiles|Profiles')+'</h4><div class="row"><input type="text" id="profileName" class="sp" maxlength="40" placeholder="'+nameHint+'" aria-label="'+nameHint+'"><button id="saveProfile">'+t('Salvar|Guardar|Save')+'</button></div>'+
 [...profiles.keys()].map((n,i)=>'<div class="row profile"><b class="sp cut">'+esc(n)+'</b><button data-profile="'+i+'">'+t('Usar|Usar|Use')+'</button><button data-unprofile="'+i+'" aria-label="'+t('Excluir|Eliminar|Delete')+' '+esc(n)+'">×</button></div>').join('')+
 '<div class="row wrap"><button id="exportTheme">'+t('Exportar tema|Exportar tema|Export theme')+'</button><button id="importTheme">'+t('Importar tema|Importar tema|Import theme')+'</button><button id="resetTheme">'+t('Restaurar tudo, com tabuleiro e peças|Restaurar todo, con tablero y piezas|Reset everything, board and pieces too|Сбросить всё, включая доску и фигуры')+'</button></div>')
-markPreview();applyTheme()}
+markPreview();drawImages();applyTheme()}
 $('#settings').addEventListener('input',e=>{
 let el=e.target,{color,set}=el.dataset;if(!el.closest('#customizeBody'))return
 if(color){

@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.59.0-beta (23/12/2026) — Meu estilo com imagens próprias
+
+- **Foto de fundo** com desfoque de 0 a 40 px, escurecer ou clarear e ajuste (preencher, inteira, centralizar). Há 4 fundos prontos, desenhados no próprio site. A cor do tema cobre a foto só o necessário para o texto passar de 4,5:1 em qualquer ponto; se cobrir demais, o painel sugere aumentar o desfoque.
+- **Fotos nas casas** claras e escuras, cada uma opcional, repetidas em cada casa ou cobrindo o tabuleiro todo, com zoom, posição, brilho e prévia. Avisa quando as casas ficam quase iguais ou a foto tem detalhe demais.
+- **Peças próprias:** uma por uma ou várias de uma vez (wK.png, bQ.png). As que faltarem usam o conjunto escolhido.
+- **8 tabuleiros novos:** Madeira, Mármore, Vidro, Neon, Papel, Monocromático, Alto contraste e Daltônico.
+- **Privacidade:** as imagens ficam só no aparelho, reduzidas (fundo até 2048 px, casas 512, peças 256). JPG, PNG ou WebP, até 15 MB, sem endereço externo. Entram no backup só se você marcar "Incluir minhas imagens". "Remover imagens" e "Apagar meus dados" as eliminam.
+- **Só em Meu estilo:** voltar ao Original esconde tudo, sem apagar.
+- Não mudaram: limiares, fórmulas de precisão e calibração.
+
+[Publicada e verificada](https://42725a6a.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.58.0-beta (23/12/2026) — Telas de treino no visual novo
 
 - **Todas as páginas de treino** usam agora a linguagem do Início, de Livros e do Caderno: largura inteira, título grande, seções separadas por linha e listas sem caixas. Vale para Problemas, Quintal, Iniciante, Lance seguro?, Pensar primeiro, Aberturas, Armadilhas, Finais, Mate em um, Treino de casas, Visão tática, Partidas históricas, Fischer, Modos de tática, Defesa e conversão, Rival e Elo.

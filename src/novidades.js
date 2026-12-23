@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.59.0-beta','2026-12-23',
+'Meu estilo completo: use uma foto sua de fundo, com desfoque, fotos nas casas do tabuleiro e o seu próprio desenho das peças. Tudo fica só no seu aparelho. E há 8 tabuleiros novos.|Mi estilo completo: usa una foto tuya de fondo, con desenfoque, fotos en las casillas y tu propio dibujo de las piezas. Todo queda solo en tu dispositivo. Y hay 8 tableros nuevos.|My style is complete: use your own photo as a background, with blur, photos on the board squares and your own piece drawings. Everything stays on your device. Plus 8 new boards.|«Мой стиль» готов: своё фото на фоне с размытием, фото на полях доски и свои фигуры. Всё хранится только на вашем устройстве. И ещё 8 новых досок.'],
 ['7.58.0-beta','2026-12-23',
 'As telas de treino ganharam o visual do Início: títulos grandes, tela inteira no computador e tabuleiros maiores. Tudo continua no mesmo lugar.|Las pantallas de entrenamiento tienen ahora el estilo de Inicio: títulos grandes, pantalla completa en el ordenador y tableros mayores. Todo sigue en su sitio.|The training screens now share the Home look: large titles, full width on desktop and bigger boards. Everything is still in the same place.|Экраны тренировок теперь в стиле главной: крупные заголовки, вся ширина на компьютере и доски больше. Всё осталось на своих местах.'],
 ['7.57.0-beta','2026-12-23',

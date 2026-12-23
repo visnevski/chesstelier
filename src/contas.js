@@ -84,7 +84,7 @@ if(!confirm(t('Apagar todas as partidas, contas, treinos, sons e preferências d
 entrance()
 await liDrop();await replaceData({local:{},stores:Object.fromEntries(backupStores.map(name=>[name,[]]))})
 await booksRestore({livros:[],partes:[],cartoes:[]}).catch(()=>{});await aiErase().catch(()=>{});await imgErase().catch(()=>{})
-if(window.caches){await caches.delete('paw-engine').catch(()=>{});await caches.delete(PZ_CACHE).catch(()=>{})}
+if(window.caches){await caches.delete('paw-engine').catch(()=>{});await caches.delete(PZ_CACHE).catch(()=>{});await caches.delete('paw-clube-1').catch(()=>{})}
 location.replace(location.pathname)}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return

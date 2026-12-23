@@ -1,5 +1,13 @@
 # Mudanças
 
+## 7.72.1-beta (23/12/2026) — Parceiro de clube sem espera
+
+- **Primeiro lance rápido no computador:** o nível agora baixa antes de o tabuleiro abrir. E o jogo não espera mais o motor completo, que este adversário não usa. Na 7.72.0, o primeiro lance levava até 19 segundos, ou falhava. O defeito apareceu na conferência no ar.
+- Se a internet cair, o site tenta três vezes e depois explica, com o botão pronto para tentar de novo.
+- O nível baixado fica guardado no aparelho e não baixa outra vez.
+
+[Publicada e verificada](https://fc711663.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.72.0-beta (23/12/2026) — Parceiro de clube
 
 - **Adversário que erra como gente:** cinco níveis, de 1100 a 1900. Cada um aprendeu com partidas de pessoas daquela faixa no Lichess. Fica em Treinar, Jogar, e também em "Jogar contra o motor".

@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.72.1-beta','2026-12-23',
+'O Parceiro de clube baixa o nível antes de abrir o tabuleiro e o guarda no aparelho: o primeiro lance não demora mais.|El Compañero de club descarga el nivel antes de abrir el tablero y lo guarda en el dispositivo: la primera jugada ya no tarda.|The Club partner downloads its level before the board opens and keeps it on your device, so the first move is no longer slow.|Клубный партнёр загружает уровень до открытия доски и хранит его на устройстве: первый ход больше не задерживается.'],
 ['7.72.0-beta','2026-12-23',
 'Parceiro de clube: jogue contra quem erra como gente, em cinco níveis de 1100 a 1900. Fica em Treinar, Jogar.|Compañero de club: juega contra alguien que se equivoca como una persona, en cinco niveles de 1100 a 1900. Está en Entrenar, Jugar.|Club partner: play an opponent that errs like a person, at five levels from 1100 to 1900. Find it under Train, Play.|Клубный партнёр: соперник, который ошибается как человек, пять уровней от 1100 до 1900. Раздел «Тренировка», «Играть».'],
 ['7.71.0-beta','2026-12-23',

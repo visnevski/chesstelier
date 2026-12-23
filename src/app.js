@@ -914,7 +914,7 @@ let i=errors.indexOf(idx+1),next=!drill&&i>=0&&errors.length>1?errors[(i+1)%erro
 for(let k of [idx+1,next]){if(!k)continue;let [a]=pair(k);if(a?.done&&!a.end&&a.lines.length<3&&!foreseen.has(a.fen)&&new Chess(a.fen).moves().length>a.lines.length)return a}
 return null}
 const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
-function pump(){if(editing||lesson)return;if(match){if(needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
+function pump(){if(editing||lesson)return;if(match){if(match.bot!=='clube'&&needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
 if(home||scanning||failed)return
 if(training&&attempt&&!attempt.ready){
 // O que a análise já calculou responde na hora, sem motor.

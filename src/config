@@ -2,7 +2,7 @@ const APP_NAME = "Chesstelier";
 const FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSezC2bYDwFaAS5yw8sAhBY_o4JDWPfd2b1PYpvdNFWln4Ia6g/viewform";
 const WEB_RELEASE = null;
 const CONFIG = {
- version:"7.45.2-beta",volume:55,barkDelay:420,barkGap:780,rapidMs:370,holdMs:400,raceSlow:125,raceFast:67,settleMs:300,
+ version:"7.46.0-beta",volume:55,barkDelay:420,barkGap:780,rapidMs:370,holdMs:400,raceSlow:125,raceFast:67,settleMs:300,
  playDepth:10,defaultSkill:8,skillMax:20,firstYear:2007,includeInaccuracy:false,refutationMs:1200,defaultNick:'',accuracyMethod:"chesscom",verifyDepth:{12:18,14:22,18:24},verifyClasses:[0,1,7,8,9],
  classScore:[100,100,100,85,65,100,45,25,0,25],streakBonus:15,phaseDominance:.60,phaseGrades:[[95,2],[85,3],[65,4],[45,6],[25,7],[0,8]],
  minRatingFactor:.45,beginner:1200,beginnerGap:.07,decidedLow:.10,decidedHigh:.90,equal:.65,winning:.75,losing:.30,recover:.40,missLoss:.05,exchangeCost:2,pieceCost:3,exchangePlies:8,openingExtra:5,

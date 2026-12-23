@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.46.0-beta (23/12/2026) — Todas as partidas históricas comentadas e ligadas às fraquezas
+
+- **Comentários nas 41 partidas** (fecha a 11.23): 167 textos próprios em quatro idiomas, cada um conferido com as regras e com o Stockfish. Quando o lance da partida não é a escolha do motor, o texto diz qual era.
+- **O mesmo tema em partidas famosas** (11.14): em Caderno, Fraquezas, cada tema (mate, garfo, peça pendurada e cravada) mostra duas partidas que abrem direto no lance.
+- Não mudaram: classificação dos lances, precisão, calibração, reconhecimento de temas, dados salvos e backup.
+- O russo dos comentários precisa de revisão por falante nativo. Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://f28fc0d3.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.45.2-beta (23/12/2026) — Verificação do Google, com `<head>` explícito
 
 - **Corrigido**: o Google recusava a metatag porque o HTML não tinha `<head>`, `</head>` nem `</body>` escritos. Agora tem, e a metatag fica dentro do `<head>`.

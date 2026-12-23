@@ -713,3 +713,4 @@ body[data-look] .visTimes button[aria-pressed=true] small{color:inherit}
 .linhaCega #cg piece{opacity:0!important}.linhaCega #cg square.check{background:none!important}.histYou{margin:0 0 18px}
 #evo .trend{display:block;max-width:460px;margin-top:14px}
 #histBar.nota p{border-left:3px solid var(--ink,currentColor);padding-left:12px}
+#details .histSee .opRow{display:block;text-align:left}#details .histSee .opRow b,#details .histSee .opRow span{display:block;text-align:left;margin:0;max-width:72ch}#details .histSee .opRow span{margin-top:3px}

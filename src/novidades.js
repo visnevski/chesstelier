@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.46.0-beta','2026-12-23',
+'As 41 partidas históricas agora têm comentários próprios nos lances decisivos. Em Fraquezas, cada tema mostra o mesmo golpe em partidas famosas.|Las 41 partidas históricas ya tienen comentarios propios en las jugadas decisivas. En Debilidades, cada tema muestra el mismo golpe en partidas famosas.|All 41 famous games now have original comments on the key moves. In Weaknesses, each theme shows the same tactic in famous games.|Во всех 41 знаменитой партии теперь есть собственные комментарии к ключевым ходам. В «Слабых местах» каждая тема показывает тот же приём в знаменитых партиях.'],
 ['7.45.2-beta','2026-12-23',
 'Ajuste interno para o Chesstelier aparecer na busca do Google.|Ajuste interno para que Chesstelier aparezca en la búsqueda de Google.|Internal tweak so Chesstelier can show up in Google Search.|Внутренняя правка, чтобы Chesstelier появился в поиске Google.'],
 ['7.45.0-beta','2026-12-22',

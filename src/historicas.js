@@ -46,6 +46,11 @@ let done=histDone();return histList().map(g=>[g,mine.get((histOpening(g)||'').sp
 function histForYou(){
 let l=histMine();if(!l.length)return ''
 return '<section class="histYou"><h4>'+t('Das aberturas que você joga|De las aperturas que juegas|From the openings you play|Из ваших дебютов')+'</h4>'+l.map(([g,x])=>'<button class="opRow link" data-hist="abre" data-id="'+g.id+'"><b>'+esc(histName(g))+'</b><span>'+esc(translateOpening((histOpening(g)||'').split(': ')[0]))+' · '+t('você jogou |jugaste |you played |вы играли ')+x.n+'×'+(x.w&&x.b?'':', '+(x.w?t('de brancas|con blancas|as White|белыми'):t('de pretas|con negras|as Black|чёрными')))+'</span></button>').join('')+'</section>'}
+// O tema fraco da pessoa num lance conhecido: partida e meio-lance, sempre com comentário próprio.
+const HIST_SHOW={mate:[['opera',31],['carlsen16',99]],garfo:[['petrosian',59],['levitsky',44]],pendurada:[['doisbispos',43],['reti',84]],cravada:[['opera',25],['tallarsen',73]]}
+function histShow(k){
+let l=(HIST_SHOW[k]||[]).filter(([id,n])=>histBy(id)&&HIST_NOTES[id]?.[n]);if(!l.length)return ''
+return '<section class="histYou histSee"><h4>'+t('O mesmo tema em partidas famosas|El mismo tema en partidas famosas|The same theme in famous games|Та же тема в знаменитых партиях')+'</h4>'+l.map(([id,n])=>'<button class="opRow link" data-hist="abre" data-id="'+id+'" data-ply="'+n+'"><b>'+esc(histName(histBy(id)))+'</b><span>'+t(HIST_NOTES[id][n])+'</span></button>').join('')+'</section>'}
 const histOfFamily=name=>histList().filter(g=>(histOpening(g)||'').split(': ')[0]===name)
 function openHist(){
 if(!historyRows.length)historyList().then(()=>{if(historyRows.length&&!away('historicas')&&!hg)html('#histYou',histForYou())}).catch(()=>{})

@@ -1,5 +1,30 @@
 # Mudanças
 
+## 7.65.0-beta (23/12/2026) — Entrar com Lichess
+
+- **Opcional:** o navegador fala direto com o Lichess para saber qual é a conta e trazer até 2.000 partidas por vez. Não pede nenhuma permissão, nem de jogar, ler mensagens ou ver o e-mail.
+- **Aba "Lichess" em Partidas**, com os mesmos filtros. Ao abrir o site, as partidas novas chegam sozinhas, no máximo a cada 15 minutos.
+- **Parar e continuar** sem perder nem repetir partidas; espera quando o Lichess pede; avisa quando a conexão expira ou falta internet.
+- **A chave da conexão** fica só no navegador, fora do backup. "Desconectar" apaga e cancela no Lichess. "Apagar meus dados" também.
+- Buscar pelo nick, sem conectar, continua igual.
+- **Correção:** no celular, o botão "O que é desenvolver?" empurrava a tela da análise para o lado (desde a 7.63.0).
+- Testado com o Lichess simulado; falta uma conexão com conta real.
+
+[Publicada e verificada](https://fa9a7c46.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
+## 7.64.0-beta (23/12/2026) — Conversar com o treinador e dica do dia
+
+- **Dica do dia no Início:** sai dos temas que mais aparecem nos seus erros graves, muda por dia e traz o botão para treinar aquele tema. É feita pelo próprio site, sem IA.
+- **Conversa geral com o treinador:** dúvidas de xadrez, fraquezas e o que treinar, a qualquer momento, pelo Início, pelo Caderno ou de dentro da conversa sobre um lance. Usa só a chave de IA da própria pessoa.
+- **O que vai para a IA:** um resumo curto de erros e treinos, sem nomes, e a pergunta. A resposta é recusada se trouxer lance ou avaliação que não esteja no resumo ou na pergunta, ou citação atribuída a jogador famoso.
+- **Dica de hoje com IA:** opcional, só ao tocar, uma por dia.
+- **Caderno:** a moldura encostada nos textos à esquerda saiu.
+- **Privacidade** reescrita por partes: o que fica no aparelho, o que sai e quando, e como apagar. Agora cita a voz do modo às cegas, as fotos do tabuleiro e a conversa geral.
+- **README** com capturas e as funções novas.
+- Testado com IA simulada; falta uma conversa com chave real.
+
+Publicada junto com a 7.65.0.
+
 ## 7.63.0-beta (23/12/2026) — Explicações concretas e análise com respiro
 
 - **Explicação dos lances:** diz o que o lance ataca, defende ou permite; nos erros, a causa mostrada pelo motor; o que o melhor lance fazia; e a linha do motor quando o lance já era o melhor. Só fatos do motor e das regras. O treinador antes cortava justamente a frase com a causa.

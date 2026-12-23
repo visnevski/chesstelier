@@ -9,8 +9,8 @@ html('#homeTabs',homeTab==='partidas'?'<h1>'+gamesTitle()+'</h1>'+boardLinks():'
 
 // ---------- Partidas
 function pickList(k){
-listTab=k;$('#results').hidden=k!=='recentes';$('#historyList').hidden=k!=='analisadas'
-html('#listTabs',[['recentes',t('Recentes|Recientes|Recent')],['analisadas',t('Analisadas|Analizadas|Analyzed')+(historyRows.length?' ('+historyRows.length+')':'')]].map(([i,n])=>'<button role="tab" data-list="'+i+'" aria-selected="'+(i===k)+'" class="'+(i===k?'active':'')+'">'+n+'</button>').join(''))}
+listTab=k;$('#results').hidden=!['recentes','lichess'].includes(k);$('#historyList').hidden=k!=='analisadas'
+html('#listTabs',[['recentes',t('Recentes|Recientes|Recent')],['analisadas',t('Analisadas|Analizadas|Analyzed')+(historyRows.length?' ('+historyRows.length+')':'')],...(liRows?.length?[['lichess','Lichess ('+liRows.length+')']]:[])].map(([i,n])=>'<button role="tab" data-list="'+i+'" aria-selected="'+(i===k)+'" class="'+(i===k?'active':'')+'">'+n+'</button>').join(''))}
 const folderKey=pgn=>'paw.library.v1.'+histID(pgn)
 function gameFolder(pgn){
 try{let value=JSON.parse(kept(folderKey(pgn)))
@@ -136,7 +136,7 @@ $('#details').close();updateFolders();drawLists()}}
 function fillOwnNick(){for(let s of ['cc','li']){let own=ownNicks(s);if(own.length&&!own.includes(nick(s)))keep('paw.'+s,own[0])}}
 function nickChips(){
 let own=ownNicks(activeSite);if(!$('#nickChips'))return
-html('#nickChips',own.length&&fonte!=='pgn'?'<small>'+t('Suas contas|Tus cuentas|Your accounts')+'</small>'+own.map(u=>'<button data-nick="'+esc(u)+'" aria-pressed="'+(u===nick(activeSite))+'" class="'+(u===nick(activeSite)?'on':'')+'">'+esc(u)+'</button>').join(''):'')}
+html('#nickChips',own.length&&fonte!=='pgn'?'<small>'+t('Suas contas|Tus cuentas|Your accounts')+'</small>'+own.map(u=>'<button data-nick="'+esc(u)+'" aria-pressed="'+(u===nick(activeSite))+'" class="'+(u===nick(activeSite)?'on':'')+'">'+esc(u)+'</button>').join(''):'');$('#liOpen')?.remove();if(activeSite==='li'&&fonte!=='pgn'&&liCan())$('#nickChips').insertAdjacentHTML('afterend','<button class="sublinha" id="liOpen">'+(liSaved()?t('Conexão com o Lichess|Conexión con Lichess|Lichess connection|Подключение к Lichess'):liTitle())+'</button>')}
 function useNick(u){
 keep('paw.'+activeSite,u);$('#nick'+activeSite).value=u;nickChips();storedRecent()
 if(remote.length){listHeader();drawLists();pickList('recentes')}else search(false,null,true)}
@@ -178,8 +178,8 @@ await loadYard();await loadLines();if(stale())return
 let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=dayCount(diary()[dayKey()]),left=steps.reduce((a,x)=>a+(x.ok?0:x.min),0)
 html('#plan',top+'<section id="hoje"><div class="hojeTopo"><h2>'+(next?t('Hoje, |Hoy, |Today, |Сегодня, ')+left+' '+(left===1?t('minuto|minuto|minute|минута'):t('minutos|minutos|minutes|мин')):t('Hoje, tudo feito|Hoy, todo hecho|All done today|На сегодня всё'))+'</h2><button id="streakCard" data-go="quintal"></button></div>'+
 '<div class="planSet">'+steps.map((x,i)=>'<button data-plan="'+i+'" class="'+(x.ok?'done':x===next?'main big':'')+'"><small class="planMin">'+(x.ok?'✓ ':'')+x.min+' min'+(x.n?' · '+x.n+' '+(x.k==='lines'?t('linhas|líneas|lines'):x.n===1?t('posição|posición|position'):t('posições|posiciones|positions')):'')+'</small><b>'+x.title+'</b><small>'+x.what+'</small></button>').join('')+'</div>'+
-'<p class="mut regra"><span>'+ok+' / '+steps.length+' · '+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</span>'+(next?'':'<button class="sublinha" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>')+'</p></section>'+'<section id="wkHome" hidden></section>'+'<section id="umLance" hidden></section>'+lastGames()+margin(greeting()+' '+pupLine(!next)))
-drawStreak();drawWeek().catch(()=>{});drawOne();autoPreview()}
+'<p class="mut regra"><span>'+ok+' / '+steps.length+' · '+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</span>'+(next?'':'<button class="sublinha" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>')+'</p></section>'+'<section id="wkHome" hidden></section>'+'<section id="umLance" hidden></section>'+'<section id="dica">'+margin(greeting()+' '+pupLine(!next))+'<div class="row wrap" id="dicaActs"></div></section>'+lastGames())
+drawStreak();drawWeek().catch(()=>{});drawTip().catch(()=>{});drawOne();autoPreview()}
 async function startPlan(i){
 let x=planSteps()[i];if(!x)return
 if(x.k==='lines')return startLesson(x.side,x.fam);startStep(x.i)}

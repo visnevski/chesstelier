@@ -69,14 +69,14 @@ robotReady??=new Promise((ok,no)=>{let s=document.createElement('script');s.src=
 await robotReady
 return new Promise((ok,no)=>{let el=document.createElement('div');el.className='aiRobot';(document.querySelector('dialog[open]')||document.body).append(el);let end=(f,v)=>{clearTimeout(clock);try{turnstile.remove(id)}catch{}el.remove();f(v)},clock=setTimeout(()=>end(no,Error('robo')),60000),id=turnstile.render(el,{sitekey:aiShared.site,callback:x=>end(ok,x),'error-callback':()=>end(no,Error('robo'))})})}
 async function askShared(tarefa,d){
-if(tarefa==='resumo'||tarefa==='foto')throw Error('desligado')
+if(tarefa==='resumo'||tarefa==='foto'||tarefa==='geral')throw Error('desligado')
 if(!(aiShared||await sharedState()).ligado)throw Error('desligado')
 let prova=await robotProof(),r;if(aiCut)throw aiBroke();try{r=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tarefa,dados:d,prova}),signal:aiSignal(60000)})}catch{throw aiBroke()}
 let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.erro==='rede'||!j.erro?'ocupado':j.erro)
 return iaResposta(tarefa,d,JSON.stringify(j))}
 async function askAI(tarefa,dados){
 let cfg=await aiSettings();if(cfg.modo==='off')throw Error('off')
-let d=iaDados(tarefa,{idioma:lang,...dados}),k=tarefa==='conversa'||tarefa==='foto'?'':tarefa+JSON.stringify(d),old=k&&await aiStore('respostas',k).catch(()=>null);if(old)return old
+let d=iaDados(tarefa,{idioma:lang,...dados}),k=tarefa==='conversa'||tarefa==='geral'||tarefa==='foto'?'':tarefa+JSON.stringify(d),old=k&&await aiStore('respostas',k).catch(()=>null);if(old)return old
 let v=await(cfg.modo==='minha'?askOwn:askShared)(tarefa,d)
 if(k)aiStore('respostas',k,v).catch(()=>{})
 return v}

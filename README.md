@@ -4,6 +4,12 @@
 
 [Português](#português) · [Español](#español) · [English](#english)
 
+![Análise de uma partida · Análisis de una partida · Reviewing a game](docs/analise.png)
+
+| Início · Inicio · Home | Celular · Móvil · Phone |
+|---|---|
+| ![Início](docs/inicio.png) | <img src="docs/celular.png" width="240" alt="Celular"> |
+
 ## Português
 
 O Chesstelier analisa suas partidas de xadrez com o Stockfish e mostra o que aconteceu em cada lance, com a ajuda do Pibble, um cachorro treinador. Ele está em beta: as notas e o rating estimado ainda estão sendo calibrados.
@@ -13,6 +19,8 @@ O Chesstelier analisa suas partidas de xadrez com o Stockfish e mostra o que aco
 - Ao buscar partidas por nick ou link, o pedido passa por uma função do Cloudflare que consulta o site escolhido e não guarda partidas.
 - Importa do Chess.com, do Lichess ou de um arquivo PGN.
 - Treina com os seus próprios erros, problemas por tema, aberturas, finais, defesa e conversão, visão tática e lições para iniciantes.
+- Tem corrida de problemas, treino de visualização e jogo às cegas, resumo da semana com meta opcional e uma dica do dia tirada dos seus erros.
+- Explica cada lance com fatos do motor. A conversa com IA é opcional e usa a sua própria chave.
 - Traz 41 partidas históricas já avaliadas e um resumo das aberturas de um rival, pelo nick público.
 - Lê livros em PDF com texto e estudos em PGN, com tabuleiro ao lado e exercícios. Os diagramas viram posições, conferidas pela solução impressa. O PDF não sai do seu aparelho.
 
@@ -46,6 +54,8 @@ Chesstelier analiza tus partidas de ajedrez con Stockfish y muestra qué pasó e
 - Al buscar partidas por usuario o enlace, la petición pasa por una función de Cloudflare que consulta el sitio elegido y no guarda partidas.
 - Importa desde Chess.com, Lichess o un archivo PGN.
 - Entrena con tus propios errores, problemas por tema, aperturas, finales, defensa y conversión, visión táctica y lecciones para principiantes.
+- Tiene carrera de problemas, entrenamiento de visualización y juego a ciegas, resumen semanal con meta opcional y un consejo del día sacado de tus errores.
+- Explica cada jugada con hechos del motor. La conversación con IA es opcional y usa tu propia clave.
 - Incluye 41 partidas históricas ya evaluadas y un resumen de las aperturas de un rival, por su nombre público.
 - Lee libros en PDF con texto y estudios en PGN, con tablero al lado y ejercicios. Los diagramas se vuelven posiciones, comprobadas con la solución impresa. El PDF no sale de tu dispositivo.
 
@@ -66,6 +76,8 @@ Chesstelier reviews your chess games with Stockfish and shows what happened on e
 - When you look up games by username or link, the request goes through a Cloudflare function that queries the chosen site and stores no games.
 - Imports from Chess.com, Lichess or a PGN file.
 - Practice from your own mistakes, themed puzzles, openings, endgames, defense and conversion, tactical vision and beginner lessons.
+- Has puzzle races, visualization and blindfold play, a weekly summary with an optional goal, and a tip of the day taken from your own mistakes.
+- Explains each move with facts from the engine. The AI chat is optional and uses your own key.
 - Includes 41 pre-evaluated famous games and a summary of an opponent’s openings from their public username.
 - Reads PDF books with text and PGN studies, with a board beside them and exercises. Diagrams become positions, checked against the printed solution. The PDF never leaves your device.
 

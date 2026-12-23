@@ -892,6 +892,12 @@ body[data-minhas] .cg-wrap piece{background-size:contain;background-position:cen
 #graph{margin-top:18px!important}#graph i.sl{z-index:1}
 #analysisStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:881px){.rev .who2{display:flex;align-items:center;gap:12px}.rev .who2>div:first-child{flex:0 1 auto}.rev .who2>:not(:first-child){flex:none}}
+/* 7.64: dica do dia e conversa geral */
+#dica{margin:26px 0;padding:18px 0;border-block:1px solid var(--line)}#dica .margem{margin:0}#dicaActs{gap:10px;margin-top:14px}#dicaActs:empty{display:none}#dicaActs button{flex:0 1 auto!important;white-space:normal;text-align:left}#dicaActs .aiWait,#dicaActs .bkAlert{flex-basis:100%;margin:0}.tipTag{display:block;margin-bottom:4px}
+body[data-look] #details[data-lugar=caderno] .bk{border:0!important;border-top:1px solid var(--rule)!important}
+.priv{padding-left:1.1em;margin:6px 0 0}.priv li{margin:0 0 8px;line-height:1.5}
 @media(max-height:800px) and (min-width:881px){.rev.grande #coach:not(.inteiro)>div:last-child>p{-webkit-line-clamp:2}}
 .rev #moves .scroll,.rev .list .scroll{scroll-snap-type:y mandatory}.rev .list .turn{scroll-snap-align:start}
 @media(max-height:800px) and (min-width:881px){.rev #graph{margin-top:12px!important}.rev .list .turn{padding-block:0!important}.rev .list .turn button,.rev .list .turn>div{padding-block:0!important;height:auto!important;min-height:24px!important}}
+#listTabs:has(>:nth-child(3)){display:flex!important;flex-wrap:nowrap}#listTabs:has(>:nth-child(3))>button{flex:1 1 0;min-width:0;padding-inline:6px}
+@media(max-width:600px){#content #coach .row:has([data-gloss]){display:flex;flex-wrap:wrap}#content #coach [data-gloss]{white-space:normal;max-width:100%}}

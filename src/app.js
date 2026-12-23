@@ -852,7 +852,7 @@ pump()}
 let match=null
 function closeMatch(){
 if(!match)return
-let base=match.bot==='fischer'||match.solta?branch.slice():match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
+let base=match.bot==='fischer'||match.solta?branch.slice():match.base;match=null;version++;clearPool();branch=base;markMenu();if(verifying&&!deepDone)verify(version)}
 function beginMatch(fresh){
 if(scanning||!fresh&&cur().end||training)return
 let level=+$('#skill').value,side=$('#playSide').value
@@ -863,7 +863,7 @@ function startMatch(extra){
 version++;clearPool();stop();cycle=null
 let c=new Chess(game[0].fen)
 for(let p of [...game.slice(1,idx+1),...branch])c.move(p.m.lan)
-match={base:branch.slice(),c,thinking:false,moves:[],...extra};flip=extra.side=='b';tab=0;render()}
+match={base:branch.slice(),c,thinking:false,moves:[],...extra};markMenu();flip=extra.side=='b';tab=0;render()}
 function playTurn(u){
 let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));render();moveFeedback(cur(),{auto:true})}
 async function reply(){
@@ -1282,7 +1282,7 @@ document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b){let row=e.target.closest('.pv');if(row)row.querySelector('button')?.click();return}let d=b.dataset
 if(b.id=='playHere')chooseMatch()
 if(b.id=='beginMatch'||b.id=='newMatch')beginMatch(b.id=='newMatch')
-if(b.id=='leaveMatch'){closeMatch();render()}
+if(b.id=='leaveMatch'){let to=match?.solta&&match.bot;closeMatch();if(to){leaveForHome();arrive(to)}else render()}
 if(d.category)jumpCategory(d.category[0],+d.category.slice(1))
 if(d.step&&cycle)jumpCategory(cycle.c,cycle.k,+d.step)
 if(b.id=='search'||b.id=='refresh')search(false,null,true)

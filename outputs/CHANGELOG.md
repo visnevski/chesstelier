@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.73.0-beta (23/12/2026) — Teste ao vivo da 7.72.0
+
+- **Parceiro de clube, sair:** "Sair da partida" volta para a página do Parceiro de clube, e não mais para o Tabuleiro livre. Para rever os lances, use "Analisar esta partida".
+- **Menu:** durante a partida, o topo marca "Treinar", de onde ela veio. Vale também para o bot do Fischer.
+- **Barra de avaliação:** some em qualquer partida contra o motor ou os bots.
+- **Foto de fundo:** o texto cinza agora tem contraste de pelo menos 6 para 1, e os claros e escuros da foto ficam mais suaves por baixo dele. A foto continua lá.
+- **Download do nível:** a frase "Não deu para baixar" some quando você tenta de novo.
+
+[Publicada e verificada](https://d414c8ce.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.72.1-beta (23/12/2026) — Parceiro de clube sem espera
 
 - **Primeiro lance rápido no computador:** o nível agora baixa antes de o tabuleiro abrir. E o jogo não espera mais o motor completo, que este adversário não usa. Na 7.72.0, o primeiro lance levava até 19 segundos, ou falhava. O defeito apareceu na conferência no ar.

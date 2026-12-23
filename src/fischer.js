@@ -84,4 +84,4 @@ if(d==='mais'&&fi)return ++fi.at<fi.pool.length?fiNext():fiFinish()})
 // A partida fica no tabuleiro livre: ao sair, dá para rever cada lance com o motor.
 function fiLaunch(side){
 closePage();openFree({side});version++;clearPool();stop();cycle=null
-match={base:[],c:new Chess(),level:20,side,thinking:false,moves:[],bot:'fischer'};flip=side==='b';tab=0;render()}
+match={base:[],c:new Chess(),level:20,side,thinking:false,moves:[],bot:'fischer'};markMenu();flip=side==='b';tab=0;render()}

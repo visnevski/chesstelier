@@ -24,7 +24,7 @@ let b=e.target.closest('[data-clb]');if(!b)return
 if(b.dataset.clb==='abre')return chooseClub()
 let level=+$('#clbLevel').value,side=$('#playSide').value,fresh=b.dataset.clb==='nova';keep('paw.clube',String(level))
 // Baixa o nível antes de abrir o tabuleiro: depois, o motor completo disputaria a rede.
-let word=b.textContent,run=goRun,all=document.querySelectorAll('[data-clb]');for(let x of all)x.disabled=true;b.textContent=t('Baixando o nível…|Descargando el nivel…|Downloading the level…|Загрузка уровня…')
+let word=b.textContent,run=goRun,all=document.querySelectorAll('[data-clb]');for(let x of all)x.disabled=true;$('#clbMsg').textContent='';b.textContent=t('Baixando o nível…|Descargando el nivel…|Downloading the level…|Загрузка уровня…')
 try{await clbLoad(level)}catch{if(b.isConnected){for(let x of all)x.disabled=false;b.textContent=word;$('#clbMsg').textContent=t('Não deu para baixar este nível. Confira a internet e tente de novo.|No se pudo descargar este nivel. Revisa la conexión e inténtalo de nuevo.|This level could not be downloaded. Check your connection and try again.|Не удалось загрузить уровень. Проверьте интернет и попробуйте ещё раз.')}return}
 if(!b.isConnected||!$('#details').open||run!==goRun)return
 $('#details').close()

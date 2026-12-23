@@ -59,18 +59,21 @@ if(boardSkin.url)URL.revokeObjectURL(boardSkin.url)
 boardSkin={sig,want:sig,url:URL.createObjectURL(blob),bad:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)<1.35?'igual':Math.max(spread(sum.light),spread(sum.dark))>.2?'cheia':''}
 document.body.style.setProperty('--boardImg','url("'+boardSkin.url+'")');document.body.classList.add('fotoCasa');imgNotes()}
 
+// O texto cinza e pequeno fica sobre a foto: contraste de 6 para 1 e, sob o véu, claro e escuro da foto nunca passam de 1,7 para 1 entre si.
 // ---------- Fundo: o véu da cor do tema sobe até o texto ficar legível em qualquer ponto da foto.
 function bgSample(){
 let x=imgs.get('bg'),blur=imgNum('bgBlur'),key=x.turn+':'+blur;if(bgFacts?.key===key)return bgFacts.list
-let c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=c.height=48;g.imageSmoothingQuality='high';g.drawImage(x.pic,0,0,48,48)
-let n=Math.max(4,Math.round(48/(1+blur/8)));if(n<48){g.drawImage(c,0,0,48,48,0,0,n,n)}
+let c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=c.height=160;g.imageSmoothingQuality='high';g.drawImage(x.pic,0,0,160,160)
+let n=Math.max(4,Math.round(160/(1+blur*.475)));if(n<160){g.drawImage(c,0,0,160,160,0,0,n,n)}
 let d=g.getImageData(0,0,n,n).data,list=[];for(let i=0;i<d.length;i+=4)list.push(hex([d[i],d[i+1],d[i+2]]))
+// Bastam os extremos, sem o meio por cento mais raro de cada lado.
+list=[...new Set(list)].map(c=>[lum(c),c]).sort((a,b)=>a[0]-b[0]);let cut=Math.floor(list.length*.005);list=[list[cut][1],list.at(-1-cut)[1]]
 bgFacts={key,list};return list}
 function bgApply(set){
 let on=custom.bgPhoto&&imgs.has('bg'),el=$('#fundo');document.body.classList.toggle('fotoFundo',!!on)
 if(!on){el?.remove();return}
 if(!el){document.body.insertAdjacentHTML('afterbegin','<div id="fundo" aria-hidden="true"><i></i></div>')}
-let shade=imgNum('bgShade'),base=cssColor('--canvas'),ink=cssColor('--ink'),soft=mix(ink,base,.1),ends=bgSample().map(c=>mix(c,shade<0?'#000000':'#ffffff',Math.abs(shade)/100)).sort((a,b)=>lum(a)-lum(b)),ok=a=>[ends[0],ends.at(-1)].every(c=>{let m=mix(c,base,a);return contrast(ink,m)>=4.6&&contrast(soft,m)>=4.6})
+let shade=imgNum('bgShade'),base=cssColor('--canvas'),ink=cssColor('--ink'),soft=mix(ink,base,.06),ends=bgSample().map(c=>mix(c,shade<0?'#000000':'#ffffff',Math.abs(shade)/100)).sort((a,b)=>lum(a)-lum(b)),ok=a=>[ends[0],ends.at(-1)].every(c=>{let m=mix(c,base,a);return contrast(ink,m)>=7&&contrast(soft,m)>=6})&&contrast(...ends.map(c=>mix(c,base,a)))<=1.7
 let veil=0;while(veil<1&&!ok(veil))veil+=.02;veil=Math.min(1,veil);bgFacts.veil=veil
 let rgba=(c,a)=>'rgba('+rgb(c).join(',')+','+a.toFixed(2)+')',flat=c=>'linear-gradient('+c+','+c+')'
 set('--bgImg','url("'+imgs.get('bg').url+'")');set('--bgBlur',imgNum('bgBlur')+'px');set('--bgFit',{cover:'cover',contain:'contain',center:'auto'}[imgPick('bgFit')])

@@ -46,7 +46,7 @@ html('#settingsOpen',ico('tune')+'<i class="newDot"></i>');$('#settingsOpen').ti
 markMenu();newsDot();if(home)drawHomeTabs()}
 function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
-let now=areaOf(spot||(home?homeTab==='plano'?'inicio':'partidas':lesson||drill?'treinar':'partidas'))
+let now=areaOf(spot||(home?homeTab==='plano'?'inicio':'partidas':lesson||drill||match?.solta||match?.bot==='fischer'?'treinar':'partidas'))
 for(let b of document.querySelectorAll('#menu [data-go],#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
 $('#settingsOpen').toggleAttribute('aria-current',now==='config')}
 function setMotion(on){keep('paw.still',on?'0':'1');document.body.classList.toggle('still',!on);cg.set({animation:{enabled:!calm()}})}

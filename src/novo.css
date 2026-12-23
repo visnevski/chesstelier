@@ -926,3 +926,4 @@ body[data-look] #details[data-lugar=caderno] .bk{border:0!important;border-top:1
 .jogo .vira{flex-wrap:wrap;gap:0 8px}.jogo .vira b{font-weight:inherit;white-space:nowrap}.jogo .vira small{flex-basis:100%;white-space:nowrap}
 #home #installInvite{min-height:0!important;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}#home #installInvite>*{flex:none;height:auto;max-width:100%}
 .visTimes button{justify-content:start}
+.sparring .bar{visibility:hidden}

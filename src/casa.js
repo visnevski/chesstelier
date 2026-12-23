@@ -17,6 +17,7 @@ prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Dec
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
 rival:['flag',rvTitle(),t('As aberturas dele e o que treinar, pelo nick público|Sus aperturas y qué entrenar, por su nombre público|Their openings and what to practice, from a public username|Его дебюты и что тренировать, по открытому нику'),'rivalGo'],
 modos:['clock',mdTitle(),t('Corrida, sem errar, tempo por problema e às cegas|Carrera, sin fallar, tiempo por problema y a ciegas|Race, no misses, time per puzzle and blindfold|Гонка, без ошибок, время на задачу и вслепую'),'modosGo'],
+semana:['chart',wkTitle(),t('Resumo, meta, desafio e conquistas|Resumen, meta, desafío y logros|Summary, goal, challenge and achievements|Итог, цель, вызов и достижения')],
 cegas:['mind',blTitle(),t('Partida e aberturas sem ver as peças, por texto ou voz|Partida y aperturas sin ver las piezas, por texto o voz|A game and openings without seeing the pieces, by text or voice|Партия и дебюты без фигур на доске, текстом или голосом')],
 defesa:['shield',defTitle(),t('Converta, sobreviva e resista nas suas próprias posições|Convierte, sobrevive y resiste en tus propias posiciones|Convert, survive and resist in your own positions|Реализация, спасение и защита в ваших позициях'),'defesaGo'],
 armadilhas:['flag',trapTitle(),t('Treze armadilhas, para aplicar e para evitar|Trece trampas, para aplicar y para evitar|Thirteen traps, to set and to avoid|Тринадцать ловушек: поставить и избежать'),'armadilhasGo'],
@@ -85,7 +86,7 @@ let over=$('#details');if(over.open&&!over.classList.contains('asPage')){let s=s
 if(k==='inicio'){
 if(homeTab!=='plano'){closePage();setHomeTab('plano');return window.scrollTo(0,0)}
 if(!spot)return window.scrollTo({top:0,behavior:calm()?'auto':'smooth'})
-closePage();window.scrollTo(0,0)}
+closePage();drawWeek().catch(()=>{});window.scrollTo(0,0)}
 if(k==='partidas'){closePage();setHomeTab('partidas');window.scrollTo(0,0)}
 if(k==='caderno')showReport()
 if(k==='treinar')sheet('treinar',trainTitle(),trainIndex())
@@ -101,6 +102,7 @@ if(k==='visao')openVision()
 if(k==='historicas')openHist()
 if(k==='defesa')openDefense()
 if(k==='cegas')openBlind()
+if(k==='semana')openWeek()
 if(k==='modos')openModes()
 if(k==='rival')openRival()
 if(k==='armadilhas')openTraps()

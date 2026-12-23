@@ -82,9 +82,10 @@ if(new Chess(m.before).inCheck()&&!m.captured)add('escape',t('sai do xeque|sale 
 if(out.length<2){
 let before=new Chess(m.before),controls=sq=>c.attackers(sq,m.color).includes(m.to)&&!before.attackers(sq,m.color).includes(m.from)
 let protects=c.board().flat().find(p=>p&&p.color===m.color&&p.type!=='k'&&controls(p.square)&&c.isAttacked(p.square,enemy))
-let center=['d4','e4','d5','e5'].filter(controls)
+let center=['d4','e4','d5','e5'].filter(controls),eye=c.board().flat().filter(p=>p&&p.color===enemy&&p.type!=='k'&&controls(p.square)).sort((a,b)=>worth(b.type)-worth(a.type)||!!c.attackers(a.square,enemy).length-!!c.attackers(b.square,enemy).length)[0]
 if(protects&&!guard)add('support',t('reforça a defesa |refuerza la defensa |adds protection to ')+noun(protects.type,lang===2?'':'de')+onSq(protects.square))
-else if(center.length)add('control',t('controla o centro em |controla el centro en |controls the center on ')+center.join(t(' e | y | and ')))
+else if(eye&&!out.some(x=>x.s.includes(onSq(eye.square))))add('eye',t('pressiona |presiona |puts pressure on |давит на ')+noun(eye.type)+onSq(eye.square))
+else if(center.length)add('control',t('controla o centro em |controla el centro en |controls the center on ')+center.join(', ').replace(/, (?=[^,]*$)/,t(' e | y | and ')))
 else if(m.captured&&next[0]?.captured&&next[0].to===m.to)add('simplify',t('simplifica a posição após |simplifica la posición tras |simplifies the position after ')+formatMove(next[0]))
 else if(m.captured&&m.piece==='p'&&m.from[0]!==m.to[0]&&![1,2,3,4,5,6,7,8].some(r=>{let p=c.get(m.from[0]+r);return p?.color===m.color&&p.type==='p'}))add('file',t('libera a coluna |despeja la columna |clears the file ')+m.from[0]+t(' para as torres| para las torres| for the rooks'))
 else if((!out.length||out[0].k==='exchange')&&next[1])add('plan',t('permite responder a |permite responder a |allows a reply to ')+formatMove(next[0])+t(' com | con | with ')+formatMove(next[1]))
@@ -101,7 +102,7 @@ function trainingPurpose(m,line){
 let list=purposes(m,line,game[idx]?.m)
 return capital(joined(list))+'.'+explained(list.slice(0,2).find(x=>glossary[x.k])?.k,(rating(m.color)||C.ratingBase)<C.beginner)}
 const glossary={simplify:'Simplificar é deixar menos peças no tabuleiro.|Simplificar es dejar menos piezas en el tablero.|Simplifying leaves fewer pieces on the board.',control:'Controlar uma casa dificulta a entrada do adversário.|Controlar una casilla dificulta la entrada del rival.|Controlling a square makes it harder for the opponent to enter.',fork:'Garfo é um lance que ataca duas peças ao mesmo tempo.|Un doble ataque es una jugada que ataca dos piezas a la vez.|A fork is one move that attacks two pieces at once.',pin:'Cravada é quando a peça não pode sair porque o rei ficaria em xeque.|Una clavada es cuando la pieza no puede moverse porque el rey quedaría en jaque.|A pin means the piece cannot move because its king would be in check.',passed:'Peão passado é o que não tem peão inimigo pela frente nem nas colunas vizinhas.|Un peón pasado no tiene peones rivales delante ni en las columnas vecinas.|A passed pawn has no enemy pawns ahead of it or on the files beside it.',develop:'Desenvolver é tirar a peça da casa inicial para ela entrar no jogo.|Desarrollar es sacar la pieza de su casilla inicial para que entre en juego.|Developing means moving a piece off its starting square so it joins the game.'}
-const explained=(k,simple)=>simple&&glossary[k]?' '+t(glossary[k]):''
+const explained=()=>'',glossed=(k,simple)=>simple&&glossary[k]?' '+t(glossary[k]):''
 const shield=m=>m.piece==='p'&&'fgh'.includes(m.from[0])&&['g','h'].includes(new Chess(m.before).findPiece({type:'k',color:m.color})[0]?.[0])&&(new Chess(m.before).findPiece({type:'k',color:m.color})[0][1]===(m.color==='w'?'1':'8'))
 // a causa principal de um lance ruim
 function cause(g,m,a,b,secret){
@@ -154,11 +155,23 @@ let key=[lang,notation,style,rating(me||m.color),previous?.lan,g.k,g.peLoss.toFi
 if(coachCache.has(key))return coachCache.get(key)
 let text;try{text=compose(g,m,a,b,secret,previous)}catch(e){text=''}
 if(coachCache.size>400)coachCache.clear();coachCache.set(key,text);return text}
+const preferWord=()=>t('O motor prefere |El motor prefiere |The engine prefers |Движок предпочитает '),lineWord=()=>t('Linha do motor: |Línea del motor: |Engine line: |Линия движка: ')
+// Só fatos: o lance preferido do motor, o que ele faz pelas regras e quanto muda a chance.
+function betterBy(g,m,a,previous){
+let seq=a?.lines[0]?.seq||[],top=follow(m.before,seq)[0];if(!top||g.rank===1||top.lan===m.lan||!(g.k===3||g.k===4))return ''
+return ' '+preferWord()+formatMove(top)+', '+t('que |que |which |который ')+joined(purposes(top,seq.slice(1),previous))+'.'}
+function engineLine(fen,seq,doing){
+if(doing.some(x=>x.k==='mate'||x.k==='plan'))return ''
+let l=follow(fen,seq,3);return l.length<2?'':' '+lineWord()+l.map(formatMove).join(' ')+'.'}
+// Termo básico só ao tocar: botão com o nome do termo, e a definição numa janela.
+const glossName=k=>({develop:t('desenvolver|desarrollar|develop|развитие'),control:t('controlar|controlar|control|контроль'),pin:t('cravada|clavada|pin|связка'),fork:t('garfo|horquilla|fork|вилка'),simplify:t('simplificar|simplificar|simplify|упрощение'),castle:t('roque|enroque|castling|рокировка'),center:t('centro|centro|center|центр'),passed:t('peão passado|peón pasado|passed pawn|проходная пешка')})[k]
+function glossButton(m,line){let k;try{k=purposes(m,line||[],null).slice(0,2).find(x=>glossary[x.k]&&glossName(x.k))?.k}catch{}return k?'<button data-gloss="'+k+'">'+t('O que é |¿Qué es |What is |Что такое ')+glossName(k)+'?</button>':''}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-gloss]');if(b)detail(capital(glossName(b.dataset.gloss)),'<p>'+t(glossary[b.dataset.gloss])+'</p>')})
 function compose(g,m,a,b,secret,previous){
 let simple=(rating(me||m.color)||C.ratingBase)<C.beginner,line=b?.lines[0]?.seq||[],doing=purposes(m,line,previous)
 if(g.k<6){
 let care=loose(m.after,m.color).find(x=>worth(x.type)>1&&line[0]?.slice(0,4)===x.m.from+x.m.to&&!(m.captured&&x.square===m.to)),lead=g.k===0?t('Sacrifício que funciona: |Sacrificio que funciona: |A sacrifice that works: '):g.k===1?(g.unique?t('Só este lance resolvia: |Solo esta jugada servía: |The only move that works: '):t('Aproveita o erro do rival: |Aprovecha el error rival: |Punishes the mistake: ')):g.k===5?t('Lance de teoria: |Jugada de teoría: |Book move: '):pick(goodLeads[g.k],m.before+m.lan)
-return lead+joined(doing)+'.'+explained(doing.slice(0,2).find(x=>glossary[x.k])?.k,simple)+(care?t(' Atenção: ainda há ameaça contra | Atención: sigue la amenaza contra | Careful: there is still a threat to ')+noun(care.type)+onSq(care.square)+'.':'')}
+return lead+joined(doing)+'.'+explained(doing.slice(0,2).find(x=>glossary[x.k])?.k,simple)+(care?t(' Atenção: ainda há ameaça contra | Atención: sigue la amenaza contra | Careful: there is still a threat to ')+noun(care.type)+onSq(care.square)+'.':'')+(secret||g.k===5?'':betterBy(g,m,a,previous))+(secret||g.k===5?'':engineLine(m.after,line,doing))}
 let why=cause(g,m,a,b,secret),text=shiftText(g,m),top=follow(m.before,a?.lines[0]?.seq||[])[0]
 if(why)text+=' '+t('O lance |La jugada |The move ')+formatMove(m)+' '+why.s+'.'+explained(why.k,simple)
 else text+=' '+t('É uma diferença de posição, sem perda imediata de material.|Es una diferencia de posición, sin pérdida inmediata de material.|It is a positional difference, with no immediate loss of material.')

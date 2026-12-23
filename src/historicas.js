@@ -44,8 +44,8 @@ $('#content').insertAdjacentHTML('afterbegin','<div id="histBar"'+(histNote()?' 
 const histMine=()=>{let mine=new Map();for(let g of myOpenings()){let x=mine.get(g.fam)||{n:0,w:0,b:0};x.n+=g.n;x[g.side]+=g.n;mine.set(g.fam,x)}
 let done=histDone();return histList().map(g=>[g,mine.get((histOpening(g)||'').split(': ')[0])]).filter(x=>x[1]).sort((a,b)=>!!done[a[0].id]?.seen-!!done[b[0].id]?.seen||b[1].n-a[1].n).slice(0,3)}
 function histForYou(){
-let l=histMine();if(!l.length)return ''
-return '<section class="histYou"><h4>'+t('Das aberturas que você joga|De las aperturas que juegas|From the openings you play|Из ваших дебютов')+'</h4>'+l.map(([g,x])=>'<button class="opRow link" data-hist="abre" data-id="'+g.id+'"><b>'+esc(histName(g))+'</b><span>'+esc(translateOpening((histOpening(g)||'').split(': ')[0]))+' · '+t('você jogou |jugaste |you played |вы играли ')+x.n+'×'+(x.w&&x.b?'':', '+(x.w?t('de brancas|con blancas|as White|белыми'):t('de pretas|con negras|as Black|чёрными')))+'</span></button>').join('')+'</section>'}
+let l=histMine(),ch=wkPrefs().ch,weak=ch?.why==='erros'?histShow(ch.k).replace(/<h4>.*?<\/h4>/,'<h4>'+t('O tema que você mais erra: |El tema en que más fallas: |The theme you miss most: |Тема, где вы чаще ошибаетесь: ')+weakName(ch.k)+'</h4>'):'';if(!l.length)return weak
+return weak+'<section class="histYou"><h4>'+t('Das aberturas que você joga|De las aperturas que juegas|From the openings you play|Из ваших дебютов')+'</h4>'+l.map(([g,x])=>'<button class="opRow link" data-hist="abre" data-id="'+g.id+'"><b>'+esc(histName(g))+'</b><span>'+esc(translateOpening((histOpening(g)||'').split(': ')[0]))+' · '+t('você jogou |jugaste |you played |вы играли ')+x.n+'×'+(x.w&&x.b?'':', '+(x.w?t('de brancas|con blancas|as White|белыми'):t('de pretas|con negras|as Black|чёрными')))+'</span></button>').join('')+'</section>'}
 // O tema fraco da pessoa num lance conhecido: partida e meio-lance, sempre com comentário próprio.
 const HIST_SHOW={mate:[['opera',31],['carlsen16',99]],garfo:[['petrosian',59],['levitsky',44]],pendurada:[['doisbispos',43],['reti',84]],cravada:[['opera',25],['tallarsen',73]]}
 function histShow(k){

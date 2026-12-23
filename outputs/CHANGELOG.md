@@ -1,5 +1,29 @@
 # Mudanças
 
+## 7.63.0-beta (23/12/2026) — Explicações concretas e análise com respiro
+
+- **Explicação dos lances:** diz o que o lance ataca, defende ou permite; nos erros, a causa mostrada pelo motor; o que o melhor lance fazia; e a linha do motor quando o lance já era o melhor. Só fatos do motor e das regras. O treinador antes cortava justamente a frase com a causa.
+- **Definições básicas** saíram do texto. Para quem está começando, ficam atrás de um toque ("O que é desenvolver?").
+- **Gráfico:** os marcadores não se cobrem mais nem encostam nos botões. Quando ficariam juntos, aparece o mais grave.
+- **Resumo:** nome longo em uma linha, um único selo "provisório" ou "refinando" e progresso em uma linha.
+- **Nomes dos jogadores** não encostam mais no tabuleiro, e a pergunta "Qual foi o seu lado?" aceita nome longo.
+- Limiares, fórmulas e calibração iguais.
+
+[Publicada e verificada](https://73453107.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
+## 7.62.0-beta (23/12/2026) — Sua semana
+
+- **Sua semana** (Caderno): resumo da semana ou do mês com dias treinados, problemas, partidas, precisão e variação, melhor e pior partida, tema que mais melhorou e o que rever. Dá para salvar como imagem, feita no aparelho.
+- **Meta da semana**, opcional, com três sugestões a partir do seu ritmo real. Não bater não zera nada.
+- **Desafio da semana:** 20 problemas do tema que mais aparece nos seus erros.
+- **Recordes** e **37 conquistas**, guardadas no backup. Cada uma avisa uma vez só.
+- **Início:** "Continue de onde parou", o andamento da meta e, uma vez por semana, o aviso de que o resumo está pronto. Dá para desligar em Ajustes.
+- **Lembrete** pelo calendário do aparelho. Sem servidor, o site não consegue avisar quando está fechado, então o evento diário vai para o seu calendário.
+- **Partidas históricas** passam a mostrar também partidas com o tema que você mais erra.
+- Limiares, fórmulas e calibração iguais.
+
+Publicada junto com a 7.63.0.
+
 ## 7.61.0-beta (23/12/2026) — Às cegas
 
 - **Partida às cegas** (Treinar, Às cegas): tabuleiro vazio contra o motor, em três forças sem rating medido. O lance pode ser digitado (e4, Cf3, "cavalo f3", g1f3) ou falado, onde o navegador tem reconhecimento de voz. PT, ES, EN e RU.

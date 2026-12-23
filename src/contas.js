@@ -31,7 +31,7 @@ else if(original){me=ownedSide({...identity,pgn:original});paint()}}
 function chooseOwner(x){
 sidePending=x
 let tags=tagsOf(x.pgn)
-detail(t('Qual foi o seu lado?|¿Cuál fue tu color?|Which side did you play?'),'<p class="row">'+['w','b','none'].map(c=>'<button data-side="'+c+'">'+(c==='none'?t('Nenhum|Ninguno|Neither'):colorWord(c)+' · '+esc(tags[c==='w'?'White':'Black']||'—'))+'</button>').join('')+'</p>')}
+detail(t('Qual foi o seu lado?|¿Cuál fue tu color?|Which side did you play?'),'<p class="ladoPick">'+['w','b','none'].map(c=>'<button data-side="'+c+'">'+(c==='none'?t('Nenhum|Ninguno|Neither'):colorWord(c)+' · '+esc(tags[c==='w'?'White':'Black']||'—'))+'</button>').join('')+'</p>')}
 function importChoice(pgn,item=null,source=null){
 pgn=latinMoves(pgn)
 let prior=item||historyRows.find(r=>histID(r.pgn)===histID(pgn)),site=source?.site||prior?.site||siteOf(pgn)

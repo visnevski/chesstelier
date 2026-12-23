@@ -168,8 +168,9 @@ if(!historyRows.some(ownedSide)){
 // Quem já treinou sem trazer partida continua vendo a sequência de dias.
 await loadYard();if(stale())return
 let kept1=streak()>0||dayCount(diary()[dayKey()])>0
-html('#plan',top+'<section id="umLance" hidden></section>'+(kept1?'<div class="hojeTopo"><h2>'+t('Sua sequência|Tu racha|Your streak|Ваша серия')+'</h2><button id="streakCard" data-go="quintal"></button></div>':'')+lastGames()+margin(greeting()+' '+tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.')))
+html('#plan',top+'<section id="wkHome" hidden></section><section id="umLance" hidden></section>'+(kept1?'<div class="hojeTopo"><h2>'+t('Sua sequência|Tu racha|Your streak|Ваша серия')+'</h2><button id="streakCard" data-go="quintal"></button></div>':'')+lastGames()+margin(greeting()+' '+tone('hi')+t('Analise uma partida sua e eu monto um treino com os seus próprios erros.|Analiza una partida tuya y te preparo un entrenamiento con tus propios errores.|Analyze one of your games and I will build practice from your own mistakes.')))
 if(kept1)drawStreak()
+drawWeek().catch(()=>{})
 drawOne();autoPreview()
 return}
 if(!await warmGames(stale))return
@@ -177,8 +178,8 @@ await loadYard();await loadLines();if(stale())return
 let steps=planSteps(),next=steps.find(x=>!x.ok),ok=steps.filter(x=>x.ok).length,n=streak(),today=dayCount(diary()[dayKey()]),left=steps.reduce((a,x)=>a+(x.ok?0:x.min),0)
 html('#plan',top+'<section id="hoje"><div class="hojeTopo"><h2>'+(next?t('Hoje, |Hoy, |Today, |Сегодня, ')+left+' '+(left===1?t('minuto|minuto|minute|минута'):t('minutos|minutos|minutes|мин')):t('Hoje, tudo feito|Hoy, todo hecho|All done today|На сегодня всё'))+'</h2><button id="streakCard" data-go="quintal"></button></div>'+
 '<div class="planSet">'+steps.map((x,i)=>'<button data-plan="'+i+'" class="'+(x.ok?'done':x===next?'main big':'')+'"><small class="planMin">'+(x.ok?'✓ ':'')+x.min+' min'+(x.n?' · '+x.n+' '+(x.k==='lines'?t('linhas|líneas|lines'):x.n===1?t('posição|posición|position'):t('posições|posiciones|positions')):'')+'</small><b>'+x.title+'</b><small>'+x.what+'</small></button>').join('')+'</div>'+
-'<p class="mut regra"><span>'+ok+' / '+steps.length+' · '+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</span>'+(next?'':'<button class="sublinha" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>')+'</p></section>'+'<section id="umLance" hidden></section>'+lastGames()+margin(greeting()+' '+pupLine(!next)))
-drawStreak();drawOne();autoPreview()}
+'<p class="mut regra"><span>'+ok+' / '+steps.length+' · '+Math.min(3,today)+' / 3 '+t('posições jogadas hoje para manter a sequência|posiciones jugadas hoy para mantener la racha|positions played today to keep your streak')+'. '+streakRule()+'</span>'+(next?'':'<button class="sublinha" data-go="quintal">'+t('Treinar mais|Entrenar más|Practice more')+'</button>')+'</p></section>'+'<section id="wkHome" hidden></section>'+'<section id="umLance" hidden></section>'+lastGames()+margin(greeting()+' '+pupLine(!next)))
+drawStreak();drawWeek().catch(()=>{});drawOne();autoPreview()}
 async function startPlan(i){
 let x=planSteps()[i];if(!x)return
 if(x.k==='lines')return startLesson(x.side,x.fam);startStep(x.i)}

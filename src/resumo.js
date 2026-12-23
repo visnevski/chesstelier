@@ -151,7 +151,7 @@ function block(title,body,both=true){return '<section class="extra"><h4>'+title+
 const pairRow=(label,cells)=>'<div class="phase"><span>'+label+'</span>'+cells.map(x=>'<b>'+x+'</b>').join('')+'</div>'
 const order=[0,1,2,3,4,5,6,7,9,8]
 function distribution(groups){
-return block(t('Distribuição dos lances|Distribución de las jugadas|Move breakdown')+provTag(),groups.map((z,i)=>{
+return block(t('Distribuição dos lances|Distribución de las jugadas|Move breakdown'),groups.map((z,i)=>{
 let parts=order.map(k=>({k,n:z.filter(s=>s.k===k).length})).filter(x=>x.n),text=x=>labels()[x.k]+' '+share(x.n,z.length)
 return '<div class="spread"><small>'+name(i?'b':'w')+'</small><div class="bar100" role="img" aria-label="'+parts.map(text).join(', ')+'">'+parts.map(x=>'<i style="flex-grow:'+x.n+';background:'+colors[x.k]+'" title="'+text(x)+'">'+(x.n/z.length>=.12?share(x.n,z.length):'')+'</i>').join('')+'</div></div>'}).join(''),false)}
 const share=(n,total)=>Math.round(100*n/total)+'%'
@@ -162,7 +162,7 @@ body='<div class="decisive"><span>'+t('Lance decisivo|Jugada decisiva|Decisive m
 else body='<p class="mut">'+t('Nenhuma virada grande nesta partida.|Ningún cambio grande en esta partida.|No big swings in this game.')+'</p>'
 body+='<div class="phase head"><span></span><b>'+name('w')+'</b><b>'+name('b')+'</b></div>'+pairRow(t('Último deslize|Último desliz|Last slip'),groups.map(z=>jumpTo(lastOf(z,slip))))+pairRow(t('Último erro grave|Último error grave|Last serious mistake'),groups.map(z=>jumpTo(lastOf(z,grave))))
 if(last)body+='<p class="mut">'+t('Vence quem comete o penúltimo erro, diz uma ideia atribuída a Tartakower. Aqui, o último erro grave foi das |Gana quien comete el penúltimo error, según una idea atribuida a Tartakower. Aquí, el último error grave fue de las |The winner is whoever makes the second-to-last mistake, an idea credited to Tartakower. Here, the last serious mistake came from ')+colorWord(game[last.i].m.color)+'.</p>'
-return block(t('Momentos da partida|Momentos de la partida|Turning points')+provTag(),body,false)}
+return block(t('Momentos da partida|Momentos de la partida|Turning points'),body,false)}
 const timeRows=[['Menor tempo|Menor tiempo|Shortest think',a=>Math.min(...a)],['Tempo médio|Tiempo medio|Average time',a=>a.reduce((x,y)=>x+y,0)/a.length],['Maior tempo|Mayor tiempo|Longest think',a=>Math.max(...a)]]
 function timeCells(fn){return ['w','b'].map(c=>{let times=moves.filter(m=>m.color===c&&m.spent!=null).map(m=>m.spent);return times.length?duration(fn(times)):'—'})}
 function timePerMove(){return block(t('Tempo por lance|Tiempo por jugada|Time per move'),timed?timeRows.map(([label,fn])=>pairRow(t(label),timeCells(fn))).join(''):'<p class="mut">'+noClock()+'</p>',timed)}

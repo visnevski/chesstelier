@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.48.1-beta (23/12/2026) — Endereço antigo fechado
+
+- **pawchess.pages.dev** mostra só o aviso de mudança, o link para chesstelier.pages.dev e o botão "Exportar meus dados e livros", em 4 idiomas.
+- **Nada é apagado** do navegador de ninguém.
+- **Testado**: partidas e um livro criados no endereço antigo, exportados na página fechada e restaurados no novo, em 1440, 1024, 390 e 360 px.
+- **Trava**: a publicação para com erro se uma versão tentar reabrir o endereço antigo, e confere no ar que ele está fechado.
+- O chesstelier.pages.dev não muda. Limiares, fórmulas, calibração e formato do backup iguais.
+
+[Publicada e verificada](https://ee32b03c.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.48.0-beta (23/12/2026) — Correções do QA e textos que cabem
 
 - **B04**: sem lado definido, o botão diz "Escolha seu lado para rever seus erros" e resolve ali mesmo.

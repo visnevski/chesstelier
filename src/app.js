@@ -1,3 +1,11 @@
+// Endereço antigo: fechado por ordem do dono em 23/12/2026. Só mostra o aviso, o link e a exportação. NÃO DESBLOQUEAR.
+// Nada é apagado: os dados continuam no navegador da pessoa. A publicação confere esta trava (publicacao/publicar.cjs).
+const MUDOU=/(^|\.)pawchess\.pages\.dev$/.test(location.hostname)
+if(MUDOU){
+document.documentElement.classList.add('mudou')
+if(location.search||location.hash)history.replaceState(null,'',location.pathname)
+HTMLDialogElement.prototype.showModal=HTMLDialogElement.prototype.show=function(){}
+for(let k of ['keydown','paste','drop'])window.addEventListener(k,e=>{if(!e.target.closest?.('#moved'))e.stopImmediatePropagation()},true)}
 
 import {Chess,validateFen} from 'chess.js'
 import {Chessground as RawBoard} from 'chessground'
@@ -493,7 +501,7 @@ return new Blob(blobs,{type:'application/wasm'})
 }finally{clearTimeout(timer);request.abort()}}
 let lastTick=0
 function tickProgress(){let now=window.performance.now();if(now-lastTick>250&&!home&&(scanning||free)){lastTick=now;if(scanning)progressOnly();else freeDownload()}}
-function warmEngine(){if(!navigator.connection?.saveData)prepareEngine().catch(()=>{})}
+function warmEngine(){if(MUDOU)return;if(!navigator.connection?.saveData)prepareEngine().catch(()=>{})}
 
 
 function betaText(){engineNotice();

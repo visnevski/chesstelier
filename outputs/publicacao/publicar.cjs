@@ -7,12 +7,19 @@ function wrangler(args,capture=false){
 const r=spawnSync(process.execPath,[bin,...args],{cwd:root,env,encoding:'utf8',stdio:capture?['ignore','pipe','pipe']:'inherit'})
 if(r.error)throw r.error
 return {ok:r.status===0,text:(r.stdout||'')+(r.stderr||'')}}
-const OLD='pawchess' // endereço antigo: recebe a mesma versão, com o aviso de mudança
+const OLD='pawchess' // endereço antigo: recebe a página fechada, só com o aviso e a exportação
+// O endereço antigo fica fechado por ordem do dono (23/12/2026): só aviso, link e exportação. Nenhuma versão pode desbloqueá-lo.
+const oldPage=html=>{
+let out=html.replace('<html lang="pt-BR">','<html lang="pt-BR" class="mudou">').replace(/<link rel="manifest"[^>]*>/,'').replace(/(<body[^>]*>)/,'$1<section id="moved"><h1>PawChess → Chesstelier</h1><p class="movedLink"><a href="https://chesstelier.pages.dev">chesstelier.pages.dev</a></p></section>')
+if(!closed(out))throw Error('A trava do endereço antigo sumiu. Nada foi publicado.')
+return out}
+const closed=h=>h.startsWith('<!doctype html><html lang="pt-BR" class="mudou">')&&h.includes('html.mudou body>:not(#moved){display:none!important}')&&/pawchess\\\.pages\\\.dev\$/.test(h)&&/classList\.add\(["'`]mudou["'`]\)/.test(h)&&h.includes('id="movedSave"')&&!h.includes('rel="manifest"')
 async function verify(url){
 for(let i=0;i<12;i++){
 try{
 const r=await fetch(url,{cache:'no-store'}),h=n=>r.headers.get(n)||'',body=await r.text()
 const checks={'HTTP 200':r.status===200,'COOP same-origin':h('cross-origin-opener-policy')==='same-origin','COEP require-corp':h('cross-origin-embedder-policy')==='require-corp','aberto ao Google':!h('x-robots-tag').includes('noindex')&&!body.includes('noindex'),'canonical':body.includes('rel="canonical" href="https://chesstelier.pages.dev/"'),['versão '+version]:body.includes('version: "'+version+'"')||body.includes('version:"'+version+'"')}
+checks[url.includes(OLD)?'endereço antigo fechado':'endereço novo aberto']=url.includes(OLD)?closed(body):!body.includes('class="mudou"')
 if(Object.values(checks).every(Boolean)){for(const k in checks)console.log('  OK',k);return}
 if(i===11)throw Error('Conferência falhou: '+Object.keys(checks).filter(k=>!checks[k]).join(', '))
 }catch(e){if(i===11)throw e}
@@ -20,6 +27,8 @@ await new Promise(r=>setTimeout(r,5000))}}
 async function main(){
 if(!fs.existsSync(bin))throw Error('Faltam as ferramentas. Na pasta "src", rode: npm install')
 console.log('1/4 Gerando a pasta dist...');await build()
+const page=path.join(root,'dist/index.html'),open=fs.readFileSync(page,'utf8'),old=oldPage(open)
+if(process.argv.includes('--antigo'))fs.writeFileSync(process.argv[process.argv.indexOf('--antigo')+1],old)
 if(process.argv.includes('--testar')){console.log('\nTeste concluído. Nada foi publicado.');return}
 console.log('\n2/4 Conferindo o login no Cloudflare...')
 const logged=()=>{const r=wrangler(['whoami'],true);return r.ok&&!/not authenticated/i.test(r.text)}
@@ -31,7 +40,8 @@ const host=new URL(url).host,row=find()
 if(!row||!row.some(c=>c.split(/[,\s]+/).includes(host)))throw Error('O Cloudflare não deu o endereço '+host+' a este projeto: '+(row||[]).filter(Boolean).join(' · '))
 console.log('\n3/4 Publicando...')
 if(!wrangler(['pages','deploy','dist','--project-name',slug,'--branch','main','--commit-dirty=true']).ok)throw Error('A publicação falhou')
-if(!wrangler(['pages','deploy','dist','--project-name',OLD,'--branch','main','--commit-dirty=true']).ok)throw Error('A publicação no endereço antigo falhou')
+let done;try{fs.writeFileSync(page,old);done=wrangler(['pages','deploy','dist','--project-name',OLD,'--branch','main','--commit-dirty=true']).ok}finally{fs.writeFileSync(page,open)}
+if(!done)throw Error('A publicação no endereço antigo falhou')
 console.log('\n4/4 Conferindo os sites...');await verify(url);await verify('https://'+OLD+'.pages.dev')
 console.log('\nPublicado: '+url)}
 main().catch(e=>{console.error('\nERRO: '+e.message);process.exitCode=1})

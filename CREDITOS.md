@@ -47,3 +47,7 @@ Chesstelier não é afiliado ao Chess.com nem ao Lichess. · Chesstelier is not 
 ## API do Lichess (entrar com Lichess)
 
 OAuth 2 com PKCE, cliente público sem registro nem segredo, sem pedir escopos. Um pedido por vez, com espera de 1 minuto quando o Lichess pede. Documentação: https://lichess.org/api (conferida em 23/12/2026). Nenhum código do Lichess foi copiado.
+
+## Notícias
+
+Torneios, resultados e partidas vêm na hora da API pública de transmissões do Lichess (https://lichess.org/api, conferida em 23/12/2026), com link para a fonte. Nada é guardado no site nem copiado para o repositório.

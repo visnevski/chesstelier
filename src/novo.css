@@ -901,3 +901,15 @@ body[data-look] #details[data-lugar=caderno] .bk{border:0!important;border-top:1
 @media(max-height:800px) and (min-width:881px){.rev #graph{margin-top:12px!important}.rev .list .turn{padding-block:0!important}.rev .list .turn button,.rev .list .turn>div{padding-block:0!important;height:auto!important;min-height:24px!important}}
 #listTabs:has(>:nth-child(3)){display:flex!important;flex-wrap:nowrap}#listTabs:has(>:nth-child(3))>button{flex:1 1 0;min-width:0;padding-inline:6px}
 @media(max-width:600px){#content #coach .row:has([data-gloss]){display:flex;flex-wrap:wrap}#content #coach [data-gloss]{white-space:normal;max-width:100%}}
+#sheetRows ol{list-style:none;margin:10px 0;padding:0;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px}
+#sheetRows li{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;align-items:center;counter-increment:n}#sheetRows li:before{content:counter(n) '.';color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+#sheetRows input{width:100%;min-width:0;min-height:40px;font-size:16px;padding:6px 8px}#sheetRows input.bad{outline:2px solid var(--red,#e0321c);outline-offset:-2px}
+.sheetWho{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}.sheetWho :is(input,select){width:100%;font-size:16px;min-height:44px}
+.fileBtn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;background:var(--ink);color:var(--canvas);font-weight:600;border-radius:var(--buttonRadius,4px);cursor:pointer;position:relative}.fileBtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.fileBtn:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+.nwGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 32px}.nwPart ul,#nwGames{list-style:none;margin:0;padding:0}.nwPart li,#nwGames li{border-top:1px solid var(--line,rgba(128,128,128,.3))}
+.nwPart button{display:grid;gap:2px;width:100%;text-align:left;justify-content:start;background:none;padding:11px 4px;min-height:48px;border-radius:0}.nwPart button b{font-weight:600}.nwPart button span{color:var(--mut);font-weight:400;font-size:14px}
+.nwPart button:hover,#nwGames button:hover{background:var(--control)}.nwPart button,#nwGames button{white-space:normal;overflow-wrap:anywhere;color:var(--ink)}
+.nwTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;max-width:640px}.nwTools :is(select,input){width:100%;font-size:16px;min-height:44px}
+#nwGames button{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;gap:8px;width:100%;background:none;padding:10px 4px;min-height:46px;font-weight:400;border-radius:0}#nwGames button>:first-child{text-align:right}#nwGames button>:last-child{text-align:left}#nwGames b{text-align:center;font-variant-numeric:tabular-nums}#nwGames small{color:var(--mut)}.nwRead{display:flex;flex-wrap:wrap;gap:8px 20px}.nwRead a{min-height:44px;display:inline-flex;align-items:center}
+.nwPart button:hover span,#nwGames button:hover small{color:var(--ink)}
+#nwBox h3{margin:22px 0 8px}

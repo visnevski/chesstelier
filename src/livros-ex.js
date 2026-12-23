@@ -3,8 +3,24 @@ const exState=x=>x.user?.fora?'fora':x.exemplo?'exemplo':x.serie&&(!x.motor?.liv
 const exWord=k=>({exemplo:t('exemplo|ejemplo|example|пример'),pronto:t('pronto|listo|ready'),conferir:t('conferir|comprobar|check'),impossivel:t('posição impossível|posición imposible|impossible position'),partida:t('de uma partida|de una partida|from a game'),fora:t('ignorado|ignorado|ignored')})[k]
 const pageWord=()=>t('página |página |page '),exName=x=>(x.exemplo?t('Exemplo |Ejemplo |Example |Пример ')+(Number(x.id.split('.')[1])+1)+' · ':x.rotulo?(x.serie?t('Exercício |Ejercicio |Exercise |Упражнение '):x.teste?t('Teste |Test |Test |Тест '):x.fonte?t('Diagrama |Diagrama |Diagram |Диаграмма '):t('Exercício |Ejercicio |Exercise '))+x.rotulo+' · ':'')+pageWord()+x.pag
 const pieceCount=f=>(f.split(' ')[0].match(/[a-z]/gi)||[]).length
-const EX_VIEWS={todos:()=>true,notas:x=>!!x.noteV1,favoritos:x=>x.favoriteV1===true,exemplo:x=>exState(x)==='exemplo',pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora'}
-const exViewName=k=>({notas:t('Com notas|Con notas|With notes|С заметками'),favoritos:t('Favoritos|Favoritos|Favorites|Избранное'),exemplo:t('Exemplos|Ejemplos|Examples|Примеры'),todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
+const EX_VIEWS={todos:()=>true,notas:x=>!!x.noteV1,favoritos:x=>x.favoriteV1===true,exemplo:x=>exState(x)==='exemplo',pronto:x=>exState(x)==='pronto',conferir:x=>/conferir|impossivel/.test(exState(x)),finais:x=>!!x.fen&&pieceCount(x.fen)<=8&&/pronto|partida/.test(exState(x)),fora:x=>exState(x)==='fora',...Object.fromEntries(PROVADOS.map(k=>[k,x=>exTheme(x)===k]))}
+// Tema do exercício: só dos prontos, pela solução do livro, com a mesma regra usada nas partidas.
+const exThemes=new Map()
+function exTheme(x){
+let key=x.id+'|'+x.fen+'|'+(x.main||[]).join()+'|'+exState(x);if(exThemes.has(key))return exThemes.get(key)
+let k='';try{if(exState(x)==='pronto'&&x.fen&&x.main?.length){let s=motifs(x.fen,x.main.map(i=>x.nos[i].uci));k=PROVADOS.find(p=>s.has(p))||''}}catch{}
+if(exThemes.size>6000)exThemes.clear();exThemes.set(key,k);return k}
+async function themeAll(l){let at=Date.now();for(let x of l){exTheme(x);if(Date.now()-at>25){await new Promise(r=>setTimeout(r));at=Date.now()}}}
+// Livros ligados aos erros: o tema que mais aparece nas partidas da pessoa, procurado só ao tocar.
+async function weakBooks(){
+let box=$('#shelfWeak'),me=bk;if(!box)return
+box.innerHTML='<p role="status">'+t('Procurando nos seus livros…|Buscando en tus libros…|Searching your books…|Ищем в ваших книгах…')+'</p>'
+let games=await tipGames(),rows=games.length?weakRows(games).list.map(r=>r.k):[],books=await shelfGet('livros'),found=[]
+for(let k of rows){for(let b of books){let l=await exOf(b.id);await themeAll(l);if(bk!==me||!$('#shelfWeak'))return;let n=l.filter(EX_VIEWS[k]).length;if(n)found.push([b,k,n])}if(found.length)break}
+if(bk!==me||!$('#shelfWeak'))return
+$('#shelfWeak').innerHTML='<p>'+(!rows.length?t('Ainda não há erros com tema reconhecido nas suas partidas. Analise algumas primeiro.|Aún no hay errores con tema reconocido en tus partidas. Analiza algunas primero.|There are no mistakes with a recognized theme in your games yet. Analyze a few first.|В ваших партиях пока нет ошибок с распознанной темой. Сначала разберите несколько.'):found.length?t('Seu tema mais frequente com exercícios prontos: |Tu tema más frecuente con ejercicios listos: |Your most frequent theme with ready exercises: |Ваша самая частая тема с готовыми упражнениями: ')+'<b>'+weakName(found[0][1])+'</b>':t('Nenhum livro tem exercícios prontos dos seus temas fracos.|Ningún libro tiene ejercicios listos de tus temas débiles.|No book has ready exercises on your weak themes.|Ни в одной книге нет готовых упражнений на ваши слабые темы.'))+'</p>'+(found.length?'<div class="bkActs">'+found.sort((a,b)=>b[2]-a[2]).map(([b,k,n])=>'<button data-weakbook="'+b.id+'" data-f="'+k+'">'+esc(b.nome)+' ('+n+')</button>').join('')+'</div>':'')}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.id==='weakBooks')weakBooks().catch(bookError);if(b.dataset.weakbook)openExercises(b.dataset.weakbook,b.dataset.f)})
+const exViewName=k=>PROVADOS.includes(k)?weakName(k):({notas:t('Com notas|Con notas|With notes|С заметками'),favoritos:t('Favoritos|Favoritos|Favorites|Избранное'),exemplo:t('Exemplos|Ejemplos|Examples|Примеры'),todos:t('Todos|Todos|All'),pronto:t('Prontos|Listos|Ready'),conferir:t('A conferir|Por comprobar|To check'),finais:t('Finais|Finales|Endgames'),fora:t('Ignorados|Ignorados|Ignored')})[k]
 const whyWords=()=>({
 motorPendente:t('Aguardando Stockfish.|Esperando a Stockfish.|Waiting for Stockfish.|Ожидается проверка Stockfish.'),
 discorda:t('O Stockfish discorda da linha impressa.|Stockfish discrepa de la línea impresa.|Stockfish disagrees with the printed line.|Stockfish не согласен с напечатанным вариантом.'),
@@ -21,13 +37,13 @@ cap.innerHTML=esc(ex.serie?String(ex.rotulo):exName(ex))+' · <em class="bkTag '
 let s=await shelfGet('partes',cropKey(id,el.dataset.crop)).catch(()=>null);if(isCrop(s))el.src=s;else if(el.closest('.bkDiag'))el.replaceWith(Object.assign(document.createElement('span'),{className:'mut',textContent:t('Diagrama não lido: veja a página no seu PDF|Diagrama no leído: mira la página en tu PDF|Diagram not read: see the page in your PDF|Диаграмма не прочитана: смотрите страницу в вашем PDF')}));else el.hidden=true}}
 async function openExercises(id,f='todos'){
 let b=await shelfGet('livros',id).catch(()=>null);if(!b)return shelf()
-let l=await exOf(id),n=k=>l.filter(EX_VIEWS[k]).length,ready=n('pronto'),check=n('conferir');f=EX_VIEWS[f]&&n(f)?f:'todos'
+let l=await exOf(id);await themeAll(l);let n=k=>l.filter(EX_VIEWS[k]).length,ready=n('pronto'),check=n('conferir');f=EX_VIEWS[f]&&n(f)?f:'todos'
 bk={view:'exercicios',id,b,l,f,mostra:60}
 let act=(k,s,on,main)=>on?'<button '+(main?'class="main" ':'')+'data-bk="'+k+'">'+s+'</button>':'',src='<a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a>'
 bookSheet(t('Posições do livro|Posiciones del libro|Positions from the book'),'<div class="bkActs">'+act('treinarEx',ico('paw')+t('Treinar|Entrenar|Practice')+' ('+ready+')',ready,true)+act('ciclo',t('Ciclos|Ciclos|Cycles'),ready)+act('conferir',t('Conferir|Comprobar|Check')+' ('+check+')',check,!ready)+act('cartoes',t('Cartões de ideias|Tarjetas de ideas|Idea cards'),l.some(isCard))+act('motorTodos',ico('graph')+'<span id="bkEngAll">'+t('Conferir com o motor|Comprobar con el motor|Check with the engine')+'</span>',l.some(exToEngine))+act('exPgn','PGN',ready)+act('exFen','FEN',ready)+'</div>'+
 (b.ciclos?.hist?.length?'<p class="mut">'+b.ciclos.hist.slice(-4).map(c=>t('Ciclo |Ciclo |Cycle ')+ +c.n+': '+ +c.ok+'/'+ +c.total+', '+Math.max(1,Math.round(c.ms/60000))+' min').join(' · ')+'</p>':'')+
 '<p class="mut">'+t('Os exemplos explicam o texto. Só os exercícios prontos entram no treino.|Los ejemplos ilustran el texto. Solo los ejercicios listos entran en el entrenamiento.|Examples illustrate the text. Only ready exercises enter practice.|Примеры поясняют текст. Для тренировки доступны только готовые упражнения.')+'</p><div class="bkTabs" role="group">'+Object.keys(EX_VIEWS).filter(k=>k==='todos'||n(k)).map(k=>'<button data-bk="filtro" data-f="'+k+'" aria-pressed="'+(k===f)+'" class="'+(k===f?'on':'')+'">'+exViewName(k)+' '+n(k)+'</button>').join('')+'</div><div id="bkSelection" class="bkActs"></div><div id="bkGrid"></div><p class="mut">'+t('Leitor de diagramas: |Lector de diagramas: |Diagram reader: ')+'chess-diagram-net, AGPL-3.0. '+src+'</p>','livro');drawGrid()}
-const selectionReady=(x,f)=>EX_VIEWS[f](x)&&EX_VIEWS.pronto(x)&&(['todos','pronto'].includes(f)||validDrill(x))
+const selectionReady=(x,f)=>EX_VIEWS[f](x)&&EX_VIEWS.pronto(x)&&(['todos','pronto',...PROVADOS].includes(f)||validDrill(x))
 function drawGrid(){
 let l=bk.l.filter(EX_VIEWS[bk.f])
 let practice=$('[data-bk=treinarEx]'),cycle=$('[data-bk=ciclo]')

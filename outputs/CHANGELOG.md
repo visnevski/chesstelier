@@ -1,5 +1,32 @@
 # Mudanças
 
+## 7.68.0-beta (23/12/2026) — Notícias
+
+- **Notícias**, em Partidas: torneios ao vivo, em breve e terminados, com local e horário no fuso da pessoa.
+- **Resultados por rodada**, com busca por jogador. Cada partida abre na análise e não entra nas suas estatísticas.
+- **Sem servidor:** o navegador consulta a API pública de transmissões do Lichess só quando a página é aberta, com pausa entre pedidos iguais. Sem fotos nem textos copiados; a fonte fica visível, com link.
+- Links para ler mais: FIDE, The Week in Chess e Lichess. Os feeds da FIDE e do The Week in Chess não puderam entrar na lista, porque não aceitam leitura direta do navegador.
+
+[Publicada e verificada](https://e96bdd0f.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
+## 7.67.0-beta (23/12/2026) — Planilha de papel
+
+- **Foto da planilha:** em Partidas, PGN, "Planilha de papel". A IA lê os lances e a pessoa confere um por um. O lance impossível fica marcado, com sugestões parecidas que são legais.
+- **Só abre depois da conferência.** Se faltar resolver um lance, dá para abrir até o anterior.
+- **Antes de enviar**, mostra a foto, a estimativa de tamanho e o aviso de que ela vai para o Google. Só no modo "Minha chave". O site não guarda a foto.
+- **Sem IA**, os lances podem ser digitados na mesma lista, na notação da tela.
+- Testado com a IA simulada; falta uma planilha real com chave real.
+
+Publicada junto com a 7.68.0.
+
+## 7.66.0-beta (23/12/2026) — Livros por tema
+
+- **Filtro por tema** nas posições do livro: mate, garfo, peça pendurada e cravada. O tema sai da solução impressa, com a mesma regra usada nas partidas, e só em exercícios prontos.
+- Cada filtro também serve para treinar e exportar aquele tema.
+- **"Exercícios ligados aos meus erros"** na estante: procura em todos os livros o tema que mais aparece nas suas partidas.
+
+Publicada junto com a 7.68.0.
+
 ## 7.65.0-beta (23/12/2026) — Entrar com Lichess
 
 - **Opcional:** o navegador fala direto com o Lichess para saber qual é a conta e trazer até 2.000 partidas por vez. Não pede nenhuma permissão, nem de jogar, ler mensagens ou ver o e-mail.

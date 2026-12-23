@@ -133,7 +133,7 @@ if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPan
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
 const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao','historicas','defesa','armadilhas','cegas','modos','rival']
-const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor'].includes(k)?'partidas':k
+const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor','noticias'].includes(k)?'partidas':k
 // Entrada por objetivo e por tema, antes do índice completo.
 function trainGoals(){
 let go=(k,n,then)=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'>'+n+'</button>',T=PZ_THEMES()
@@ -162,4 +162,4 @@ function followStep(k){
 if(goAfter?.[0]!==k)return
 let [,q]=goAfter,run=goRun,end=Date.now()+6000;goAfter=null
 let look=()=>{if(run!==goRun||k==='livre'?!free:spot!==k)return;let b=$(q);if(b&&!b.disabled)return pressIt(b);if(Date.now()<end)setTimeout(look,60)};look()}
-const boardLinks=()=>'<div class="tools3">'+[['livre',freeTitle()],['livre',t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'#playHere'],['editor',editTitle()]].map(([k,n,then])=>'<button class="sublinha" data-go="'+k+'"'+(then?' data-then="'+then+'"':'')+'>'+n+'</button>').join('')+'</div>'
+const boardLinks=()=>'<div class="tools3">'+[['livre',freeTitle()],['livre',t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'#playHere'],['editor',editTitle()],['noticias',nwTitle()]].map(([k,n,then])=>'<button class="sublinha" data-go="'+k+'"'+(then?' data-then="'+then+'"':'')+'>'+n+'</button>').join('')+'</div>'

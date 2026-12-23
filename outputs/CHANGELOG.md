@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.58.0-beta (23/12/2026) — Telas de treino no visual novo
+
+- **Todas as páginas de treino** usam agora a linguagem do Início, de Livros e do Caderno: largura inteira, título grande, seções separadas por linha e listas sem caixas. Vale para Problemas, Quintal, Iniciante, Lance seguro?, Pensar primeiro, Aberturas, Armadilhas, Finais, Mate em um, Treino de casas, Visão tática, Partidas históricas, Fischer, Modos de tática, Defesa e conversão, Rival e Elo.
+- **Durante o exercício** o título encolhe e o tabuleiro cabe inteiro na tela do computador.
+- **Treino de casas** usa as cores do seu tabuleiro, em vez do verde fixo, e fica ao lado dos botões no computador.
+- **Miniaturas** de Finais e de Defesa e conversão saem todas do mesmo tamanho.
+- Só aparência: nenhuma função, botão ou dado mudou. Limiares, fórmulas e calibração iguais.
+
+[Publicada e verificada](https://fa10013a.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.57.0-beta (23/12/2026) — Vidas que não bloqueiam, teste de nível para rever e cor da peça escolhida
 
 - **Problemas:** com as vidas zeradas dá para continuar. Um aviso aparece uma vez no dia, com "Continuar sem vidas" e "Rever erros". A nota e a chama seguem contando, e 3 acertos seguidos devolvem uma vida.

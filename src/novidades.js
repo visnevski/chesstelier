@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.58.0-beta','2026-12-23',
+'As telas de treino ganharam o visual do Início: títulos grandes, tela inteira no computador e tabuleiros maiores. Tudo continua no mesmo lugar.|Las pantallas de entrenamiento tienen ahora el estilo de Inicio: títulos grandes, pantalla completa en el ordenador y tableros mayores. Todo sigue en su sitio.|The training screens now share the Home look: large titles, full width on desktop and bigger boards. Everything is still in the same place.|Экраны тренировок теперь в стиле главной: крупные заголовки, вся ширина на компьютере и доски больше. Всё осталось на своих местах.'],
 ['7.57.0-beta','2026-12-23',
 'Sem vidas, você continua nos Problemas. O teste de nível agora guarda as respostas para você rever no tabuleiro. E a cor da peça escolhida e dos lances possíveis fica à sua escolha.|Sin vidas, sigues en Problemas. La prueba de nivel ahora guarda las respuestas para revisarlas en el tablero. Y eliges el color de la pieza elegida y de las jugadas posibles.|With no hearts left, you can keep solving Puzzles. The level test now saves your answers so you can review them on the board. And you can pick the color of the selected piece and its legal moves.|Без жизней можно решать задачи дальше. Тест уровня теперь хранит ответы для разбора на доске. А цвет выбранной фигуры и возможных ходов можно менять.'],
 ['7.56.0-beta','2026-12-23',

@@ -65,7 +65,7 @@ el.scrollTop=0}
 function sheet(name,title,body){
 if(!home)return detail(title,body)
 let up=areaOf(name),back=up!==name?'<button class="sublinha crumb" data-go="'+up+'">← '+PLACES()[up][1]+'</button>':''
-html('#details',back+'<div class="row pageHead"><h2 class="sp">'+title+'</h2>'+(name==='caderno'?'<button class="sublinha" data-go="elo">'+eloTitle()+'</button>':'')+'</div>'+((SR[name]||name==='quintal')&&!/pzPlay|drillEnd/.test(body)?srAsk(name):'')+body);openPage($('#details'),name)}
+$('#details').classList.toggle('estudo',!['livros','caderno','treinar'].includes(name));html('#details',back+'<div class="row pageHead"><h2 class="sp">'+title+'</h2>'+(name==='caderno'?'<button class="sublinha" data-go="elo">'+eloTitle()+'</button>':'')+'</div>'+((SR[name]||name==='quintal')&&!/pzPlay|drillEnd/.test(body)?srAsk(name):'')+body);openPage($('#details'),name)}
 // A pessoa saiu, ou abriu outra janela por cima, enquanto a página carregava.
 const away=name=>spot!==name||!$('#details').classList.contains('asPage')
 function closePage(){

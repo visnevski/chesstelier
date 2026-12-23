@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.75.0-beta','2026-12-23',
+'No computador, a análise inteira cabe na tela: tabuleiro, botões, gráfico e linha do motor, nos dois tamanhos de tabuleiro. O comentário e o motor mostram sempre a mesma linha.|En el ordenador, todo el análisis cabe en la pantalla: tablero, botones, gráfico y línea del motor, con los dos tamaños de tablero. El comentario y el motor muestran siempre la misma línea.|On desktop, the whole analysis fits on screen: board, buttons, graph and engine line, with both board sizes. The comment and the engine always show the same line.|На компьютере весь анализ помещается на экране: доска, кнопки, график и линия движка, при обоих размерах доски. Комментарий и движок всегда показывают одну и ту же линию.'],
 ['7.74.0-beta','2026-12-23',
 'Desafios contra o Stockfish: onze níveis, do motor só com rei e peões à partida normal na força máxima. Ficam em Treinar, Jogar.|Desafíos contra Stockfish: once niveles, del motor solo con rey y peones a la partida normal a máxima fuerza. Están en Entrenar, Jugar.|Stockfish challenges: eleven levels, from the engine with only king and pawns to a normal game at full strength. Find them in Train, Play.|Испытания со Stockfish: одиннадцать уровней, от движка с одним королём и пешками до обычной партии в полную силу. Раздел «Тренировка», «Играть».'],
 ['7.73.0-beta','2026-12-23',

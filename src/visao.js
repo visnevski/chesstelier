@@ -51,7 +51,7 @@ if(left<=0){if(srFirst(v))v.late++;return visEnd(false,true)}
 let el=$('#visClock');if(el)el.textContent=clockText(left,v.secs)
 visTick=requestAnimationFrame(()=>visTicking(v,q))}
 // Perto do fim aparecem os décimos: últimos 10 s, ou o terço final quando o limite é curto.
-const clockText=(left,total)=>left<=(total<=10?total/3:10)?Math.max(0,left).toFixed(1):total>=60?Math.floor(Math.ceil(left)/60)+':'+String(Math.ceil(left)%60).padStart(2,'0'):String(Math.ceil(left))
+const clockText=(left,total)=>left<=(total<=10?total/3:10)?decN(Math.max(0,left),1):total>=60?Math.floor(Math.ceil(left)/60)+':'+String(Math.ceil(left)%60).padStart(2,'0'):String(Math.ceil(left))
 function visDraw(bad){
 let v=vis;begDraw({c:v.c,me:v.c.turn(),tap:visTap});begCg.setAutoShapes([...[...v.hit].map(s=>({orig:s,brush:'green'})),...(v.over?[...v.q.want].filter(s=>!v.hit.has(s)).map(s=>({orig:s,brush:'yellow'})):[]),...(bad?[{orig:bad,brush:'red'}]:[])])}
 function visTap(s){

@@ -190,7 +190,7 @@ let key=()=>'paw.squares.v1.'+mode+(limit()?'.'+$('#sqTime').value:''),random=()
 let tips=[t('Clique na casa indicada.|Pulsa la casilla indicada.|Tap the named square.|Нажмите указанное поле.'),t('Qual é a cor da casa?|¿De qué color es la casilla?|What color is this square?|Какого цвета поле?'),t('Estão na mesma diagonal?|¿Están en la misma diagonal?|On the same diagonal?|На одной диагонали?'),t('Leve o cavalo ao alvo pelo caminho mais curto.|Lleva el caballo a la meta por el camino más corto.|Reach the target in the fewest knight moves.|Доведите коня до цели за минимум ходов.')]
 function record(){
 let best=Number(kept(key()))
-$('#sqBest').textContent=t('Recorde sem erros|Récord sin errores|Fastest perfect round|Рекорд без ошибок')+' · '+(best>0?(best/1000).toFixed(2)+' s':'—')}
+$('#sqBest').textContent=t('Recorde sem erros|Récord sin errores|Fastest perfect round|Рекорд без ошибок')+' · '+(best>0?decN((best/1000),2)+' s':'—')}
 function select(i){
 active=false;clearInterval(tick);$('#sqClock').textContent='';mode=i
 for(let b of document.querySelectorAll('#sqLab [data-mode]'))b.setAttribute('aria-pressed',String(+b.dataset.mode===i))
@@ -266,7 +266,7 @@ active=false;clearInterval(tick);$('#sqClock').textContent=''
 let ms=Math.round(window.performance.now()-start)
 if(correct===10&&(!Number(kept(key()))||ms<Number(kept(key()))))keep(key(),String(ms))
 html('#sqPlay','');record()
-$('#sqTask').textContent='✓ '+correct+'/10 · '+(ms/1000).toFixed(2)+' s'}
+$('#sqTask').textContent='✓ '+correct+'/10 · '+decN((ms/1000),2)+' s'}
 select(0)}
 
 function mateLabTitle(){return t('Mate em um|Mate en una|Mate in one|Мат в один ход')}

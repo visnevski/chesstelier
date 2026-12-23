@@ -6,7 +6,7 @@ function speedOf(tc){
 let m=String(tc||'').match(/^(\d+)(?:\+(\d+))?$/);if(!m)return /\//.test(tc||'')?'daily':'other'
 let s=+m[1]+40*(+m[2]||0);return s<180?'bullet':s<600?'blitz':'rapid'}
 const speedName=k=>({bullet:'Bullet',blitz:'Blitz',rapid:t('Rápida|Rápida|Rapid'),daily:t('Diária|Diaria|Daily'),other:t('Outro|Otro|Other')})[k]
-const tcText=tc=>{let m=String(tc||'').match(/^(\d+)(?:\+(\d+))?$/);return m?+(m[1]/60).toFixed(1)+'+'+(m[2]||0):tc&&tc!=='-'?tc:'—'}
+const tcText=tc=>{let m=String(tc||'').match(/^(\d+)(?:\+(\d+))?$/);return m?comma(+(m[1]/60).toFixed(1))+'+'+(m[2]||0):tc&&tc!=='-'?tc:'—'}
 const outcomeName=k=>({w:t('Vitória|Victoria|Win'),d:t('Empate|Tablas|Draw'),l:t('Derrota|Derrota|Loss'),'*':t('Em aberto|Sin terminar|Unfinished')})[k]
 const winsLetter=()=>t('V|V|W'),drawsLetter=()=>t('E|T|D'),lossLetter=()=>t('D|D|L')
 function remoteRow(pgn,h,white){
@@ -48,7 +48,7 @@ await refreshHistory()}
 const phaseNames=()=>t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',')
 function insights(){
 let groups=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color===c))
-let phases='<div class="insight"><h4>'+t('Precisão por fase|Precisión por fase|Accuracy by phase')+provTag()+'</h4><div class="phase head"><span></span><b>'+name('w')+'</b><b>'+name('b')+'</b></div>'+phaseNames().map((n,i)=>'<div class="phase"><span>'+n+'</span>'+groups.map(z=>{let x=z.filter(s=>s.phase===i),v=x.length?accuracy(x,true):null;return '<b>'+(v==null?'—':v.toFixed(1)+'%')+'<i class="meter"><i style="width:'+(v||0)+'%"></i></i></b>'}).join('')+'</div>').join('')+'</div>'
+let phases='<div class="insight"><h4>'+t('Precisão por fase|Precisión por fase|Accuracy by phase')+provTag()+'</h4><div class="phase head"><span></span><b>'+name('w')+'</b><b>'+name('b')+'</b></div>'+phaseNames().map((n,i)=>'<div class="phase"><span>'+n+'</span>'+groups.map(z=>{let x=z.filter(s=>s.phase===i),v=x.length?accuracy(x,true):null;return '<b>'+(v==null?'—':decN(v,1)+'%')+'<i class="meter"><i style="width:'+(v||0)+'%"></i></i></b>'}).join('')+'</div>').join('')+'</div>'
 let row=s=>{let m=game[s.i].m;return '<button class="moment" data-moment="'+s.i+'">'+markAt(s.i)+'<b>'+m.before.split(' ')[5]+(m.color==='b'?'...':'.')+' '+formatMove(m)+'</b><span>'+labels()[s.k]+'</span><small>'+fmt(v(game[s.i-1]))+' → '+fmt(v(game[s.i]))+'</small></button>'}
 let six=a=>a.slice(0,6).sort((a,b)=>a.i-b.i),all=stats.filter(Boolean),bad=six(all.filter(s=>s.peLoss>=C.inaccuracy).sort((a,b)=>b.peLoss-a.peLoss)),good=six(all.filter(s=>s.k<2).sort((a,b)=>a.k-b.k))
 let block=(title,list,none)=>'<div class="insight"><h4>'+title+provTag()+'</h4>'+(list.map(row).join('')||'<p class="mut">'+none+'</p>')+'</div>'
@@ -66,7 +66,7 @@ text(APP_NAME,36,62,36,P.mint);text(localDate(h)+' · '+tcText(h.TimeControl),w-
 let z=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color===c)),plain=document.createElement('textarea'),un=s=>{plain.innerHTML=s;return plain.value}
 ;['w','b'].forEach((c,i)=>{let cx=[290,910][i]
 text((h[c==='w'?'White':'Black']||colorWord(c))+(rating(c)?' ('+rating(c)+')':''),cx,140,27,P.ink,'center',700,470)
-text(percentOf(z[i]),cx,205,56,P.mint,'center',800);text(t('precisão estimada|precisión estimada|estimated accuracy')+' · rating ≈ '+(z[i].length?performance(z[i],c):'—'),cx,238,18,P.mut,'center',500)})
+text(comma(percentOf(z[i])),cx,205,56,P.mint,'center',800);text(t('precisão estimada|precisión estimada|estimated accuracy')+' · rating ≈ '+(z[i].length?performance(z[i],c):'—'),cx,238,18,P.mut,'center',500)})
 text(h.Result||'*',w/2,238,36,P.ink,'center',800);text(un(openingName()),w/2,276,20,P.mut,'center',500,1000)
 let gx=70,gy=298,gw=w-140,gh=110,at=i=>gx+gw*i/moves.length,yy=p=>gy+gh*(1-win(v(p))/100)
 x.save();x.beginPath();x.roundRect(gx,gy,gw,gh,12);x.clip();x.fillStyle=P.graphBg;x.fillRect(gx,gy,gw,gh);x.fillStyle=P.graphFill;x.beginPath();x.moveTo(gx,gy+gh)

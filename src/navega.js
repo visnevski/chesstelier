@@ -55,7 +55,7 @@ raceTimer=setTimeout(raceStep,Math.max(C.raceFast,C.raceSlow-4*r.n++))}
 function raceDraw(){
 let p=cur(),c=new Chess(p.fen),x=v(p),percent=x==null?50:Math.min(95,Math.max(5,win(x)))
 cg.set({fen:p.fen,turnColor:side(c.turn()),check:c.inCheck(),lastMove:p.m?[p.m.from,p.m.to]:undefined})
-$('.bar div').style.height=percent+'%';$('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):(Math.abs(x)/100).toFixed(1)
+$('.bar div').style.height=percent+'%';$('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):decN((Math.abs(x)/100),1)
 if($('#chartTitle .mint'))$('#chartTitle .mint').textContent=fmt(x)
 if(free){$('.freeLine .on')?.classList.remove('on');let on=$('.freeLine [data-free="'+branch.length+'"]');on?.classList.add('on');on?.scrollIntoView({block:'nearest'});return}
 $('#graph svg path:last-child')?.setAttribute('d','M'+1000*idx/moves.length+' 0v100')

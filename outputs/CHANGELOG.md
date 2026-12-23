@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.75.0-beta (23/12/2026) — Bugs na tela de análise
+
+- **Tudo na tela, no computador:** tabuleiro, botões de navegação, gráfico e linha do motor cabem sem rolar, com o tabuleiro grande e com o menor. No "Tabuleiro menor", o gráfico saiu de baixo da dobra e ocupa a coluna da direita, onde havia um vazio; o tabuleiro desse modo também cresceu. Em tela baixa e larga aparecem as três linhas do motor ao lado dos lances.
+- **Comentário e motor iguais:** a frase "Linha do motor" usa a mesma análise do painel e da seta, e muda junto quando o motor muda de ideia. Vale para o treinador Fischer e para os demais.
+- **Resultado:** partida que termina em mate mostra 1-0 ou 0-1 mesmo quando o PGN traz "*". Sem resultado, o asterisco solto não aparece mais.
+- **Números com vírgula** em português, espanhol e russo; em inglês, ponto. O PGN exportado continua com ponto, como manda o formato.
+- **Desafios contra o Stockfish:** o motor completo (99 MB, só na primeira vez) começa a baixar ao abrir a lista, e a tela mostra o progresso do download em vez de "pensando". Antes, o primeiro lance esperava 28 s sem explicação.
+- Nada mudou nos limiares, nas fórmulas de precisão nem na calibração. O "!" em 4...bxc6 ficou como estava.
+
+[Publicada e verificada](https://d849135d.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.74.0-beta (23/12/2026) — Desafios contra o Stockfish
 
 Em Treinar, Jogar. Você joga de brancas com o exército completo; o motor joga na força máxima, com menos peças ou com uma regra. Todos os níveis ficam abertos, e os cumpridos entram no backup.

@@ -150,10 +150,10 @@ let pt=!lang
 return p===q?p>0?(pt?'A vantagem ':'La ventaja ')+me1+(pt?' diminuiu.':' se redujo.'):p===0?(pt?'O equilíbrio pendeu um pouco para ':'El equilibrio se inclinó un poco hacia ')+sideOf(o)+'.':(pt?'A posição já difícil ':'La posición ya difícil ')+me1+(pt?' piorou.':' empeoró.'):q>0?(pt?'A vantagem ':'La ventaja ')+me1+(pt?' diminuiu.':' se redujo.'):q===0?cap1+(pt?' perderam a vantagem.':' perdieron la ventaja.'):q===-1?capO+(pt?' ficaram melhor.':' quedaron mejor.'):capO+(pt?' passaram a ganhar.':' pasaron a ganar.')}
 const goodLeads={2:['Melhor lance: |La mejor jugada: |Best move: ','O motor faria o mesmo: |El motor haría lo mismo: |The engine agrees: ','Escolha certa: |Elección correcta: |Right choice: '],3:['Ótima escolha: |Gran elección: |Great choice: ','Quase igual ao melhor: |Casi igual a la mejor: |Nearly as good as the best: ','Muito bem: |Muy bien: |Very good: '],4:['Lance sólido: |Jugada sólida: |Solid move: ','Dá conta do recado: |Cumple su función: |It does the job: ','Boa ideia: |Buena idea: |Good idea: ']}
 const coachCache=new Map()
-function teach(g,m,a,b,secret=false,previous=null){
-let key=[lang,notation,style,rating(me||m.color),previous?.lan,g.k,g.peLoss.toFixed(4),m.before,m.lan,a?.lines[0]?.seq.join(' '),b?.lines[0]?.seq.join(' '),secret].join('|')
+function teach(g,m,a,b,secret=false,previous=null,shown=null){
+let key=[lang,notation,style,rating(me||m.color),previous?.lan,g.k,g.peLoss.toFixed(4),m.before,m.lan,a?.lines[0]?.seq.join(' '),b?.lines[0]?.seq.join(' '),shown?.slice(0,3).join(' '),secret].join('|')
 if(coachCache.has(key))return coachCache.get(key)
-let text;try{text=compose(g,m,a,b,secret,previous)}catch(e){text=''}
+let text;try{text=compose(g,m,a,b,secret,previous,shown)}catch(e){text=''}
 if(coachCache.size>400)coachCache.clear();coachCache.set(key,text);return text}
 const preferWord=()=>t('O motor prefere |El motor prefiere |The engine prefers |Движок предпочитает '),lineWord=()=>t('Linha do motor: |Línea del motor: |Engine line: |Линия движка: ')
 // Só fatos: o lance preferido do motor, o que ele faz pelas regras e quanto muda a chance.
@@ -167,11 +167,11 @@ let l=follow(fen,seq,3);return l.length<2?'':' '+lineWord()+l.map(formatMove).jo
 const glossName=k=>({develop:t('desenvolver|desarrollar|develop|развитие'),control:t('controlar|controlar|control|контроль'),pin:t('cravada|clavada|pin|связка'),fork:t('garfo|horquilla|fork|вилка'),simplify:t('simplificar|simplificar|simplify|упрощение'),castle:t('roque|enroque|castling|рокировка'),center:t('centro|centro|center|центр'),passed:t('peão passado|peón pasado|passed pawn|проходная пешка')})[k]
 function glossButton(m,line){let k;try{k=purposes(m,line||[],null).slice(0,2).find(x=>glossary[x.k]&&glossName(x.k))?.k}catch{}return k?'<button data-gloss="'+k+'">'+t('O que é |¿Qué es |What is |Что такое ')+glossName(k)+'?</button>':''}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-gloss]');if(b)detail(capital(glossName(b.dataset.gloss)),'<p>'+t(glossary[b.dataset.gloss])+'</p>')})
-function compose(g,m,a,b,secret,previous){
+function compose(g,m,a,b,secret,previous,shown){
 let simple=(rating(me||m.color)||C.ratingBase)<C.beginner,line=b?.lines[0]?.seq||[],doing=purposes(m,line,previous)
 if(g.k<6){
 let care=loose(m.after,m.color).find(x=>worth(x.type)>1&&line[0]?.slice(0,4)===x.m.from+x.m.to&&!(m.captured&&x.square===m.to)),lead=g.k===0?t('Sacrifício que funciona: |Sacrificio que funciona: |A sacrifice that works: '):g.k===1?(g.unique?t('Só este lance resolvia: |Solo esta jugada servía: |The only move that works: '):t('Aproveita o erro do rival: |Aprovecha el error rival: |Punishes the mistake: ')):g.k===5?t('Lance de teoria: |Jugada de teoría: |Book move: '):pick(goodLeads[g.k],m.before+m.lan)
-return lead+joined(doing)+'.'+explained(doing.slice(0,2).find(x=>glossary[x.k])?.k,simple)+(care?t(' Atenção: ainda há ameaça contra | Atención: sigue la amenaza contra | Careful: there is still a threat to ')+noun(care.type)+onSq(care.square)+'.':'')+(secret||g.k===5?'':betterBy(g,m,a,previous))+(secret||g.k===5?'':engineLine(m.after,line,doing))}
+return lead+joined(doing)+'.'+explained(doing.slice(0,2).find(x=>glossary[x.k])?.k,simple)+(care?t(' Atenção: ainda há ameaça contra | Atención: sigue la amenaza contra | Careful: there is still a threat to ')+noun(care.type)+onSq(care.square)+'.':'')+(secret||g.k===5?'':betterBy(g,m,a,previous))+(secret||g.k===5?'':engineLine(m.after,shown||line,doing))}
 let why=cause(g,m,a,b,secret),text=shiftText(g,m),top=follow(m.before,a?.lines[0]?.seq||[])[0]
 if(why)text+=' '+t('O lance |La jugada |The move ')+formatMove(m)+' '+why.s+'.'+explained(why.k,simple)
 else text+=' '+t('É uma diferença de posição, sem perda imediata de material.|Es una diferencia de posición, sin pérdida inmediata de material.|It is a positional difference, with no immediate loss of material.')

@@ -51,9 +51,9 @@ function accOf(r){let s=r?.analyses?.[r.review]?.appSummary;return ['white','bla
 function gameRow(g){
 let f=pgnFacts(g.pgn),[w,b]=accOf(g.row),mine=g.side==='b'?b:w,foe=g.side==='b'?w:b,d=new Date(g.when),op=f.op.replace(/^[A-E]\d\d · /,''),right
 if(!g.row)right='<span class="gmGo">'+t('Analisar|Analizar|Analyze')+'</span>'
-else if(g.row.analyses?.[g.row.review]?.partial)right='<span class="gmAcc half"><b>'+(g.side&&mine!=null?mine.toFixed(1)+'%':w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('conferência interrompida|verificación interrumpida|check interrupted|проверка прервана')+'</i><i class="go">'+t('Continuar|Continuar|Continue|Продолжить')+' ›</i></span>'
-else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+mine.toFixed(1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
-else right='<span class="gmAcc"><b>'+(w!=null?w.toFixed(1)+' / '+b.toFixed(1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
+else if(g.row.analyses?.[g.row.review]?.partial)right='<span class="gmAcc half"><b>'+(g.side&&mine!=null?decN(mine,1)+'%':w!=null?decN(w,1)+' / '+decN(b,1):'—')+'</b><i>'+t('conferência interrompida|verificación interrumpida|check interrupted|проверка прервана')+'</i><i class="go">'+t('Continuar|Continuar|Continue|Продолжить')+' ›</i></span>'
+else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+decN(mine,1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
+else right='<span class="gmAcc"><b>'+(w!=null?decN(w,1)+' / '+decN(b,1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
 let meta=[paceText(g),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
 let group=g.row&&gameFolder(g.pgn)
 if(group?.folder)meta.push('▸ '+group.folder)

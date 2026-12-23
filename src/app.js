@@ -145,7 +145,7 @@ let row=(label,fn)=>'<div class="stat"><span>'+label+'</span>'+groups.map((ms,i)
 let status=new Chess(game.at(-1).fen),end=status.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):status.isStalemate()?t('Afogamento|Ahogado|Stalemate'):/time/i.test(h.Termination)?t('Tempo esgotado|Tiempo agotado|Timeout'):/resign/i.test(h.Termination)?t('Abandono|Abandono|Resignation'):esc(h.Termination||'—')
 let moveName=m=>m?m.before.split(' ')[5]+(m.color=='b'?'...':'.')+formatMove(m):'—'
 let top=decisive(),swing=top&&{i:top.i,delta:-100*top.peLoss}
-return '<div class="facts"><b>'+esc(h.Result)+' · '+end+'</b><p>'+esc(localDate(h))+' · '+esc(h.TimeControl||'—')+' · '+moves.length+' '+t('lances|medias jugadas|plies')+'<br>'+openingName()+'</p>'+
+return '<div class="facts"><b>'+(gameResult()?esc(gameResult())+' · ':'')+end+'</b><p>'+esc(localDate(h))+' · '+esc(h.TimeControl||'—')+' · '+moves.length+' '+t('lances|medias jugadas|plies')+'<br>'+openingName()+'</p>'+
 row(t('Jogadores|Jugadores|Players'),(_,c)=>name(c)+' ('+(rating(c)||'—')+')')+
 row(t('Lances|Jugadas|Moves'),ms=>ms.length)+
 timeRows.map(([label,fn])=>row(t(label),(_,c)=>timeCells(fn)[c==='w'?0:1])).join('')+
@@ -201,19 +201,19 @@ let firstLook=null
 function checkChanges(){
 if(!firstLook||scanning||verifying||!stats.length)return ''
 let moved=stats.filter(s=>s&&firstLook.k[s.i]!=null&&firstLook.k[s.i]!==s.k&&(s.k>=7||firstLook.k[s.i]>=7));if(!moved.length)return ''
-let now=['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c))),acc=['w','b'].map((c,i)=>firstLook.acc[i]===now[i]?'':colorWord(c)+' '+firstLook.acc[i]+' → '+now[i]).filter(Boolean).join(' · ')
+let now=['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c))),acc=['w','b'].map((c,i)=>firstLook.acc[i]===now[i]?'':colorWord(c)+' '+comma(firstLook.acc[i])+' → '+comma(now[i])).filter(Boolean).join(' · ')
 return '<details class="how" id="checkChanges"><summary>'+t('A conferência mudou |La verificación cambió |The final check changed |Проверка изменила ')+moved.length+' '+(moved.length===1?t('lance|jugada|move|ход'):t('lances|jugadas|moves|ход.'))+'</summary><p>'+moved.slice(0,8).map(s=>game[s.i].m.before.split(' ')[5]+(game[s.i].m.color==='b'?'...':'.')+formatMove(game[s.i].m)+': '+labels()[firstLook.k[s.i]]+' → '+labels()[s.k]).join('<br>')+(acc?'<br>'+t('Precisão: |Precisión: |Accuracy: |Точность: ')+acc:'')+'</p></details>'}
 function summary(){
 let groups=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color==c))
 const row=(text,fn,cls='')=>'<div class="stat '+cls+'"><span>'+text+'</span>'+groups.map((z,i)=>'<b>'+fn(z,i?'b':'w')+'</b>').join('')+'</div>'
 return '<div class="summary"><div id="coach">'+dog()+'<div>'+gameIntro()+'</div></div><div id="miniGraph"></div>'+
 row(t('Jogadores|Jugadores|Players')+provTag(),(_,c)=>{let x=playerFace(c);return (x?'<span class="avatar '+(c==='w'?'whiteA':'')+'">'+x+'</span>':'')+'<span class="cut" title="'+name(c).replace(/<[^>]*>/g,'').replaceAll('"','&quot;')+'">'+name(c)+'</span>'},'names')+
-row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Lichess':t('estimada|estimada|est.'))+')'+ask('accuracy',t('Como ler a precisão|Cómo leer la precisión|How to read accuracy')),z=>(scanning&&z.length?'≈ ':'')+percentOf(z),'accuracy')+row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Chess.com':'Lichess')+')',z=>z.length?methods[method=='lichess'?'chesscom':'lichess'](z).toFixed(1)+'%':'—')+
-row(t('CPL médio|CPL medio|Average CPL')+ask('cpl',t('O que é o CPL|Qué es el CPL|What CPL means')),z=>z.length?(z.reduce((a,s)=>a+s.acpl,0)/z.length).toFixed(1):'—')+
+row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Lichess':t('estimada|estimada|est.'))+')'+ask('accuracy',t('Como ler a precisão|Cómo leer la precisión|How to read accuracy')),z=>(scanning&&z.length?'≈ ':'')+comma(percentOf(z)),'accuracy')+row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Chess.com':'Lichess')+')',z=>z.length?decN(methods[method=='lichess'?'chesscom':'lichess'](z),1)+'%':'—')+
+row(t('CPL médio|CPL medio|Average CPL')+ask('cpl',t('O que é o CPL|Qué es el CPL|What CPL means')),z=>z.length?decN((z.reduce((a,s)=>a+s.acpl,0)/z.length),1):'—')+
 row(t('Rating da partida (estimativa)|Rating estimado|Est. game rating'),(z,c)=>z.length?(scanning?'≈ ':'')+performance(z,c):'—','rating')+
 order.filter(i=>expanded||stats.some(s=>s?.k===i)).map(i=>row('<span class="row">'+mark(i)+labels()[i]+'</span>',(z,c)=>countCell(z,c,i),'classRow').replace('class="stat classRow"','class="stat classRow" style="--rowTint:'+colors[i]+'"')).join('')+
 '<button id="expand">'+(expanded?'⌃ '+t('Recolher|Contraer|Collapse'):'⌄ '+t('Todas as categorias|Todas las categorías|All categories'))+'</button>'+
-t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',').map((l,i)=>row(l,z=>{let x=z.filter(s=>s.phase==i),icon=phaseIcon(x);return x.length?'<span class="phaseScore">'+(icon==='—'?'':icon)+percentOf(x,true)+'</span>':'—'},'phaseRow')).join('')+checkChanges()+summaryExtras(groups)+extras()+'</div>'}
+t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',').map((l,i)=>row(l,z=>{let x=z.filter(s=>s.phase==i),icon=phaseIcon(x);return x.length?'<span class="phaseScore">'+(icon==='—'?'':icon)+comma(percentOf(x,true))+'</span>':'—'},'phaseRow')).join('')+checkChanges()+summaryExtras(groups)+extras()+'</div>'}
 
 async function showHistory(){cancelLookup();html('#filters','');html('#results',await historyList())}
 function parseLink(s){
@@ -297,7 +297,7 @@ let hash=maxHash,dirty=true,original='',timed=false
 let reproducible=false
 try{reproducible=localStorage.getItem('paw.repro')==='1'}catch{}
 function stamp(s){if(!s)return null;let a=s.replace(',','.').split(':').map(Number);return a.length<=3&&a.every(Number.isFinite)?a.reduce((x,n)=>60*x+n,0):null}
-function duration(n){if(n==null)return '—';n=Math.round(n*10)/10;return (n>=60?Math.floor(n/60)+'m ':'')+ +(n%60).toFixed(1)+'s'}
+function duration(n){if(n==null)return '—';n=Math.round(n*10)/10;return (n>=60?Math.floor(n/60)+'m ':'')+comma(+(n%60).toFixed(1))+'s'}
 function noClock(){return t('PGN sem dados de relógio (%clk ou %emt).|PGN sin datos de reloj (%clk o %emt).|No clock data in this PGN (%clk or %emt).')}
 // Às vezes o Chrome ignora um clique criado dentro de outro clique (medido na 7.45.0): se ninguém o recebeu, repete logo em seguida.
 function pressIt(el){let seen=false;el.addEventListener('click',()=>seen=true,{once:true,capture:true});el.click();if(!seen)setTimeout(()=>el.click(),0)}
@@ -502,7 +502,7 @@ if(store)Promise.all(saves.map(([file,blob])=>store.put(file,new Response(blob))
 return new Blob(blobs,{type:'application/wasm'})
 }finally{clearTimeout(timer);request.abort()}}
 let lastTick=0
-function tickProgress(){let now=window.performance.now();if(now-lastTick>250&&!home&&(scanning||free)){lastTick=now;if(scanning)progressOnly();else freeDownload()}}
+function tickProgress(){let now=window.performance.now();if(match?.alvo&&now-lastTick>250){lastTick=now;return dsTick()}if(now-lastTick>250&&!home&&(scanning||free)){lastTick=now;if(scanning)progressOnly();else freeDownload()}}
 function warmEngine(){if(MUDOU)return;if(!navigator.connection?.saveData)prepareEngine().catch(()=>{})}
 
 
@@ -595,9 +595,11 @@ if(now==null&&emt!=null&&prev[a]!=null)now=Math.max(0,prev[a]+inc-emt)
 m.low=now!=null&&base!=null&&now<base*C.lowClockFraction;prev[a]=now;m.times={...prev}
 if(standardStart&&i<C.bookPlies){seq+=(i?' ':'')+m.san;if(prefixes.has(seq))limit=i+1;if(eco[seq])op=eco[seq]}
 arr.push(point(c,m,i+1<hist.length))})
-extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo||!!famousNext;game=arr;moves=hist;h=headers;book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
+extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo||!!famousNext;game=arr;moves=hist;h=headers;if((!h.Result||h.Result==='*')&&hist.at(-1)?.san.endsWith('#'))h.Result=hist.at(-1).color==='w'?'1-0':'0-1';book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
 cancelLookup();home=false;endFree();markPlace();document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||null;savedRecord=item;if(!item)review=preferredReview();famousTake();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();if(openAt)tab=0;else autoGuide();go(openAt);openAt=0;cg.redrawAll();window.scrollTo(0,0)}
-const cur=()=>branch.at(-1)||game[idx],v=p=>p?.lines[0]?.v,fmt=x=>x==null?'…':Math.abs(x)>=C.mateThreshold?(x<0?'−':'')+'M'+(C.mateBase-Math.abs(x)):(x>=0?'+':'')+(x/100).toFixed(2)
+// Vírgula decimal, menos em inglês. comma recebe texto pronto; decN, número.
+const comma=s=>lang===2?String(s):String(s).replace(/(\d)\.(?=\d)/g,'$1,'),decN=(x,n)=>comma(x.toFixed(n))
+const cur=()=>branch.at(-1)||game[idx],v=p=>p?.lines[0]?.v,fmt=x=>x==null?'…':Math.abs(x)>=C.mateThreshold?(x<0?'−':'')+'M'+(C.mateBase-Math.abs(x)):(x>=0?'+':'')+decN((x/100),2)
 function savedReview(){try{let n=+localStorage.getItem('paw.review');return C.reviewOptions.includes(n)?n:0}catch{return 0}}
 function preferredReview(){return savedReview()||(weak?C.reviewOptions[0]:C.reviewDepth)}
 function keepReview(n){try{localStorage.setItem('paw.review',n)}catch{}}
@@ -915,7 +917,7 @@ let i=errors.indexOf(idx+1),next=!drill&&i>=0&&errors.length>1?errors[(i+1)%erro
 for(let k of [idx+1,next]){if(!k)continue;let [a]=pair(k);if(a?.done&&!a.end&&a.lines.length<3&&!foreseen.has(a.fen)&&new Chess(a.fen).moves().length>a.lines.length)return a}
 return null}
 const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
-function pump(){if(editing||lesson)return;if(match){if(match.bot!=='clube'&&needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
+function pump(){if(editing||lesson)return;if(match){if(match.bot!=='clube'&&needsEngine())prepareEngine().then(()=>{dsTick();pump()},()=>{if(match){match.problem=true;paint()}});else reply();return}
 if(home||scanning||failed)return
 if(training&&attempt&&!attempt.ready){
 // O que a análise já calculou responde na hora, sem motor.
@@ -972,7 +974,7 @@ if(liveJob&&pool.length===1)return t('Resultado pronto · conferência em pausa 
 let eta=effort?.over?almost():approx(effort?.eta)
 return t('Resultado pronto · refinando dúvidas|Resultado listo · afinando dudas|Result ready · refining doubts|Результат готов · уточняем спорное')+(eta?' · '+eta:'')}
 if(unverified)return t('Resultado disponível sem a conferência final|Resultado disponible sin la verificación final|Result available without the final check')
-if(!scanning)return t('Análise concluída em |Análisis completado en |Analysis completed in ')+elapsed.toFixed(1)+' s'
+if(!scanning)return t('Análise concluída em |Análisis completado en |Analysis completed in ')+decN(elapsed,1)+' s'
 if(downloading())return downloadText()
 if(engineLoading&&pass==1)return t('Resultado provisório pronto · carregando o motor completo|Resultado provisional listo · cargando el motor completo|Provisional result ready · loading the full engine')
 let did=completed-passFrom,left=did>=Math.max(4,workerLimit()*2)?(window.performance.now()-passStart)/1000/did*(game.length-completed):0
@@ -1049,7 +1051,7 @@ function precisionInfo(r){
 let data=r.analyses[r.review],tags=tagsOf(r.pgn),s=data.appSummary
 let rows=['white','black'].map((k,i)=>{
 let a=s[k],n=data.moves.filter(x=>x.color===k[0]).length
-return '<p><b>'+colorWord(k[0])+' · '+esc(i?tags.Black:tags.White)+'</b><br>'+n+t(' lances| jugadas| moves')+' · '+(s.accuracyMethod==='lichess'?'Lichess':t('Estimada|Estimada|Estimated'))+' '+(Number.isFinite(a?.accuracy)?a.accuracy.toFixed(5)+'%':'—')+' · Lichess '+(Number.isFinite(a?.lichess)?a.lichess.toFixed(5)+'%':'—')+'</p>'}).join('')
+return '<p><b>'+colorWord(k[0])+' · '+esc(i?tags.Black:tags.White)+'</b><br>'+n+t(' lances| jugadas| moves')+' · '+(s.accuracyMethod==='lichess'?'Lichess':t('Estimada|Estimada|Estimated'))+' '+(Number.isFinite(a?.accuracy)?decN(a.accuracy,5)+'%':'—')+' · Lichess '+(Number.isFinite(a?.lichess)?decN(a.lichess,5)+'%':'—')+'</p>'}).join('')
 detail(t('Precisão|Precisión|Accuracy')+' · '+esc(r.review),rows+'<p>'+t('A estimativa é a média dos pontos por categoria, com bônus para erros seguidos. A métrica Lichess usa as mudanças de chance de vitória. A lista arredonda para uma casa decimal.|La estimación es la media de puntos por categoría, con bonificación por errores seguidos. Lichess usa los cambios de probabilidad de victoria. La lista redondea a un decimal.|The estimate averages category scores with a bonus for consecutive mistakes. The Lichess metric uses changes in win probability. The list rounds to one decimal place.')+'</p>')}
 function bestMove(){return new Chess(game[idx].fen).move(pair(idx+1)[0].lines[0].seq[0])}
 function refute(action='play'){
@@ -1123,7 +1125,7 @@ let text=opening||t('Abertura desconhecida|Apertura desconocida|Unknown opening'
 let code=text.match(/^[A-E]\d\d · /)?.[0]||''
 return esc(opening?code+translateOpening(text.slice(code.length)):text)}
 function rules(){
-let pct=x=>+(x*100).toFixed(2)+'%',range=(a,b)=>pct(a)+' – '+pct(b)
+let pct=x=>comma(+(x*100).toFixed(2))+'%',range=(a,b)=>pct(a)+' – '+pct(b)
 return [
 t('Melhor ou perda até |Mejor o pérdida hasta |Best or loss up to ')+pct(C.excellent)+t('. Sacrifício líquido de |. Sacrificio neto de |. Net sacrifice of ')+C.pieceCost+t(' pontos, ou | puntos, o | points, or ')+C.exchangeCost+t(' pela qualidade ou abaixo de | por la calidad o por debajo de | for the exchange or below ')+C.beginner+t('. Até |. Hasta |. Up to ')+C.exchangePlies+t(' lances. Sem bloqueio de xeque ou recaptura. PE final ≥ | medias jugadas. Sin bloqueo de jaque ni recaptura. PE final ≥ | plies. No check block or recapture. Final EP ≥ ')+pct(C.brilliantMin)+t(', alternativa sem sacrifício abaixo de |, alternativa sin sacrificio inferior al |, non-sacrifice alternative below ')+pct(C.brilliantMaxBefore)+t('. No final, só o lance único.|. En el final, solo jugada única.|. In the endgame it must be unique.'),
 t('Posição em disputa |Posición disputada |Undecided position ')+range(C.decidedLow,C.decidedHigh)+t('. Melhor com diferença de |. Mejor con diferencia de |. Best with a gap of ')+pct(C.uniqueGap)+' ('+pct(C.beginnerGap)+' < '+C.beginner+')'+t(' ou recuperação após erro do rival ≥ | o recuperación tras error rival ≥ | or recovery after opponent loss ≥ ')+pct(C.miss)+' (<'+pct(C.equal)+' → ≥'+pct(C.winning)+', <'+pct(C.losing)+' → ≥'+pct(C.recover)+').',
@@ -1137,16 +1139,20 @@ function help(){
 detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<h4>'+t('Onde fica cada coisa|Dónde está cada cosa|Where everything is')+'</h4>'+placeList(Object.keys(PLACES()))+tips()+'<h4>'+t('Classes de lance|Clases de jugada|Move categories')+'</h4><p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>')}
 function why(g){
 if(!g)return
-let pct=x=>(x*100).toFixed(1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]
+let pct=x=>decN((x*100),1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]
 detail(labels()[g.k],'<p class="lesson">'+($('#coach p')?.innerHTML||'')+'</p>'+learnFrom(g)+deepButton()+'<details class="how"><summary>'+t('Detalhes técnicos|Detalles técnicos|Technical details')+'</summary><p>'+t('Pontos esperados|Puntos esperados|Expected points')+' '+pct(g.before)+' → '+pct(g.after)+'</p><p>'+t('Perda|Pérdida|Loss')+' '+pct(g.peLoss)+' · '+t('Posição|Puesto|Rank')+' '+(g.rank?'#'+g.rank:t('fora das linhas|fuera de las líneas|outside the lines'))+' · '+t('Prof. |Prof. |Depth ')+g.d+'</p><p>'+rules()[g.k]+'</p>'+(flags?flags[1].split(';').map((s,i)=>'<p>'+(flags[0][i]?'✓ ':'✗ ')+s+'</p>').join(''):'')+'</details>')}
 function advice(g,m,a,b,secret=false){
 if(!fischerCoach())return adviceText(g,m,a,b,secret)
-let u=a?.lines[0]?.seq[0];return fischerAdvice(g,m,a,b,!secret&&u&&g.rank!==1?new Chess(a.fen).move(uciMove(u)):null,adviceText(g,m,a,b,secret))}
+let u=a?.lines[0]?.seq[0];return fischerAdvice(g,m,a,b,!secret&&u&&g.rank!==1?new Chess(a.fen).move(uciMove(u)):null,adviceText(g,m,a,b,secret),shownLine(m))}
+// A linha que o painel do motor mostra agora para a posição depois deste lance.
+const gameResult=()=>h.Result&&h.Result!=='*'?h.Result:'',shownLine=m=>{let p=cur();return p?.fen===m.after?visible(p)?.lines?.[0]?.seq||null:null}
+let saidLine=''
+const lineKey=()=>(visible(cur())?.lines?.[0]?.seq||[]).slice(0,3).join(' ')
 function adviceText(g,m,a,b,secret){
 let rival=me&&m.color!==me,hit=g.trade.hit
 if(m.san.includes('#'))return t('Xeque-mate. A partida terminou.|Jaque mate. La partida terminó.|Checkmate. The game is over.')
-if(g.k==5)return openingName()+'. '+(teach(g,m,a,b,secret)||(/Sicilian/.test(opening)?t('As pretas disputam o centro pela coluna c.|Las negras luchan por el centro desde la columna c.|Black contests the center from the c-file.'):t('Este lance segue a teoria da abertura.|Esta jugada sigue la teoría de apertura.|This follows opening theory.')))
-let lesson=a&&b?teach(g,m,a,b,secret,branch.length>1?branch.at(-2).m:branch.length?game[idx].m:game[idx-1]?.m):'';if(lesson)return lesson
+if(g.k==5)return openingName()+'. '+(teach(g,m,a,b,secret,null,shownLine(m))||(/Sicilian/.test(opening)?t('As pretas disputam o centro pela coluna c.|Las negras luchan por el centro desde la columna c.|Black contests the center from the c-file.'):t('Este lance segue a teoria da abertura.|Esta jugada sigue la teoría de apertura.|This follows opening theory.')))
+let lesson=a&&b?teach(g,m,a,b,secret,branch.length>1?branch.at(-2).m:branch.length?game[idx].m:game[idx-1]?.m,shownLine(m)):'';if(lesson)return lesson
 if(g.k==0)return t('O sacrifício de material mantém uma boa posição.|El sacrificio de material mantiene una buena posición.|The material sacrifice preserves a good position.')
 if(g.k==1)return g.unique?t('Só este lance se destaca das alternativas.|Solo esta jugada destaca entre las alternativas.|This is the only move that stands out.'):t('O lance aproveita o erro anterior e muda o equilíbrio.|La jugada aprovecha el error anterior y cambia el equilibrio.|This exploits the last mistake and shifts the balance.')
 if(g.k==9&&g.idea?.captured)return (rival?t('O adversário deixou passar uma captura.|El rival dejó pasar una captura.|The opponent missed a capture.'):t('Havia uma captura melhor.|Había una captura mejor.|There was a stronger capture.'))+' '+describe(g.idea)
@@ -1161,24 +1167,27 @@ if(g.k>=6)return t('A posição piorou. Confira a alternativa do motor.|La posic
 if(g.k==2)return t('Esse era o melhor lance.|Era la mejor jugada.|That was the best move.')
 return g.after>=C.winning?t('A vantagem continua.|Se mantiene la ventaja.|The advantage holds.'):g.after>=C.recover?t('A posição continua em disputa.|La posición sigue en disputa.|The position remains contested.'):t('A posição ainda exige cuidado.|La posición aún exige cuidado.|The position still needs care.')}
 function coach(){
+saidLine=lineKey()
 let p=cur(),g=branch.length?p.grade:stats[idx],k=g?.k
 function bubble(icon,title,msg,small=''){html('#coach',moveHead()+dog(icon)+'<div><strong>'+mark(icon)+title+'</strong><p>'+msg+'</p>'+small+'</div>');bigTalk()}
 if(training&&attempt?.ref)return bubble(null,t('Refutação|Refutación|Refutation')+' · '+attempt.ref+'/'+attempt.p.lines[0].seq.length,describe(p.m)+(p.m.san.includes('#')?t(' Xeque-mate!| ¡Jaque mate!| Checkmate!'):''),'<small>'+formatMove(p.m)+'</small>')
 if(attempt&&training)return bubble(attempt.k,labels()[attempt.k]||'…',explain(),'<small>'+formatMove(attempt.p.m)+'</small>')
 if(training)return shown?bubble(2,labels()[2],describe(bestMove(),true)+' '+trainingPurpose(bestMove(),pair(idx+1)[0].lines[0].seq.slice(1))):bubble(null,t('Sua vez!|¡Tu turno!|Your turn!'),t('Encontre o melhor lance.|Encuentra la mejor jugada.|Find the best move.'))
 if(free&&!p.m)return bubble(null,p.end?t('Fim da partida|Fin de la partida|Game over'):t('Vez das |Turno de |To move: ')+colorWord(p.fen.split(' ')[1]),p.end?t('Não há lances possíveis nesta posição.|No hay jugadas posibles en esta posición.|There are no legal moves in this position.'):t('Jogue pelos dois lados no tabuleiro e veja a avaliação de cada lance.|Juega con ambos bandos en el tablero y mira la evaluación de cada jugada.|Play both sides on the board and see how each move is rated.'))
-if(!p.m)return bubble(null,openingName(),name('w')+' ('+(rating('w')||'—')+') × '+name('b')+' ('+(rating('b')||'—')+') · '+esc(h.Result))
+if(!p.m)return bubble(null,openingName(),name('w')+' ('+(rating('w')||'—')+') × '+name('b')+' ('+(rating('b')||'—')+')'+(gameResult()?' · '+esc(gameResult()):''))
 if(!g)return bubble(null,formatMove(p.m),branch.length?capital(joined(purposes(p.m)))+'.':t('Analisando…|Analizando…|Analyzing…'),branch.length?'<small>'+t('avaliando…|evaluando…|evaluating…')+'</small>':'')
 let a=branch.length?p.parentEval:pair(idx)[0],best=a?.lines[0]?.seq[0]
-let extra=branch.length?' · '+t('Perda |Pérdida |Loss ')+g.loss.toFixed(1)+'%'+(p.quick?' · '+t('conferindo|verificando|checking'):''):''
+let extra=branch.length?' · '+t('Perda |Pérdida |Loss ')+decN(g.loss,1)+'%'+(p.quick?' · '+t('conferindo|verificando|checking'):''):''
 bubble(k,labels()[k]+(!branch.length&&provisional(idx)?provTag():''),advice(g,p.m,a,branch.length?p:pair(idx)[1]),'<small>'+formatMove(p.m)+extra+(best&&g.rank!==1?' · '+labels()[2]+' '+formatMove(new Chess(a.fen).move(best)):'')+'</small><div class="row"><button id="why">'+t('Por quê?|¿Por qué?|Why?')+'</button>'+(best?'<button id="idea">'+t('Ver a ideia|Ver la idea|See idea')+'</button>':'')+'<button id="askCoach">'+t('Perguntar|Preguntar|Ask')+'</button>'+(simpleGloss()?glossButton(p.m,(branch.length?p:pair(idx)[1])?.lines?.[0]?.seq):'')+'</div>')}
 const simpleGloss=()=>{let c=me||cur().m?.color;return (rating(c)||C.ratingBase)<C.beginner}
 
 function updateLive(){if(racing())return
+// O motor trocou de linha: a frase do treinador troca junto, sem perder o foco do teclado.
+if(!training&&!scanning&&!match&&!lesson&&!drill&&!tab&&cur().m&&$('#coach p')&&lineKey()!==saidLine){let f=document.activeElement?.closest?.('#coach')&&document.activeElement.id;coach();if(f)document.getElementById(f)?.focus({preventScroll:true})}
 let p=visible(cur()),x=hide()?null:v(p),percent=x==null?50:Math.min(95,Math.max(5,win(x)))
 $('.bar div').style.cssText='height:'+percent+'%;'+(flip?'top:0':'bottom:0')
 $('.bar span').style.cssText=((x<0)!=flip?'top:6px':'bottom:6px')+';color:'+(x<0?'white':'#181a20')
-$('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):(Math.abs(x)/100).toFixed(1)
+$('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):decN((Math.abs(x)/100),1)
 let s=training&&attempt?.ready?attempt:branch.length?cur().grade:stats[idx],m=training&&attempt?attempt.p.m:p.m,tag=''
 if((!training&&s)||(training&&attempt?.ready)){
 
@@ -1229,7 +1238,7 @@ html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'
 document.body.classList.toggle('provisional',scanning)
 let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small id="analysisStatus" role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
 html('#content',tab?progress+'<div class="list"><div class="scroll">'+(tab==1?summary():insights()+'<div id="times"><h4>'+t('Uso do tempo|Uso del tiempo|Time usage')+'</h4><p style="padding:0 15px" class="mut">'+(timed?t('Tempo gasto · vermelho indica apuro de tempo|Tiempo usado · rojo indica apuro de tiempo|Time spent · red means time trouble'):noClock())+'</p>'+turns(true)+'</div>')+'</div></div>':
-'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'</div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(h.Result)+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
+'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'</div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
 if(!tab)coach()
 if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida|Datos de la partida|Game facts')+'</h4>'+gameInfo())
 $('.scroll').scrollTop=old

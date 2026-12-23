@@ -114,7 +114,7 @@ if(s.startsWith('bestmove')){clearTimeout(clock);bkSfStop=null;ok(out.filter(Boo
 first?w.postMessage('uci'):go()})
 let p=bkSfLine.then(run);bkSfLine=p.catch(()=>{});return p}
 // A nota do motor, sempre do ponto de vista das brancas.
-const engineNote=(l,fen)=>{let w=fen.split(' ')[1]==='w'?1:-1;return l.mate!=null?(l.mate*w>0?t('brancas dão mate em |blancas dan mate en |White mates in '):t('pretas dão mate em |negras dan mate en |Black mates in '))+Math.abs(l.mate):(l.cp*w>=0?'+':'−')+Math.abs(l.cp/100).toFixed(2)}
+const engineNote=(l,fen)=>{let w=fen.split(' ')[1]==='w'?1:-1;return l.mate!=null?(l.mate*w>0?t('brancas dão mate em |blancas dan mate en |White mates in '):t('pretas dão mate em |negras dan mate en |Black mates in '))+Math.abs(l.mate):(l.cp*w>=0?'+':'−')+decN(Math.abs(l.cp/100),2)}
 function lineText(fen,pv,n=6){let c=new Chess(fen),o=[];for(let u of pv.slice(0,n)){let f=c.fen();try{o.push(moveNo(f,!o.length)+formatMove(c.move(u).san,f.split(' ')[1]))}catch{break}}return o.join(' ')}
 // Dois lances valem o mesmo quando os dois dão mate, ou quando a diferença não passa de 0,2 peão.
 async function sameValue(fen,a,b){

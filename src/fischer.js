@@ -8,7 +8,7 @@ const fiNotice=()=>'<p class="fiNotice mut"><small>'+t('Homenagem não oficial. 
 const fiSpeaks=text=>!/(^|[^\p{L}])(eu|yo|I|я|meus?|minhas?|mis?|my|мои|мой|vamos|bora|let’s)(?=[^\p{L}]|$)/iu.test(String(text).replace(/<[^>]*>/g,' '))
 const firstSentence=x=>{let m=String(x).match(/^.*?[\p{L})%»”][.!?](?=\s|$)/u);return m?m[0]:x}
 // Comentário curto e objetivo: o que o lance fez com a posição e qual era o melhor. Só números e lances do motor.
-function fischerAdvice(g,m,a,b,best,reason){
+function fischerAdvice(g,m,a,b,best,reason,shown){
 if(m.san.includes('#'))return t('Xeque-mate.|Jaque mate.|Checkmate.|Мат.')
 if(g.k==5)return t('Lance de teoria: |Jugada de teoría: |Theory move: |Теоретический ход: ')+openingName()+'.'
 let sign=m.color==='w'?1:-1,x=a?.lines[0]?.v,y=b?.lines[0]?.v,to=b?.end?null:y,pct=v=>Math.round(win(sign*v)),say=best?formatMove(best):''
@@ -17,8 +17,8 @@ let odds=x!=null&&to!=null?t('Chance de vitória: |Probabilidad de victoria: |Wi
 let why=firstSentence(reason.split(' '+preferWord())[0].split(' '+lineWord())[0])+' ',seq=a?.lines[0]?.seq||[],secretly=!best&&g.rank!==1,fault=null;if(g.k>=6)try{fault=cause(g,m,a,b,secretly)}catch{}
 if(g.k>=6&&!fault&&!g.mate)why=t('A diferença é de posição, sem perda imediata de material. |La diferencia es de posición, sin pérdida inmediata de material. |The difference is positional, with no immediate loss of material. |Разница позиционная, без немедленной потери материала. ')
 if(fault)why=t('O lance |La jugada |The move |Ход ')+formatMove(m)+' '+fault.s+'. ';if(g.k>0&&g.k<6){let bare=why.replace(/^[^:.\d]{2,45}: /u,'');why=capital(bare)}
-if(g.k===0)return why+(to!=null?t('A avaliação se mantém em |La evaluación se mantiene en |The evaluation holds at |Оценка остаётся ')+chatNote(to)+'.':'')
-if(g.rank===1||g.k===2)return t('O melhor lance da posição. |La mejor jugada de la posición. |The best move in the position. |Лучший ход в позиции. ')+why+engineLine(m.after,b?.lines[0]?.seq||[],[]).trim()
+if(g.k===0)return why+(to!=null?t('A avaliação se mantém em |La evaluación se mantiene en |The evaluation holds at |Оценка остаётся ')+comma(chatNote(to))+'.':'')
+if(g.rank===1||g.k===2)return t('O melhor lance da posição. |La mejor jugada de la posición. |The best move in the position. |Лучший ход в позиции. ')+why+engineLine(m.after,shown||b?.lines[0]?.seq||[],[]).trim()
 return why+(g.k>=6?odds:'')+(say?t('O melhor era |Lo mejor era |Best was |Лучше было ')+say+bestDoes(best,seq)+'.':'')}
 function bestDoes(best,seq){try{return ', '+t('que |que |which |который ')+joined(purposes(best,seq.slice(1)))}catch{return ''}}
 

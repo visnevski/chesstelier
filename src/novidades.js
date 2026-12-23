@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.41.0-beta','2026-12-22',
+'Partidas históricas: 41 partidas famosas já avaliadas, para assistir, adivinhar o lance ou jogar daqui.|Partidas históricas: 41 partidas famosas ya evaluadas, para ver, adivinar la jugada o jugar desde ahí.|Famous games: 41 pre-evaluated classics to watch, guess the move or play from there.|Знаменитые партии: 41 партия с готовой оценкой, чтобы смотреть, угадывать ход или играть с любой позиции.',
+'Defesa e conversão, com posições das suas partidas, e armadilhas de abertura para aplicar e evitar.|Defensa y conversión, con posiciones de tus partidas, y trampas de apertura para aplicar y evitar.|Defense and conversion with positions from your games, plus opening traps to set and avoid.|Защита и реализация на позициях из ваших партий и дебютные ловушки: поставить и избежать.',
+'Modos de tática: sobrevivência, 3 e 5 minutos e às cegas.|Modos de táctica: supervivencia, 3 y 5 minutos y a ciegas.|Tactics modes: survival, 3 and 5 minutes, and blindfold.|Режимы тактики: выживание, 3 и 5 минут, вслепую.'],
 ['7.40.0-beta','2026-12-22',
 'Um problema para jogar direto no Início, sem gastar vida.|Un problema para jugar directo en el Inicio, sin gastar vida.|A puzzle you can play right on Home, no heart spent.|Задача прямо на главной, без потери жизни.',
 'O nível dos problemas pode vir do rating da sua conta ou da sua escolha, sem teste.|El nivel de los problemas puede venir del rating de tu cuenta o de tu elección, sin prueba.|Puzzle level can come from your account rating or your own choice, no test needed.|Уровень задач берётся из рейтинга аккаунта или выбирается вручную, без теста.'],

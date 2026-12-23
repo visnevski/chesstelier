@@ -122,23 +122,23 @@ if(d.qc){coords=+d.qc;$('.board').className='board coord'+coords}
 if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPanel();$('.lookQuick [data-'+(d.board?'board="'+d.board:d.piece?'piece="'+d.piece:d.qs?'qs="'+d.qs:'qc="'+d.qc)+'"]')?.focus()}})
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
-const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao']
+const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao','historicas','defesa','armadilhas','modos']
 const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor'].includes(k)?'partidas':k
 function trainIndex(){
 let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'><b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'</button>'
 let groups=[
-[t('Dos seus erros|De tus errores|From your mistakes|Из ваших ошибок'),place('quintal'),place('prevenir'),place('pensar'),
+[t('Dos seus erros|De tus errores|From your mistakes|Из ваших ошибок'),place('quintal'),place('defesa'),place('prevenir'),place('pensar'),
 ['pensar',t('Laboratório de cálculo|Laboratorio de cálculo|Calculation lab|Лаборатория расчёта'),t('Calcule a linha inteira sem mexer as peças|Calcula la línea entera sin mover las piezas|Calculate the whole line without moving the pieces|Рассчитайте весь вариант, не двигая фигур'),'[data-th=lab]'],
 ['pensar',t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'),t('Julgue a posição antes do motor|Juzga la posición antes que el motor|Judge the position before the engine does|Оцените позицию раньше движка'),'[data-th=nota]'],
 ['pensar',t('Minha análise de uma partida|Mi análisis de una partida|My own game analysis|Мой разбор партии'),t('O motor fica calado até você responder|El motor calla hasta que respondas|The engine stays quiet until you answer|Движок молчит, пока вы не ответите')]],
-[pzTitle(),['problemas',t('Problema do dia|Problema del día|Puzzle of the day|Задача дня'),t('Um por dia, sem gastar vida|Uno al día, sin gastar vidas|One a day, no heart spent|Одна в день, без потери жизни'),'[data-pz=dia]'],
+[pzTitle(),place('modos'),['problemas',t('Problema do dia|Problema del día|Puzzle of the day|Задача дня'),t('Um por dia, sem gastar vida|Uno al día, sin gastar vidas|One a day, no heart spent|Одна в день, без потери жизни'),'[data-pz=dia]'],
 ['problemas',t('Quinze temas|Quince temas|Fifteen themes|Пятнадцать тем'),t('Mate, garfo, cravada, finais e outros|Mate, doble, clavada, finales y otros|Mates, forks, pins, endgames and more|Мат, вилка, связка, эндшпиль и другие')],
 ['problemas',t('Subir de nível|Subir de nivel|Level up|Рост уровня'),t('Com nota própria e cinco vidas por dia|Con nota propia y cinco vidas al día|With its own rating and five hearts a day|Со своим рейтингом и пятью жизнями в день'),'[data-pz=nivel]'],
 ['problemas',t('Revisar os que errei|Repasar los que fallé|Review the ones I missed|Повторить ошибки'),'','[data-pz=rever]']],
-[t('Aberturas|Aperturas|Openings'),place('aberturas'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
+[t('Aberturas|Aperturas|Openings'),place('aberturas'),place('armadilhas'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
 ['aberturas',t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по дебютам'),t('Onde você sai da teoria|Dónde sales de la teoría|Where you leave theory|Где вы выходите из теории'),'#openExplore']],
 [t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates'),['mates',t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания'),'','#pawnLessons']],
-...(fischerOn()?[[t('Mestres|Maestros|Masters|Мастера'),place('fischer')]]:[]),
+[t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],
 [t('Base|Base|Basics|Основы'),place('visao'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
 return '<div class="places indice">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
 // goRun muda a cada saída: um atalho antigo não abre nada na visita seguinte à mesma página.

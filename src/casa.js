@@ -15,6 +15,10 @@ casas:['board',squareTitle(),t('Coordenadas, cores e diagonais|Coordenadas, colo
 iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Lecciones cortas desde cero y prueba de nivel|Short lessons from scratch and a level test|Короткие уроки с нуля и тест уровня'),'beginner'],
 prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Decide si una jugada pierde algo antes de jugarla|Decide whether a move loses something before playing it|Решите, теряет ли ход что-то, до того как сыграть'),'prevent'],
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
+modos:['clock',mdTitle(),t('Sobrevivência, contra o relógio e às cegas|Supervivencia, contrarreloj y a ciegas|Survival, against the clock and blindfold|Выживание, на время и вслепую'),'modosGo'],
+defesa:['shield',defTitle(),t('Converta, sobreviva e resista nas suas próprias posições|Convierte, sobrevive y resiste en tus propias posiciones|Convert, survive and resist in your own positions|Реализация, спасение и защита в ваших позициях'),'defesaGo'],
+armadilhas:['flag',trapTitle(),t('Treze armadilhas, para aplicar e para evitar|Trece trampas, para aplicar y para evitar|Thirteen traps, to set and to avoid|Тринадцать ловушек: поставить и избежать'),'armadilhasGo'],
+historicas:['book',histTitle(),t('41 partidas famosas para assistir ou adivinhar|41 partidas famosas para ver o adivinar|41 famous games to watch or guess|41 знаменитая партия: смотреть или угадывать'),'historicasGo'],
 visao:['bulb',visTitle(),t('Capturas e xeques à vista, contra o relógio|Capturas y jaques a la vista, contrarreloj|Spot captures and checks, against the clock|Взятия и шахи, на время'),'visaoGo'],
 fischer:['crown',fiTitle(),t('Lances de partidas reais, aberturas dele e um bot de |Jugadas de partidas reales, sus aperturas y un bot de |Moves from real games, his openings and a bot rated |Ходы из реальных партий, его дебюты и бот силой ')+FI_ELO,'fischerGo'],
 finais:['crown',endTitle(),t('Do mate de dama a Lucena, jogados até o fim|Del mate de dama a Lucena, jugados hasta el fin|From the queen mate to Lucena, played to the finish|От мата ферзём до Лусены, до самого конца'),'endings'],
@@ -92,6 +96,10 @@ if(k==='pensar')openThink()
 if(k==='finais')openEnds()
 if(k==='fischer')openFischer()
 if(k==='visao')openVision()
+if(k==='historicas')openHist()
+if(k==='defesa')openDefense()
+if(k==='modos')openModes()
+if(k==='armadilhas')openTraps()
 if(k==='quintal')openYard()
 if(k==='aberturas')showOpenings()
 if(k==='livros')showBooks()

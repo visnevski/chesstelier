@@ -1,5 +1,18 @@
 # Mudanças
 
+## 7.41.0-beta (22/12/2026) — Partidas históricas, defesa e conversão, armadilhas e modos de tática
+
+- **Partidas históricas** (11.23): 41 partidas famosas, de 1851 a 2016, com filtros por época, ideia, dificuldade, jogador e abertura. Abrem já avaliadas pelo Stockfish do site, funcionam sem internet, retomam no lance em que você parou e não entram no seu histórico. Modos: assistir, "Adivinhe o lance" (só lances do vencedor que também são a primeira escolha do motor, com folga) e "Jogar daqui".
+- **Defesa e conversão** (11.11): posições das suas partidas em três modos. Converta: você tinha 80% de chance ou mais e não ganhou. Sobreviva: de 35% a 65%, um lance levou a 20% ou menos e você perdeu. Resista: de 10% a 30%, sem voltar a passar de 35%, e você perdeu. Cada um tem objetivo medido pelo motor.
+- **Armadilhas de abertura** (11.31b): 13 armadilhas, cada uma para aplicar e para evitar, conferidas pelo motor.
+- **Modos de tática** (11.19a, parte): sobrevivência, 3 minutos, 5 minutos e às cegas. Não gastam vida nem mudam a nota; os erros vão para a revisão.
+- **Correção no motor:** em posições difíceis, o site achava que o Stockfish tinha parado e o reiniciava à toa, às vezes deixando a análise sem a conferência final. Agora ele só reinicia se o motor ficar mesmo em silêncio.
+- Não mudaram: classificação dos lances, precisão, calibração, dados salvos e backup.
+- Falta do 11.23: comentários escritos à mão nos momentos críticos (hoje há uma apresentação por partida, e a explicação lance a lance é a automática do site).
+- Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://290a5f35.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.40.0-beta (22/12/2026) — Problema no Início e nível do jogador
 
 - **Um lance** (11.31f): um problema jogável no Início, sem clicar em nada antes. Tem "Outro problema" e "Treinar este tema". Não gasta vida nem muda a nota; o erro entra na revisão e o acerto conta para a sequência do dia. Vale a solução do problema ou qualquer mate: o motor não é carregado no Início.

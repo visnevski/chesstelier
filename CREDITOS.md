@@ -37,3 +37,9 @@ Chesstelier não é afiliado ao Chess.com nem ao Lichess. · Chesstelier is not 
 ## Traduções
 
 - Russo (interface, guias, treinador, planos de abertura e novidades): tradução feita por agente. **Revisar com falante nativo.** Nomes de variantes sem tradução conhecida ficam como na base do Lichess.
+
+## Partidas históricas
+
+- `src/historicas-dados.json`: lances e resultados (fatos) de 41 partidas, tirados das coleções por jogador do [PGN Mentor](https://www.pgnmentor.com/files.html), baixadas em 22/12/2026 e oferecidas de graça no site; sem licença escrita na página. Nenhum comentário veio junto.
+- Avaliações feitas pelo Stockfish 19 no próprio Chesstelier. Apresentações, temas e dificuldade são textos e escolhas do Chesstelier.
+- `src/armadilhas-dados.json`: linhas de abertura conhecidas (fatos), com textos próprios, conferidas pelo Stockfish 19.

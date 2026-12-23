@@ -287,7 +287,7 @@ let nags={0:3,1:1,6:6,7:2,8:4,9:2},c=new Chess();c.loadPgn(original);let comment
 while(c.undo()){}
 for(let [i,m] of moves.entries()){
 c.move(m.san);let p=game[i+1],s=stats[i+1],score=v(p),old=comments.get(c.fen())||''
-let note=[old,example?'[%clk '+clock(m.times[m.color])+']':'',p.done&&score!=null?'[%eval '+(Math.abs(score)>=C.mateThreshold?'#'+(score<0?'-':'')+(C.mateBase-Math.abs(score)):(score/100).toFixed(2))+']':'',s?labels()[s.k]+' · '+t('Melhor|Mejor|Best')+' '+san(game[i],game[i].lines[0].seq)[0]:''].filter(Boolean).join(' ')
+let note=[old,example&&timed?'[%clk '+clock(m.times[m.color])+']':'',p.done&&score!=null?'[%eval '+(Math.abs(score)>=C.mateThreshold?'#'+(score<0?'-':'')+(C.mateBase-Math.abs(score)):(score/100).toFixed(2))+']':'',s?labels()[s.k]+' · '+t('Melhor|Mejor|Best')+' '+san(game[i],game[i].lines[0].seq)[0]:''].filter(Boolean).join(' ')
 if(note)c.setComment((s&&nags[s.k]?'~'+nags[s.k]+'~':'')+note)}
 download(c.pgn().replace(/\{~(\d)~/g,'$$$1 {'),APP_NAME+'.pgn')}
 const soundNames=['move','capture','check','castle','end','brilliant','blunder','bark']
@@ -572,8 +572,8 @@ if(now==null&&emt!=null&&prev[a]!=null)now=Math.max(0,prev[a]+inc-emt)
 m.low=now!=null&&base!=null&&now<base*C.lowClockFraction;prev[a]=now;m.times={...prev}
 if(standardStart&&i<C.bookPlies){seq+=(i?' ':'')+m.san;if(prefixes.has(seq))limit=i+1;if(eco[seq])op=eco[seq]}
 arr.push(point(c,m,i+1<hist.length))})
-extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo;game=arr;moves=hist;h=headers;book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
-cancelLookup();home=false;endFree();markPlace();document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||null;savedRecord=item;if(!item)review=preferredReview();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();if(openAt)tab=0;else autoGuide();go(openAt);openAt=0;cg.redrawAll();window.scrollTo(0,0)}
+extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo||!!famousNext;game=arr;moves=hist;h=headers;book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
+cancelLookup();home=false;endFree();markPlace();document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||null;savedRecord=item;if(!item)review=preferredReview();famousTake();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();if(openAt)tab=0;else autoGuide();go(openAt);openAt=0;cg.redrawAll();window.scrollTo(0,0)}
 const cur=()=>branch.at(-1)||game[idx],v=p=>p?.lines[0]?.v,fmt=x=>x==null?'…':Math.abs(x)>=C.mateThreshold?(x<0?'−':'')+'M'+(C.mateBase-Math.abs(x)):(x>=0?'+':'')+(x/100).toFixed(2)
 function savedReview(){try{let n=+localStorage.getItem('paw.review');return C.reviewOptions.includes(n)?n:0}catch{return 0}}
 function preferredReview(){return savedReview()||(weak?C.reviewOptions[0]:C.reviewDepth)}
@@ -621,8 +621,10 @@ return new Promise((ok,no)=>{
 let batch=[],level=0,nodes=0,renew=watch(w,no,d||ms?30000:90000)
 w.onmessage=({data:s})=>{
 if(typeof s!='string')return
+// Numa posição difícil o motor pode levar mais de 30 s sem linha nova; "info ... currmove" mostra que ele segue vivo.
+if(s.startsWith('info '))renew()
 let r=s.match(/^info depth (\d+).*?multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)/)
-if(r){let [,dep,num,type,x,line]=r;renew();nodes=w.nodes=+(s.match(/ nodes (\d+)/)?.[1]||0)
+if(r){let [,dep,num,type,x,line]=r;nodes=w.nodes=+(s.match(/ nodes (\d+)/)?.[1]||0)
 if(num==1){batch=[];level=+dep}
 batch[num-1]={v:(type=='cp'?+x:Math.sign(+x)*(C.mateBase-Math.abs(x)))*(p.fen.includes(' w ')?1:-1),seq:line.trim().split(' ')}
 if(ondata&&(num==n||num==1&&level==1))ondata({lines:batch.filter(Boolean),d:level})}
@@ -700,7 +702,7 @@ if(s<60)return '~'+(s<10?Math.round(s):5*Math.round(s/5))+' s'
 let q=15*Math.round(s/15),m=Math.floor(q/60);return '~'+m+' min'+(q%60?' '+q%60+' s':'')}
 async function scan(token){
 let ticker=setInterval(()=>{if(token!==version||!scanning)clearInterval(ticker);else progressOnly()},1000)
-let saved=await storage('games',gameKey)
+let saved=await(famousPack()||storage('games',gameKey))
 if(token!=version)return
 let ready=prepareEngine();ready.catch(()=>{})
 if(saved){game.forEach((p,i)=>put(p,saved.base[i]));verified={};for(let [i,res] of Object.entries(saved.deep))verified[i]={...game[i],...res};chosen=new Set(saved.ids);return finish()}
@@ -1154,8 +1156,8 @@ let on=$('.turn .on');if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paint
 drawNav([['first',0],['left',1],['right',3],['last',4]].map(([n,i])=>'<button data-nav="'+i+'" title="'+t('Início,Anterior,,Próximo,Fim|Inicio,Anterior,,Siguiente,Fin|Start,Previous,,Next,End').split(',')[i]+'">'+ico(n)+'</button>').join('')+(training?'':'<button id="nextKey">'+t('Próxima virada|Siguiente giro|Next turning point|Следующий перелом')+'</button>'))
 html('.bottom',(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="train" '+(!errors.length||failed||scanning||training&&attempt&&!attempt.ready?'disabled':'')+'>'+ico('retry')+(training?shown?t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
 if(drill){$('#engine').style.display=drill.answered?'':'none';html('.tabs',drillTop());html('.bottom',drillBar());$('#coach>div')?.insertAdjacentHTML('beforeend','<small class="drillStory">'+drillStory()+'</small>')}
-if(tab) $('.tabs').insertAdjacentHTML('beforeend','<button id="summaryGear" style="flex:0.25" aria-label="Stockfish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>');html('footer',(example?t('Demonstração · tempos simulados|Ejemplo · tiempos simulados|Demo · simulated clocks')+' &nbsp; · &nbsp; ':'')+'← → Home End · F · 1 2 3 · N · R &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
-talk()
+if(tab) $('.tabs').insertAdjacentHTML('beforeend','<button id="summaryGear" style="flex:0.25" aria-label="Stockfish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>');html('footer',(example&&!famous?t('Demonstração · tempos simulados|Ejemplo · tiempos simulados|Demo · simulated clocks')+' &nbsp; · &nbsp; ':'')+'← → Home End · F · 1 2 3 · N · R &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
+famousBar();talk()
 if(lastPup&&$('#dog')?.classList.value===lastPup.classList.value)$('#dog').replaceWith(lastPup);graph();updateLive()}
 // Só troca os botões quando mudam: o dedo pode estar em cima deles.
 let navShown=''

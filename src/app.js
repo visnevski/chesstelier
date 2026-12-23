@@ -902,16 +902,27 @@ detail(t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'<p class
 $('#playSide').value=cur().fen.split(' ')[1]}
 
 
+// Enquanto a pessoa pensa: as três linhas desta posição e, depois, as do próximo erro.
+const foreseen=new Map()
+function foresee(){
+let i=errors.indexOf(idx+1),next=!drill&&i>=0&&errors.length>1?errors[(i+1)%errors.length]:null
+for(let k of [idx+1,next]){if(!k)continue;let [a]=pair(k);if(a?.done&&!a.end&&a.lines.length<3&&!foreseen.has(a.fen)&&new Chess(a.fen).moves().length>a.lines.length)return a}
+return null}
 const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
 function pump(){if(editing||lesson)return;if(match){if(needsEngine())prepareEngine().then(pump,()=>{if(match){match.problem=true;paint()}});else reply();return}
 if(home||scanning||failed)return
+if(training&&attempt&&!attempt.ready){
+// O que a análise já calculou responde na hora, sem motor.
+let b=cur(),[a]=pair(idx+1)
+if(game[idx+1].m.lan===b.m.lan){put(b,snapshot(pair(idx+1)[1]));return gradeAttempt()}
+let l=[...a.lines,...foreseen.get(a.fen)||[]].find(l=>l.seq[0]===b.m.lan);if(l){put(b,{lines:[{v:l.v,seq:l.seq.slice(1)}],d:a.d,done:true});return gradeAttempt()}
+if(b.end)return gradeAttempt()}
 if(needsEngine()){let token=version;prepareEngine().then(()=>{if(free)freeDownload();pump()},e=>recover(e,token));return}
-let owner=cur(),practice=training&&attempt&&!attempt.ready
-let variant=branch.length&&!training,n=practice?2:variant?Math.max(2,lines):lines,d=practice?pair(idx+1)[0].d:depth
-if(practice&&game[idx+1].m.lan===owner.m.lan){put(owner,snapshot(pair(idx+1)[1]));gradeAttempt();return}
-if(practice&&drill){let l=pair(idx+1)[0].lines.find(l=>l.seq[0]===owner.m.lan);if(l){put(owner,{lines:[{v:l.v,seq:l.seq.slice(1)}],d,done:true});gradeAttempt();return}}
-if(liveJob){if(tab!==0||liveJob.owner!==owner||liveJob.n!==n||liveJob.d!==d||!n||training&&!practice){liveJob.stopped=true;liveJob.w.postMessage('stop')}return}
-if(!n||owner.end||training&&!practice||tab!==0&&!variant){extra=null;if(variant&&owner.end&&!owner.grade){owner.parentEval=branch.at(-2)||game[idx];if(owner.parentEval.lines.length){owner.grade=assess(owner.parentEval,owner,stats[idx],false,idx+branch.length);paint();feedbackReady(owner,owner.grade.k)}}if(practice&&owner.end)gradeAttempt();return}
+let owner=cur(),practice=training&&attempt&&!attempt.ready,early=training&&!attempt&&!shown?foresee():null
+if(early)owner=early
+let variant=branch.length&&!training,n=early?3:practice?2:variant?Math.max(2,lines):lines,d=early?early.d:practice?pair(idx+1)[0].d:depth
+if(liveJob){if(tab!==0||liveJob.owner!==owner||liveJob.n!==n||liveJob.d!==d||!n||training&&!practice&&!early){liveJob.stopped=true;liveJob.w.postMessage('stop')}return}
+if(!n||owner.end||training&&!practice&&!early||tab!==0&&!variant){extra=null;if(variant&&owner.end&&!owner.grade){owner.parentEval=branch.at(-2)||game[idx];if(owner.parentEval.lines.length){owner.grade=assess(owner.parentEval,owner,stats[idx],false,idx+branch.length);paint();feedbackReady(owner,owner.grade.k)}}if(practice&&owner.end)gradeAttempt();return}
 if(extra?.owner===owner&&extra.done&&extra.n===n&&extra.target===d)return
 let w=pool[0]||createWorker(),token=version,job=liveJob={owner,n,d,w}
 let obj={owner,fen:owner.fen,m:owner.m,lines:[],d:0,n,target:d}
@@ -935,11 +946,12 @@ let prior=branch.at(-2)||game[idx],level=d||review,old=prior.d===level&&prior.do
 if(!old&&!job.stopped){old=await live(prior,level);if(!job.stopped)storage('positions',key(prior,level,n),old)}
 if(old&&!job.stopped)owner.parentEval={...prior,...old}}
 if(token!=version)return
-if(!job.stopped&&!res){res=await live(owner,d,data=>{if(!job.stopped&&!practice){put(obj,data);if(variant&&!d&&data.d>=review&&owner.parentEval){owner.grade=assess(owner.parentEval,obj,stats[idx],false,idx+branch.length);coach();feedbackReady(owner,owner.grade.k)}updateLive()}})
+if(!job.stopped&&!res){res=await live(owner,d,data=>{if(!job.stopped&&!practice&&!early){put(obj,data);if(variant&&!d&&data.d>=review&&owner.parentEval){owner.grade=assess(owner.parentEval,obj,stats[idx],false,idx+branch.length);coach();feedbackReady(owner,owner.grade.k)}updateLive()}})
 if(!job.stopped&&d)storage('positions',key(owner,d,n),res)}
 if(token!=version)return
 liveJob=null;giveBack(w)
 if(job.stopped){extra=null;return pump()}
+if(early){foreseen.set(early.fen,res.lines);extra=null;return pump()}
 put(obj,res);keepSeen(obj)
 if(practice){put(owner,res);gradeAttempt()}else{if(branch.length||free){put(owner,res);owner.quick=false;if(owner.parentEval)owner.grade=assess(owner.parentEval,owner,branch.at(-2)?.grade||stats[idx],false,idx+branch.length)}paint();if(owner.grade)feedbackReady(owner,owner.grade.k)}
 })().catch(e=>recover(e,token))}
@@ -1118,7 +1130,7 @@ detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<h4>'+t('O
 function why(g){
 if(!g)return
 let pct=x=>(x*100).toFixed(1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]
-detail(labels()[g.k],'<p class="lesson">'+($('#coach p')?.innerHTML||'')+'</p><details class="how"><summary>'+t('Detalhes técnicos|Detalles técnicos|Technical details')+'</summary><p>'+t('Pontos esperados|Puntos esperados|Expected points')+' '+pct(g.before)+' → '+pct(g.after)+'</p><p>'+t('Perda|Pérdida|Loss')+' '+pct(g.peLoss)+' · '+t('Posição|Puesto|Rank')+' '+(g.rank?'#'+g.rank:t('fora das linhas|fuera de las líneas|outside the lines'))+' · '+t('Prof. |Prof. |Depth ')+g.d+'</p><p>'+rules()[g.k]+'</p>'+(flags?flags[1].split(';').map((s,i)=>'<p>'+(flags[0][i]?'✓ ':'✗ ')+s+'</p>').join(''):'')+'</details>')}
+detail(labels()[g.k],'<p class="lesson">'+($('#coach p')?.innerHTML||'')+'</p>'+learnFrom(g)+'<details class="how"><summary>'+t('Detalhes técnicos|Detalles técnicos|Technical details')+'</summary><p>'+t('Pontos esperados|Puntos esperados|Expected points')+' '+pct(g.before)+' → '+pct(g.after)+'</p><p>'+t('Perda|Pérdida|Loss')+' '+pct(g.peLoss)+' · '+t('Posição|Puesto|Rank')+' '+(g.rank?'#'+g.rank:t('fora das linhas|fuera de las líneas|outside the lines'))+' · '+t('Prof. |Prof. |Depth ')+g.d+'</p><p>'+rules()[g.k]+'</p>'+(flags?flags[1].split(';').map((s,i)=>'<p>'+(flags[0][i]?'✓ ':'✗ ')+s+'</p>').join(''):'')+'</details>')}
 function advice(g,m,a,b,secret=false){
 if(!fischerCoach())return adviceText(g,m,a,b,secret)
 let u=a?.lines[0]?.seq[0];return fischerAdvice(g,m,a,b,!secret&&u&&g.rank!==1?new Chess(a.fen).move(uciMove(u)):null,adviceText(g,m,a,b,secret))}

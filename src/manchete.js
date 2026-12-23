@@ -134,6 +134,11 @@ if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPan
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
 const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','visao','historicas','defesa','armadilhas','modos','rival']
 const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor'].includes(k)?'partidas':k
+// Entrada por objetivo e por tema, antes do índice completo.
+function trainGoals(){
+let go=(k,n,then)=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'>'+n+'</button>',T=PZ_THEMES()
+return '<div class="metas"><h3>'+t('O que você quer melhorar?|¿Qué quieres mejorar?|What do you want to improve?|Что хотите улучшить?')+'</h3><div class="row wrap">'+go('prevenir',t('Parar de perder peças|Dejar de perder piezas|Stop losing pieces|Не терять фигуры'))+go('problemas',t('Ver mais táticas|Ver más táctica|See more tactics|Видеть тактику'),'[data-pz=nivel]')+go('pensar',t('Calcular melhor|Calcular mejor|Calculate better|Лучше считать'),'[data-th=lab]')+go('aberturas',t('Sair bem da abertura|Salir bien de la apertura|Get out of the opening well|Хорошо разыгрывать дебют'))+go('finais',t('Ganhar finais|Ganar finales|Win endgames|Выигрывать эндшпиль'))+go('iniciante',t('Começar do zero|Empezar de cero|Start from scratch|Начать с нуля'))+'</div><label>'+t('Ou escolha um tema de problema|O elige un tema de problema|Or pick a puzzle theme|Или выберите тему задач')+' <select id="themeGo"><option value="">—</option>'+Object.entries(T).map(([k,x])=>'<option value="'+k+'">'+x[0]+'</option>').join('')+'</select></label><button id="themeRun" data-go="problemas" hidden></button>'+'</div>'}
+document.addEventListener('change',e=>{if(e.target.id!=='themeGo'||!e.target.value)return;let b=$('#themeRun');b.dataset.then='[data-pztheme='+e.target.value+']';b.click()})
 function trainIndex(){
 let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'><b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'</button>'
 let groups=[
@@ -150,7 +155,7 @@ let groups=[
 [t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates'),['mates',t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания'),'','#pawnLessons']],
 [t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],
 [t('Base|Base|Basics|Основы'),place('visao'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
-return '<div class="places indice">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
+return trainGoals()+'<div class="places indice">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
 // goRun muda a cada saída: um atalho antigo não abre nada na visita seguinte à mesma página.
 let goAfter=null,goRun=0
 function followStep(k){

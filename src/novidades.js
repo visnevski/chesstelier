@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.52.0-beta','2026-12-23',
+'Rever meus erros responde na hora quando o lance já foi calculado, sem esperar o motor.|Revisar mis errores responde al instante cuando la jugada ya está calculada, sin esperar al motor.|Review my mistakes answers at once when the move is already calculated, with no engine wait.|Разбор ошибок отвечает сразу, если ход уже просчитан, без ожидания движка.',
+'“Por quê?” junta o melhor lance, a continuação e o que treinar. Treinar começa pelo seu objetivo.|“¿Por qué?” reúne la mejor jugada, la continuación y qué entrenar. Entrenar empieza por tu objetivo.|“Why?” brings together the best move, the follow-up and what to practice. Practice now starts from your goal.|«Почему?» показывает лучший ход, продолжение и что тренировать. Раздел тренировок начинается с вашей цели.'],
 ['7.51.0-beta','2026-12-23',
 'Fischer tem rosto, mãos e reações novos, e duas versões: preto e branco ou toda colorida. Escolha em Ajustes, Aparência.|Fischer tiene cara, manos y reacciones nuevas, y dos versiones: blanco y negro o todo a color. Elige en Ajustes, Apariencia.|Fischer has a new face, hands and reactions, and two versions: black and white or full color. Choose in Settings, Appearance.|У Фишера новое лицо, руки и реакции и две версии: чёрно-белая и полностью цветная. Выбор: Настройки, Внешний вид.'],
 ['7.50.0-beta','2026-12-23',

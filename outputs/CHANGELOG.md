@@ -1,5 +1,15 @@
 # Mudanças
 
+## 7.52.0-beta (23/12/2026) — Rever erros na hora e fim do plano de QA
+
+- **Rever meus erros**: se o lance jogado está entre os que a análise já calculou, a resposta sai na hora, sem motor. Se faltam linhas, elas são calculadas enquanto a pessoa pensa, e as do próximo erro em seguida. Só um lance fora delas é conferido depois.
+- **"Por quê?"** nos erros junta o melhor lance, o que acontece depois, o que treinar, "Tentar de novo" e um treino do tema.
+- **Treinar** começa por objetivo e por tema. As entradas de antes continuam todas abaixo.
+- Textos muito pequenos ficaram maiores.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e formato do backup.
+
+[Publicada e verificada](https://a982b4c6.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.51.0-beta (23/12/2026) — Fischer: rosto novo e versão toda colorida
 
 - **Duas versões**: preto e branco (sem cor nenhuma) e colorida (pele, cabelo, olhos, boca, mãos e roupa). A cor do terno, da gravata e da camisa só aparece na colorida. Quem já tinha escolhido cor de roupa passa para a colorida.

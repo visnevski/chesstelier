@@ -22,7 +22,7 @@ sheet('iniciante',begTitle(),'<div class="begHome">'+pupSays(13,n===LESSONS.leng
 '<h4>'+t('Lições|Lecciones|Lessons|Уроки')+' · '+n+' / '+LESSONS.length+'</h4>'+(next?'<button class="big '+(high?'':'main')+'" data-beg="'+next[0]+'">'+(n?t('Continuar: |Continuar: |Continue: |Продолжить: '):t('Começar: |Empezar: |Start: |Начать: '))+t(next[1])+'</button>':'')+
 '<div class="begList">'+LESSONS.map(([id,name],i)=>'<button data-beg="'+id+'"><i aria-hidden="true">'+(beg.done[id]?'✓':i+1)+'</i><span>'+t(name)+(due.some(x=>x[0]===id)?'<small>'+t('Rever hoje|Repasar hoy|Review today|Повторить сегодня')+'</small>':'')+'</span></button>').join('')+'</div>'+
 '<h4>'+t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать свой уровень')+'</h4><div class="step plain"><span><b>'+(d?t('Resultado: cerca de |Resultado: cerca de |Result: about |Результат: около ')+d.r+(d.weak?' · '+t('comece por |empieza por |start with |начните с: ')+areaName(d.weak):''):t('Teste de 12 questões|Prueba de 12 preguntas|12-question test|Тест из 12 заданий'))+'</b><small>'+t('Até 12 minutos. É uma estimativa, e dá para refazer.|Hasta 12 minutos. Es una estimación y puedes repetirla.|Up to 12 minutes. It is an estimate, and you can retake it.|До 12 минут. Это лишь оценка, тест можно пройти снова.')+'</small></span><button data-beg="diag">'+(d?t('Refazer|Repetir|Retake|Пройти снова'):pzStartWord())+'</button></div>'+
-'<p class="mut">'+t('Ou escolha o nível você mesmo:|O elige tú el nivel:|Or pick your level yourself:|Или выберите уровень сами:')+'</p><div class="pzThemes" id="begLevels">'+levelNames().map((x,i)=>'<button data-beglevel="'+i+'" aria-pressed="'+(beg.level===i)+'">'+x+'</button>').join('')+'</div></div>')}
+'<p class="mut">'+t('Ou escolha o nível você mesmo:|O elige tú el nivel:|Or pick your level yourself:|Или выберите уровень сами:')+(kept('paw.nivel')==='conta'?' '+t('Hoje ele vem do rating da sua conta.|Hoy viene del rating de tu cuenta.|It currently comes from your account rating.|Сейчас он взят из рейтинга вашего аккаунта.'):'')+'</p><div class="pzThemes" id="begLevels">'+levelNames().map((x,i)=>'<button data-beglevel="'+i+'" aria-pressed="'+(beg.level===i)+'">'+x+'</button>').join('')+'</div></div>')}
 
 // ---------- Tabuleiro comum às lições e ao teste
 function begBoard(title,back='casa',place='iniciante',attr='beg'){
@@ -112,7 +112,7 @@ sheet('iniciante',t('Resultado do teste|Resultado de la prueba|Test result|Ре�
 document.addEventListener('click',async e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
-if(d.beglevel){await begLoad();await setLevel(+d.beglevel);return openBeginner()}
+if(d.beglevel){keep('paw.nivel','eu');await begLoad();await setLevel(+d.beglevel);return openBeginner()}
 if(d.begtrain){let [a,f]=d.begtrain.split('|');return startLesson(a,f)}
 if(d.diag&&diag)return diagAnswer(d.diag!=='x'&&+d.diag===diag.q?.right)
 if(d.begpick&&begAt&&!begAt.over){let s=begAt.l[2][begAt.i];return +d.begpick===s[4]?begDone(t(s[5])):begNo(t(s[5]))}

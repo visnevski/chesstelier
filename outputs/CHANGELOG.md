@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.40.0-beta (22/12/2026) — Problema no Início e nível do jogador
+
+- **Um lance** (11.31f): um problema jogável no Início, sem clicar em nada antes. Tem "Outro problema" e "Treinar este tema". Não gasta vida nem muda a nota; o erro entra na revisão e o acerto conta para a sequência do dia. Vale a solução do problema ou qualquer mate: o motor não é carregado no Início.
+- **Nível na primeira visita** (11.35e): seis faixas, dá para pular e mudar depois em Iniciante.
+- **Nível pela conta** (11.35f): com conta ligada e pelo menos 5 partidas no ritmo, o ponto de partida dos problemas vem do rating, com preferência para rápidas. O Lichess tem desconto de 300 pontos, que é estimativa. A escolha manual sempre vale mais, e quem já tem nota firme nos problemas não muda.
+- Não mudaram: classificação dos lances, precisão, calibração, dados salvos e backup.
+- Falta do 11.35g: histórico de evolução do nível.
+- Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://707a0729.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.39.0-beta (22/12/2026) — Livros e Caderno novos, visão tática e marcações
 
 - **Livros e Caderno** no visual do Início: título grande, seções por linha, sem cartão dentro de cartão. Só aparência; notas, contas e textos são os mesmos.

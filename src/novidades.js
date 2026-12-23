@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.40.0-beta','2026-12-22',
+'Um problema para jogar direto no Início, sem gastar vida.|Un problema para jugar directo en el Inicio, sin gastar vida.|A puzzle you can play right on Home, no heart spent.|Задача прямо на главной, без потери жизни.',
+'O nível dos problemas pode vir do rating da sua conta ou da sua escolha, sem teste.|El nivel de los problemas puede venir del rating de tu cuenta o de tu elección, sin prueba.|Puzzle level can come from your account rating or your own choice, no test needed.|Уровень задач берётся из рейтинга аккаунта или выбирается вручную, без теста.'],
 ['7.39.0-beta','2026-12-22',
 'Livros e Caderno com o visual novo.|Libros y Cuaderno con el diseño nuevo.|Books and Notebook in the new design.|Книги и Тетрадь в новом оформлении.',
 'Visão tática, em Treinar: toque em tudo que pode ser capturado ou em quem pode dar xeque, com oito níveis de tempo.|Visión táctica, en Entrenar: toca todo lo que se puede capturar o quién puede dar jaque, con ocho niveles de tiempo.|Tactical vision, in Practice: tap everything that can be captured, or every piece that can give check, at eight time levels.|Тактическое зрение в разделе «Тренировка»: найдите все взятия или все шахи, восемь уровней времени.',

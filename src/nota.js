@@ -8,7 +8,7 @@ return {r:Math.max(PZ.min,Math.min(PZ.max,r+Q*v*g*((ok?1:0)-e))),rd:Math.max(PZ.
 export const bandOf=r=>PZ.bands.findLastIndex(x=>r>=x)
 // Vidas: 5 por dia. Errar tira uma; 3 acertos seguidos devolvem uma.
 export function hearts(s,today){if(s.day!==today){s.day=today;s.h=PZ.hearts;s.run=0}return s.h}
-export function beat(s,ok){if(ok){s.run++;if(s.run%PZ.regain===0&&s.h<PZ.hearts){s.h++;return 1}return 0}s.run=0;s.h=Math.max(0,s.h-1);return -1}
+export function beat(s,ok){if(ok){s.run++;if(s.run%PZ.regain===0&&s.h<PZ.hearts){s.h++;return 1}return 0}s.run=0;if(!s.h)return 0;s.h--;return -1}
 // O mesmo problema para todos no mesmo dia do calendário.
 export const dayItem=(key,n)=>Math.round(Date.parse(key+'T00:00:00Z')/864e5)%n
 // Entre os mais próximos da nota, um ao acaso; nunca um já visto.

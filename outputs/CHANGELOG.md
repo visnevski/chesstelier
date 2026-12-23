@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.57.0-beta (23/12/2026) — Vidas que não bloqueiam, teste de nível para rever e cor da peça escolhida
+
+- **Problemas:** com as vidas zeradas dá para continuar. Um aviso aparece uma vez no dia, com "Continuar sem vidas" e "Rever erros". A nota e a chama seguem contando, e 3 acertos seguidos devolvem uma vida.
+- **Rever erros antes da data** não adianta a revisão marcada.
+- **Teste de nível:** as respostas ficam guardadas. Tocar em cada área, ou em "Revisar respostas", mostra posição, sua resposta e a certa em cores diferentes, com anterior, próxima e "Só os erros". Dá para mover as peças e voltar à posição, sem motor; "Analisar" é opcional. Entra no backup. Testes feitos antes desta versão não guardavam as respostas.
+- **Os 6 níveis** ficam em uma linha no computador e em 3 + 3 no celular.
+- **Cor da peça escolhida e dos lances possíveis** em Ajustes, Personalizar, com prévia e "Voltar ao padrão". O padrão continua verde.
+- Não mudaram: limiares, fórmulas de precisão, calibração e a conta da nota dos Problemas.
+
+[Publicada e verificada](https://69fb8393.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.56.0-beta (23/12/2026) — Cores de marcação no tabuleiro
 
 - **Último lance** em roxo translúcido, no lugar do verde-limão, com cor à escolha.

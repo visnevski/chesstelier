@@ -38,7 +38,7 @@ else if(Object.keys(SUIT).some(k=>o[k]))o.figure='plain'
 if(['square','circle'].includes(x.markShape))o.markShape=x.markShape
 if(x.highMark===true)o.highMark=true
 if(x.knightArrow==='L')o.knightArrow='L'
-for(let [k,d] of [['markColor',MARK_INK],['arrowColor',ARROW_INK],['lastColor',LAST_INK],['rimColor',RIM_INK]])if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==d)o[k]=x[k].toLowerCase()
+for(let [k,d] of [['markColor',MARK_INK],['arrowColor',ARROW_INK],['lastColor',LAST_INK],['rimColor',RIM_INK],['pickColor',PICK_INK]])if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==d)o[k]=x[k].toLowerCase()
 if(typeof x.coach==='string'&&Object.hasOwn(CAST,x.coach))o.coach=x.coach
 return o}
 const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
@@ -142,6 +142,7 @@ else return
 custom=cleanTheme(custom);applyTheme();saveTheme();{let o=isOriginal(),[a,b]=document.querySelectorAll('[data-mode]');a.className=o?'on':'';b.className=o?'':'on';a.setAttribute('aria-pressed',o);b.setAttribute('aria-pressed',!o);a.textContent=o?t('Original|Original|Original|Оригинал'):t('Voltar ao original|Volver al original|Back to original|Вернуть оригинал')}
 for(let x of document.querySelectorAll('#customizeBody [data-color]'))if(!custom[x.dataset.color]||SQUARES[x.dataset.color]&&boardChoice!=='custom')x.value=cssColor({...COLOR_FIELDS,...SQUARES,...GRAPH_FIELDS}[x.dataset.color][1])
 if(['markShape','knightArrow','markColor','arrowColor'].includes(set))restyleMarks(document)
+if(set==='pickColor')$('#pickReset').disabled=!custom.pickColor
 if(set==='fischer'){drawCustomize();drawSounds();$('[data-set=fischer]')?.focus()}
 if(!home){if(set==='pibble'||set==='fischer')paint();cg.redrawAll()}})
 $('#settings').addEventListener('click',e=>{

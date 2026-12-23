@@ -1,10 +1,10 @@
 // ---------- Marcações do tabuleiro: forma e cor das casas, cor e forma das setas. Vale em todos os tabuleiros, sem mudar o que cada marca quer dizer.
 const MARK_GREEN='#15781B',svgPart=(n,a)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',n);for(let k in a)e.setAttribute(k,a[k]);return e}
 // Padrões: seta azul, casa marcada com quadrado vermelho, último lance em roxo. As dicas do site usam a cor da seta, para não parecerem erro.
-const MARK_SITE='#18a65d',ARROW_INK='#2b6fd6',MARK_INK='#d0304a',LAST_INK='#7b4fd8',RIM_INK='#e0338a'
+const MARK_SITE='#18a65d',ARROW_INK='#2b6fd6',MARK_INK='#d0304a',LAST_INK='#7b4fd8',RIM_INK='#e0338a',PICK_INK='#14551e'
 const arrowInk=()=>custom.arrowColor||ARROW_INK,markInk=()=>custom.markColor||MARK_INK,siteInk=c=>c===MARK_GREEN||c===MARK_SITE?arrowInk():c
 function applyMarks(set){
-set('--last',custom.lastColor||LAST_INK);set('--rim',custom.rimColor||RIM_INK);document.body.classList.toggle('realce',custom.highMark===true)}
+set('--seta',arrowInk());set('--last',custom.lastColor||LAST_INK);set('--rim',custom.rimColor||RIM_INK);set('--pick',custom.pickColor||PICK_INK);document.body.classList.toggle('realce',custom.highMark===true)}
 // Cada tabuleiro usa a própria ponta de seta. Com o mesmo id em todos, o navegador pegava a do primeiro, e ela some se ele está escondido.
 let headId=0
 function ownHeads(svg){
@@ -39,6 +39,7 @@ const markPanel=()=>'<h4>'+t('Marcações e setas|Marcas y flechas|Marks and arr
 +'<label>'+t('Seta do cavalo|Flecha del caballo|Knight arrow|Стрелка коня')+'<select data-set="knightArrow"><option value="reta">'+t('Reta|Recta|Straight|Прямая')+'</option><option value="L" '+(custom.knightArrow==='L'?'selected':'')+'>'+t('Em L|En L|L-shaped|Буквой Г')+'</option></select></label>'
 +'<label class="swatch"><input type="color" data-set="markColor" value="'+markInk()+'"><span>'+t('Cor da casa|Color de la casilla|Square color|Цвет поля')+'</span></label><label class="swatch"><input type="color" data-set="arrowColor" value="'+arrowInk()+'"><span>'+t('Cor da seta|Color de la flecha|Arrow color|Цвет стрелки')+'</span></label>'
 +'<label class="swatch"><input type="color" data-set="lastColor" value="'+(custom.lastColor||LAST_INK)+'"><span>'+t('Último lance|Última jugada|Last move|Последний ход')+'</span></label>'
++'<div class="row wrap"><label class="swatch"><input type="color" data-set="pickColor" value="'+(custom.pickColor||PICK_INK)+'"><span>'+t('Peça escolhida e lances possíveis|Pieza elegida y jugadas posibles|Selected piece and legal moves|Выбранная фигура и возможные ходы')+'</span></label><button type="button" id="pickReset" '+(custom.pickColor?'':'disabled')+'>'+t('Voltar ao padrão|Volver al estándar|Back to default|По умолчанию')+'</button></div>'
 +'<label class="switch"><input type="checkbox" data-set="highMark" '+(custom.highMark?'checked':'')+'> '+t('Alto contraste: contorno no último lance|Alto contraste: contorno en la última jugada|High contrast: outline on the last move|Высокий контраст: рамка последнего хода')+'</label>'
 +'<label class="swatch"><input type="color" data-set="rimColor" value="'+(custom.rimColor||RIM_INK)+'"><span>'+t('Cor do contorno|Color del contorno|Outline color|Цвет рамки')+'</span></label></div></div>'
 let markCg=null,markSize=null
@@ -46,4 +47,6 @@ function markPreview(){
 markCg?.destroy?.();markCg=null;markSize?.disconnect();let el=$('#markPreview');if(!el)return
 // Fechado, o painel mede zero: só desenha quando aparece.
 if(!el.offsetWidth){markSize=new ResizeObserver(()=>{if(el.offsetWidth)markPreview()});return markSize.observe(el)}
-markCg=Chessground(el,{fen:'8/8/8/8/4P3/2N5/8/8',lastMove:['e2','e4'],viewOnly:true,coordinates:false,animation:{enabled:false},drawable:{enabled:false,visible:true}});markCg.setAutoShapes([{orig:'c3',dest:'d5',brush:'green'},{orig:'b7',dest:'g7',brush:'green'}]);markCg.setShapes([{orig:'f4',brush:'green'}])}
+markCg=Chessground(el,{fen:'8/8/8/1p6/4P3/2N5/8/8',lastMove:['e2','e4'],viewOnly:true,selected:'c3',movable:{showDests:true,dests:new Map([['c3',['a2','a4','b1','b5','d1','d5','e2']]])},coordinates:false,animation:{enabled:false},drawable:{enabled:false,visible:true}});markCg.setAutoShapes([{orig:'f6',dest:'g8',brush:'green'},{orig:'b7',dest:'e7',brush:'green'}]);markCg.setShapes([{orig:'f4',brush:'green'}])}
+document.addEventListener('click',e=>{if(e.target.closest('button')?.id!=='pickReset')return
+delete custom.pickColor;let i=$('[data-set=pickColor]');if(i)i.value=PICK_INK;e.target.closest('button').disabled=true;i?.focus({preventScroll:true});applyTheme();saveTheme()})

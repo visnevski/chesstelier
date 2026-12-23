@@ -4,7 +4,8 @@ const begCall=()=>t('Sou iniciante|Soy principiante|I’m a beginner|Я нови
 const levelNames=()=>['0–600','600–1000','1000–1400','1400–1800','1800–2200','2200+']
 const areaName=k=>({tatica:t('Tática|Táctica|Tactics|Тактика'),prevencao:t('Prevenção|Prevención|Prevention|Предупреждение угроз'),avaliacao:t('Avaliação|Evaluación|Evaluation|Оценка позиции'),final:t('Finais|Finales|Endings|Эндшпиль')})[k]||''
 let beg=null,begAt=null,begCg=null,begRun=0,diag=null,diagTick
-const begOk=v=>v.v===1&&!!v.done&&typeof v.done==='object'&&Object.values(v.done).every(x=>Number.isInteger(x.box)&&Number.isInteger(x.n)&&/^\d{4}-\d\d-\d\d$/.test(x.due))&&(v.level===null||Number.isInteger(v.level)&&v.level>=0&&v.level<6)&&(v.diag===null||Number.isFinite(v.diag?.r)&&/^\d{4}-\d\d-\d\d$/.test(v.diag.day)&&Object.entries(v.diag.areas).every(([k,x])=>/^\w{4,10}$/.test(k)&&x.length===2&&x.every(Number.isInteger))&&/^\w{0,10}$/.test(v.diag.weak))
+const testOk=v=>v===undefined||!!v&&/^\d{4}-\d\d-\d\d$/.test(v.day)&&Array.isArray(v.log)&&v.log.length<=20&&v.log.every(x=>/^[tdfpa]$/.test(x?.k)&&typeof x.ok==='boolean'&&typeof x.fen==='string'&&/^[\w\/ -]{15,90}$/.test(x.fen)&&[x.mine,x.right].every(y=>y===null||/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(y)||Number.isInteger(y)&&y>=0&&y<3)&&(x.u===undefined||/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(x.u)))
+const begOk=v=>v.v===1&&!!v.done&&typeof v.done==='object'&&Object.values(v.done).every(x=>Number.isInteger(x.box)&&Number.isInteger(x.n)&&/^\d{4}-\d\d-\d\d$/.test(x.due))&&(v.level===null||Number.isInteger(v.level)&&v.level>=0&&v.level<6)&&(v.diag===null||Number.isFinite(v.diag?.r)&&/^\d{4}-\d\d-\d\d$/.test(v.diag.day)&&Object.entries(v.diag.areas).every(([k,x])=>/^\w{4,10}$/.test(k)&&x.length===2&&x.every(Number.isInteger))&&/^\w{0,10}$/.test(v.diag.weak))&&testOk(v.test)
 async function begLoad(){if(!beg){let x=null;try{x=await metaStore('readonly',s=>s.get('iniciante'))}catch{}beg=x&&begOk(x)?x:{v:1,done:{},level:null,diag:null}}return beg}
 const begSave=()=>metaStore('readwrite',s=>s.put(beg,'iniciante')).catch(()=>{})
 function begDrop(){begRun++;clearInterval(diagTick);begCg?.destroy?.();begCg=null;begAt=null;diag=null;closeBookEngine()}
@@ -21,8 +22,8 @@ sheet('iniciante',begTitle(),'<div class="begHome">'+pupSays(13,n===LESSONS.leng
 (n===LESSONS.length?'<div class="row"><button class="main" data-go="partidas">'+t('Analisar uma partida|Analizar una partida|Analyze a game|Разобрать партию')+'</button><button data-go="quintal">'+yardName()+'</button></div>':'')+path+
 '<h4>'+t('Lições|Lecciones|Lessons|Уроки')+' · '+n+' / '+LESSONS.length+'</h4>'+(next?'<button class="big '+(high?'':'main')+'" data-beg="'+next[0]+'">'+(n?t('Continuar: |Continuar: |Continue: |Продолжить: '):t('Começar: |Empezar: |Start: |Начать: '))+t(next[1])+'</button>':'')+
 '<div class="begList">'+LESSONS.map(([id,name],i)=>'<button data-beg="'+id+'"><i aria-hidden="true">'+(beg.done[id]?'✓':i+1)+'</i><span>'+t(name)+(due.some(x=>x[0]===id)?'<small>'+t('Rever hoje|Repasar hoy|Review today|Повторить сегодня')+'</small>':'')+'</span></button>').join('')+'</div>'+
-'<h4>'+t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать свой уровень')+'</h4><div class="step plain"><span><b>'+(d?t('Resultado: cerca de |Resultado: cerca de |Result: about |Результат: около ')+d.r+(d.weak?' · '+t('comece por |empieza por |start with |начните с: ')+areaName(d.weak):''):t('Teste de 12 questões|Prueba de 12 preguntas|12-question test|Тест из 12 заданий'))+'</b><small>'+t('Até 12 minutos. É uma estimativa, e dá para refazer.|Hasta 12 minutos. Es una estimación y puedes repetirla.|Up to 12 minutes. It is an estimate, and you can retake it.|До 12 минут. Это лишь оценка, тест можно пройти снова.')+'</small></span><button data-beg="diag">'+(d?t('Refazer|Repetir|Retake|Пройти снова'):pzStartWord())+'</button></div>'+
-'<p class="mut">'+t('Ou escolha o nível você mesmo:|O elige tú el nivel:|Or pick your level yourself:|Или выберите уровень сами:')+(kept('paw.nivel')==='conta'?' '+t('Hoje ele vem do rating da sua conta.|Hoy viene del rating de tu cuenta.|It currently comes from your account rating.|Сейчас он взят из рейтинга вашего аккаунта.'):'')+'</p><div class="pzThemes" id="begLevels">'+levelNames().map((x,i)=>'<button data-beglevel="'+i+'" aria-pressed="'+(beg.level===i)+'">'+x+'</button>').join('')+'</div></div>')}
+'<h4>'+t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать свой уровень')+'</h4><div class="step plain"><span><b>'+(d?t('Resultado: cerca de |Resultado: cerca de |Result: about |Результат: около ')+d.r+(d.weak?' · '+t('comece por |empieza por |start with |начните с: ')+areaName(d.weak):''):t('Teste de 12 questões|Prueba de 12 preguntas|12-question test|Тест из 12 заданий'))+'</b><small>'+t('Até 12 minutos. É uma estimativa, e dá para refazer.|Hasta 12 minutos. Es una estimación y puedes repetirla.|Up to 12 minutes. It is an estimate, and you can retake it.|До 12 минут. Это лишь оценка, тест можно пройти снова.')+'</small></span><button data-beg="diag">'+(d?t('Refazer|Repetir|Retake|Пройти снова'):pzStartWord())+'</button>'+(beg.test?'<button data-beg="rever">'+t('Revisar respostas|Revisar respuestas|Review answers|Посмотреть ответы')+'</button>':'')+'</div>'+
+'<p class="mut">'+t('Ou escolha o nível você mesmo:|O elige tú el nivel:|Or pick your level yourself:|Или выберите уровень сами:')+(kept('paw.nivel')==='conta'?' '+t('Hoje ele vem do rating da sua conta.|Hoy viene del rating de tu cuenta.|It currently comes from your account rating.|Сейчас он взят из рейтинга вашего аккаунта.'):'')+'</p><div class="pzThemes niveis" id="begLevels">'+levelNames().map((x,i)=>'<button data-beglevel="'+i+'" aria-pressed="'+(beg.level===i)+'">'+x+'</button>').join('')+'</div></div>')}
 
 // ---------- Tabuleiro comum às lições e ao teste
 function begBoard(title,back='casa',place='iniciante',attr='beg'){
@@ -81,7 +82,7 @@ const diagClock=()=>{let e=$('#begCount');if(e&&diag)e.textContent=Math.min(diag
 async function diagNext(){
 let d=diag,k=DIAG.plan[d.i];if(!k)return diagEnd()
 diagClock();html('#begActs','');begText('#begMsg','')
-if(k==='a'){let [fen,right]=d.judge.pop();d.q={k,right};begText('#begSay',t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'));begDraw({fen,me:'w'});return html('#begActs',[t('Brancas|Blancas|White'),t('Igual|Igualado|Equal|Равно'),t('Pretas|Negras|Black')].map((x,i)=>'<button data-diag="'+i+'">'+x+'</button>').join('')+diagSkip())}
+if(k==='a'){let [fen,right]=d.judge.pop();d.q={k,right,fen};begText('#begSay',t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'));begDraw({fen,me:'w'});return html('#begActs',[t('Brancas|Blancas|White'),t('Igual|Igualado|Equal|Равно'),t('Pretas|Negras|Black')].map((x,i)=>'<button data-diag="'+i+'">'+x+'</button>').join('')+diagSkip())}
 let list=DIAG.packs[k],theme=list[Math.floor(Math.random()*list.length)],q=null,at=bandOf(d.s.r)
 for(let b of [at,at-1,at+1])if(!q&&b>=0&&b<5)try{q=choose(await pzPack(theme+'-'+b),d.s.r,d.used)}catch{}
 if(diag!==d||away('iniciante'))return
@@ -91,33 +92,64 @@ if(k==='p'){
 // Perigoso: o lance que perdeu de verdade no banco. Seguro: a própria solução.
 let risky=Math.random()<.5,u=q.line[0];if(!risky){c.move(uciMove(u));u=q.line[1]}
 d.q={k,right:risky?1:0,rt:q.rt};begText('#begSay',colorWord(c.turn())+t(' querem jogar o lance da seta. É seguro?| quieren jugar la jugada de la flecha. ¿Es segura?| wants to play the arrow move. Is it safe?|: ход по стрелке. Он безопасен?'))
-begDraw({c,me:c.turn(),arrows:[u]});return html('#begActs','<button data-diag="0">'+t('Seguro|Segura|Safe|Безопасен')+'</button><button data-diag="1">'+t('Perigoso|Peligrosa|Dangerous|Опасен')+'</button>'+diagSkip())}
-let m=c.move(uciMove(q.line[0]));d.q={k,rt:q.rt,line:q.line,i:1,c,me:c.turn()};begText('#begSay',colorWord(c.turn())+t(' jogam. Ache o melhor lance.| juegan. Encuentra la mejor jugada.| to move. Find the best move.|: ваш ход. Найдите лучший.'))
+d.q.fen=c.fen();d.q.u=u;begDraw({c,me:c.turn(),arrows:[u]});return html('#begActs','<button data-diag="0">'+t('Seguro|Segura|Safe|Безопасен')+'</button><button data-diag="1">'+t('Perigoso|Peligrosa|Dangerous|Опасен')+'</button>'+diagSkip())}
+let m=c.move(uciMove(q.line[0]));d.q={k,rt:q.rt,line:q.line,i:1,c,me:c.turn(),fen:c.fen()};begText('#begSay',colorWord(c.turn())+t(' jogam. Ache o melhor lance.| juegan. Encuentra la mejor jugada.| to move. Find the best move.|: ваш ход. Найдите лучший.'))
 html('#begActs',diagSkip());begDraw({c,me:c.turn(),free:true,last:[m.from,m.to],play:diagMove})}
 const diagSkip=()=>'<button data-diag="x">'+t('Não sei|No lo sé|I don’t know|Не знаю')+'</button>'
 async function diagMove(a,b){
 let d=diag,q=d.q,c=q.c,want=q.line[q.i],u=a+b+(c.get(a)?.type==='p'&&/[18]$/.test(b)?want[4]||'q':''),fen=c.fen();c.move(uciMove(u));begDraw({c,me:q.me,last:[a,b]})
-if(u!==want){let fine=c.isCheckmate();if(!fine)try{fine=await pzEqual(fen,want,u)}catch{}if(diag===d&&d.q===q)diagAnswer(fine);return}
-if(++q.i>=q.line.length)return diagAnswer(true)
+if(u!==want){let fine=c.isCheckmate();if(!fine)try{fine=await pzEqual(fen,want,u)}catch{}if(diag===d&&d.q===q)diagAnswer(fine,{fen,mine:u,right:want});return}
+if(++q.i>=q.line.length)return diagAnswer(true,{fen:q.fen,mine:q.line[1],right:q.line[1]})
 setTimeout(()=>{if(diag!==d||d.q!==q)return;let m=c.move(uciMove(q.line[q.i++]));begDraw({c,me:q.me,free:true,last:[m.from,m.to],play:diagMove})},calm()?0:350)}
-function diagAnswer(ok){
+// O que fica guardado de cada questão: posição, a resposta dada e a certa.
+function diagShot(q,pick){
+if(!q.line)return {fen:q.fen,mine:pick??null,right:q.right,...(q.u?{u:q.u}:{})}
+let c=new Chess(q.c.fen()),i=q.i;if(c.turn()!==q.me)c.move(uciMove(q.line[i++]))
+return {fen:c.fen(),mine:null,right:q.line[i]}}
+function diagAnswer(ok,shot){
 let d=diag,q=d?.q;if(!q||q.done)return
-q.done=true;d.log.push({k:q.k,ok});if(q.line)d.s=rate(d.s,q.rt,ok)
+q.done=true;d.log.push({k:q.k,ok,...(shot||diagShot(q))});if(q.line)d.s=rate(d.s,q.rt,ok)
 d.i++;html('#begActs','');begText('#begMsg',t('Anotado.|Anotado.|Noted.|Записано.'));setTimeout(()=>{if(diag===d)diagNext()},calm()?0:400)}
 function diagEnd(){
-let d=diag,x=diagResult(d.s.r,d.log),k=tierOf(x.r),few=d.log.length<6;begDrop()
-if(!few){beg.diag={...x,day:dayKey()};begSave()}
+let d=diag,x=diagResult(d.s.r,d.log),few=d.log.length<6;begDrop()
+if(!few){beg.diag={...x,day:dayKey()};beg.test={day:dayKey(),log:d.log};begSave()}
+diagShow(few)}
+function diagShow(few=false){
+begDrop();let x=beg.diag,k=x?tierOf(x.r):0
 sheet('iniciante',t('Resultado do teste|Resultado de la prueba|Test result|Результат теста'),few?pupSays(4,t('Poucas respostas para estimar o seu nível. Tente de novo ou escolha você mesmo.|Pocas respuestas para estimar tu nivel. Inténtalo de nuevo o elígelo tú.|Too few answers to estimate your level. Try again or pick it yourself.|Слишком мало ответов для оценки. Попробуйте снова или выберите уровень сами.'))+'<button data-beg="casa">'+backWord()+'</button>':
-'<div class="pzHome"><p><b>'+t('Seu ponto de partida: cerca de |Tu punto de partida: cerca de |Your starting point: about |Ваша отправная точка: около ')+x.r+'</b></p><p class="mut">'+t('É uma estimativa com poucas questões. A nota se ajusta nos Problemas.|Es una estimación con pocas preguntas. La nota se ajusta en Problemas.|This is an estimate from a few questions. Puzzles will fine-tune it.|Это оценка по нескольким заданиям. Она уточнится в Задачах.')+'</p><div class="tiles">'+Object.entries(x.areas).map(([a,[o,n]])=>'<div><small>'+areaName(a)+'</small><b>'+o+' / '+n+'</b></div>').join('')+'</div>'+(x.weak?'<p>'+t('Área para começar: |Área para empezar: |Area to start with: |С чего начать: ')+'<b>'+areaName(x.weak)+'</b></p>':'')+'<p>'+t('Usar este nível ou escolher outro:|Usar este nivel o elegir otro:|Use this level or pick another:|Использовать этот уровень или выбрать другой:')+'</p><div class="pzThemes">'+levelNames().map((n,i)=>'<button data-beglevel="'+i+'"'+(i===k?' class="main"':'')+'>'+n+'</button>').join('')+'</div></div>')}
+'<div class="pzHome"><p><b>'+t('Seu ponto de partida: cerca de |Tu punto de partida: cerca de |Your starting point: about |Ваша отправная точка: около ')+x.r+'</b></p><p class="mut">'+t('É uma estimativa com poucas questões. A nota se ajusta nos Problemas.|Es una estimación con pocas preguntas. La nota se ajusta en Problemas.|This is an estimate from a few questions. Puzzles will fine-tune it.|Это оценка по нескольким заданиям. Она уточнится в Задачах.')+'</p><div class="tiles">'+Object.entries(x.areas).map(([a,[o,n]])=>beg.test?'<button data-begarea="'+a+'"><small>'+areaName(a)+'</small><b>'+o+' / '+n+'</b><small>'+t('Rever|Revisar|Review|Разобрать')+'</small></button>':'<div><small>'+areaName(a)+'</small><b>'+o+' / '+n+'</b></div>').join('')+'</div>'+(beg.test?'<button data-beg="rever">'+t('Revisar respostas|Revisar respuestas|Review answers|Посмотреть ответы')+'</button>':'')+(x.weak?'<p>'+t('Área para começar: |Área para empezar: |Area to start with: |С чего начать: ')+'<b>'+areaName(x.weak)+'</b></p>':'')+'<p>'+t('Usar este nível ou escolher outro:|Usar este nivel o elegir otro:|Use this level or pick another:|Использовать этот уровень или выбрать другой:')+'</p><div class="pzThemes niveis">'+levelNames().map((n,i)=>'<button data-beglevel="'+i+'"'+(i===k?' class="main"':'')+'>'+n+'</button>').join('')+'</div></div>')}
+// ---------- Rever o teste: uma questão por vez, com a resposta dada e a certa. Sem motor.
+let tv=null
+const tvList=()=>beg.test.log.filter(x=>(!tv.area||diagArea(x.k)===tv.area)&&(!tv.bad||!x.ok))
+function tvOpen(area=''){
+begDrop();tv={area,bad:false,i:0};begBoard(area?areaName(area):t('Revisar respostas|Revisar respuestas|Review answers|Посмотреть ответы'),'resultado');tvDraw()}
+const tvSan=(fen,u)=>{try{return formatMove(new Chess(fen).move(uciMove(u)))}catch{return u}}
+function tvDraw(){
+let l=tvList(),x=l[tv.i=Math.max(0,Math.min(tv.i,l.length-1))],head='<label class="switch"><input type="checkbox" id="rvBad" '+(tv.bad?'checked':'')+'> '+t('Só os erros|Solo los errores|Mistakes only|Только ошибки')+'</label>'
+$('#begCount').textContent=l.length?(tv.i+1)+' / '+l.length+(x.ok?' ✓':' ✗'):'0'
+if(!x){begText('#begSay','');begText('#begMsg',t('Nenhum erro aqui.|Ningún error aquí.|No mistakes here.|Здесь ошибок нет.'),'ok');begCg.set({fen:'8/8/8/8/8/8/8/8',movable:{color:undefined}});begCg.setAutoShapes([]);return html('#begActs',head)}
+let c=new Chess(x.fen),turn=c.turn(),none=t('sem resposta|sin respuesta|no answer|нет ответа'),pick=x.k==='a'?[t('Brancas|Blancas|White'),t('Igual|Igualado|Equal|Равно'),t('Pretas|Negras|Black')]:[t('Seguro|Segura|Safe|Безопасен'),t('Perigoso|Peligrosa|Dangerous|Опасен')]
+let word=y=>y===null?none:typeof y==='number'?pick[y]:tvSan(x.fen,y),line=typeof x.right==='string'
+begText('#begSay',x.k==='a'?t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'):x.k==='p'?t('O lance da seta era seguro? |¿Era segura la jugada de la flecha? |Was the arrow move safe? |Был ли ход по стрелке безопасен? ')+tvSan(x.fen,x.u):colorWord(turn)+t(' jogam. Qual é o melhor lance?| juegan. ¿Cuál es la mejor jugada?| to move. What is the best move?|: ход. Какой лучший?'))
+html('#begMsg','<span class="rvMine '+(x.ok?'ok':'no')+'"><i aria-hidden="true"></i>'+t('Sua resposta: |Tu respuesta: |Your answer: |Ваш ответ: ')+'<b>'+esc(word(x.mine))+(x.ok?' ✓':' ✗')+'</b></span>'+(x.mine===x.right?'':'<span class="rvRight"><i aria-hidden="true"></i>'+(x.ok?t('Também servia: |También valía: |Also good: |Тоже подходило: '):t('Resposta certa: |Respuesta correcta: |Correct answer: |Верный ответ: '))+'<b>'+esc(word(x.right))+'</b></span>'));$('#begMsg').className='rv'
+let arrow=(u,brush)=>({orig:u.slice(0,2),dest:u.slice(2,4),brush}),show=()=>begCg.setAutoShapes(x.k==='a'?[]:x.k==='p'?[arrow(x.u,'green')]:[...(x.mine&&x.mine!==x.right?[arrow(x.mine,'red')]:[]),arrow(x.right,'green')])
+begDraw({c,me:x.k==='a'?'w':turn});show()
+html('#begActs','<button data-beg="rvAntes" '+(tv.i?'':'disabled')+'>'+ico('left')+' '+t('Anterior|Anterior|Previous|Назад')+'</button><button class="main" data-beg="rvDepois" '+(tv.i+1<l.length?'':'disabled')+'>'+nextWord()+' '+ico('right')+'</button><button data-beg="rvAnalisa">'+t('Analisar|Analizar|Analyze|Анализ')+'</button>'+head)
+playOn(begCg,x.fen);$('#begActs .playOn button')?.addEventListener('click',show)}
+document.addEventListener('change',e=>{if(e.target.id==='rvBad'&&tv){tv.bad=e.target.checked;tv.i=0;tvDraw();$('#rvBad')?.focus({preventScroll:true})}})
 document.addEventListener('click',async e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
 if(d.beglevel){keep('paw.nivel','eu');await begLoad();await setLevel(+d.beglevel);return openBeginner()}
 if(d.begtrain){let [a,f]=d.begtrain.split('|');return startLesson(a,f)}
-if(d.diag&&diag)return diagAnswer(d.diag!=='x'&&+d.diag===diag.q?.right)
+if(d.diag&&diag){let q=diag.q,pick=d.diag==='x'?null:+d.diag;return q&&diagAnswer(pick!==null&&pick===q.right,diagShot(q,pick))}
 if(d.begpick&&begAt&&!begAt.over){let s=begAt.l[2][begAt.i];return +d.begpick===s[4]?begDone(t(s[5])):begNo(t(s[5]))}
 if(b.id==='begHide'){keep('paw.beg','1');return $('#begCall')?.remove()}
+if(d.begarea)return tvOpen(d.begarea)
 if(!d.beg)return
+if(d.beg==='rever'){await begLoad();if(beg.test)tvOpen();return}
+if(d.beg==='resultado')return beg.diag?diagShow():openBeginner()
+if(/^rv/.test(d.beg)&&tv){if(d.beg==='rvAnalisa'){let x=tvList()[tv.i],c=new Chess(x.fen);closePage();return openFree({fen:x.fen,side:x.k==='a'?'w':c.turn()})}tv.i+=d.beg==='rvAntes'?-1:1;return tvDraw()}
 if(d.beg==='casa')return openBeginner()
 if(d.beg==='diag')return startDiag()
 if(d.beg==='mais'&&begAt){if(!begAt.over)return;if(++begAt.i<begAt.l[2].length)return begStep();return begFinish()}

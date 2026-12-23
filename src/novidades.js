@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.57.0-beta','2026-12-23',
+'Sem vidas, você continua nos Problemas. O teste de nível agora guarda as respostas para você rever no tabuleiro. E a cor da peça escolhida e dos lances possíveis fica à sua escolha.|Sin vidas, sigues en Problemas. La prueba de nivel ahora guarda las respuestas para revisarlas en el tablero. Y eliges el color de la pieza elegida y de las jugadas posibles.|With no hearts left, you can keep solving Puzzles. The level test now saves your answers so you can review them on the board. And you can pick the color of the selected piece and its legal moves.|Без жизней можно решать задачи дальше. Тест уровня теперь хранит ответы для разбора на доске. А цвет выбранной фигуры и возможных ходов можно менять.'],
 ['7.56.0-beta','2026-12-23',
 'Marcações novas: último lance em roxo, setas em azul e casa marcada em vermelho. Em Ajustes, Personalizar, você troca todas as cores e liga um contorno de alto contraste.|Marcas nuevas: última jugada en morado, flechas en azul y casilla marcada en rojo. En Ajustes, Personalizar, cambias todos los colores y activas un contorno de alto contraste.|New marks: last move in purple, arrows in blue and marked squares in red. Under Settings, Customize, you can change every color and turn on a high-contrast outline.|Новые метки: последний ход фиолетовый, стрелки синие, отмеченное поле красное. В настройках можно сменить все цвета и включить контрастную рамку.'],
 ['7.55.0-beta','2026-12-23',

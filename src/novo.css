@@ -793,3 +793,15 @@ cg-board square.last-move{background-color:color-mix(in srgb,var(--last,#7b4fd8)
 .rev.grande[data-aba="0"] #content{display:grid!important;grid-template-columns:minmax(150px,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;column-gap:14px}
 .rev.grande[data-aba="0"] #content>.list{grid-column:1;grid-row:4/6;min-height:0!important}.rev.grande[data-aba="0"] #content>#engine{grid-column:2;grid-row:4;max-height:none}.rev.grande[data-aba="0"] #opening{grid-column:2;grid-row:5}}
 @media(min-width:881px) and (max-width:1100px){.rev.grande:not(.quiz) #content #coach button{margin-right:10px;font-size:13px;min-width:0;padding-inline:0}}
+/* peça escolhida e lances possíveis: uma cor para os três sinais */
+cg-board square.selected{background-color:color-mix(in srgb,var(--pick) 50%,transparent)!important}
+cg-board square.move-dest{background:radial-gradient(color-mix(in srgb,var(--pick) 50%,transparent) 22%,transparent 23%)}
+cg-board square.oc.move-dest{background:radial-gradient(transparent 0%,transparent 80%,color-mix(in srgb,var(--pick) 45%,transparent) 80%)}
+cg-board square.move-dest:hover{background:color-mix(in srgb,var(--pick) 30%,transparent)}
+/* níveis: 6 em linha ou 3 + 3 */
+.pzThemes.niveis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pzThemes.niveis button{padding-inline:4px;white-space:nowrap}
+@media(max-width:700px){.pzThemes.niveis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tiles:has(>button){grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.tiles:has(>button){grid-template-columns:repeat(2,minmax(0,1fr))}}.tiles>button{display:grid;justify-content:start;justify-items:start;gap:2px;align-content:start;text-align:left;padding:11px;border-radius:var(--buttonRadius);min-height:44px}.tiles>button small:last-child{text-decoration:underline;text-underline-offset:3px}
+#begMsg.rv{display:grid;gap:4px;color:var(--ink)}#begMsg.rv i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;background:#882020}#begMsg.rv .rvRight i,#begMsg.rv .ok i{background:var(--seta,#2b6fd6)}
+.pzWarn .hearts{justify-self:center}
+.markRow label.swatch,.markRow label.switch{justify-content:flex-start;gap:10px}.markRow label.swatch span{text-align:left}

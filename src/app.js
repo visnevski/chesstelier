@@ -14,7 +14,7 @@ import {suspeita,glifos,grades,aprende,mapaDe,decifraGrade,sabe,MAPAS} from './l
 import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
-import {LESSONS,LEVEL_START,tierOf,DIAG,JUDGE,diagResult} from './licoes.js'
+import {LESSONS,LEVEL_START,tierOf,DIAG,JUDGE,diagResult,diagArea} from './licoes.js'
 import {THINK,IDEAS,FACTORS,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
 import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertorio-regras.js'
 import {ENDS,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'

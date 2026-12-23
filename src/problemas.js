@@ -19,7 +19,7 @@ peoes:[t('Final de peões|Final de peones|Pawn ending|Пешечный эндш�
 final:[t('Outros finais|Otros finales|Other endings|Другие окончания'),t('Com poucas peças, cada casa conta. Procure lances que ganham tempo.|Con pocas piezas, cada casilla cuenta. Busca jugadas que ganen tiempo.|With few pieces every square counts. Look for moves that gain time.|Когда фигур мало, важно каждое поле. Ищите ходы с выигрышем темпа.')]})
 const pzTry=k=>/^mate/.test(k)?'matePerdido':['pendurada','garfo','cravada'].includes(k)?k:['torres','peoes','final'].includes(k)?'final':'outro'
 const pzStartWord=()=>t('Começar|Empezar|Start'),pzReviewWord=()=>t('Rever erros|Repasar errores|Review mistakes|Повторить ошибки')
-const pzNoHearts=()=>t('As vidas de hoje acabaram. Amanhã voltam as cinco. O resto do Chesstelier continua aberto.|Se acabaron las vidas de hoy. Mañana vuelven las cinco. El resto de Chesstelier sigue abierto.|You are out of hearts today. All five return tomorrow. The rest of Chesstelier stays open.|Жизни на сегодня закончились. Завтра вернутся все пять. Остальной Chesstelier открыт.')
+const pzNoHearts=()=>t('As vidas de hoje acabaram, mas você pode continuar. A nota e a chama seguem contando.|Se acabaron las vidas de hoy, pero puedes seguir. La nota y la llama siguen contando.|You are out of hearts today, but you can keep going. Your rating and streak still count.|Жизни на сегодня закончились, но можно продолжать. Рейтинг и серия по-прежнему считаются.')
 let pz=null,pq=null,pzCg=null,pzRun=0
 const pzFresh=()=>({v:1,r:null,rd:PZ.rd,n:0,ok:0,h:PZ.hearts,run:0,day:'',seen:[],due:{},daily:{},now:null})
 const pzItem=q=>!!q&&/^\w{5}$/.test(q.id)&&/^[\w\/ -]{15,90}$/.test(q.fen)&&Array.isArray(q.line)&&q.line.every(u=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))&&Number.isFinite(q.rt)&&/^\w{3,12}$/.test(q.th)
@@ -39,7 +39,7 @@ let th=name.split('-')[0];return readPack(await r.text()).map(x=>({...x,th}))}
 async function pzCached(theme){try{let keys=await (await caches.open(PZ_CACHE)).keys();return keys.map(k=>k.url.split('/').at(-1).replace('.txt','')).filter(k=>k!=='dia'&&(!theme||k.startsWith(theme+'-')))}catch{return []}}
 async function pzPick(mode,theme){
 if(mode==='dia'){let l=await pzPack('dia');return l[dayItem(dayKey(),l.length)]}
-if(mode==='rever')return Object.values(pz.due).filter(x=>x.due<=dayKey()&&!pq.used.has(x.q.id)).sort((a,b)=>a.due<b.due?-1:1)[0]?.q||null
+if(mode==='rever')return Object.values(pz.due).filter(x=>(theme==='todos'||x.due<=dayKey())&&!pq.used.has(x.q.id)).sort((a,b)=>a.due<b.due?-1:1)[0]?.q||null
 let seen=new Set([...pz.seen,...pq.used]),b=bandOf(pz.r),lost=null
 let names=theme?[b,b-1,b+1,b-2,b+2,b-3,b+3,b-4,b+4].filter(x=>x>=0&&x<5).map(x=>theme+'-'+x):Object.keys(PZ_THEMES()).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]+'-'+b)
 for(let k of names){try{let q=choose(await pzPack(k),pz.r,seen);if(q)return q}catch(e){lost=e;break}}
@@ -54,18 +54,24 @@ const pzCosts=mode=>mode==='nivel'||mode==='tema'
 function pzDrop(){pzRun++;pzCg?.destroy?.();pzCg=null}
 async function openPuzzles(){
 pzDrop();pq=null;closeBookEngine();sheet('problemas',pzTitle(),pupWait());if(!historyRows.length)await historyList();await pzLoad();if(away('problemas')||pq)return
-let T=PZ_THEMES(),did=pz.daily[dayKey()],due=pzDue(),none=pz.h?'':' disabled'
-let mine=weakRows(myGames()).list.map(r=>r.k==='mate'?(bandOf(pz.r)<2?'mate1':'mate2'):r.k).filter(k=>T[k]).slice(0,3),chips=l=>'<div class="pzThemes">'+l.map(k=>'<button data-pztheme="'+k+'"'+none+'>'+T[k][0]+(pz.th?.[k]?'<small>'+pz.th[k][1]+' / '+pz.th[k][0]+'</small><i style="--v:'+Math.round(100*pz.th[k][1]/pz.th[k][0])+'%"></i>':'')+'</button>').join('')+'</div>'
+let T=PZ_THEMES(),did=pz.daily[dayKey()],due=pzDue()
+let mine=weakRows(myGames()).list.map(r=>r.k==='mate'?(bandOf(pz.r)<2?'mate1':'mate2'):r.k).filter(k=>T[k]).slice(0,3),chips=l=>'<div class="pzThemes">'+l.map(k=>'<button data-pztheme="'+k+'">'+T[k][0]+(pz.th?.[k]?'<small>'+pz.th[k][1]+' / '+pz.th[k][0]+'</small><i style="--v:'+Math.round(100*pz.th[k][1]/pz.th[k][0])+'%"></i>':'')+'</button>').join('')+'</div>'
 sheet('problemas',pzTitle(),'<div class="pzHome"><div class="pzTop"><div><small>'+t('Sua nota aqui|Tu nota aquí|Your puzzle rating|Ваш рейтинг задач')+'</small><b>'+pzRate()+'</b></div><div><small>'+t('Vidas|Vidas|Hearts|Жизни')+'</small>'+heartRow()+'</div><div><small>'+t('Resolvidos|Resueltos|Solved|Решено')+'</small><b>'+pz.ok+' / '+pz.n+'</b></div></div>'+
-(pz.now&&pz.h?'<button class="main big" data-pz="volta">'+t('Continuar de onde parou|Continuar donde lo dejaste|Pick up where you left off|Продолжить')+'</button>':'')+
+(pz.now?'<button class="main big" data-pz="volta">'+t('Continuar de onde parou|Continuar donde lo dejaste|Pick up where you left off|Продолжить')+'</button>':'')+
 '<div class="step plain"><span><b>'+t('Problema do dia|Problema del día|Puzzle of the day|Задача дня')+(did===undefined?'':did?' · ✓':' · ✗')+'</b><small>'+t('O mesmo para todo mundo hoje. Não gasta vida e mantém a sequência.|El mismo para todos hoy. No gasta vidas y mantiene la racha.|The same for everyone today. It costs no hearts and keeps your streak.|Сегодня одна для всех. Не тратит жизни и сохраняет серию.')+'</small></span><button class="main" data-pz="dia">'+(did===undefined?t('Resolver|Resolver|Solve|Решать'):t('Ver de novo|Ver otra vez|Again|Ещё раз'))+'</button></div>'+
-'<div class="step plain"><span><b>'+t('Subir de nível|Subir de nivel|Level up|Повысить уровень')+'</b><small>'+t('Temas misturados, perto da sua nota. Só este modo muda a nota.|Temas mezclados, cerca de tu nota. Solo este modo cambia la nota.|Mixed themes near your rating. Only this mode changes it.|Разные темы около вашего рейтинга. Рейтинг меняется только здесь.')+'</small></span><button class="main" data-pz="nivel"'+none+'>'+pzStartWord()+'</button></div>'+
+'<div class="step plain"><span><b>'+t('Subir de nível|Subir de nivel|Level up|Повысить уровень')+'</b><small>'+t('Temas misturados, perto da sua nota. Só este modo muda a nota.|Temas mezclados, cerca de tu nota. Solo este modo cambia la nota.|Mixed themes near your rating. Only this mode changes it.|Разные темы около вашего рейтинга. Рейтинг меняется только здесь.')+'</small></span><button class="main" data-pz="nivel">'+pzStartWord()+'</button></div>'+
 '<div class="step plain"><span><b>'+pzReviewWord()+'</b><small>'+(due?due+t(' para hoje. Não gasta vida.| para hoy. No gasta vidas.| due today. Costs no hearts.| на сегодня. Без потери жизней.'):t('Nada para rever hoje.|Nada que repasar hoy.|Nothing due today.|На сегодня ничего нет.'))+'</small></span><button data-pz="rever"'+(due?'':' disabled')+'>'+pzStartWord()+'</button></div>'+
 (pz.h?'':'<p class="pzOut">'+pzNoHearts()+'</p>')+
 (mine.length?'<h4>'+t('Parecidos com os seus erros|Parecidos a tus errores|Similar to your mistakes|Похожие на ваши ошибки')+'</h4>'+chips(mine):'')+
 '<h4>'+t('Escolher o tema|Elegir el tema|Pick a theme|Выбрать тему')+'</h4>'+chips(Object.keys(T))+(Object.keys(pz.th||{}).length?'<p class="mut"><small>'+t('Em cada tema: certos na primeira tentativa / feitos.|En cada tema: acertados al primer intento / hechos.|For each theme: solved on the first try / attempted.|В каждой теме: решено с первой попытки / всего.')+'</small></p>':'')+
-'<details class="how"><summary>'+t('Como funcionam as vidas e a nota|Cómo funcionan las vidas y la nota|How hearts and rating work|Как работают жизни и рейтинг')+'</summary><p>'+t('O ? ao lado da nota some quando ela fica firme. São 5 vidas por dia. Errar, usar a dica ou ver a solução tira uma; 3 acertos seguidos devolvem uma. As vidas só valem nesta aba. O problema errado volta para revisão no dia seguinte e depois em intervalos maiores. Os problemas vêm do banco público do Lichess (CC0).|El ? junto a la nota desaparece cuando se estabiliza. Hay 5 vidas al día. Fallar, usar la pista o ver la solución quita una; 3 aciertos seguidos devuelven una. Las vidas solo valen en esta pestaña. El problema fallado vuelve al día siguiente y luego en intervalos mayores. Los problemas vienen de la base pública de Lichess (CC0).|The ? next to your rating goes away once it settles. You get 5 hearts a day. A miss, a hint or showing the solution costs one; 3 in a row gives one back. Hearts only apply to this tab. A missed puzzle returns the next day, then at longer intervals. Puzzles come from the public Lichess database (CC0).|Знак ? рядом с рейтингом исчезает, когда он устоится. В день даётся 5 жизней. Ошибка, подсказка или показ решения отнимает одну; 3 верных подряд возвращают одну. Жизни действуют только в этом разделе. Нерешённая задача вернётся на следующий день, затем через большие промежутки. Задачи взяты из открытой базы Lichess (CC0).')+'</p></details></div>')}
+'<details class="how"><summary>'+t('Como funcionam as vidas e a nota|Cómo funcionan las vidas y la nota|How hearts and rating work|Как работают жизни и рейтинг')+'</summary><p>'+t('Sem vidas, você continua fazendo problemas normalmente.|Sin vidas, sigues haciendo problemas con normalidad.|With no hearts left, you can still solve puzzles as usual.|Без жизней задачи можно решать как обычно.')+'</p><p>'+t('O ? ao lado da nota some quando ela fica firme. São 5 vidas por dia. Errar, usar a dica ou ver a solução tira uma; 3 acertos seguidos devolvem uma. As vidas só valem nesta aba. O problema errado volta para revisão no dia seguinte e depois em intervalos maiores. Os problemas vêm do banco público do Lichess (CC0).|El ? junto a la nota desaparece cuando se estabiliza. Hay 5 vidas al día. Fallar, usar la pista o ver la solución quita una; 3 aciertos seguidos devuelven una. Las vidas solo valen en esta pestaña. El problema fallado vuelve al día siguiente y luego en intervalos mayores. Los problemas vienen de la base pública de Lichess (CC0).|The ? next to your rating goes away once it settles. You get 5 hearts a day. A miss, a hint or showing the solution costs one; 3 in a row gives one back. Hearts only apply to this tab. A missed puzzle returns the next day, then at longer intervals. Puzzles come from the public Lichess database (CC0).|Знак ? рядом с рейтингом исчезает, когда он устоится. В день даётся 5 жизней. Ошибка, подсказка или показ решения отнимает одну; 3 верных подряд возвращают одну. Жизни действуют только в этом разделе. Нерешённая задача вернётся на следующий день, затем через большие промежутки. Задачи взяты из открытой базы Lichess (CC0).')+'</p></details></div>')}
+let pzAsk=null
+// Sem vidas: um aviso por dia, e depois segue normalmente.
+function pzWarn(){
+pzDrop();let any=Object.keys(pz.due).length
+sheet('problemas',pzTitle(),'<div class="drillEnd pzWarn">'+heartRow()+'<p><b>'+t('As vidas de hoje acabaram.|Se acabaron las vidas de hoy.|You are out of hearts today.|Жизни на сегодня закончились.')+'</b></p><p>'+t('Você pode continuar assim mesmo. A nota e a chama seguem contando, e 3 acertos seguidos devolvem uma vida.|Puedes seguir igualmente. La nota y la llama siguen contando, y 3 aciertos seguidos devuelven una vida.|You can keep going anyway. Your rating and streak still count, and 3 in a row bring a heart back.|Можно продолжать и так. Рейтинг и серия считаются, а 3 верных ответа подряд вернут жизнь.')+'</p><button class="main" data-pz="segue">'+t('Continuar sem vidas|Seguir sin vidas|Keep going without hearts|Продолжить без жизней')+'</button>'+(any?'<button data-pz="errei">'+pzReviewWord()+'</button>':'')+'<button data-pz="casa">'+backWord()+'</button></div>')}
 async function pzStart(mode,theme='',ready=null){
+if(pzCosts(mode)&&!hearts(pz,dayKey())&&pz.warn!==dayKey()){pz.warn=dayKey();pzSave();pzAsk=[mode,theme,ready];return pzWarn()}
 let same=pq&&pq.mode===mode&&pq.theme===theme;pzDrop();let run=pzRun
 pq={mode,theme,used:same?pq.used:new Set(),tally:same?pq.tally:{n:0,ok:0}}
 let q=ready
@@ -101,7 +107,7 @@ if(mode==='nivel'){let old=Math.round(pz.r);Object.assign(pz,rate(pz,q.rt,ok));p
 if(pzCosts(mode)){hearts(pz,dayKey());pq.heart=beat(pz,ok)}
 if(mode==='dia'&&pz.daily[pq.day]===undefined)pz.daily[pq.day]=ok
 if(!pz.seen.includes(q.id))pz.seen.push(q.id);pz.seen=pz.seen.slice(-4000)
-let d=pz.due[q.id];if(!ok)pz.due[q.id]={q,box:0,due:addDays(dayKey(),1)};else if(d&&mode==='rever'){d.box++;if(d.box>YARD.steps.length)delete pz.due[q.id];else d.due=addDays(dayKey(),YARD.steps[d.box-1])}
+let d=pz.due[q.id];if(!ok)pz.due[q.id]={q,box:0,due:addDays(dayKey(),1)};else if(d&&mode==='rever'&&d.due<=dayKey()){d.box++;if(d.box>YARD.steps.length)delete pz.due[q.id];else d.due=addDays(dayKey(),YARD.steps[d.box-1])}
 let ids=Object.keys(pz.due);if(ids.length>400)delete pz.due[ids[0]]
 for(let k of Object.keys(pz.daily).sort().slice(0,-400))delete pz.daily[k]
 pz.now=null;pzSave();logTry('problemas',q.id,ok,ms,pzTry(q.th));pzTop()}
@@ -137,8 +143,8 @@ let run=pzRun;pq.busy=true;pzCount(false);html('#pzActs','');html('#pzPromo','')
 while(pq.i<pq.q.line.length){pzMove(pq.q.line[pq.i++]);pzDraw();await new Promise(r=>setTimeout(r,calm()?0:600));if(run!==pzRun)return}
 pzFinish(false)}
 function pzEnd(){
-let {n,ok}=pq.tally,dead=!pz.h&&pzCosts(pq.mode),later=Object.keys(pz.due).length;pzDrop();pq=null;pz.now=null;pzSave()
-sheet('problemas',pzTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(n&&ok*2>=n?1:4,true))+'<p><b>'+(n?ok+t(' de | de | of | из ')+n+t(' na primeira tentativa.| al primer intento.| on the first try.| с первой попытки.'):t('Acabaram os problemas novos aqui.|No quedan problemas nuevos aquí.|No new puzzles left here.|Новых задач здесь больше нет.'))+'</b></p>'+(dead?'<p>'+pzNoHearts()+'</p>':'')+(later?'<p>'+t('Problemas guardados para rever: |Problemas guardados para repasar: |Puzzles saved for review: |Задач на повторение: ')+later+'</p>':'')+week()+(pzDue()?'<button class="main" data-pz="rever">'+pzReviewWord()+'</button>':'')+'<button data-pz="casa">'+backWord()+'</button></div>')}
+let {n,ok}=pq.tally,later=Object.keys(pz.due).length;pzDrop();pq=null;pz.now=null;pzSave()
+sheet('problemas',pzTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(n&&ok*2>=n?1:4,true))+'<p><b>'+(n?ok+t(' de | de | of | из ')+n+t(' na primeira tentativa.| al primer intento.| on the first try.| с первой попытки.'):t('Acabaram os problemas novos aqui.|No quedan problemas nuevos aquí.|No new puzzles left here.|Новых задач здесь больше нет.'))+'</b></p>'+(later?'<p>'+t('Problemas guardados para rever: |Problemas guardados para repasar: |Puzzles saved for review: |Задач на повторение: ')+later+'</p>':'')+week()+(pzDue()?'<button class="main" data-pz="rever">'+pzReviewWord()+'</button>':'')+'<button data-pz="casa">'+backWord()+'</button></div>')}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
@@ -147,9 +153,11 @@ if(d.pzpromo&&pq?.promo){let u=pq.promo+d.pzpromo;pq.promo=null;return pzTryMove
 if(!d.pz)return
 if(d.pz==='casa')return openPuzzles()
 if(d.pz==='volta')return pz?.now?pzStart(pz.now.mode,pz.now.theme,pz.now.q):openPuzzles()
+if(d.pz==='segue')return pzAsk?pzStart(...pzAsk):openPuzzles()
+if(d.pz==='errei')return pzStart('rever','todos')
 if(['dia','nivel','rever'].includes(d.pz)){if(!pz||spot!=='problemas'){visit('problemas');return}return pzStart(d.pz)}
 if(!pq?.q)return
-if(d.pz==='mais')return pq.mode==='dia'?openPuzzles():pq.mode!=='rever'&&!pz.h?pzEnd():pzStart(pq.mode,pq.theme)
+if(d.pz==='mais')return pq.mode==='dia'?openPuzzles():pzStart(pq.mode,pq.theme)
 if(pq.busy||pq.over)return
 if(d.pz==='dica')pzHint()
 if(d.pz==='ver')pzShow()})

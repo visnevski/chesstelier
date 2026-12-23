@@ -58,3 +58,18 @@ Torneios, resultados e partidas vêm na hora da API pública de transmissões do
 - O adversário usa as redes do projeto Maia sem alteração. O nome "Parceiro de clube" é do Chesstelier; o projeto Maia não participa do site nem o endossa.
 - O executor (`src/clube-rede.js`) é código próprio, escrito a partir do formato público das redes do Leela Chess Zero.
 - Medido em 23/12/2026 contra partidas reais do Lichess: a rede de 1500 acertou 51% dos lances de jogadores de 1400 a 1600 (300 lances).
+
+## Lichess: sons
+
+- `src/sons/sfx`, `futuristic`, `nes` e `piano`: conjuntos de som de [Enigmahack](https://github.com/Enigmahack), do repositório [lichess-org/lila](https://github.com/lichess-org/lila) (`public/sound`, revisão ab2dba6d0846, 23/12/2026). Licença AGPL-3.0 ou posterior, segundo o `COPYING.md` do lila. Arquivos sem alteração, só renomeados.
+- `src/sons/standard`: conjunto padrão do Lichess, da mesma pasta e revisão. O `COPYING.md` do lila não traz autor nem licença própria para ele e o põe entre as exceções. Incluído com base em resposta do suporte do Lichess recebida por Eduardo Visnevski.
+- O conjunto `lisp` (CC BY-NC-SA 4.0) não é usado.
+
+## Níveis do Parceiro de clube
+
+- Até 1800: redes do projeto Maia com escolha própria do Chesstelier (`src/clube-niveis.js`). De 2000 em diante: Stockfish 19. Nomes e frases são do Chesstelier. O nível 2800 é uma homenagem não oficial a Bobby Fischer.
+
+## Lichess: exercícios de estrelas
+
+- `src/licoes-lila.js`: posições de 18 temas das lições "Learn" do [lila](https://github.com/lichess-org/lila) (`ui/learn/src/stage`, revisão ab2dba6d0846, 23/12/2026), © os autores do lila, AGPL-3.0 ou posterior. O aviso está no próprio arquivo. Convertidas para o formato do Chesstelier; um exercício ficou de fora porque só se resolve promovendo a cavalo, e os dois sem lance foram retirados.
+- Textos, nomes, ordem, desenho e regra das estrelas são do Chesstelier. Nenhum código, texto ou imagem das lições do Lichess foi copiado.

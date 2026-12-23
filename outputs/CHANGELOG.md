@@ -1,5 +1,29 @@
 # Mudanças
 
+## 7.76.0-beta (23/12/2026) — Vinte níveis, trilha do zero, sons e exercícios com estrelas
+
+**Parceiro de clube**
+- Vinte níveis, de 100 a 4000, cada um com nome e jeito próprios. O 2800 é a homenagem a Bobby Fischer; com ele desligado em Ajustes, o nível continua com outro nome.
+- Modo treino, desligado por padrão: a barra de avaliação aparece durante a partida e um aviso diz quando ela caiu depois do seu lance, sem contar a resposta. Dá para ligar e desligar no meio do jogo.
+- Até 1800, os lances vêm das redes Maia (jogadas de pessoas). Os níveis fracos escolhem lances piores que gente de verdade joga, e não lances ao acaso.
+- Medido com partidas entre vizinhos, pontos do mais forte: 100→200 82%, 200→300 86%, 300→400 61%, 400→500 75%, 500→700 64%, 700→900 75%, 900→1000 67%, 1000→1200 69%, 1200→1500 84%, 1500→1700 65%, 1700→1800 58%, 1800→2000 68%, 2000→2200 75%, 2200→2500 75%, 2500→2800 81%, 2800→3000 88%, 3000→3200 96%. De 13 a 51 partidas por par: a ordem é clara, o tamanho de cada degrau é aproximado.
+- 3200, 3500 e 4000 quase não se separam entre si: 54% e 50%, quase tudo empate. O 4000 pensa quatro segundos por lance, com o motor no máximo.
+
+**Trilha do zero (Iniciante)**
+- Oito capítulos, começando pelas peças: figura, nome, movimento e captura, uma por vez, com exercício no tabuleiro. Depois tabuleiro, xeque, lances especiais, valor das peças, primeira partida contra o nível 100, abertura a final e, por último, como ler a análise.
+- "Já sei isto" pula um capítulo. Quem já tinha feito as lições antigas de peças continua com elas feitas.
+
+**Estrelas**
+- Cada exercício vale até 3 estrelas; perde por tentativa errada ou por passar do mínimo de lances. Dá para repetir, a melhor nota fica, e nada bloqueia o avanço.
+- 18 lições extras com 107 posições das lições do Lichess (AGPL-3.0, com crédito). Textos, nomes, ordem e desenho são do Chesstelier.
+
+**Sons**
+- Sete pacotes em Configurações, com botão para ouvir lance, captura, roque, xeque, promoção e fim. O de madeira continua como padrão. Brilhante e capivarada não mudam. A escolha entra no backup, e os arquivos só baixam quando usados.
+
+Nada mudou nos limiares, nas fórmulas de precisão nem na calibração.
+
+[Publicada e verificada](https://5e316315.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.75.0-beta (23/12/2026) — Bugs na tela de análise
 
 - **Tudo na tela, no computador:** tabuleiro, botões de navegação, gráfico e linha do motor cabem sem rolar, com o tabuleiro grande e com o menor. No "Tabuleiro menor", o gráfico saiu de baixo da dobra e ocupa a coluna da direita, onde havia um vazio; o tabuleiro desse modo também cresceu. Em tela baixa e larga aparecem as três linhas do motor ao lado dos lances.

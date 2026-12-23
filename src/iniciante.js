@@ -6,14 +6,23 @@ const areaName=k=>({tatica:t('Tática|Táctica|Tactics|Тактика'),prevenca
 let beg=null,begAt=null,begCg=null,begRun=0,diag=null,diagTick
 const testOk=v=>v===undefined||!!v&&/^\d{4}-\d\d-\d\d$/.test(v.day)&&Array.isArray(v.log)&&v.log.length<=20&&v.log.every(x=>/^[tdfpa]$/.test(x?.k)&&typeof x.ok==='boolean'&&typeof x.fen==='string'&&/^[\w\/ -]{15,90}$/.test(x.fen)&&[x.mine,x.right].every(y=>y===null||/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(y)||Number.isInteger(y)&&y>=0&&y<3)&&(x.u===undefined||/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(x.u)))
 const begOk=v=>v.v===1&&!!v.done&&typeof v.done==='object'&&Object.values(v.done).every(x=>Number.isInteger(x.box)&&Number.isInteger(x.n)&&/^\d{4}-\d\d-\d\d$/.test(x.due))&&(v.level===null||Number.isInteger(v.level)&&v.level>=0&&v.level<6)&&(v.diag===null||Number.isFinite(v.diag?.r)&&/^\d{4}-\d\d-\d\d$/.test(v.diag.day)&&Object.entries(v.diag.areas).every(([k,x])=>/^\w{4,10}$/.test(k)&&x.length===2&&x.every(Number.isInteger))&&/^\w{0,10}$/.test(v.diag.weak))&&testOk(v.test)
-async function begLoad(){if(!beg){let x=null;try{x=await metaStore('readonly',s=>s.get('iniciante'))}catch{}beg=x&&begOk(x)?x:{v:1,done:{},level:null,diag:null}}return beg}
+async function begLoad(){if(!beg){let x=null;try{x=await metaStore('readonly',s=>s.get('iniciante'))}catch{}beg=x&&begOk(x)?x:{v:1,done:{},level:null,diag:null};begMove2()}return beg}
 const begSave=()=>metaStore('readwrite',s=>s.put(beg,'iniciante')).catch(()=>{})
 function begDrop(){begRun++;clearInterval(diagTick);begCg?.destroy?.();begCg=null;begAt=null;diag=null;closeBookEngine()}
 // Escolher o nível só ajusta o ponto de partida dos problemas de quem ainda não tem nota firme.
 async function setLevel(k){
 beg.level=k;begSave();await pzLoad();if(pz.n<10||pz.rd>200){pz.r=beg.diag&&tierOf(beg.diag.r)===k?beg.diag.r:LEVEL_START[k];pz.rd=Math.max(pz.rd,200);pzSave()}}
-const begNext=()=>LESSONS.find(l=>!beg.done[l[0]])
+// As lições importadas (licoes-lila.js, AGPL) entram na ordem da trilha.
+{let all=[...LESSONS,...LILA];LESSONS.splice(0,LESSONS.length,...TRAIL.flatMap(x=>x[1]).map(id=>all.find(l=>l[0]===id)))}
+const LILA_IDS=new Set(LILA.map(l=>l[0])),TRAIL_SKIP='9999-12-31',begSkipped=id=>beg.done[id]?.due===TRAIL_SKIP
+// Quem já tinha feito as lições antigas de peças não volta ao começo.
+function begMove2(){for(let [old,ids] of [['linhas',['torre','bispo','dama']],['saltos',['cavalo','peao','rei']]])if(beg.done[old]){for(let id of ids)beg.done[id]??={...beg.done[old]};delete beg.done[old];begSave()}}
+const starRow=n=>'<span class="estrelas" role="img" aria-label="'+n+' / 3 '+t('estrelas|estrellas|stars|звезды')+'">'+[1,2,3].map(i=>'<svg viewBox="0 0 24 24" aria-hidden="true" class="'+(i<=n?'cheia':'')+'"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z"/></svg>').join('')+'</span>'
+const begNext=()=>LESSONS.find(l=>!beg.done[l[0]]&&!LILA_IDS.has(l[0]))||LESSONS.find(l=>!beg.done[l[0]])
 const begDue=()=>LESSONS.filter(l=>beg.done[l[0]]?.due<=dayKey())
+// Um capítulo por vez: abre o atual, os outros ficam a um toque.
+const begTrail=(next,due)=>'<div class="trilha">'+TRAIL.map(([name,ids],i)=>{let n=ids.filter(id=>beg.done[id]).length,sum=ids.reduce((s,id)=>s+(beg.done[id]?.s||0),0)
+return '<details '+(ids.includes(next?.[0])||due.some(l=>ids.includes(l[0]))?'open':'')+'><summary><i aria-hidden="true">'+(n===ids.length?'✓':i+1)+'</i><b>'+t(name)+'</b><small>'+n+' / '+ids.length+(sum?' · '+sum+' / '+ids.length*3+' ★':'')+'</small></summary><div class="begList">'+ids.map(id=>{let l=LESSONS.find(l=>l[0]===id),d=beg.done[id];return '<button data-beg="'+id+'"><i aria-hidden="true">'+(d?'✓':'·')+'</i><span>'+t(l[1])+(begSkipped(id)?'<small>'+t('Você já sabia|Ya lo sabías|You already knew it|Вы это уже знали')+'</small>':due.some(x=>x[0]===id)?'<small>'+t('Rever hoje|Repasar hoy|Review today|Повторить сегодня')+'</small>':'')+'</span>'+(d?.s?starRow(d.s):'')+'</button>'}).join('')+'</div>'+(n<ids.length?'<button class="quieto" data-begskip="'+i+'">'+t('Já sei isto, pular|Ya lo sé, saltar|I know this, skip|Я это знаю, пропустить')+'</button>':'')+'</details>'}).join('')+'</div>'
 async function openBeginner(){
 begDrop();sheet('iniciante',begTitle(),pupWait());let run=begRun;await begLoad();if(!historyRows.length)await historyList();if(away('iniciante')||run!==begRun)return
 let n=LESSONS.filter(l=>beg.done[l[0]]).length,next=begNext(),due=begDue(),d=beg.diag,high=beg.level!=null&&beg.level>1
@@ -21,14 +30,14 @@ let path=high?'<div class="step plain"><span><b>'+t('Seu ponto de partida: Probl
 sheet('iniciante',begTitle(),'<div class="begHome">'+pupSays(13,n===LESSONS.length?t('Caminho completo! Agora analise a sua primeira partida e treine no Quintal com os seus próprios erros.|¡Camino completo! Ahora analiza tu primera partida y entrena en el Patio con tus propios errores.|Path complete! Now analyze your first game and practice your own mistakes in the Yard.|Путь пройден! Теперь разберите первую партию и тренируйтесь на своих ошибках во Дворике.'):t('Lições de poucos minutos, no tabuleiro. Errar aqui faz parte e não tira nada.|Lecciones de pocos minutos, en el tablero. Fallar aquí es parte y no resta nada.|Lessons of a few minutes, on the board. Mistakes are part of it and cost nothing.|Уроки по несколько минут, прямо на доске. Ошибаться здесь нормально, ничего не отнимается.'))+
 (n===LESSONS.length?'<div class="row"><button class="main" data-go="partidas">'+t('Analisar uma partida|Analizar una partida|Analyze a game|Разобрать партию')+'</button><button data-go="quintal">'+yardName()+'</button></div>':'')+path+
 '<h4>'+t('Lições|Lecciones|Lessons|Уроки')+' · '+n+' / '+LESSONS.length+'</h4>'+(next?'<button class="big '+(high?'':'main')+'" data-beg="'+next[0]+'">'+(n?t('Continuar: |Continuar: |Continue: |Продолжить: '):t('Começar: |Empezar: |Start: |Начать: '))+t(next[1])+'</button>':'')+
-'<div class="begList">'+LESSONS.map(([id,name],i)=>'<button data-beg="'+id+'"><i aria-hidden="true">'+(beg.done[id]?'✓':i+1)+'</i><span>'+t(name)+(due.some(x=>x[0]===id)?'<small>'+t('Rever hoje|Repasar hoy|Review today|Повторить сегодня')+'</small>':'')+'</span></button>').join('')+'</div>'+
+begTrail(next,due)+
 '<h4>'+t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать свой уровень')+'</h4><div class="step plain"><span><b>'+(d?t('Resultado: cerca de |Resultado: cerca de |Result: about |Результат: около ')+d.r+(d.weak?' · '+t('comece por |empieza por |start with |начните с: ')+areaName(d.weak):''):t('Teste de 12 questões|Prueba de 12 preguntas|12-question test|Тест из 12 заданий'))+'</b><small>'+t('Até 12 minutos. É uma estimativa, e dá para refazer.|Hasta 12 minutos. Es una estimación y puedes repetirla.|Up to 12 minutes. It is an estimate, and you can retake it.|До 12 минут. Это лишь оценка, тест можно пройти снова.')+'</small></span><button data-beg="diag">'+(d?t('Refazer|Repetir|Retake|Пройти снова'):pzStartWord())+'</button>'+(beg.test?'<button data-beg="rever">'+t('Revisar respostas|Revisar respuestas|Review answers|Посмотреть ответы')+'</button>':'')+'</div>'+
 '<p class="mut">'+t('Ou escolha o nível você mesmo:|O elige tú el nivel:|Or pick your level yourself:|Или выберите уровень сами:')+(kept('paw.nivel')==='conta'?' '+t('Hoje ele vem do rating da sua conta.|Hoy viene del rating de tu cuenta.|It currently comes from your account rating.|Сейчас он взят из рейтинга вашего аккаунта.'):'')+'</p><div class="pzThemes niveis" id="begLevels">'+levelNames().map((x,i)=>'<button data-beglevel="'+i+'" aria-pressed="'+(beg.level===i)+'">'+x+'</button>').join('')+'</div></div>')}
 
 // ---------- Tabuleiro comum às lições e ao teste
 function begBoard(title,back='casa',place='iniciante',attr='beg'){
 begCg?.destroy?.();begCg=null
-sheet(place,title,'<div class="pzPlay"><div class="pzCg"></div><div class="pzSide"><div class="pzBar"><button data-'+attr+'="'+back+'">'+exitWord()+'</button><b id="begCount"></b></div><p id="begSay"></p><p id="begMsg" role="status"></p><div id="begActs" class="row"></div></div></div>')
+sheet(place,title,'<div class="pzPlay"><div class="pzCg"></div><div class="pzSide"><div class="pzBar"><button data-'+attr+'="'+back+'">'+exitWord()+'</button><b id="begCount"></b></div><div id="begFig" aria-hidden="true"></div><p id="begSay"></p><p id="begMsg" role="status"></p><div id="begActs" class="row"></div></div></div>')
 begCg=Chessground($('.pzCg'),{animation:{enabled:!calm(),duration:210}})}
 function begDraw(o){
 let c=o.c,turn=side(c?c.turn():'w'),dests=new Map();if(o.free&&c)for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
@@ -40,12 +49,14 @@ const queenIt=(c,a,b)=>a+b+(c.get(a)?.type==='p'&&/[18]$/.test(b)?'q':'')
 // ---------- Lições
 async function begLesson(id){
 begDrop();await begLoad();let l=LESSONS.find(x=>x[0]===id);if(!l||away('iniciante'))return
-begAt={l,i:0,slips:0,since:window.performance.now()};begBoard(t(l[1]));begStep()}
-const begDone=text=>{let a=begAt;a.over=true;begText('#begMsg',text||'','ok');html('#begActs','<button class="main" data-beg="mais">'+(a.i+1<a.l[2].length?nextWord():t('Concluir lição|Terminar lección|Finish lesson|Завершить урок'))+'</button>');if(/[mp]/.test(a.l[2][a.i][0]))playOn(begCg,a.c.fen());let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
-const begNo=text=>{begAt.slips++;begText('#begMsg',text||t('Ainda não. Tente de novo.|Todavía no. Prueba otra vez.|Not yet. Try again.|Пока нет. Попробуйте ещё раз.'),'no')}
+begAt={l,i:0,slips:0,bad:0,got:[],since:window.performance.now()};begBoard(t(l[1]));begStep()}
+const begDone=(text,stars)=>{let a=begAt;a.over=true;if(a.l[2][a.i][0]!=='t')a.got[a.i]=Math.max(a.got[a.i]||0,stars||starsFor(0,a.bad));begText('#begMsg',text||'','ok');html('#begActs','<button class="main" data-beg="mais">'+(a.i+1<a.l[2].length?nextWord():t('Concluir lição|Terminar lección|Finish lesson|Завершить урок'))+'</button>');if(/^[mp]$/.test(a.l[2][a.i][0]))playOn(begCg,a.c.fen());let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+const begNo=text=>{begAt.slips++;begAt.bad++;begText('#begMsg',text||t('Ainda não. Tente de novo.|Todavía no. Prueba otra vez.|Not yet. Try again.|Пока нет. Попробуйте ещё раз.'),'no')}
 function begStep(){
-let a=begAt,run=++begRun,s=a.l[2][a.i],[k,fen]=s;a.over=false;a.help=0;$('#begCount').textContent=(a.i+1)+' / '+a.l[2].length;begText('#begMsg','');html('#begActs','')
+let a=begAt,run=++begRun,s=a.l[2][a.i],[k,fen]=s;a.over=false;a.help=0;a.bad=0;a.star=null;begFigure(k==='t'&&s[4]||'');begCg.set({highlight:{custom:new Map()}});$('#begCount').textContent=(a.i+1)+' / '+a.l[2].length;begText('#begMsg','');html('#begActs','')
 if(k==='t'){begText('#begSay',t(s[2]));begDraw({fen,arrows:s[3]?s[3].split(' '):[]});return begDone('')}
+if(k==='e')return begStars()
+if(k==='g'){begText('#begSay',t(s[2]));begDraw({fen});return html('#begActs','<button class="main" data-beg="jogar">'+t('Jogar contra o |Jugar contra |Play |Играть: ')+clbName(100)+'</button><button data-beg="pular">'+t('Pular|Saltar|Skip|Пропустить')+'</button>')}
 if(k==='s'){begText('#begSay',t(s[3]));return begDraw({fen,tap:q=>{if(a.over||run!==begRun)return;if(q!==s[2])return begNo(t('Essa é |Esa es |That is |Это ')+q+'. '+t('Tente de novo.|Prueba otra vez.|Try again.|Попробуйте ещё раз.'));begDraw({fen,arrows:[q]});begDone(t(s[4]))}})}
 if(k==='q'){begText('#begSay',t(s[2]));begDraw({fen,me:fen.split(' ')[1]});return html('#begActs',s[3].map((x,i)=>'<button data-begpick="'+i+'">'+t(x)+'</button>').join(''))}
 let c=a.c=new Chess(fen);a.me=c.turn();begText('#begSay',t(k==='m'?s[3]:s[2]));begHelp()
@@ -65,14 +76,39 @@ if(run!==begRun||a!==begAt)return
 let m=c.move(u?uciMove(u):c.moves()[0]);if(ended())return begDraw({c,me:a.me,last:[m.from,m.to]})
 begText('#begMsg','');begDraw({c,me:a.me,free:true,last:[m.from,m.to],play:begPlay})}
 async function begHint(){
-let a=begAt,run=begRun,s=a.l[2][a.i],c=a.c,u;if(a.over||c.turn()!==a.me||c.isGameOver())return;a.slips++
+if(begAt.star)return
+let a=begAt,run=begRun,s=a.l[2][a.i],c=a.c,u;if(a.over||c.turn()!==a.me||c.isGameOver())return;a.slips++;a.bad++
 if(s[0]==='m')u=s[2]==='#'?c.moves({verbose:true}).find(m=>m.san.endsWith('#'))?.lan:s[2]==='*'?c.moves({verbose:true})[0].lan:s[2].split(' ')[0]
 else try{u=(await askEngine(c.fen(),{depth:14}))[0]?.pv[0]}catch{}
 if(u&&run===begRun&&a===begAt&&c.turn()===a.me)begCg.setAutoShapes([{orig:u.slice(0,2),dest:u.slice(2,4),brush:'green'}])}
 function begFinish(){
-let a=begAt,id=a.l[0],ok=a.slips<=1,x=beg.done[id]??={box:0,n:0,due:''};x.n++;x.box=ok?Math.min(YARD.steps.length,x.box+1):Math.max(1,x.box);x.due=addDays(dayKey(),YARD.steps[x.box-1]);begSave()
+let a=begAt,id=a.l[0],ok=a.slips<=1,x=beg.done[id]??={box:0,n:0,due:''},got=a.got.filter(Boolean),stars=got.length?Math.max(1,Math.floor(got.reduce((s,y)=>s+y,0)/got.length)):3;x.n++;x.s=Math.max(x.s||0,stars);x.box=ok?Math.min(YARD.steps.length,x.box+1):Math.max(1,x.box);x.due=addDays(dayKey(),YARD.steps[x.box-1]);begSave()
 logTry('iniciante',id,ok,window.performance.now()-a.since,id==='final'||id==='mates'?'final':id==='abertura'||id==='brancas'||id==='pretas'?'desenvolvimento':id==='habitos'?'pendurada':'outro')
-let train=a.l[3],next=begNext();begDrop();sheet('iniciante',begTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(1,true))+'<p><b>'+t('Lição concluída: |Lección terminada: |Lesson complete: |Урок пройден: ')+t(a.l[1])+'</b></p><p>'+t('Ela volta para revisão em |Vuelve para repaso en |It comes back for review in |Повторение через (дней): ')+YARD.steps[x.box-1]+(lang===3?'':YARD.steps[x.box-1]===1?t(' dia.| día.| day.'):t(' dias.| días.| days.'))+'</p>'+(train?'<button data-begtrain="'+train.join('|')+'">'+t('Treinar as linhas desta abertura|Entrenar las líneas de esta apertura|Practice this opening’s lines|Тренировать варианты этого дебюта')+'</button>':'')+(next?'<button class="main" data-beg="'+next[0]+'">'+t('Próxima: |Siguiente: |Next: |Далее: ')+t(next[1])+'</button>':'')+'<button data-beg="casa">'+backWord()+'</button></div>')}
+let train=a.l[3],next=begNext();begDrop();sheet('iniciante',begTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(1,true))+'<p><b>'+t('Lição concluída: |Lección terminada: |Lesson complete: |Урок пройден: ')+t(a.l[1])+'</b></p><p class="notaLicao">'+starRow(stars)+(x.s>stars?' <small>'+t('Sua melhor nota: |Tu mejor nota: |Your best: |Ваш лучший результат: ')+x.s+' ★</small>':'')+'</p>'+(stars<3?'<button data-beg="'+id+'">'+t('Repetir para ganhar 3 estrelas|Repetir para ganar 3 estrellas|Repeat to earn 3 stars|Повторить и получить 3 звезды')+'</button>':'')+'<p>'+t('Ela volta para revisão em |Vuelve para repaso en |It comes back for review in |Повторение через (дней): ')+YARD.steps[x.box-1]+(lang===3?'':YARD.steps[x.box-1]===1?t(' dia.| día.| day.'):t(' dias.| días.| days.'))+'</p>'+(train?'<button data-begtrain="'+train.join('|')+'">'+t('Treinar as linhas desta abertura|Entrenar las líneas de esta apertura|Practice this opening’s lines|Тренировать варианты этого дебюта')+'</button>':'')+(next?'<button class="main" data-beg="'+next[0]+'">'+t('Próxima: |Siguiente: |Next: |Далее: ')+t(next[1])+'</button>':'')+'<button data-beg="casa">'+backWord()+'</button></div>')}
+
+// ---------- Exercícios de estrelas: só o jogador anda. As regras e a contagem ficam em starGame (licoes.js).
+const PIECE_ROLE={R:'rook',B:'bishop',Q:'queen',K:'king',N:'knight',P:'pawn'}
+function begFigure(p){html('#begFig',p?'<span class="cg-wrap mini"><piece class="white '+PIECE_ROLE[p]+'"></piece></span>':'')}
+function begStars(){
+let a=begAt,s=a.l[2][a.i],l=s[2];a.star=starGame(l,s[1],Chess);a.over=false;begText('#begSay',t(s[3]));begText('#begMsg','');begStarActs();begStarDraw(l.h&&!a.bad?l.h.split(' '):[])}
+const begCount=()=>{let g=begAt.star;return t('Lances: |Jugadas: |Moves: |Ходы: ')+g.n+' / '+g.need}
+function begStarActs(){let a=begAt;html('#begActs','<b class="conta">'+begCount()+'</b><button data-beg="zerar">'+t('Recomeçar|Reiniciar|Restart|Заново')+'</button>'+(a.bad>1||a.star.n>a.star.need?'<button data-beg="pular">'+t('Pular|Saltar|Skip|Пропустить')+'</button>':''))}
+function begStarDraw(arrows,last,lock,brush='green'){
+let g=begAt.star,dests=new Map();if(!lock)for(let m of g.c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
+begCg.set({fen:g.show(),orientation:side(g.me),turnColor:side(g.me),check:lock==='xeque'?side(g.me==='w'?'b':'w'):g.c.isCheck()?side(g.c.turn()):false,lastMove:last,highlight:{custom:new Map([...g.stars].map(q=>[q,'estrela']))},movable:{free:false,rookCastle:false,color:lock?undefined:side(g.me),dests,events:{after:begStarMove}},selectable:{enabled:true},draggable:{enabled:true},events:{select:undefined},premovable:{enabled:false},disableContextMenu:true})
+begCg.setAutoShapes((arrows||[]).map(u=>({orig:u.slice(0,2),dest:u.slice(2,4)||undefined,brush})))}
+function begStarMove(x,y){
+let a=begAt,g=a.star,run=begRun,s=a.l[2][a.i],l=s[2];if(a.over)return
+let r=g.play(queenIt(g.c,x,y));if(!r)return begStarDraw()
+playSound(r.took?'capture':'move')
+if(r.state==='ok'){let stars=starsFor(g.n-g.need,a.bad,g.need);begStarDraw([],[x,y],true);begDone('',stars);html('#begMsg',starRow(Math.max(stars,a.got[a.i]))+' <span>'+(stars===3?t('Perfeito.|Perfecto.|Perfect.|Отлично.'):g.n>g.need?t('Conseguiu. Dá para fazer em |Conseguido. Se puede hacer en |Done. It can be solved in |Готово. Можно решить за ')+g.need+(lang===3?' ход.':'.'):t('Conseguiu.|Conseguido.|Done.|Готово.'))+'</span>')
+if(stars<3)$('#begActs').insertAdjacentHTML('beforeend','<button data-beg="denovo">'+t('Tentar 3 estrelas|Intentar 3 estrellas|Try for 3 stars|Попробовать на 3 звезды')+'</button>');return}
+if(r.state==='fail'){a.over=true;begStarDraw(r.bad?[r.bad]:[],[x,y],true,'red');begNo(r.bad?t('Essa peça seria capturada de graça. Tente de novo.|Esa pieza se perdería gratis. Prueba otra vez.|That piece would be lost for nothing. Try again.|Эту фигуру взяли бы даром. Попробуйте ещё раз.'):l.k==='r'||l.k==='R'?t('Assim o roque deixa de ser possível. Tente de novo.|Así el enroque deja de ser posible. Prueba otra vez.|That gives up the right to castle. Try again.|После этого рокировка невозможна. Попробуйте ещё раз.'):'')
+html('#begActs','<button class="main" data-beg="zerar">'+t('Tentar de novo|Probar otra vez|Try again|Ещё раз')+'</button>'+(a.bad>1?'<button data-beg="pular">'+t('Pular|Saltar|Skip|Пропустить')+'</button>':''));return $('#begActs .main').focus({preventScroll:true})}
+begStarDraw([],r.reply?[r.reply.slice(0,2),r.reply.slice(2,4)]:[x,y]);begStarActs();begText('#begMsg','')}
+// A primeira partida da trilha termina a lição quando acaba, com qualquer resultado.
+function begGame(){$('#details').close();closePage();openFree({side:'w'});startMatch({level:100,side:'w',bot:'clube',solta:true,treino:false,trilha:true})}
+async function begGameOver(){await begLoad();let x=beg.done.primeira??={box:0,n:0,due:''};x.n++;x.s=3;x.box=1;x.due=TRAIL_SKIP;await begSave();logTry('iniciante','primeira',true,0,'outro')}
 
 // ---------- Diagnóstico: 12 questões, até 12 minutos, uma resposta por questão
 async function startDiag(){
@@ -146,6 +182,7 @@ if(d.diag&&diag){let q=diag.q,pick=d.diag==='x'?null:+d.diag;return q&&diagAnswe
 if(d.begpick&&begAt&&!begAt.over){let s=begAt.l[2][begAt.i];return +d.begpick===s[4]?begDone(t(s[5])):begNo(t(s[5]))}
 if(b.id==='begHide'){keep('paw.beg','1');return $('#begCall')?.remove()}
 if(d.begarea)return tvOpen(d.begarea)
+if(d.begskip!==undefined){await begLoad();for(let id of TRAIL[d.begskip][1])beg.done[id]??={box:1,n:0,due:TRAIL_SKIP};await begSave();return openBeginner()}
 if(!d.beg)return
 if(d.beg==='rever'){await begLoad();if(beg.test)tvOpen();return}
 if(d.beg==='resultado')return beg.diag?diagShow():openBeginner()
@@ -154,8 +191,11 @@ if(d.beg==='casa')return openBeginner()
 if(d.beg==='diag')return startDiag()
 if(d.beg==='mais'&&begAt){if(!begAt.over)return;if(++begAt.i<begAt.l[2].length)return begStep();return begFinish()}
 if(d.beg==='dica'&&begAt)return begHint()
-if(d.beg==='zerar'&&begAt)return begStep()
-if(d.beg==='pular'&&begAt){begAt.slips++;return begDone('')}
+if(d.beg==='zerar'&&begAt)return begAt.star?begStars():begStep()
+if(d.beg==='denovo'&&begAt)return begStep()
+if(d.beg==='jogar')return begGame()
+if(d.beg==='voltar'){leaveForHome();return arrive('iniciante')}
+if(d.beg==='pular'&&begAt){begAt.slips++;if(begAt.star)begStarDraw([],undefined,true);return begDone('',1)}
 begLesson(d.beg)})
 // Convite no início para quem ainda não tem partidas; dá para dispensar para sempre. O menu continua com a aba.
 function begInvite(){

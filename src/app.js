@@ -15,7 +15,8 @@ import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
 import {readMove} from './cegas-lance.js'
-import {LESSONS,LEVEL_START,tierOf,DIAG,JUDGE,diagResult,diagArea} from './licoes.js'
+import {LILA} from './licoes-lila.js'
+import {LESSONS,TRAIL,starGame,starsFor,LEVEL_START,tierOf,DIAG,JUDGE,diagResult,diagArea} from './licoes.js'
 import {THINK,IDEAS,FACTORS,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
 import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertorio-regras.js'
 import {ENDS,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
@@ -325,7 +326,7 @@ ctx=new (window.AudioContext||window.webkitAudioContext)()
 output=ctx.createGain();output.gain.value=prefs.volume/100;output.connect(ctx.destination)
 if(location.protocol.startsWith('http'))for(let key of (WEB_RELEASE?WEB_RELEASE.sounds:soundNames))fetch('/sounds/'+key+'.mp3').then(async r=>{
 if(r.status===200&&r.headers.get('content-type')?.startsWith('audio/'))loadedSounds[key]=await ctx.decodeAudioData(await r.arrayBuffer())}).catch(()=>{})
-loadOwn()}
+loadPack(prefs.pack).catch(()=>{});loadOwn()}
 if(first||ctx.state!=='running'){
 ctx.resume().catch(()=>{})
 // Iniciar um quadro silencioso dentro do gesto, sem esperar pelo download ou pelo resume.
@@ -378,7 +379,10 @@ if(!ctx||!output||ctx.state==='closed'||(!test&&(home||scanning||!prefs.volume||
 if(playOwn(key))return
 let file=loadedSounds[key]
 if(file){let s=ctx.createBufferSource();s.buffer=file;source(s,output,ctx.currentTime,Math.min(file.duration,1.5));return}
+if(FILE_PACKS.includes(prefs.pack)&&playPack(prefs.pack,key))return
 if(prefs.pack!=='classic'&&newSound(key))return
+classicSound(key)}
+function classicSound(key){
 switch(key){
 case 'promotion':
 case 'move':wood();break
@@ -522,7 +526,7 @@ try{await navigator.clipboard.writeText(data);toast(t('Informações copiadas|In
 function about(){
 html('#modal h3',esc(APP_NAME)+' · GPL v3')
 let msg=t('A precisão estimada usa as categorias. O método Lichess combina médias ponderada e harmônica. O rating é uma estimativa.|La precisión estimada usa categorías. El método Lichess combina medias ponderada y armónica. El rating es una estimación.|Estimated accuracy uses categories. Lichess combines weighted and harmonic means. Ratings are estimates.')
-html('#info','<p><b>'+madeBy()+'</b></p>'+transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+clubName()+': <a href="https://github.com/CSSLab/maia-chess" target="_blank" rel="noopener">Maia Chess</a> · CSSLab, University of Toronto · GPLv3 · <a href="leitor/clube/LICENSE">GPL-3</a><br>'+t('Problemas|Problemas|Puzzles|Задачи')+': <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a> · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
+html('#info','<p><b>'+madeBy()+'</b></p>'+transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+clubName()+': <a href="https://github.com/CSSLab/maia-chess" target="_blank" rel="noopener">Maia Chess</a> · CSSLab, University of Toronto · GPLv3 · <a href="leitor/clube/LICENSE">GPL-3</a><br>'+t('Problemas|Problemas|Puzzles|Задачи')+': <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a> · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Sons do Lichess|Sonidos de Lichess|Lichess sounds|Звуки Lichess')+': sfx, futuristic, nes, piano · <a href="https://github.com/lichess-org/lila" target="_blank" rel="noopener">lila</a> · Enigmahack · AGPLv3+ · standard · Lichess<br>'+t('Exercícios de estrelas|Ejercicios de estrellas|Star exercises|Упражнения со звёздами')+': <a href="https://github.com/lichess-org/lila/tree/master/ui/learn" target="_blank" rel="noopener">lila</a> · AGPLv3+<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
 $('#info').insertAdjacentHTML('beforeend',privacy()+installPanel()+'<p>'+feedbackLink()+'</p>'+'<button id="copyInfo">'+t('Copiar diagnóstico|Copiar diagnóstico|Copy diagnostics|Скопировать диагностику')+'</button> <small class="mut">'+t('Versão, etapa da análise, reinícios do motor e tamanho da tela. Sem dados pessoais.|Versión, etapa del análisis, reinicios del motor y tamaño de pantalla. Sin datos personales.|Version, analysis stage, engine restarts and screen size. No personal data.|Версия, этап анализа, перезапуски движка и размер экрана. Без личных данных.')+'</small>')
 $('#modal').showModal();$('#info').scrollTop=0}
 const poses=['euphoric','delighted','proud','pleased','nod','reading','dubious','sad','crying','shocked','win','loss','ponder','idle']
@@ -649,7 +653,7 @@ if(reproducible)count=1
 let memory=w.lite?16:hashPerWorker(),settings=[count,memory].join('/');w.nodes=0
 if(w.settings!==settings){if(full&&!w.lite)w.postMessage('setoption name Threads value '+count);w.postMessage('setoption name Hash value '+memory);w.settings=settings}
 return new Promise((ok,no)=>{
-let batch=[],level=0,nodes=0,renew=watch(w,no,d||ms?30000:90000)
+let batch=[],level=0,nodes=0,renew=watch(w,no,d||ms||p.limite?30000:90000)
 w.onmessage=({data:s})=>{
 if(typeof s!='string')return
 // Numa posição difícil o motor pode levar mais de 30 s sem linha nova; "info ... currmove" mostra que ele segue vivo.
@@ -662,7 +666,7 @@ batch[num-1]={v:(type=='cp'?+x:Math.sign(+x)*(C.mateBase-Math.abs(x)))*(p.fen.in
 if(ondata&&(num==n||num==1&&level==1))ondata({lines:batch.filter(Boolean),d:level})}
 if(s.startsWith('bestmove')){release(w);engineBack();if(match&&batch[0]&&s.split(' ')[1])batch[0].seq=[s.split(' ')[1]];if(!batch.length){if(liveJob?.stopped||w.preempt)return ok(null);return no(Error('empty'))};ok({lines:batch.filter(Boolean),d:level,nodes,done:true})}}
 if(reproducible)w.postMessage('ucinewgame')
-for(let msg of ['setoption name MultiPV value '+n,'position fen '+p.fen,(ms?'go movetime '+ms:d?'go depth '+d:'go infinite')+(p.only?' searchmoves '+p.only.join(' '):'')])w.postMessage(msg)})}
+for(let msg of ['setoption name MultiPV value '+n,'position fen '+p.fen,(p.limite?'go nodes '+p.limite:ms?'go movetime '+ms:d?'go depth '+d:'go infinite')+(p.only?' searchmoves '+p.only.join(' '):'')])w.postMessage(msg)})}
 function key(p,d,n,lite){let prefix=reproducible?'clean1-'+(lite?16:hashPerWorker())+'|':''
 return prefix+['19.0.2',full&&!lite,d,n,p.fen].join('|')}
 function snapshot(p){return {lines:p.lines,d:p.d,done:true}}
@@ -870,10 +874,11 @@ function playTurn(u){
 let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));if(match.alvo)dsCheck(match);render();moveFeedback(cur(),{auto:true})}
 async function reply(){
 let a=match,token=version
-if(!a||a.thinking||a.c.isGameOver()||a.side===a.c.turn())return
+if(!a||a.thinking||a.c.isGameOver())return
+if(a.side===a.c.turn()){if(a.treino&&!a.watching&&!needsEngine()){a.watching=clbWatch(a,token).catch(()=>{}).finally(()=>{a.watching=null})}return}
 a.thinking=true
 try{
-if(a.bot==='clube'){let u=await clubMove(a.c,a.level);if(match!==a)return;a.thinking=false;return playTurn(u)}
+if(a.bot==='clube'){await a.watching;if(a.treino&&!needsEngine())await clbWatch(a,token);if(match!==a)return;let u=await clubMove(a,token);if(match!==a||!u)return;a.thinking=false;return playTurn(u)}
 if(a.bot==='desafios'){let u=await dsReply(a,token);if(match!==a||!u)return;a.thinking=false;return playTurn(u)}
 let known=a.bot&&fischerBookMove(a.c);if(known){await new Promise(r=>setTimeout(r,calm()?0:450));if(match!==a)return;a.thinking=false;return playTurn(uciMove(known))}
 let w=pool[0]||createWorker();await w.ready;if(match!==a)return
@@ -885,10 +890,11 @@ catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
 let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?match.bot==='clube'?t('Não deu para carregar este nível. Confira a internet e toque em Nova partida.|No se pudo cargar este nivel. Revisa la conexión y toca Nueva partida.|This level could not be loaded. Check your connection and tap New game.|Не удалось загрузить уровень. Проверьте интернет и нажмите «Новая партия».'):t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
-html('.tabs','<b style="padding:16px">'+(match.alvo?t('Desafio |Desafío |Challenge |Испытание ')+(DS.findIndex(x=>x.id===match.alvo)+1)+' · '+t(dsBy(match.alvo).n):match.bot==='clube'?clubName()+' · '+match.level:match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
-html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'?'fischer':'')+'<div><strong>'+(match.alvo&&!match.problem?dsMessage(match):msg)+'</strong>'+(match.alvo&&!last?'<p>'+dsGoal(dsBy(match.alvo))+'</p>':'')+(last?describe(last):'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
+html('.tabs','<b style="padding:16px">'+(match.alvo?t('Desafio |Desafío |Challenge |Испытание ')+(DS.findIndex(x=>x.id===match.alvo)+1)+' · '+t(dsBy(match.alvo).n):match.bot==='clube'?clbName(match.level)+' · '+match.level:match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
+if((over||match.resigned)&&match.trilha){match.trilha=false;match.trilhaFim=true;begGameOver()}
+html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'||match.bot==='clube'&&clbOf(match.level).livro&&fischerOn()?'fischer':'')+'<div><strong>'+(match.alvo&&!match.problem?dsMessage(match):msg)+'</strong>'+(match.alvo&&!last?'<p>'+dsGoal(dsBy(match.alvo))+'</p>':'')+(last?describe(last):'')+(match.treino&&!over?'<p id="clbFell" class="clbFell" role="status" '+(match.fell?'':'hidden')+'>'+(match.fell?clbFellText():'')+'</p>':'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
-html('.bottom',bookReturn()+(match.alvo?dsNext(match):'')+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
+html('.bottom',bookReturn()+(match.trilhaFim?'<button class="main" data-beg="voltar">'+t('Continuar a trilha|Seguir el camino|Continue the path|Продолжить путь')+'</button>':'')+(match.alvo?dsNext(match):'')+(over?'':clbBarButton())+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
 for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
 function resignMatch(){
@@ -899,7 +905,7 @@ $('#resignYes').onclick=()=>{$('#details').close();if(match!==a)return;a.resigne
 // Leva a partida jogada para a análise completa, com o lado e o resultado certos.
 function analyzeMatch(){
 let a=match;if(!a||a.moves.length<2)return
-let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.alvo?'Stockfish 19':a.bot==='clube'?clubName()+' · '+a.level:a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
+let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.alvo?'Stockfish 19':a.bot==='clube'?clbName(a.level)+' · '+a.level:a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
 let set=(k,v)=>c.setHeader?c.setHeader(k,v):c.header(k,v)
 set('Event',a.alvo?DS_EVENT:'Chesstelier');set('Date',dayKey(now).replaceAll('-','.'));set('White',a.side==='w'?mine:bot);set('Black',a.side==='b'?mine:bot);set('Result',win_?win_==='w'?'1-0':'0-1':c.isGameOver()&&!a.held?'1/2-1/2':'*')
 if(a.resigned)set('Termination',(a.side==='w'?'White':'Black')+' resigned')
@@ -917,7 +923,7 @@ let i=errors.indexOf(idx+1),next=!drill&&i>=0&&errors.length>1?errors[(i+1)%erro
 for(let k of [idx+1,next]){if(!k)continue;let [a]=pair(k);if(a?.done&&!a.end&&a.lines.length<3&&!foreseen.has(a.fen)&&new Chess(a.fen).moves().length>a.lines.length)return a}
 return null}
 const needsEngine=()=>full&&WEB_RELEASE&&!engineBlob
-function pump(){if(editing||lesson)return;if(match){if(match.bot!=='clube'&&needsEngine())prepareEngine().then(()=>{dsTick();pump()},()=>{if(match){match.problem=true;paint()}});else reply();return}
+function pump(){if(editing||lesson)return;if(match){if(needsEngine()&&match.treino&&clbOf(match.level).net){let a=match;prepareEngine().then(()=>{if(match===a)pump()},()=>{});reply()}else if(!(match.bot==='clube'&&clbOf(match.level).net)&&needsEngine())prepareEngine().then(()=>{dsTick();pump()},()=>{if(match){match.problem=true;paint()}});else reply();return}
 if(home||scanning||failed)return
 if(training&&attempt&&!attempt.ready){
 // O que a análise já calculou responde na hora, sem motor.
@@ -1184,7 +1190,7 @@ const simpleGloss=()=>{let c=me||cur().m?.color;return (rating(c)||C.ratingBase)
 function updateLive(){if(racing())return
 // O motor trocou de linha: a frase do treinador troca junto, sem perder o foco do teclado.
 if(!training&&!scanning&&!match&&!lesson&&!drill&&!tab&&cur().m&&$('#coach p')&&lineKey()!==saidLine){let f=document.activeElement?.closest?.('#coach')&&document.activeElement.id;coach();if(f)document.getElementById(f)?.focus({preventScroll:true})}
-let p=visible(cur()),x=hide()?null:v(p),percent=x==null?50:Math.min(95,Math.max(5,win(x)))
+let p=visible(cur()),x=match?.treino?match.bar??null:hide()?null:v(p),percent=x==null?50:Math.min(95,Math.max(5,win(x)))
 $('.bar div').style.cssText='height:'+percent+'%;'+(flip?'top:0':'bottom:0')
 $('.bar span').style.cssText=((x<0)!=flip?'top:6px':'bottom:6px')+';color:'+(x<0?'white':'#181a20')
 $('.bar span').textContent=x==null?'·':Math.abs(x)>C.mateThreshold?fmt(Math.abs(x)):decN((Math.abs(x)/100),1)
@@ -1222,7 +1228,7 @@ function finish(){if(run)paths+='<path fill="var(--graphFill,#dde5ef)" d="'+run+
 game.forEach((p,i)=>{if(v(p)==null){finish();return}run+=(run?' L'+X(i)+' ':'M'+X(i)+' 100 V')+Y(p)});finish()
 html('#graph','<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="background:var(--graphBg,#39424f)">'+paths+'<path stroke="var(--graphLine,#8792a2)" stroke-dasharray="6 5" d="M0 50H1000"/><path class="now" stroke="var(--red,var(--mint))" stroke-width="4" d="M'+X(idx)+' 0v100"/></svg>'+(hide()||graphMarks(w)?'':stats.map((s,i)=>s?graphShown.has(i)?'<i class="sl" style="left:clamp(11px,'+X(i)/10+'%,calc(100% - 11px))">'+mark(s.k)+'</i>':'<i style="left:'+X(i)/10+'%;top:'+Math.max(6,Math.min(94,Y(game[i])))+'%;background:'+colors[s.k]+'"></i>':'').join(''))+'<output hidden></output>')
 html('#chartTitle','<small>'+t('Claro: vantagem das brancas|Claro: ventaja de las blancas|Light: White is ahead|Светлое: перевес белых')+'</small><div class="sp"></div><small>'+Math.ceil(moves.length/2)+t(' lances| jugadas| moves')+'</small>')}
-function paint(jump=false){if(home||!game.length)return;if(racing()||raceSettling){stats=computeStats();return}let lastPup=$('#dog');document.body.classList.toggle('sparring',!!match)
+function paint(jump=false){if(home||!game.length)return;if(racing()||raceSettling){stats=computeStats();return}let lastPup=$('#dog');document.body.classList.toggle('sparring',!!match);document.body.classList.toggle('comBarra',!!match?.treino)
 if(verifying){settle();if(deepDone&&!training&&!match){conclude();return}}
 stats=computeStats();errors=stats.filter(s=>s&&me&&game[s.i].m.color==me&&(s.k>=7||C.includeInaccuracy&&s.k==6)).map(s=>s.i)
 let old=$('.scroll')?.scrollTop||0,pc=scanning?Math.floor(100*completed/game.length):100

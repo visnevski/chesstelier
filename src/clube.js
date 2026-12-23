@@ -1,5 +1,5 @@
 // Parceiro de clube: joga como pessoas de uma faixa de rating. Redes originais do projeto Maia (GPL-3), rodando só neste aparelho.
-const CLB_LEVELS=[1100,1300,1500,1700,1900],clubName=()=>t('Parceiro de clube|Compañero de club|Club partner|Клубный партнёр')
+const clubName=()=>t('Parceiro de clube|Compañero de club|Club partner|Клубный партнёр')
 let clbNets={}
 const clbLoad=n=>clbNets[n]??=(async()=>{
 let url='leitor/clube/maia-'+n+'.pb.gz',box=null,raw;try{box=await caches.open('paw-clube-1')}catch{}
@@ -9,24 +9,50 @@ else for(let k=0;;k++)try{let r=await fetch(url,{priority:'high'});if(!r.ok)thro
 // Alguns servidores já entregam o arquivo aberto.
 if(raw[0]===31&&raw[1]===139)raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 return clbParse(raw)})().catch(e=>{delete clbNets[n];throw e})
-async function clubMove(c,n){
-let start=window.performance.now(),net=await clbLoad(n),legal=c.moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),fens=[...c.history({verbose:true}).map(m=>m.before),c.fen()]
-let u=legal.length===1?legal[0]:clbPick(clbMoves(net,fens,legal)),wait=(calm()?150:650)-(window.performance.now()-start);if(wait>0)await new Promise(r=>setTimeout(r,wait));return u}
-const clubLevel=()=>{let k=+kept('paw.clube');if(CLB_LEVELS.includes(k))return k;let r=pz?.r||1300;return CLB_LEVELS.reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a)}
+// Com o Fischer desligado em Ajustes, o nível 2800 continua, com outro nome e sem o livro dele.
+const clbPlain=x=>x.livro&&!fischerOn(),clbName=n=>{let x=clbOf(n);return clbPlain(x)?t('Relâmpago|Relámpago|Lightning|Молния'):t(x.name)},clbAbout=x=>clbPlain(x)?t('Ataca com precisão e quase não erra.|Ataca con precisión y casi no falla.|Attacks precisely and rarely errs.|Атакует точно и почти не ошибается.'):t(x.about)
+const clbTrain=()=>kept('paw.clubeBarra')==='1'
+async function clubMove(a,token){
+let c=a.c,x=clbOf(a.level),start=window.performance.now(),u,legal=c.moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||''))
+if(legal.length===1)u=legal[0]
+else if(x.net){let net=await clbLoad(x.net),l=clbMoves(net,[...c.history({verbose:true}).map(m=>m.before),c.fen()].slice(-9),legal);if(x.guarda)l=clbGuard(c,l,x,Chess);u=clbTemper(l,x)}
+else{u=x.livro&&fischerOn()?fischerBookMove(c):null
+if(!u){let w=pool[0]||createWorker();await w.ready;if(match!==a)return null
+w.postMessage('setoption name Skill Level value '+C.skillMax);w.postMessage('setoption name UCI_LimitStrength value '+!!x.elo);if(x.elo)w.postMessage('setoption name UCI_Elo value '+x.elo)
+let r=await compute(w,{...cur(),limite:x.nodes},0,1,full&&!x.nodes?threads:1,token,null,x.ms);if(match!==a||!r)return null;u=r.lines[0].seq[0]}}
+let wait=(calm()?150:650)-(window.performance.now()-start);if(wait>0)await new Promise(r=>setTimeout(r,wait));return u}
+// ---------- Modo treino: a barra acompanha a partida. Mede a posição, sem dizer o lance.
+async function clbWatch(a,token){
+let p=cur();if(!a.treino||a.seen===p.fen||p.end)return
+let w=pool[0]||createWorker();await w.ready;if(match!==a||token!==version)return
+w.postMessage('setoption name UCI_LimitStrength value false');w.postMessage('setoption name Skill Level value '+C.skillMax)
+let r=await compute(w,{fen:p.fen},0,1,full?threads:1,token,null,350);if(match!==a||!r)return
+let v=r.lines[0].v,mine=x=>a.side==='w'?win(x):100-win(x),was=a.bar;a.seen=p.fen;a.bar=v
+if(p.m?.color===a.side)a.fell=was!=null&&mine(was)-mine(v)>=12
+updateLive();let e=$('#clbFell');if(e){e.hidden=!a.fell;e.textContent=clbFellText()}}
+const clbFellText=()=>t('A barra caiu depois do seu lance. O que o adversário pode fazer agora?|La barra cayó tras tu jugada. ¿Qué puede hacer ahora el rival?|The bar dropped after your move. What can your opponent do now?|После вашего хода шкала упала. Что теперь может соперник?')
+const clbBarButton=()=>match?.bot==='clube'?'<button data-clb="barra" aria-pressed="'+!!match.treino+'">'+(match.treino?t('Esconder a barra|Ocultar la barra|Hide the bar|Скрыть шкалу'):t('Mostrar a barra|Mostrar la barra|Show the bar|Показать шкалу'))+'</button>':''
+const clubLevel=()=>{let k=+kept('paw.clube');if(k)return clbOf(k).n;if(beg?.level===0)return 100;let r=pz?.n?pz.r:kept('paw.nivel')==='pulou'||!pz?1200:pz.r;return clbOf(r).n}
+let clbAt=0
+const clbGroups=()=>[[t('Começando|Empezando|Starting out|Начало'),100,500],[t('Pegando o jeito|Tomando el ritmo|Getting the hang of it|Осваиваюсь'),700,1200],[t('Jogador de clube|Jugador de club|Club player|Клубный игрок'),1500,2000],[t('Muito forte|Muy fuerte|Very strong|Очень сильный'),2200,3000],[t('Além dos humanos|Más allá de los humanos|Beyond humans|Сильнее людей'),3200,4000]]
+const clbPicked=()=>{let x=clbOf(clbAt);return '<b class="clbNum">'+x.n+'</b><div><strong>'+clbName(x.n)+'</strong><p>'+clbAbout(x)+'</p></div>'}
 // page: página própria, vinda de Treinar. Durante uma partida, abre como janela.
 function chooseClub(page){
-let at=clubLevel(),here=!page&&!home&&cur().fen!==START&&!cur().end
-let body='<p>'+t('Joga e erra como gente. Cada nível aprendeu com milhões de partidas de pessoas daquela faixa no Lichess.|Juega y se equivoca como una persona. Cada nivel aprendió de millones de partidas de personas de esa franja en Lichess.|Plays and errs like a person. Each level learned from millions of games by people in that range on Lichess.|Играет и ошибается как человек. Каждый уровень обучен на миллионах партий людей этого диапазона на Lichess.')+'</p><p class="row clbRow"><label>'+t('Nível|Nivel|Level|Уровень')+' <select id="clbLevel">'+CLB_LEVELS.map(n=>'<option '+(n===at?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>'+t('Você joga de|Juegas con|You play|Вы играете')+' <select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></label></p><div class="gameMenu"><button class="main" data-clb="nova">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(here?'<button data-clb="aqui">'+t('Continuar desta posição|Continuar desde esta posición|Continue from this position|Продолжить с этой позиции')+'</button>':'')+'</div><p id="clbMsg" role="status"></p><p class="mut">'+t('Baixa 1,3 MB por nível, uma vez. Depois joga sem enviar nada. O número é a faixa das partidas estudadas, não um rating oficial.|Descarga 1,3 MB por nivel, una vez. Después juega sin enviar nada. El número es la franja de las partidas estudiadas, no un rating oficial.|Downloads 1.3 MB per level, once. Then it plays without sending anything. The number is the range of the games it studied, not an official rating.|Загружает 1,3 МБ на уровень один раз. Затем играет, ничего не отправляя. Число — диапазон изученных партий, а не официальный рейтинг.')+'</p>'
+clbAt=clubLevel();let here=!page&&!home&&cur().fen!==START&&!cur().end
+let body='<div class="clbTop"><div id="clbPick" class="clbPick" aria-live="polite">'+clbPicked()+'</div><p class="row clbRow"><label>'+t('Você joga de|Juegas con|You play|Вы играете')+' <select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></label><label class="clbTreino"><input type="checkbox" role="switch" id="clbTreino" '+(clbTrain()?'checked':'')+'> '+t('Modo treino: mostrar a barra de avaliação|Modo entrenamiento: mostrar la barra de evaluación|Training mode: show the evaluation bar|Режим тренировки: показывать шкалу оценки')+'</label></p><div class="gameMenu"><button class="main" data-clb="nova">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(here?'<button data-clb="aqui">'+t('Continuar desta posição|Continuar desde esta posición|Continue from this position|Продолжить с этой позиции')+'</button>':'')+'</div><p id="clbMsg" role="status"></p></div><div id="clbLevel">'+clbGroups().map(([name,a,z])=>'<section><h4>'+name+'</h4><div class="clbGrid">'+CLB.filter(x=>x.n>=a&&x.n<=z).map(x=>'<button data-nivel="'+x.n+'" aria-pressed="'+(x.n===clbAt)+'"><b>'+x.n+'</b><span>'+clbName(x.n)+'</span></button>').join('')+'</div></section>').join('')+'</div><p class="mut">'+t('Os números são estimativas, não rating oficial. Até 1800, cada nível escolhe entre lances que pessoas jogaram no Lichess (redes do projeto Maia) e baixa cerca de 1,3 MB uma vez. Acima disso joga o Stockfish; na primeira vez, o motor baixa inteiro.|Los números son estimaciones, no un rating oficial. Hasta 1800, cada nivel elige entre jugadas que personas hicieron en Lichess (redes del proyecto Maia) y descarga cerca de 1,3 MB una vez. Por encima juega Stockfish; la primera vez se descarga el motor completo.|The numbers are estimates, not official ratings. Up to 1800, each level picks among moves people played on Lichess (Maia project networks) and downloads about 1.3 MB once. Above that, Stockfish plays; the first time, the full engine is downloaded.|Числа приблизительные, это не официальный рейтинг. До 1800 каждый уровень выбирает из ходов людей на Lichess (сети проекта Maia) и один раз загружает около 1,3 МБ. Выше играет Stockfish; в первый раз движок загружается целиком.')+(fischerOn()?' '+t('Nível 2800: homenagem não oficial a Bobby Fischer.|Nivel 2800: homenaje no oficial a Bobby Fischer.|Level 2800: an unofficial tribute to Bobby Fischer.|Уровень 2800: неофициальная дань памяти Бобби Фишеру.'):'')+'</p>'
 if(page)sheet('clube',clubName(),body);else detail(clubName(),body)
 if(here)$('#playSide').value=cur().fen.split(' ')[1]}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-nivel]');if(!b)return
+clbAt=+b.dataset.nivel;for(let x of document.querySelectorAll('[data-nivel]'))x.setAttribute('aria-pressed',x===b);html('#clbPick',clbPicked());$('#clbMsg').textContent=''})
 document.addEventListener('click',async e=>{
 let b=e.target.closest('[data-clb]');if(!b)return
 if(b.dataset.clb==='abre')return chooseClub()
-let level=+$('#clbLevel').value,side=$('#playSide').value,fresh=b.dataset.clb==='nova';keep('paw.clube',String(level))
+if(b.dataset.clb==='barra'){match.treino=!match.treino;keep('paw.clubeBarra',match.treino?'1':'0');paint();return pump()}
+let level=clbAt,x=clbOf(level),side=$('#playSide').value,treino=$('#clbTreino').checked,fresh=b.dataset.clb==='nova';keep('paw.clube',String(level));keep('paw.clubeBarra',treino?'1':'0')
 // Baixa o nível antes de abrir o tabuleiro: depois, o motor completo disputaria a rede.
 let word=b.textContent,run=goRun,all=document.querySelectorAll('[data-clb]');for(let x of all)x.disabled=true;$('#clbMsg').textContent='';b.textContent=t('Baixando o nível…|Descargando el nivel…|Downloading the level…|Загрузка уровня…')
-try{await clbLoad(level)}catch{if(b.isConnected){for(let x of all)x.disabled=false;b.textContent=word;$('#clbMsg').textContent=t('Não deu para baixar este nível. Confira a internet e tente de novo.|No se pudo descargar este nivel. Revisa la conexión e inténtalo de nuevo.|This level could not be downloaded. Check your connection and try again.|Не удалось загрузить уровень. Проверьте интернет и попробуйте ещё раз.')}return}
+try{if(x.net)await clbLoad(x.net)}catch{if(b.isConnected){for(let x of all)x.disabled=false;b.textContent=word;$('#clbMsg').textContent=t('Não deu para baixar este nível. Confira a internet e tente de novo.|No se pudo descargar este nivel. Revisa la conexión e inténtalo de nuevo.|This level could not be downloaded. Check your connection and try again.|Не удалось загрузить уровень. Проверьте интернет и попробуйте ещё раз.')}return}
 if(!b.isConnected||!$('#details').open||run!==goRun)return
 $('#details').close()
 if(fresh){closePage();openFree({side})}
-startMatch({level,side,bot:'clube',solta:fresh})})
+startMatch({level,side,bot:'clube',solta:fresh,treino})})

@@ -23,6 +23,25 @@ for(let i=0;i<x.length;i++){let u=i/x.length,f=(300+45*j)*(1+.55*Math.sin(Math.P
 let y=0;for(let k=1;k<7;k++){let hz=f*k,body=Math.exp(-(((hz-720)/420)**2))+.5*Math.exp(-(((hz-1500)/480)**2))+.12;y+=Math.sin(k*phase)*body/Math.sqrt(k)}
 breath+=.3*(Math.random()*2-1-breath);x[i]=(y*.5+breath*.35)*Math.sin(Math.PI*Math.min(1,u*5)/2)*Math.pow(1-u,1.3)}
 let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;g.gain.value=.2;g.connect(output);source(s,g,ctx.currentTime+j*.19,len)}}
+// ---------- Conjuntos de arquivo (src/sons), baixados só quando escolhidos ou ouvidos. Origem e licença em CREDITOS.md.
+const PACKS=['wood','classic','standard','sfx','futuristic','nes','piano'],FILE_PACKS=PACKS.slice(2),packBank={},PACK_KEYS=['move','capture','castle','check','promotion','end']
+const packName=k=>({wood:t('Madeira (padrão)|Madera (predeterminado)|Wood (default)|Дерево (по умолчанию)'),classic:t('Clássico|Clásico|Classic|Классика'),standard:t('Lichess padrão|Lichess estándar|Lichess standard|Lichess, стандартный'),sfx:t('Efeitos|Efectos|Effects|Эффекты'),futuristic:t('Futurista|Futurista|Futuristic|Футуристика'),nes:t('Videogame antigo|Videojuego retro|Retro game|Ретроигра'),piano:t('Piano|Piano|Piano|Пианино')})[k]
+// O roque usa o som de lance duas vezes; o conjunto standard não tem som próprio de xeque.
+const packFile=(pack,key)=>key==='castle'||key==='check'&&pack==='standard'?'move':key
+function loadPack(pack){if(!ctx||!FILE_PACKS.includes(pack))return Promise.resolve();return packBank[pack]??=(async()=>{let out={};await Promise.all(['move','capture','check','promotion','end'].filter(k=>packFile(pack,k)===k).map(async k=>{let r=await fetch('leitor/sons/'+pack+'/'+k+'.mp3');if(!r.ok)throw Error('som');out[k]=await ctx.decodeAudioData(await r.arrayBuffer())}));packBank[pack].ready=out})().catch(e=>{delete packBank[pack];throw e})}
+function playPack(pack,key){
+let out=packBank[pack]?.ready,file=out?.[packFile(pack,key)];if(!PACK_KEYS.includes(key))return false
+if(!file){loadPack(pack)?.catch(()=>{});return false}
+for(let at of key==='castle'?[0,.13]:[0]){let s=ctx.createBufferSource();s.buffer=file;source(s,output,ctx.currentTime+at,Math.min(file.duration,3))}return true}
+const packRows=()=>'<details class="packs"><summary>'+t('Ouvir e comparar os pacotes|Escuchar y comparar los paquetes|Listen and compare the packs|Послушать и сравнить наборы')+'</summary>'+PACKS.map(k=>'<div class="packRow"><b>'+packName(k)+'</b><span>'+PACK_KEYS.map(x=>'<button type="button" data-pack="'+k+'" data-packkey="'+x+'">'+soundTitles()[soundKinds.indexOf(x)]+'</button>').join('')+'</span><button type="button" data-packuse="'+k+'" aria-pressed="'+(prefs.pack===k)+'">'+(prefs.pack===k?t('Em uso|En uso|In use|Используется'):t('Usar|Usar|Use|Выбрать'))+'</button></div>').join('')+'<p class="mut">'+t('Brilhante e capivarada são sempre os do Chesstelier.|Brillante y error grave son siempre los de Chesstelier.|Brilliant and blunder always use the Chesstelier sounds.|Блестящий ход и зевок всегда звучат по-своему, как в Chesstelier.')+'</p></details>'
+async function hearPack(pack,key){
+if(!ctx||!output)return;silence()
+if(FILE_PACKS.includes(pack)){try{await loadPack(pack)}catch{return toast(t('Não deu para baixar o som. Confira a internet.|No se pudo descargar el sonido. Revisa la conexión.|The sound could not be downloaded. Check your connection.|Не удалось загрузить звук. Проверьте интернет.'))}return playPack(pack,key)}
+if(pack==='wood')newSound(key);else classicSound(key)}
+$('#settings').addEventListener('click',e=>{let b=e.target.closest('[data-pack],[data-packuse]');if(!b)return
+if(b.dataset.pack)return hearPack(b.dataset.pack,b.dataset.packkey)
+$('#soundPack').value=b.dataset.packuse;saveSounds();markPacks();hearPack(b.dataset.packuse,'move')})
+function markPacks(){for(let x of document.querySelectorAll('[data-packuse]')){let on=x.dataset.packuse===prefs.pack;x.setAttribute('aria-pressed',on);x.textContent=on?t('Em uso|En uso|In use|Используется'):t('Usar|Usar|Use|Выбрать')}}
 function newSound(key){
 switch(key){
 case 'move':knock();break
@@ -51,11 +70,11 @@ return soundKinds.map((key,i)=>'<div class="soundRow">'+toggle(key,soundTitles()
 '<div class="soundRow">'+toggle('voice',t('Voz: |Voz: |Voice: ')+coachName())+test('voice')+'<small>'+voiceNotice()+'</small>'+(bestVoice()?'':'<small>'+noVoice()+'</small>')+'</div>'}
 function drawSounds(){if($('#soundRows'))html('#soundRows',soundRows())}
 function soundSettings(){
-return '<fieldset id="soundPrefs"><legend>'+t('Sons e voz|Sonidos y voz|Sounds and voice')+'</legend><button id="testAudioSettings">'+t('Testar som|Probar sonido|Test sound')+'</button><p id="audioStatus" aria-live="polite"></p><label>'+t('Pacote de sons|Paquete de sonidos|Sound pack')+'<select id="soundPack">'+t('Madeira (novo),Clássico|Madera (nuevo),Clásico|Wood (new),Classic').split(',').map((x,i)=>'<option value="'+['wood','classic'][i]+'" '+(prefs.pack===['wood','classic'][i]?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>'+t('Volume geral|Volumen general|Master volume')+'<input id="volume" type="range" min="0" max="100" value="'+prefs.volume+'"></label><p class="mut">'+t('Troque o pacote e toque em Testar para comparar. Seus arquivos ficam só neste navegador.|Cambia el paquete y pulsa Probar para comparar. Tus archivos quedan solo en este navegador.|Switch packs and press Test to compare. Your files stay in this browser only.')+(ios?' '+t('Sem som no iPhone? Aumente o volume e confira a chave de silêncio na lateral.|¿Sin sonido en el iPhone? Sube el volumen y revisa el interruptor de silencio lateral.|No sound on your iPhone? Turn the volume up and check the silent switch on the side.'):'')+'</p><div id="soundRows">'+soundRows()+'</div></fieldset>'}
+return '<fieldset id="soundPrefs"><legend>'+t('Sons e voz|Sonidos y voz|Sounds and voice')+'</legend><button id="testAudioSettings">'+t('Testar som|Probar sonido|Test sound')+'</button><p id="audioStatus" aria-live="polite"></p><label>'+t('Pacote de sons|Paquete de sonidos|Sound pack|Набор звуков')+'<select id="soundPack">'+PACKS.map(k=>'<option value="'+k+'" '+(prefs.pack===k?'selected':'')+'>'+packName(k)+'</option>').join('')+'</select></label>'+packRows()+'<label>'+t('Volume geral|Volumen general|Master volume')+'<input id="volume" type="range" min="0" max="100" value="'+prefs.volume+'"></label><p class="mut">'+t('Troque o pacote e toque em Testar para comparar. Seus arquivos ficam só neste navegador.|Cambia el paquete y pulsa Probar para comparar. Tus archivos quedan solo en este navegador.|Switch packs and press Test to compare. Your files stay in this browser only.')+(ios?' '+t('Sem som no iPhone? Aumente o volume e confira a chave de silêncio na lateral.|¿Sin sonido en el iPhone? Sube el volumen y revisa el interruptor de silencio lateral.|No sound on your iPhone? Turn the volume up and check the silent switch on the side.'):'')+'</p><div id="soundRows">'+soundRows()+'</div></fieldset>'}
 function saveSounds(){
 if(!$('#soundPack'))return
 for(let key of [...soundKinds,'voice'])prefs[key]=$('#audio-'+key).checked
-prefs.pack=$('#soundPack').value;prefs.volume=+$('#volume').value;keepSounds()}
+prefs.pack=$('#soundPack').value;prefs.volume=+$('#volume').value;loadPack(prefs.pack).catch(()=>{});markPacks();keepSounds()}
 function keepSounds(){prefs.voiceOptIn=prefs.voice;if(output)output.gain.setTargetAtTime(prefs.volume/100,ctx.currentTime,.01);if(!prefs.voice)hush();keep('paw.sound6',JSON.stringify(prefs));soundButtons()}
 $('#settings').addEventListener('change',e=>{if(e.target.dataset.own)chooseOwn(e.target.dataset.own,e.target.files[0]);else if(e.target.closest('#soundPrefs'))saveSounds()})
 // No iPhone o Web Audio obedece à chave de silêncio. Como sessão de mídia ele segue o volume, como um vídeo.

@@ -1,5 +1,13 @@
 # Mudanças
 
+## 7.79.0-beta (23/12/2026) — Estudo do Lichess por link, promoção e mate de bispo e cavalo
+
+- **Livros:** cole o link de um estudo público do Lichess e ele vira livro, com tabuleiro e treino. O navegador pede direto ao Lichess; vai só o código do estudo. Estudo privado, link errado e falta de internet têm aviso próprio. A página de privacidade explica.
+- **Trilha do zero:** lição "Promover", com a escolha da peça: uma promoção a cavalo que ataca rei e dama e uma a torre que evita o empate por afogamento.
+- **Academia de finais:** mate de bispo e cavalo, conferido na tablebase do Lichess (mate em 19 lances com jogo perfeito).
+
+[Publicada e verificada](https://5866f2c7.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.78.0-beta (23/12/2026) — Textos de apresentação e GitHub
 
 - Título da página, texto do rodapé, descrição para buscadores e imagem de compartilhamento refeitos. Falam de aprender, treinar, analisar e jogar, sem "PGN". No site, valem nos 4 idiomas; buscadores e links compartilhados recebem a versão em português.

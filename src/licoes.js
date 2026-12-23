@@ -4,6 +4,10 @@
 const S0='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',E='8/8/8/8/8/8/8/8 w - - 0 1',w=' w - - 0 1',b=' b - - 0 1'
 const YES='Sim|Sí|Yes|Да',NO='Não|No|No|Нет'
 export const LESSONS=[
+['promover','Promover|Promocionar|Promotion|Превращение',[
+['t','8/4P3/8/8/8/8/8/8 w - - 0 1','Quando o peão chega à última fileira, ele vira outra peça: dama, torre, bispo ou cavalo. Quase sempre a dama é a melhor. Quase.|Cuando el peón llega a la última fila, se convierte en otra pieza: dama, torre, alfil o caballo. Casi siempre la dama es la mejor. Casi.|When a pawn reaches the last rank, it becomes another piece: queen, rook, bishop or knight. The queen is almost always best. Almost.|Когда пешка доходит до последней горизонтали, она превращается в другую фигуру: ферзя, ладью, слона или коня. Почти всегда лучше ферзь. Почти.','e7e8'],
+['m','8/2P1k3/1q6/8/8/8/6PP/7K w - - 0 1','c7c8n','Promova e ataque o rei e a dama ao mesmo tempo. Que peça faz isso?|Promociona y ataca al rey y a la dama a la vez. ¿Qué pieza lo hace?|Promote and attack the king and queen at once. Which piece can do that?|Превратите пешку и нападите сразу на короля и ферзя. Какая фигура это может?','O cavalo dá xeque e ataca a dama. No próximo lance, você a captura.|El caballo da jaque y ataca a la dama. En la próxima jugada, la capturas.|The knight checks and attacks the queen. You take her next move.|Конь даёт шах и нападает на ферзя. Следующим ходом вы его берёте.',1],
+['m','8/5P1k/5K2/8/8/8/8/8 w - - 0 1','f7f8r','Cuidado: com a dama, o rei preto fica sem lance e a partida empata. Promova de outro jeito.|Cuidado: con la dama, el rey negro se queda sin jugadas y la partida es tablas. Promociona de otra manera.|Careful: with a queen, the black king has no moves and the game is a draw. Promote differently.|Осторожно: с ферзём у чёрного короля не останется ходов, и будет ничья. Превратите пешку иначе.','A torre deixa uma casa para o rei. Depois de Rh6, a torre dá mate em h8.|La torre le deja una casilla al rey. Después de Rh6, la torre da mate en h8.|The rook leaves the king one square. After Kh6, the rook mates on h8.|Ладья оставляет королю одно поле. После Крh6 ладья даёт мат на h8.',1]]],
 ['torre','A torre|La torre|The rook|Ладья',[
 ['t','8/8/8/8/3R4/8/8/8'+w,'Esta é a torre. Ela anda em linha reta: para a frente, para trás e para os lados, quantas casas quiser. Não pula peças.|Esta es la torre. Se mueve en línea recta: adelante, atrás y a los lados, cuantas casillas quiera. No salta piezas.|This is the rook. It moves in straight lines: forward, back and sideways, as far as it likes. It cannot jump.|Это ладья. Она ходит по прямой: вперёд, назад и вбок, на любое число полей. Перепрыгивать не умеет.','d4d8 d4h4 d4d1 d4a4','R'],
 ['e','8/8/8/8/8/8/8/R7'+w,{k:'a',a:'a6',n:1,h:'a1a6'},'Leve a torre até a estrela.|Lleva la torre hasta la estrella.|Take the rook to the star.|Приведите ладью к звезде.'],
@@ -110,7 +114,7 @@ export const TRAIL=[
 ['As peças|Las piezas|The pieces|Фигуры',['torre','torre2','bispo','bispo2','dama','dama2','rei','rei2','cavalo','cavalo2','peao','peao2']],
 ['O tabuleiro|El tablero|The board|Доска',['tabuleiro','arrumar']],
 ['Xeque e mate|Jaque y mate|Check and mate|Шах и мат',['xeque','xeque1','sair','mate1','afogar']],
-['Jogadas especiais|Jugadas especiales|Special moves|Особые ходы',['especiais','roque','passant']],
+['Jogadas especiais|Jugadas especiales|Special moves|Особые ходы',['especiais','promover','roque','passant']],
 ['Não perder peças|No perder piezas|Keeping your pieces|Не терять фигуры',['valor','capturar','trocas','proteger','habitos','mates']],
 ['Jogar|Jugar|Play|Игра',['primeira']],
 ['Da abertura ao final|De la apertura al final|From opening to endgame|От дебюта до эндшпиля',['abertura','meio','combate','xeque2','final','pastor','brancas','pretas']],

@@ -43,8 +43,8 @@ try{list=await shelfGet('livros');cards=await shelfGet('cartoes')}
 catch{if(bk===me&&bkOpen())bookSheet(booksTitle(),'<p>'+t('Este navegador não deixou guardar livros. Saia da navegação privada e tente de novo.|Este navegador no permitió guardar libros. Sal de la navegación privada e inténtalo de nuevo.|This browser did not allow saving books. Leave private browsing and try again.')+'</p>');return}
 if(bk!==me||!bkOpen())return
 list.sort((a,b)=>(b.lido?.em||b.data)-(a.lido?.em||a.data))
-let due=dueCards(cards).length,adds='<button class="'+(list.length?'':'main')+'" data-bk="pdf">'+ico('book')+t('Adicionar livro (PDF)|Añadir libro (PDF)|Add book (PDF)')+'</button><button data-bk="pgn">'+ico('upload')+t('Importar estudo (PGN)|Importar estudio (PGN)|Import study (PGN)')+'</button>',how='<button data-bk="como">'+ico('bulb')+t('Como funciona|Cómo funciona|How it works')+'</button>'
-let input='<input type="file" hidden id="bkFile" accept=".pgn,.txt" multiple><input type="file" hidden id="bkPdf" accept=".pdf,application/pdf">'
+let due=dueCards(cards).length,adds='<button class="'+(list.length?'':'main')+'" data-bk="pdf">'+ico('book')+t('Adicionar livro (PDF)|Añadir libro (PDF)|Add book (PDF)')+'</button><button data-bk="pgn">'+ico('upload')+t('Importar estudo (PGN)|Importar estudio (PGN)|Import study (PGN)')+'</button><button data-bk="estudo" aria-expanded="false" aria-controls="bkLinkRow">'+ico('upload')+t('Estudo do Lichess por link|Estudio de Lichess por enlace|Lichess study by link|Студия Lichess по ссылке')+'</button>',how='<button data-bk="como">'+ico('bulb')+t('Como funciona|Cómo funciona|How it works')+'</button>'
+let input='<div class="bkLink" id="bkLinkRow" hidden><label for="bkLink">'+t('Link de um estudo público do Lichess|Enlace de un estudio público de Lichess|Link to a public Lichess study|Ссылка на открытую студию Lichess')+'</label><div class="row"><input id="bkLink" type="url" inputmode="url" autocomplete="off" placeholder="lichess.org/study/…"><button class="main" data-bk="baixarEstudo">'+t('Trazer|Traer|Get it|Загрузить')+'</button></div><p id="bkLinkMsg" role="status"></p></div>'+'<input type="file" hidden id="bkFile" accept=".pgn,.txt" multiple><input type="file" hidden id="bkPdf" accept=".pdf,application/pdf">'
 if(!list.length)return bookSheet(booksTitle(),'<div class="bkEmpty">'+dog(13,true)+'<h3>'+t('Leia com o tabuleiro do lado|Lee con el tablero al lado|Read with the board beside you')+'</h3><p>'+t('Traga um livro em PDF, um estudo do Lichess ou um curso em PGN. Você lê, clica nos lances e treina achando o lance seguinte.|Trae un libro en PDF, un estudio de Lichess o un curso en PGN. Lees, haces clic en las jugadas y entrenas encontrando la siguiente.|Bring a PDF book, a Lichess study or a PGN course. Read, click the moves and practice by finding the next one.')+'</p><div class="bkActs">'+adds+how+'</div>'+input+'<small>'+riskNote()+'</small></div>')
 let last=list.find(b=>b.lido)
 let row=b=>{let c=Object.values(cards.find(x=>x.id===b.id)?.c||{}),firm=c.filter(x=>x.box>=4).length
@@ -111,7 +111,7 @@ me.shelfReturn={query:query.value,count:hits.querySelectorAll('[data-bk]').lengt
 function booksHow(){
 let step=(a,b)=>'<li><b>'+a+'</b> '+b+'</li>'
 detail(t('Como funcionam os Livros|Cómo funcionan los Libros|How Books work'),'<div class="bkWarn">'+dog(13,true)+'<ol>'+
-step(t('Traga.|Trae.|Bring it.'),t('Um livro em PDF com texto, ou um PGN: no Lichess, abra o estudo e baixe o arquivo. O PDF não sai deste aparelho e não fica guardado; só o texto e os lances.|Un libro en PDF con texto, o un PGN: en Lichess, abre el estudio y descarga el archivo. El PDF no sale de este dispositivo ni queda guardado; solo el texto y las jugadas.|A PDF book with text, or a PGN: on Lichess, open the study and download the file. The PDF never leaves this device and is not stored; only the text and the moves.'))+
+step(t('Traga.|Trae.|Bring it.'),t('Um livro em PDF com texto, ou um PGN: no Lichess, baixe o arquivo do estudo ou cole o link dele aqui. O PDF não sai deste aparelho e não fica guardado; só o texto e os lances.|Un libro en PDF con texto, o un PGN: en Lichess, descarga el archivo del estudio o pega aquí su enlace. El PDF no sale de este dispositivo ni queda guardado; solo el texto y las jugadas.|A PDF book with text, or a PGN: on Lichess, download the study file or paste its link here. The PDF never leaves this device and is not stored; only the text and the moves.'))+
 step(t('Leia.|Lee.|Read it.'),t('O texto fica de um lado e o tabuleiro do outro. Clique num lance ou use as setas do teclado.|El texto queda a un lado y el tablero al otro. Haz clic en una jugada o usa las flechas del teclado.|Text on one side, board on the other. Click a move or use the arrow keys.'))+
 step(t('Saia da linha.|Sal de la línea.|Leave the line.'),t('Mexa as peças para testar a sua ideia e jogue contra o motor dali.|Mueve las piezas para probar tu idea y juega contra el motor desde ahí.|Move the pieces to test your idea and play the engine from there.'))+
 step(t('Treine.|Entrena.|Practice.'),t('Ache o próximo lance. O comentário do autor aparece depois, e o lance volta em 1, 3, 7, 16, 35 e 90 dias.|Encuentra la siguiente jugada. El comentario del autor aparece después, y la jugada vuelve en 1, 3, 7, 16, 35 y 90 días.|Find the next move. The author’s comment shows afterwards, and the move returns after 1, 3, 7, 16, 35 and 90 days.'))+step(t('Resolva os diagramas.|Resuelve los diagramas.|Solve the diagrams.'),t('O Chesstelier procura os diagramas do PDF e testa a solução impressa a partir de cada um. O que não fecha fica para você conferir.|Chesstelier busca los diagramas del PDF y prueba la solución impresa desde cada uno. Lo que no encaja queda para que lo compruebes.|Chesstelier looks for the diagrams in the PDF and plays the printed solution from each one. What does not fit is left for you to check.'))+'</ol></div><p class="mut">'+riskNote()+'</p>')}
@@ -133,6 +133,20 @@ let b={id,tipo:'pgn',nome:(nome||'PGN').slice(0,120),data:Date.now(),bytes:Math.
 try{await shelfTx('readwrite',s=>{s('livros').put(b,id);caps.forEach((c,i)=>s('partes').put(c,id+'/'+i))});last=id;made++}catch{bookError();break}}}
 if(!last||!bkOpen())return
 made===1?openBook(last):shelf()}
+
+// Estudo público do Lichess: vai só o código do estudo, sem conta nem permissão.
+const studyId=x=>x.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?lichess\.org\/study\/(?:embed\/)?)?([A-Za-z0-9]{8})(?:[\/?#].*)?$/)?.[1]
+async function studyByLink(){
+let id=studyId($('#bkLink').value),msg=(x,k='')=>{let e=$('#bkLinkMsg');if(e){e.textContent=x;e.className=k}},go=$('[data-bk=baixarEstudo]'),me=bk
+if(!id)return msg(t('Cole o link de um estudo, como lichess.org/study/ seguido de 8 letras.|Pega el enlace de un estudio, como lichess.org/study/ seguido de 8 letras.|Paste a study link, such as lichess.org/study/ followed by 8 letters.|Вставьте ссылку на студию: lichess.org/study/ и 8 символов.'),'no')
+go.disabled=true;msg(t('Baixando…|Descargando…|Downloading…|Загрузка…'));let off=new AbortController,clock=setTimeout(()=>off.abort(),30000)
+try{
+let r=await fetch('https://lichess.org/api/study/'+id+'.pgn?clocks=false',{signal:off.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+if(!r.ok)return msg(r.status===429?t('O Lichess pediu uma pausa. Tente de novo em um minuto.|Lichess pidió una pausa. Prueba de nuevo en un minuto.|Lichess asked for a pause. Try again in a minute.|Lichess просит подождать. Попробуйте через минуту.'):r.status<500?t('Não achei este estudo. Ele pode ser privado ou não permitir exportação.|No encontré este estudio. Puede ser privado o no permitir exportarlo.|Study not found. It may be private or not allow export.|Студия не найдена. Возможно, она закрыта или экспорт запрещён.'):t('O Lichess não respondeu. Tente mais tarde.|Lichess no respondió. Prueba más tarde.|Lichess did not respond. Try later.|Lichess не ответил. Попробуйте позже.'),'no')
+let x=await r.text();if(bk!==me||!bkOpen())return
+msg('');await importStudy([{name:'Lichess '+id,size:x.length,text:async()=>x}])
+}catch{msg(t('Sem resposta. Confira a internet e tente de novo.|Sin respuesta. Revisa la conexión y prueba de nuevo.|No response. Check your connection and try again.|Нет ответа. Проверьте интернет и попробуйте ещё раз.'),'no')}
+finally{clearTimeout(clock);if(go.isConnected)go.disabled=false}}
 
 // ---------- Livro: capítulos e busca
 async function openBook(id){
@@ -372,7 +386,7 @@ bookSheet(esc(me.nome),'<div class="bkEmpty">'+dog(me.certos===me.feitos?13:1,tr
 
 // ---------- Cliques, teclas, arquivos
 const BOOK_ACTS={
-estante:()=>shelf(bk.shelfReturn),livro:d=>openBook(d.id||bk.id),pgn:()=>pressIt($('#bkFile')),como:booksHow,ler:d=>openChapter(d.id,+d.cap,d.no===undefined?-1:+d.no),
+estante:()=>shelf(bk.shelfReturn),livro:d=>openBook(d.id||bk.id),pgn:()=>pressIt($('#bkFile')),estudo:()=>{let r=$('#bkLinkRow');r.hidden=!r.hidden;$('[data-bk=estudo]').setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#bkLink').focus()},baixarEstudo:studyByLink,como:booksHow,ler:d=>openChapter(d.id,+d.cap,d.no===undefined?-1:+d.no),
 lerVolta:()=>openChapter(bk.id,bk.cap,bk.no),revisar:reviewBooks,mais(){bk.mostra+=400;html('#bkCaps',capRows())},exportar:exportBook,
 nome(){let s=prompt(t('Nome do livro|Nombre del libro|Book name'),bk.b.nome)?.trim();if(s){bk.b.nome=s.slice(0,120);shelfPut('livros',bk.id,bk.b).then(()=>openBook(bk.id),bookError)}},
 apagar(){if(confirm(t('Apagar este livro e os treinos dele? Não dá para desfazer.|¿Borrar este libro y sus entrenamientos? Es irreversible.|Delete this book and its practice? This cannot be undone.'))){if(pdfJob?.livro?.id===bk.id)endPdf();dropBook(bk.id).then(shelf,bookError)}},
@@ -387,6 +401,7 @@ if(b.id==='bkGo'){keep('paw.livros.ok','1');return showBooks()}
 if(spot!=='livros')return
 if(b.dataset.bk)return BOOK_ACTS[b.dataset.bk]?.(b.dataset)
 if(b.classList.contains('bkM')&&bk.view==='ler')bookGo(+b.dataset.no)})
+$('#details').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bkLink'){e.preventDefault();studyByLink()}})
 $('#details').addEventListener('change',e=>{if(e.target.id==='bkFile'){let f=[...e.target.files];e.target.value='';importStudy(f)}})
 $('#details').addEventListener('input',e=>{if(e.target.id==='bkFind'){clearTimeout(bkTyping);bkSearch++;let input=e.target;bkTyping=setTimeout(()=>{if(input.isConnected)searchBook(input.value)},180)}})
 addEventListener('keydown',e=>{

@@ -62,10 +62,13 @@ if(k==='q'){begText('#begSay',t(s[2]));begDraw({fen,me:fen.split(' ')[1]});retur
 let c=a.c=new Chess(fen);a.me=c.turn();begText('#begSay',t(k==='m'?s[3]:s[2]));begHelp()
 begDraw({c,me:a.me,free:true,play:k==='m'?begMove:begPlay})}
 const begHelp=()=>html('#begActs','<button data-beg="dica">'+t('Mostrar o lance|Mostrar la jugada|Show the move|Показать ход')+'</button>'+(begAt.l[2][begAt.i][0]==='p'?'<button data-beg="zerar">'+t('Recomeçar|Reiniciar|Restart|Заново')+'</button><button data-beg="pular">'+t('Pular|Saltar|Skip|Пропустить')+'</button>':''))
-function begMove(x,y){
-let a=begAt,s=a.l[2][a.i],u=queenIt(a.c,x,y),m=a.c.move(uciMove(u)),ok=s[2]==='*'||(s[2]==='#'?a.c.isCheckmate():s[2].split(' ').includes(u))
+const PROMO_NAMES=()=>({q:t('Dama|Dama|Queen|Ферзь'),r:t('Torre|Torre|Rook|Ладья'),b:t('Bispo|Alfil|Bishop|Слон'),n:t('Cavalo|Caballo|Knight|Конь')})
+function begMove(x,y,piece){
+let a=begAt,s=a.l[2][a.i],u=typeof piece==='string'?x+y+piece:queenIt(a.c,x,y)
+if(s[5]&&u.length===5&&typeof piece!=='string'){begDraw({c:a.c,me:a.me});html('#begActs',['q','r','b','n'].map(k=>'<button data-begpromo="'+x+y+k+'" aria-label="'+PROMO_NAMES()[k]+'"><span class="cg-wrap pzPiece"><piece class="'+side(a.me)+' '+MINI_PIECES[k]+'"></piece></span></button>').join(''));return $('#begActs button').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+let m=a.c.move(uciMove(u)),ok=s[2]==='*'||(s[2]==='#'?a.c.isCheckmate():s[2].split(' ').includes(u))
 if(ok){begDraw({c:a.c,me:a.me,last:[x,y]});return begDone(t(s[4]))}
-a.c.undo();begDraw({c:a.c,me:a.me,free:true,play:begMove});begNo()}
+a.c.undo();begDraw({c:a.c,me:a.me,free:true,play:begMove});if(s[5])begHelp();begNo()}
 // Mate contra o motor: ele foge do melhor jeito que consegue.
 async function begPlay(x,y){
 let a=begAt,run=begRun,s=a.l[2][a.i],c=a.c;c.move(uciMove(queenIt(c,x,y)));begDraw({c,me:a.me,last:[x,y]})
@@ -179,6 +182,7 @@ let d=b.dataset
 if(d.beglevel){keep('paw.nivel','eu');await begLoad();await setLevel(+d.beglevel);return openBeginner()}
 if(d.begtrain){let [a,f]=d.begtrain.split('|');return startLesson(a,f)}
 if(d.diag&&diag){let q=diag.q,pick=d.diag==='x'?null:+d.diag;return q&&diagAnswer(pick!==null&&pick===q.right,diagShot(q,pick))}
+if(d.begpromo){if(begAt&&!begAt.over)begMove(d.begpromo.slice(0,2),d.begpromo.slice(2,4),d.begpromo[4]);return}
 if(d.begpick&&begAt&&!begAt.over){let s=begAt.l[2][begAt.i];return +d.begpick===s[4]?begDone(t(s[5])):begNo(t(s[5]))}
 if(b.id==='begHide'){keep('paw.beg','1');return $('#begCall')?.remove()}
 if(d.begarea)return tvOpen(d.begarea)

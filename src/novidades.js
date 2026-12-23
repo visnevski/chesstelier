@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.79.0-beta','2026-12-23',
+'Em Livros, cole o link de um estudo público do Lichess e leia aqui. Lição nova: quando não promover a dama. E o mate de bispo e cavalo na Academia de finais.|En Libros, pega el enlace de un estudio público de Lichess y léelo aquí. Lección nueva: cuándo no promocionar a dama. Y el mate de alfil y caballo en la Academia de finales.|In Books, paste a link to a public Lichess study and read it here. New lesson: when not to promote to a queen. Plus the bishop and knight mate in the Endgame academy.|В «Книгах» вставьте ссылку на открытую студию Lichess и читайте её здесь. Новый урок: когда не стоит превращать пешку в ферзя. И мат слоном и конём в Школе эндшпиля.'],
 ['7.78.0-beta','2026-12-23',
 'Textos de apresentação refeitos: agora dizem tudo o que dá para fazer aqui, não só analisar.|Textos de presentación renovados: ahora dicen todo lo que se puede hacer aquí, no solo analizar.|Rewritten introduction: it now tells you everything you can do here, not just analysis.|Обновлены вводные тексты: теперь они рассказывают обо всём, что здесь можно делать, а не только об анализе.'],
 ['7.77.0-beta','2026-12-23',

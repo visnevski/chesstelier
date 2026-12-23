@@ -960,3 +960,4 @@ square.estrela{background:center/64% no-repeat url("data:image/svg+xml,%3Csvg xm
 @media(max-width:1023px){#capa.novo :is(.peao,.sombra){height:170px;bottom:auto;top:24px;right:0}#capa.novo .lead{max-width:min(33em,calc(100% - 190px))}}
 @media(max-width:760px){#capa.novo :is(.peao,.sombra){height:92px;top:18px}#capa.novo .lead{max-width:calc(100% - 72px)}}
 @media(min-width:1024px){#capa.novo .famosos{max-width:min(600px,58%)}}
+#begActs [data-begpromo]{scroll-margin-bottom:110px}.bkLink{margin:12px 0;max-width:560px}.bkLink[hidden]{display:none}.bkLink label{display:block;margin-bottom:6px}.bkLink .row{display:flex;gap:8px;flex-wrap:nowrap}.bkLink input{flex:1 1 auto;min-width:0;font-size:16px}.bkLink p{margin:8px 0 0}

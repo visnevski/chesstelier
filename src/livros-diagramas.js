@@ -122,4 +122,4 @@ return x.cp>=y.cp-20}
 Object.assign(BOOK_ACTS,{
 pausaEyes(){let j=pdfJob;if(j){j.pausado=!j.pausado;diagramProgress()}},
 async paraEyes(){let b=pdfJob?.livro;if(!b)return;endPdf();try{await buildBook(b)}catch{}if(bkOpen('livro')&&bk.id===b.id)openBook(b.id)},
-diagramas(){$('#bkPdf').click()}})
+diagramas(){pressIt($('#bkPdf'))}})

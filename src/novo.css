@@ -712,3 +712,4 @@ body[data-look] .visTimes button[aria-pressed=true] small{color:inherit}
 .pzThemes button{position:relative}.pzThemes small{margin-left:8px;opacity:.75;font-variant-numeric:tabular-nums}.pzThemes i{position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:linear-gradient(currentColor 0 0) 0/var(--v) 100% no-repeat;opacity:.55}
 .linhaCega #cg piece{opacity:0!important}.linhaCega #cg square.check{background:none!important}.histYou{margin:0 0 18px}
 #evo .trend{display:block;max-width:460px;margin-top:14px}
+#histBar.nota p{border-left:3px solid var(--ink,currentColor);padding-left:12px}

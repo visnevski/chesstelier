@@ -281,7 +281,9 @@ try{reproducible=localStorage.getItem('paw.repro')==='1'}catch{}
 function stamp(s){if(!s)return null;let a=s.replace(',','.').split(':').map(Number);return a.length<=3&&a.every(Number.isFinite)?a.reduce((x,n)=>60*x+n,0):null}
 function duration(n){if(n==null)return '—';n=Math.round(n*10)/10;return (n>=60?Math.floor(n/60)+'m ':'')+ +(n%60).toFixed(1)+'s'}
 function noClock(){return t('PGN sem dados de relógio (%clk ou %emt).|PGN sin datos de reloj (%clk o %emt).|No clock data in this PGN (%clk or %emt).')}
-function download(data,file){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=file;a.hidden=true;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},6e4)}
+// Às vezes o Chrome ignora um clique criado dentro de outro clique (medido na 7.45.0): se ninguém o recebeu, repete logo em seguida.
+function pressIt(el){let seen=false;el.addEventListener('click',()=>seen=true,{once:true,capture:true});el.click();if(!seen)setTimeout(()=>el.click(),0)}
+function download(data,file){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=file;a.hidden=true;document.body.append(a);pressIt(a);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},6e4)}
 function annotated(){
 let nags={0:3,1:1,6:6,7:2,8:4,9:2},c=new Chess();c.loadPgn(original);let comments=new Map(c.getComments().map(x=>[x.fen,x.comment]))
 while(c.undo()){}
@@ -1193,7 +1195,7 @@ $('#lang').onchange=e=>setLang(e.target.selectedIndex)
 $('#open').onclick=()=>entrance()
 
 $('#close').onclick=()=>$('#modal').close()
-$('#upload').onclick=()=>$('input[type=file]').click()
+$('#upload').onclick=()=>pressIt($('input[type=file]'))
 $('input[type=file]').onchange=async e=>{if(e.target.files[0])$('textarea').value=await e.target.files[0].text();e.target.value=''}
 $('textarea').addEventListener('input',e=>{if(e.target.value.length>40)warmEngine()})
 $('#load').onclick=()=>{let link=parseLink($('textarea').value.trim());if(link)return search(false,link);try{importChoice($('textarea').value);$('#modal').close()}catch(e){$('#err').textContent=friendly('pgn')}}
@@ -1284,7 +1286,7 @@ let c=game[i].m.color;jumpCategory(c,s.k,1,cycle?.c==c&&cycle.k==s.k&&cycle.dot=
 $('#graph').onmousemove=e=>{let i=at(e),p=game[i],el=$('#graph output');if(!p)return
 el.hidden=false;el.innerHTML=[p.m?formatMove(p.m):'',labels()[stats[i]?.k],fmt(v(p)),p.m?.spent!=null?duration(p.m.spent):''].filter(Boolean).join(' · ');el.style.left=Math.max(0,Math.min($('#graph').clientWidth-el.offsetWidth,e.clientX-$('#graph').getBoundingClientRect().left-el.offsetWidth/2))+'px'}
 $('#graph').onmouseleave=()=>$('#graph output').hidden=true
-$('#drop').onclick=()=>$('input[type=file]').click()
+$('#drop').onclick=()=>pressIt($('input[type=file]'))
 for(let event of ['dragover','dragleave','drop'])$('#drop').addEventListener(event,async e=>{e.preventDefault();$('#drop').classList.toggle('over',event=='dragover');if(event=='drop'&&e.dataTransfer.files.length){$('textarea').value=await e.dataTransfer.files[0].text();$('#load').click()}})
 /*NOVO*/
 $('#version').textContent='v'+C.version;language();entrance(new URLSearchParams(location.search).get('game'));if(langUnknown)pickLang()

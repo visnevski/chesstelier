@@ -146,5 +146,5 @@ let goAfter=null,goRun=0
 function followStep(k){
 if(goAfter?.[0]!==k)return
 let [,q]=goAfter,run=goRun,end=Date.now()+6000;goAfter=null
-let look=()=>{if(run!==goRun||k==='livre'?!free:spot!==k)return;let b=$(q);if(b&&!b.disabled)return b.click();if(Date.now()<end)setTimeout(look,60)};look()}
+let look=()=>{if(run!==goRun||k==='livre'?!free:spot!==k)return;let b=$(q);if(b&&!b.disabled)return pressIt(b);if(Date.now()<end)setTimeout(look,60)};look()}
 const boardLinks=()=>'<div class="tools3">'+[['livre',freeTitle()],['livre',t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'#playHere'],['editor',editTitle()]].map(([k,n,then])=>'<button class="sublinha" data-go="'+k+'"'+(then?' data-then="'+then+'"':'')+'>'+n+'</button>').join('')+'</div>'

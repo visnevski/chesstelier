@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.45.0-beta (22/12/2026) — Comentários próprios nas partidas históricas
+
+- **Comentários nos momentos críticos** (11.23, parte): 99 textos próprios em 22 das 41 partidas, da Imortal (1851) a Carlsen × Karjakin (2016), em quatro idiomas. Aparecem no lance certo, e "Próximo comentário" pula de um para o outro.
+- Cada texto foi conferido: quando o lance da partida não é a escolha do Stockfish, o comentário diz qual era; ameaças de mate e linhas citadas foram jogadas com as regras.
+- **Corrigido: download que às vezes não começava** (PGN, FEN e backup). Em algumas sessões o Chrome ignora um clique criado pelo site dentro de outro clique; agora o site percebe e repete. A mesma proteção vale para os botões que abrem arquivo (PGN, PDF, backup, foto e tema). Era a falha intermitente do teste `diag.cjs` relatada desde a 7.37.0. O teste passou a simular o defeito.
+- Não mudaram: classificação dos lances, precisão, calibração, dados salvos e backup.
+- Falta do 11.23: as outras 19 partidas têm só a apresentação e a explicação automática. O russo precisa de revisão por falante nativo.
+- Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://0603059c.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.44.0-beta (22/12/2026) — Proteção do site, privacidade e dados para buscadores
 
 - **Política de conteúdo** (11.36e): o navegador só executa o script do próprio Chesstelier, conferido pelo resumo SHA-256, e só se conecta aos serviços que o site usa (Chess.com, Lichess, tablebase, Google e Cloudflare para a IA opcional). O site também não pode mais ser aberto dentro de outra página.

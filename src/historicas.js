@@ -30,10 +30,14 @@ famousNext=g;openAt=at||1;load(histPgn(g));flip=histWinner(g)==='b';render()}
 // Chamado por load(): só vale para a partida que acabou de abrir.
 function famousTake(){famous=famousNext;famousNext=null;if(famous)review=HIST_DEPTH;return !!famous}
 const famousOn=()=>!!famous&&example&&!home
+// Comentários próprios dos momentos críticos, por meio-lance; conferidos com o motor em work/hist/notas.cjs.
+const HIST_NOTES=/*NOTAS*/{}
+const histNote=()=>branch.length?'':HIST_NOTES[famous.id]?.[idx]||''
+function histNext(){let l=Object.keys(HIST_NOTES[famous.id]||{}).map(Number).sort((a,b)=>a-b);return l.find(x=>x>idx)??0}
 function famousBar(){
 let on=famousOn()&&reviewing();document.body.classList.toggle('famous',on);if(!on)return
 let done=histDone()[famous.id];if(done?.ply!==idx&&!branch.length)histSave(famous.id,{ply:idx,...(idx===moves.length?{seen:1}:{})})
-$('#content').insertAdjacentHTML('afterbegin','<div id="histBar"><p>'+t(famous.txt)+'</p><div class="acts">'+(famous.q.length?'<button class="sublinha" data-hist="adivinhe" data-id="'+famous.id+'">'+t('Adivinhe o lance|Adivina la jugada|Guess the move|Угадай ход')+'</button>':'')+'<button class="sublinha" data-hist="daqui"'+(cur().end?' disabled':'')+'>'+t('Jogar daqui|Jugar desde aquí|Play from here|Играть отсюда')+'</button><button class="sublinha" data-hist="lista">'+t('Outras partidas|Otras partidas|Other games|Другие партии')+'</button></div></div>')}
+$('#content').insertAdjacentHTML('afterbegin','<div id="histBar"'+(histNote()?' class="nota"':'')+'><p>'+t(histNote()||famous.txt)+'</p><div class="acts">'+(histNext()?'<button class="sublinha" data-hist="nota">'+t('Próximo comentário|Siguiente comentario|Next comment|Следующий комментарий')+'</button>':'')+(famous.q.length?'<button class="sublinha" data-hist="adivinhe" data-id="'+famous.id+'">'+t('Adivinhe o lance|Adivina la jugada|Guess the move|Угадай ход')+'</button>':'')+'<button class="sublinha" data-hist="daqui"'+(cur().end?' disabled':'')+'>'+t('Jogar daqui|Jugar desde aquí|Play from here|Играть отсюда')+'</button><button class="sublinha" data-hist="lista">'+t('Outras partidas|Otras partidas|Other games|Другие партии')+'</button></div></div>')}
 
 // ---------- Lista com filtros
 // Partidas ligadas ao que a pessoa joga: a mesma família de abertura, com o motivo escrito.
@@ -82,6 +86,7 @@ sheet('historicas',histTitle(),'<div class="drillEnd"><h3>'+esc(histName(g))+'</
 document.addEventListener('change',e=>{let k=e.target.dataset?.histf;if(!k)return;histFilter[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;openHist();$('[data-histf="'+k+'"]')?.focus()})
 document.addEventListener('click',e=>{
 let b=e.target.closest('[data-hist]');if(!b)return
+if(b.dataset.hist==='nota'){let n=famous&&histNext();if(n){branch=[];go(n);$('#histBar [data-hist]')?.focus({preventScroll:true})}return}
 let d=b.dataset
 if(d.hist==='lista'){if(d.quem)histFilter={quem:d.quem};return visit('historicas')}
 if(d.hist==='abre')return openFamous(d.id,d.ply&&+d.ply)

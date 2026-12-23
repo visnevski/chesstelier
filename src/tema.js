@@ -147,7 +147,7 @@ profiles.set(n,currentTheme());saveTheme();drawCustomize();toast(t('Perfil salvo
 if(d.profile)useTheme(profiles.get(names[+d.profile]))
 if(d.unprofile){profiles.delete(names[+d.unprofile]);saveTheme();drawCustomize()}
 if(b.id==='exportTheme')download(JSON.stringify({type:'chess-review-theme',version:1,...currentTheme()},null,2),APP_NAME+'-'+t('tema|tema|theme')+'.json')
-if(b.id==='importTheme')$('#themeFile').click()
+if(b.id==='importTheme')pressIt($('#themeFile'))
 if(b.id==='resetTheme'){keepMine();useTheme({})}})
 $('#themeFile').onchange=async e=>{
 let f=e.target.files[0];if(!f)return

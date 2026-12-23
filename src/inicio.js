@@ -218,6 +218,6 @@ if(d.more!=null)gameMenu(+d.more)
 if(d.plan!=null)startPlan(+d.plan)
 if(b.id==='proView'){proView=!proView;keep('paw.pro',proView?'1':'0');b.classList.toggle('on',proView);b.setAttribute('aria-pressed',proView);drawLists()}
 if(b.id==='meMenu')openProfile()
-if(b.id==='pickPhoto')$('#photoFile').click()
+if(b.id==='pickPhoto')pressIt($('#photoFile'))
 if(b.id==='dropPhoto'){saveMe({photo:''});openProfile()}
 if(d.mydata){arrive('config');$('.localData').scrollIntoView({block:'start'})}})

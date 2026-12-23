@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.45.0-beta','2026-12-22',
+'Partidas históricas: comentários nos momentos decisivos de 22 partidas, da Imortal a Carlsen, conferidos com o Stockfish. Corrigido: às vezes o arquivo exportado não baixava.|Partidas históricas: comentarios en los momentos decisivos de 22 partidas, de la Inmortal a Carlsen, comprobados con Stockfish. Corregido: a veces el archivo exportado no se descargaba.|Famous games: comments on the key moments of 22 games, from the Immortal to Carlsen, checked with Stockfish. Fixed: sometimes an exported file did not download.|Знаменитые партии: комментарии к ключевым моментам 22 партий, от «Бессмертной» до Карлсена, проверенные Stockfish. Исправлено: иногда экспортированный файл не скачивался.'],
 ['7.44.0-beta','2026-12-22',
 'Mais proteção: o navegador só aceita os scripts e as conexões que o Chesstelier usa.|Más protección: el navegador solo acepta los scripts y las conexiones que usa Chesstelier.|Stronger protection: the browser only accepts the scripts and connections Chesstelier uses.|Больше защиты: браузер принимает только скрипты и соединения, нужные Chesstelier.',
 'Privacidade explica como apagar tudo deste aparelho.|Privacidad explica cómo borrar todo de este dispositivo.|Privacy now explains how to erase everything from this device.|В разделе о приватности сказано, как стереть всё с устройства.'],

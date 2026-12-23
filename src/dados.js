@@ -149,6 +149,6 @@ if(file)manageData(()=>restoreBackup(file))})
 document.addEventListener('click',e=>{
 let id=e.target.closest('button')?.id
 if(id==='saveData')manageData(exportBackup)
-if(id==='loadData')$('#backupFile').click()
+if(id==='loadData')pressIt($('#backupFile'))
 if(id==='eraseData')manageData(eraseData)
 if(e.target.closest('.installApp')&&installRequest){let request=installRequest;installRequest=null;refreshInstall();Promise.resolve(request.prompt()).catch(()=>{})}})

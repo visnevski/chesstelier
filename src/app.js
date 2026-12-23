@@ -660,7 +660,7 @@ batch[num-1]={v:(type=='cp'?+x:Math.sign(+x)*(C.mateBase-Math.abs(x)))*(p.fen.in
 if(ondata&&(num==n||num==1&&level==1))ondata({lines:batch.filter(Boolean),d:level})}
 if(s.startsWith('bestmove')){release(w);engineBack();if(match&&batch[0]&&s.split(' ')[1])batch[0].seq=[s.split(' ')[1]];if(!batch.length){if(liveJob?.stopped||w.preempt)return ok(null);return no(Error('empty'))};ok({lines:batch.filter(Boolean),d:level,nodes,done:true})}}
 if(reproducible)w.postMessage('ucinewgame')
-for(let msg of ['setoption name MultiPV value '+n,'position fen '+p.fen,ms?'go movetime '+ms:d?'go depth '+d:'go infinite'])w.postMessage(msg)})}
+for(let msg of ['setoption name MultiPV value '+n,'position fen '+p.fen,(ms?'go movetime '+ms:d?'go depth '+d:'go infinite')+(p.only?' searchmoves '+p.only.join(' '):'')])w.postMessage(msg)})}
 function key(p,d,n,lite){let prefix=reproducible?'clean1-'+(lite?16:hashPerWorker())+'|':''
 return prefix+['19.0.2',full&&!lite,d,n,p.fen].join('|')}
 function snapshot(p){return {lines:p.lines,d:p.d,done:true}}
@@ -865,13 +865,14 @@ let c=new Chess(game[0].fen)
 for(let p of [...game.slice(1,idx+1),...branch])c.move(p.m.lan)
 match={base:branch.slice(),c,thinking:false,moves:[],...extra};markMenu();flip=extra.side=='b';tab=0;render()}
 function playTurn(u){
-let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));render();moveFeedback(cur(),{auto:true})}
+let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));if(match.alvo)dsCheck(match);render();moveFeedback(cur(),{auto:true})}
 async function reply(){
 let a=match,token=version
 if(!a||a.thinking||a.c.isGameOver()||a.side===a.c.turn())return
 a.thinking=true
 try{
 if(a.bot==='clube'){let u=await clubMove(a.c,a.level);if(match!==a)return;a.thinking=false;return playTurn(u)}
+if(a.bot==='desafios'){let u=await dsReply(a,token);if(match!==a||!u)return;a.thinking=false;return playTurn(u)}
 let known=a.bot&&fischerBookMove(a.c);if(known){await new Promise(r=>setTimeout(r,calm()?0:450));if(match!==a)return;a.thinking=false;return playTurn(uciMove(known))}
 let w=pool[0]||createWorker();await w.ready;if(match!==a)return
 if(a.bot){w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+FI_ELO)}else w.postMessage('setoption name Skill Level value '+a.level)
@@ -882,10 +883,10 @@ catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
 let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?match.bot==='clube'?t('Não deu para carregar este nível. Confira a internet e toque em Nova partida.|No se pudo cargar este nivel. Revisa la conexión y toca Nueva partida.|This level could not be loaded. Check your connection and tap New game.|Не удалось загрузить уровень. Проверьте интернет и нажмите «Новая партия».'):t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
-html('.tabs','<b style="padding:16px">'+(match.bot==='clube'?clubName()+' · '+match.level:match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
-html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'?'fischer':'')+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
+html('.tabs','<b style="padding:16px">'+(match.alvo?t('Desafio |Desafío |Challenge |Испытание ')+(DS.findIndex(x=>x.id===match.alvo)+1)+' · '+t(dsBy(match.alvo).n):match.bot==='clube'?clubName()+' · '+match.level:match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
+html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'?'fischer':'')+'<div><strong>'+(match.alvo&&!match.problem?dsMessage(match):msg)+'</strong>'+(match.alvo&&!last?'<p>'+dsGoal(dsBy(match.alvo))+'</p>':'')+(last?describe(last):'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
-html('.bottom',bookReturn()+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
+html('.bottom',bookReturn()+(match.alvo?dsNext(match):'')+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
 for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
 function resignMatch(){
@@ -896,9 +897,9 @@ $('#resignYes').onclick=()=>{$('#details').close();if(match!==a)return;a.resigne
 // Leva a partida jogada para a análise completa, com o lado e o resultado certos.
 function analyzeMatch(){
 let a=match;if(!a||a.moves.length<2)return
-let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.bot==='clube'?clubName()+' · '+a.level:a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
+let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.alvo?'Stockfish 19':a.bot==='clube'?clubName()+' · '+a.level:a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
 let set=(k,v)=>c.setHeader?c.setHeader(k,v):c.header(k,v)
-set('Event','Chesstelier');set('Date',dayKey(now).replaceAll('-','.'));set('White',a.side==='w'?mine:bot);set('Black',a.side==='b'?mine:bot);set('Result',win_?win_==='w'?'1-0':'0-1':c.isGameOver()?'1/2-1/2':'*')
+set('Event',a.alvo?DS_EVENT:'Chesstelier');set('Date',dayKey(now).replaceAll('-','.'));set('White',a.side==='w'?mine:bot);set('Black',a.side==='b'?mine:bot);set('Result',win_?win_==='w'?'1-0':'0-1':c.isGameOver()&&!a.held?'1/2-1/2':'*')
 if(a.resigned)set('Termination',(a.side==='w'?'White':'Black')+' resigned')
 let pgn=c.pgn();closeMatch();enterGame({pgn,site:'pgn',pick:a.side,checked:true})}
 function chooseMatch(){
@@ -1328,7 +1329,7 @@ if(b.id=='idea'){
 let a=branch.length?cur().parentEval:pair(idx)[0],u=a?.lines[0]?.seq[0]
 if(u){stop();if(branch.length)branch.pop();else idx--;let c=new Chess(a.fen);extend(c,u);cycle=null;moveFeedback(cur(),{pending:!cur().grade});render()}}
 if(b.id=='previewPibble')reactions()
-if(b.id=='resign')resignMatch();if(b.id=='again'){if(match?.bot==='clube')chooseClub();else if(match?.bot)chooseFischer();else chooseMatch()};if(b.id=='analyzeMatch')analyzeMatch();if(d.poses)reactions(d.poses)
+if(b.id=='resign')resignMatch();if(b.id=='again'){if(match?.alvo)dsStart(match.alvo);else if(match?.bot==='clube')chooseClub();else if(match?.bot)chooseFischer();else chooseMatch()};if(b.id=='analyzeMatch')analyzeMatch();if(d.poses)reactions(d.poses)
 if(b.id=='closePoses')$('#reactions').close()
 if(d.pose!=null){html('#featured',dog(+d.pose,true,posesOf)+'<b>'+poseNames()[+d.pose]+'</b>');$('#reactions').scrollTop=0}
 if(d.sound&&ctx){clearTimeout(barkTimer);output.gain.value=+$('#volume').value/100

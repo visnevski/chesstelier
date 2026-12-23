@@ -18,7 +18,8 @@ function chance(x,elo){return Math.abs(x)>=C.mateThreshold?Number(x>0):1/(1+Math
 function rhythm(tc,site){let k=speedOf(tc),m=tc?.match(/^(\d+)(?:\+(\d+))?$/);return site==='li'&&m&&+m[1]+40*(+m[2]||0)>=1500?'classical':k}
 function digest(r){
 let depths=Object.keys(r.analyses||{}).map(Number).sort((a,b)=>b-a),data=r.analyses?.[depths[0]],tags=tagsOf(r.pgn),c=ownedSide(r)
-if(!data?.moves?.length||!c)return null
+// Desafio com o motor sem peças não conta nas notas.
+if(!data?.moves?.length||!c||tags.Event===DS_EVENT)return null
 let key=histID(r.pgn),id=key+depths[0]+c+data.moves.length+data.appSummary?.[c==='w'?'white':'black']?.accuracy
 if(reportCache.has(id))return Object.assign(reportCache.get(id),{at:r.time})
 let hits=labelSets.map(x=>data.moves.filter(m=>x.includes(m.classification)).length),names=labelSets[hits.indexOf(Math.max(...hits))]

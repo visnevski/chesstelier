@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.74.0-beta','2026-12-23',
+'Desafios contra o Stockfish: onze níveis, do motor só com rei e peões à partida normal na força máxima. Ficam em Treinar, Jogar.|Desafíos contra Stockfish: once niveles, del motor solo con rey y peones a la partida normal a máxima fuerza. Están en Entrenar, Jugar.|Stockfish challenges: eleven levels, from the engine with only king and pawns to a normal game at full strength. Find them in Train, Play.|Испытания со Stockfish: одиннадцать уровней, от движка с одним королём и пешками до обычной партии в полную силу. Раздел «Тренировка», «Играть».'],
 ['7.73.0-beta','2026-12-23',
 'Com foto de fundo, os textos ficam fáceis de ler. Sair do Parceiro de clube volta para ele, e a barra de avaliação some enquanto você joga.|Con foto de fondo, los textos se leen bien. Al salir del Compañero de club vuelves a su página, y la barra de evaluación se oculta mientras juegas.|With a background photo, text is easy to read. Leaving the Club partner returns to its page, and the evaluation bar is hidden while you play.|С фото на фоне текст легко читать. Выход из партии с клубным партнёром возвращает на его страницу, а шкала оценки скрыта во время игры.'],
 ['7.72.1-beta','2026-12-23',

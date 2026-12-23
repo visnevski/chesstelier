@@ -1,5 +1,30 @@
 # Mudanças
 
+## 7.74.0-beta (23/12/2026) — Desafios contra o Stockfish
+
+Em Treinar, Jogar. Você joga de brancas com o exército completo; o motor joga na força máxima, com menos peças ou com uma regra. Todos os níveis ficam abertos, e os cumpridos entram no backup.
+
+| Nível | O motor joga | Simulado 1400 | Motor pleno dos dois lados |
+|---|---|---|---|
+| 1 | só com rei e peões | 9 de 9 | 9 de 9 |
+| 2 | só com rei e dama | 8 de 9 | 8 de 8 |
+| 3 | sem dama e sem torres | 8 de 9 | 8 de 8 |
+| 4 | com rei, dama e peões | 7 de 9 | 8 de 8 |
+| 5 | sem dama e sem uma torre | 7 de 12 | 11 de 11 |
+| 6 | mate só com bispo, cavalo ou peão (vencer, empatar ou aguentar 40 lances) | 7 de 9 | 8 de 8 |
+| 7 | sem as duas torres | 1 de 9 | 8 de 8 |
+| 8 | sem a dama | 1 de 9 | 8 de 8 |
+| 9 | sem uma torre | 0 de 9 | 8 de 8 |
+| 10 | sem um cavalo | 0 de 9 | 8 de 8 |
+| 11 | completo, força máxima | não medido | 0 de 8 |
+
+- **Medida:** o "simulado 1400" é o próprio motor limitado, não uma pessoa. As amostras são pequenas e servem só para ordenar os níveis.
+- **Regra do nível 6:** o motor nem chega a considerar os lances que dariam mate com dama, torre ou rei. Peão que vira dama e dá mate também não vale.
+- **Notas:** partidas de desafio não contam nas notas do Caderno, porque o motor joga com menos peças.
+- Dá para analisar a partida, recomeçar o mesmo nível ou ir ao próximo.
+
+[Publicada e verificada](https://934943d4.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.73.0-beta (23/12/2026) — Teste ao vivo da 7.72.0
 
 - **Parceiro de clube, sair:** "Sair da partida" volta para a página do Parceiro de clube, e não mais para o Tabuleiro livre. Para rever os lances, use "Analisar esta partida".

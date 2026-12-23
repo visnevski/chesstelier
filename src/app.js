@@ -24,7 +24,7 @@ import {PZ,rate,bandOf,hearts,beat,dayItem,choose,readPack,daysRun} from './nota
 import {IA_LIMITES,iaDados,iaPedido,iaResposta,iaModelo,iaTexto} from './ia-regras.js'
 const $=s=>document.querySelector(s),html=(s,v)=>$(s).innerHTML=v,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let lang=0,t=s=>{let p=s.split('|');return lang===3?p[3]??RU[p[2]]??p[2]??p[0]:p[lang]??p[0]},labelSets=('Brilhante,Excelente,Melhor,Ótimo,Bom,Livro,Imprecisão,Erro,Capivarada,Chance Perdida|Brillante,Gran jugada,Mejor,Excelente,Bueno,Libro,Imprecisión,Error,Error grave,Oportunidad perdida|Brilliant,Great,Best,Excellent,Good,Book,Inaccuracy,Mistake,Blunder,Miss|'+RU['Brilliant,Great,Best,Excellent,Good,Book,Inaccuracy,Mistake,Blunder,Miss']).split('|').map(x=>x.split(',')),labels=()=>labelSets[lang]
-const colors=['#19c8ba','#53a6f5','#70bd59','#92bd77','#85a291','#b99670','#e8af32','#f1803c','#eb515d','#cb688f'],marks=['!!','!','★','✓','+','▤','?!','?','??','×']
+const colors=['#00b3a4','#2d8ff2','#4fae30','#80b13f','#4f9f86','#b27f3f','#e5a000','#f0701c','#e6303f','#cf3f86'],marks=['!!','!','★','✓','+','▤','?!','?','??','×']
 const provisional=i=>scanning||verifying&&chosen.has(i)&&!settled(i)
 function markAt(i){let m=mark(stats[i]?.k);return m&&provisional(i)?'<span class="prov" title="'+t('Provisório|Provisional|Provisional')+'">'+m+'</span>':m}
 const provTag=()=>scanning?' <em class="provTag">'+t('provisório|provisional|provisional')+'</em>':verifying?' <em class="provTag fine">'+t('refinando|afinando|refining')+'</em>':''
@@ -443,6 +443,7 @@ if(restart)begin();else{extra=null;attempt=null;branch=[]}render()}
 
 
 const feedbackLabel=()=>t('Enviar feedback|Enviar comentarios|Send feedback')
+const feedbackPromise=()=>t('Lemos todas as sugestões, e é a partir delas que o site muda.|Leemos todas las sugerencias, y a partir de ellas cambia el sitio.|We read every suggestion, and they are what changes the site.|Мы читаем все предложения, и именно по ним сайт меняется.')
 function feedbackLink(){return FEEDBACK_URL?'<a class="feedback" rel="noopener noreferrer" target="_blank" href="'+esc(FEEDBACK_URL)+'">'+feedbackLabel()+'</a>':''}
 function friendly(kind){
 return t({
@@ -510,7 +511,7 @@ html('#what','<h1>'+t('Chesstelier: revise suas partidas de xadrez de graça|Che
 $('#brand').textContent=APP_NAME;document.querySelector('header .wordmark').setAttribute('data-name',APP_NAME)
 html('#banner','<b>'+esc(APP_NAME)+' · v'+C.version+'</b> <span>'+t('Beta: as notas e o rating estimado ainda estão sendo calibrados em relação ao Chess.com. Se algo parecer estranho, conte pra gente.|Beta: las notas y el rating estimado se están calibrando con respecto a Chess.com. Si algo parece extraño, cuéntanoslo.|Beta: scores and estimated ratings are still being calibrated against Chess.com. If something looks off, let us know.')+'</span>'+feedbackLink())
 moveNotice()
-html('#footbeta',esc(APP_NAME)+' · v'+C.version+' · '+madeBy()+' '+feedbackLink()+'<button id="aboutBeta">'+t('Sobre e licenças|Información y licencias|About & licenses')+'</button>')}
+html('#footbeta','<p class="askYou">'+feedbackPromise()+' '+feedbackLink()+'</p>'+esc(APP_NAME)+' · v'+C.version+' · '+madeBy()+' <button id="aboutBeta">'+t('Sobre e licenças|Información y licencias|About & licenses')+'</button>')}
 async function copyInfo(){
 let browser=navigator.userAgent.match(/(?:Edg|Firefox|Chrome|Version)\/[\d.]+/g)?.at(-1)||navigator.userAgent
 let data=[APP_NAME+' v'+C.version,browser,document.documentElement.lang,'depth '+review,'stage '+(home?'home':failed?'failed':scanning?'scan':verifying?'refine':unverified?'unverified':'done'),'time '+Math.round(elapsed)+'s','engine '+(full?'full':'lite')+' x'+threads+' '+hash+'MB','restarts '+engineLog.length,'screen '+innerWidth+'x'+innerHeight+'@'+devicePixelRatio].join(' · ')+(engineLog.length?'\n'+engineLog.join('\n'):'')
@@ -528,7 +529,7 @@ function moodFor(k){
 if(scanning||verifying&&tab===1||attempt&&!attempt.ready||!training&&!match&&branch.length&&!cur().grade&&window.performance.now()-(cur().born||0)>500)return 12
 let sidePlayed=match?.side||me,over=match?match.c.isGameOver():!training&&(tab===1||idx===moves.length&&!branch.length||cur().end)
 if(over){
-let winner=cur().m?.san.endsWith('#')?cur().m.color:!match&&!branch.length?(h.Result=='1-0'?'w':h.Result=='0-1'?'b':null):null
+let winner=match?.resigned?(match.side==='w'?'b':'w'):cur().m?.san.endsWith('#')?cur().m.color:!match&&!branch.length?(h.Result=='1-0'?'w':h.Result=='0-1'?'b':null):null
 if(winner&&sidePlayed)return winner===sidePlayed?10:11}
 return k??(training&&!shown?12:13)}
 function dog(k,preview=false,cast=''){
@@ -568,8 +569,9 @@ ${n===10?'<path fill="#ffd256" d="M42 14L34-3L52 5L60-5L68 5L86-3L78 14Z"/>':''}
 ${[0,1,10].includes(n)?'<path fill="#ffdb67" stroke="none" d="M14 2L17 11L25 14L17 17L14 26L11 17L3 14L11 11ZM104 1L107 10L115 13L107 16L104 25L101 16L93 13L101 10Z"/>':''}
 </svg>`}
 function poseNames(){return [...labels(),...t('Vitória,Derrota,Analisando,Em repouso|Victoria,Derrota,Analizando,En reposo|Victory,Defeat,Analyzing,Idle').split(',')]}
-function reactions(){let names=poseNames()
-html('#reactions','<div class="row"><h3 class="sp">'+t('Reações: |Reacciones: |Reactions: ')+coachName()+'</h3><button id="closePoses" aria-label="'+t('Fechar|Cerrar|Close|Закрыть')+'">×</button></div><div id="featured">'+dog(13,true)+'<b>'+names[13]+'</b></div><div id="poses">'+[0,1,2,3,4,5,6,7,9,8,10,11,12,13].map(n=>'<button data-pose="'+n+'">'+dog(n,true)+names[n]+'</button>').join('')+'</div>')
+let posesOf='pibble'
+function reactions(who=coachId()){let names=poseNames();posesOf=who
+html('#reactions','<div class="row"><h3 class="sp">'+t('Reações: |Reacciones: |Reactions: |Реакции: ')+CAST[who].name+'</h3><button id="closePoses" aria-label="'+t('Fechar|Cerrar|Close|Закрыть')+'">×</button></div><div id="featured">'+dog(13,true,who)+'<b>'+names[13]+'</b></div><div id="poses">'+[0,1,2,3,4,5,6,7,9,8,10,11,12,13].map(n=>'<button data-pose="'+n+'">'+dog(n,true,who)+names[n]+'</button>').join('')+'</div>')
 $('#reactions').showModal()}
 
 let openAt=0,game=[],moves=[],idx=0,branch=[],h={},opening='',tab=0,flip=false,depth=C.liveDepth,training=false,shown=false,wrong=false,solved=false,timer,example=false,book=0
@@ -714,7 +716,7 @@ function working(){
 let on=(scanning||verifying&&!deepDone)&&!home&&!match&&!failed,el=$('#working')
 document.body.classList.toggle('busy',on);el.hidden=!on
 if(!on)return
-let pup=custom.pibble!==false
+let pup=custom.pibble!==false&&coachId()
 if(el.dataset.pup!==String(pup)){
 el.dataset.pup=pup;el.innerHTML=(pup?dog(12,true):'')+'<div><span></span><i class="track"><i></i></i></div>'}
 el.querySelector('span').textContent=statusText()
@@ -874,13 +876,26 @@ a.thinking=false;playTurn(result.lines[0].seq[0])}
 catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
-let msg=match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
+let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
 html('.tabs','<b style="padding:16px">'+(match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
-html('#content','<div id="coach">'+dog(undefined,false,match.bot||'')+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
+html('#content','<div id="coach">'+dog(undefined,false,match.bot||'')+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
-html('.bottom',bookReturn()+'<button class="main" id="leaveMatch">'+t('Voltar à revisão|Volver a la revisión|Return to review')+'</button>')
+html('.bottom',bookReturn()+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
 for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
+function resignMatch(){
+let a=match;if(!a||a.c.isGameOver())return
+detail(t('Desistir da partida?|¿Rendirse?|Resign the game?|Сдать партию?'),'<div class="row"><button class="main" id="resignYes">'+t('Desistir|Rendirse|Resign|Сдаться')+'</button><button id="resignNo">'+t('Continuar jogando|Seguir jugando|Keep playing|Играть дальше')+'</button></div>')
+$('#resignNo').onclick=()=>$('#details').close()
+$('#resignYes').onclick=()=>{$('#details').close();if(match!==a)return;a.resigned=true;a.thinking=false;a.c.isGameOver=()=>true;version++;clearPool();render()}}
+// Leva a partida jogada para a análise completa, com o lado e o resultado certos.
+function analyzeMatch(){
+let a=match;if(!a||a.moves.length<2)return
+let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
+let set=(k,v)=>c.setHeader?c.setHeader(k,v):c.header(k,v)
+set('Event','Chesstelier');set('Date',dayKey(now).replaceAll('-','.'));set('White',a.side==='w'?mine:bot);set('Black',a.side==='b'?mine:bot);set('Result',win_?win_==='w'?'1-0':'0-1':c.isGameOver()?'1/2-1/2':'*')
+if(a.resigned)set('Termination',(a.side==='w'?'White':'Black')+' resigned')
+let pgn=c.pgn();closeMatch();enterGame({pgn,site:'pgn',pick:a.side,checked:true})}
 function chooseMatch(){
 let opts=Array.from({length:C.skillMax+1},(_,i)=>i).map(i=>'<option '+(i==C.defaultSkill?'selected':'')+'>'+i+'</option>').join('')
 detail(t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'<p class="row">'+t('Nível|Nivel|Level')+'<select id="skill">'+opts+'</select><select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></p>'+(cur().fen===START?'<button id="beginMatch" class="main">'+t('Jogar|Jugar|Play')+'</button>':'<div class="gameMenu"><button id="newMatch" class="main">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(cur().end?'':'<button id="beginMatch">'+t('Continuar desta posição|Continuar desde esta posición|Continue from this position|Продолжить с этой позиции')+'</button>')+'</div>'))
@@ -1287,8 +1302,9 @@ if(b.id=='idea'){
 let a=branch.length?cur().parentEval:pair(idx)[0],u=a?.lines[0]?.seq[0]
 if(u){stop();if(branch.length)branch.pop();else idx--;let c=new Chess(a.fen);extend(c,u);cycle=null;moveFeedback(cur(),{pending:!cur().grade});render()}}
 if(b.id=='previewPibble')reactions()
+if(b.id=='resign')resignMatch();if(b.id=='again'){if(match?.bot)chooseFischer();else chooseMatch()};if(b.id=='analyzeMatch')analyzeMatch();if(d.poses)reactions(d.poses)
 if(b.id=='closePoses')$('#reactions').close()
-if(d.pose!=null){html('#featured',dog(+d.pose,true)+'<b>'+poseNames()[+d.pose]+'</b>');$('#reactions').scrollTop=0}
+if(d.pose!=null){html('#featured',dog(+d.pose,true,posesOf)+'<b>'+poseNames()[+d.pose]+'</b>');$('#reactions').scrollTop=0}
 if(d.sound&&ctx){clearTimeout(barkTimer);output.gain.value=+$('#volume').value/100
 if(d.sound==='blunder'){let el=$('.board');el.classList.remove('rumble');void el.offsetWidth;el.classList.add('rumble')}
 if(d.sound==='voice')say(home||!coachText()?t('Oi! Aqui é |¡Hola! Aquí |Hi! This is ')+coachName()+t('. Boa jogada, Cf3.|. Buena jugada, Cf3.|. Good move, Nf3.'):coachText(),true);else playSound(d.sound,true)}

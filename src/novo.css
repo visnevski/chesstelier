@@ -26,7 +26,7 @@ body[data-look]{
 & :is(#tests,.tests) button{color:var(--ink)}
 & #continue button{background:var(--control)}
 }
-body:is([data-look=current],[data-look=chess],[data-look=mare],[data-look=brasa],[data-tint=dark]) .summary .classRow button:not(:disabled){color:color-mix(in srgb,var(--rowTint,var(--ink)) 78%,var(--ink))!important}
+
 body[data-look] header{border-bottom:1px solid var(--line)}
 body[data-look=apple] .tabs button.active{background:var(--panel)}
 body{overflow-wrap:anywhere}
@@ -722,3 +722,11 @@ body[data-look] .visTimes button[aria-pressed=true] small{color:inherit}
 @media(max-width:400px){html:lang(ru) #dock button{padding-inline:0;letter-spacing:-.045em}
 #soundPrefs .soundRow{display:flex;flex-wrap:wrap}#soundPrefs .soundRow label{flex:1 0 100%}#soundPrefs .soundRow small{flex-basis:100%}
 #settings .themes{grid-template-columns:repeat(3,minmax(0,1fr))}#settings .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.castOne{display:grid;gap:2px}.castOne [data-coach]{height:100%}.cast .seePoses{font-size:12px;padding:6px 4px;background:none;text-decoration:underline;min-height:32px}.askYou{margin:0 0 10px;font-size:15px}.askYou .feedback{font-weight:700;text-decoration:underline;white-space:nowrap}
+#footbeta .askYou{flex:1 0 100%;text-align:center}.bottom:has(#leaveMatch){display:flex;flex-wrap:wrap;gap:8px}.bottom:has(#leaveMatch) button{flex:1 1 calc(50% - 8px);margin:0}
+body.home #visitTip{display:flex;flex-flow:row nowrap;align-items:center;min-height:0;height:auto;flex:none}#visitTip p,#visitTip>span{flex:1;margin:0;text-align:left}#visitTip button{flex:0 0 auto!important;width:auto!important;height:auto;white-space:nowrap;overflow-wrap:normal;word-break:normal}#visitTip{box-sizing:border-box;width:min(1080px,94%);margin:12px auto;padding:10px 14px;border:1px solid var(--line);background:var(--panel);gap:10px}
+
+.fischer .fSu{fill:var(--f-suit,#121212)}.fischer .fTi{fill:var(--f-tie,#121212)}.fischer .fSh{fill:var(--f-shirt,#f7f5ef)}.suitUp{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.suitUp .pup{width:96px;height:auto}
+body[data-weight=bold]{font-weight:600}body[data-weight=bold] :is(p,li,small,label,button,input,select,textarea,td,.mut){font-weight:600}body[data-weight=bold] :is(b,strong,h1,h2,h3,h4){font-weight:800}
+
+body[data-look] .summary .classRow button:not(:disabled){color:color-mix(in srgb,var(--rowTint,var(--ink)) 45%,var(--ink))!important}

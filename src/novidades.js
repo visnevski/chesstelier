@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.49.0-beta','2026-12-23',
+'O treinador padrão agora é o Fischer. Pibble e os outros continuam em Ajustes, cada um com Ver reações.|El entrenador por defecto ahora es Fischer. Pibble y los demás siguen en Ajustes, cada uno con Ver reacciones.|The default coach is now Fischer. Pibble and the others are still in Settings, each with See reactions.|Тренер по умолчанию теперь Фишер. Пиббл и другие остались в настройках, у каждого есть «Все реакции».',
+'Contra o bot e o motor: desistir, nova partida e analisar a partida jogada. Na Aparência: roupa do Fischer, peso do texto e quatro fontes novas.|Contra el bot y el motor: rendirse, nueva partida y analizar la partida jugada. En Apariencia: ropa de Fischer, grosor del texto y cuatro fuentes nuevas.|Against the bot and the engine: resign, new game and analyze the game you played. In Appearance: Fischer’s outfit, text weight and four new fonts.|Против бота и движка: сдаться, новая партия и анализ сыгранной. В оформлении: одежда Фишера, толщина текста и четыре новых шрифта.'],
 ['7.48.1-beta','2026-12-23',
 'O endereço antigo, pawchess.pages.dev, foi fechado. Lá ficou só o aviso e o botão para exportar seus dados e livros.|La dirección antigua, pawchess.pages.dev, se cerró. Allí solo quedan el aviso y el botón para exportar tus datos y libros.|The old address, pawchess.pages.dev, is closed. Only the notice and the button to export your data and books remain there.|Старый адрес pawchess.pages.dev закрыт. Там остались только объявление и кнопка для сохранения данных и книг.'],
 ['7.48.0-beta','2026-12-23',

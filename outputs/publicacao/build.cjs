@@ -37,6 +37,7 @@ files.set('index.html',pub)
 // Leitor de PDF, em pasta própria.
 let reader=path.join(root,'leitor'),walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)])
 for(let f of walk(reader))files.set('leitor/'+path.relative(reader,f).replaceAll('\\','/'),fs.readFileSync(f))
+for(let f of walk(path.join(root,'fontes')))files.set('fontes/'+path.basename(f),fs.readFileSync(f))
 files.set('robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+url+'/sitemap.xml\n')
 files.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url+'/</loc></url></urlset>\n')
 files.set('_routes.json',JSON.stringify({version:1,include:['/api/*'],exclude:[]}))

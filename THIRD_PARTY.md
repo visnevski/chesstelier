@@ -23,7 +23,7 @@ Cheq:
 
 ## Fontes de texto · Text fonts
 
-Archivo, Inter, Newsreader, Nunito, Lora, Atkinson Hyperlegible: SIL OFL 1.1, via [Fontsource](https://github.com/fontsource/fontsource).
+Archivo, Inter, Newsreader, Nunito, Lora, Source Sans 3, Manrope, Literata, Noto Serif, Atkinson Hyperlegible: SIL OFL 1.1, via [Fontsource](https://github.com/fontsource/fontsource).
 
 ## Marca · Brand
 

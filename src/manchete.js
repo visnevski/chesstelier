@@ -1,4 +1,6 @@
 // ---------- Início: a manchete conta o que a análise salva mostra. Só leitura; nenhuma conta ou classificação muda aqui.
+// Na manchete o lance vai com letras (Tc6), sem figura no meio da frase.
+const letterMove=san=>{let L=pieceLetters();return esc(san).replace(/(^|=)([RNBQK])/g,(_,a,p)=>a+L['RNBQK'.indexOf(p)])}
 const storyData=r=>{let a=r?.analyses?.[r.review]||Object.values(r?.analyses||{})[0];return a&&!a.partial&&a.moves?.length?a:null}
 // Escolhe o momento da manchete. rows: lances salvos; mine: 'w', 'b' ou null; res: 'w', 'd', 'l' ou '*'.
 // k é o índice da classe; grave = Erro, Capivarada ou Chance Perdida. As chances vão de 0 a 100, do lado de quem lê.
@@ -43,8 +45,8 @@ let hits=labelSets.map(x=>a.moves.filter(m=>x.includes(m.classification)).length
 let rows=a.moves.map(m=>({color:m.color,k:names.indexOf(m.classification),before:scoreOf(m.before),after:scoreOf(m.after)})),x=pickStory(rows,side,res),at=x.at,out={...x,ply:at?.ply||0,row:historyRows.indexOf(r),side,res,rows,tags,acc:accOf(r)}
 let foe=side?tags[side==='w'?'Black':'White']:'',acc=out.acc[side==='b'?1:0],n=Math.ceil(rows.length/2),pct=v=>Math.round(v)+'%'
 if(at){
-let m=a.moves[at.ply-1],p=plyName(r,at.ply),k=rows[at.ply-1].k;out.no=p.no;out.k=k;out.move=p.no+p.dots+formatMove(m.san,m.color)
-let best;try{let u=m.bestLines?.[0]?.uci?.[0];if(at.own&&u){let c=new Chess(tags.FEN||undefined);for(let y of a.moves.slice(0,at.ply-1))c.move(y.san);let b=c.move(u);if(b.san!==m.san)best=p.no+p.dots+formatMove(b)}}catch{}
+let m=a.moves[at.ply-1],p=plyName(r,at.ply),k=rows[at.ply-1].k;out.no=p.no;out.k=k;out.move=p.no+p.dots+letterMove(m.san)
+let best;try{let u=m.bestLines?.[0]?.uci?.[0];if(at.own&&u){let c=new Chess(tags.FEN||undefined);for(let y of a.moves.slice(0,at.ply-1))c.move(y.san);let b=c.move(u);if(b.san!==m.san)best=p.no+p.dots+letterMove(b.san)}}catch{}
 let who=!side?t('a chance das brancas foi de |la probabilidad de las blancas pasó de |White’s chances went from |шансы белых: с '):t('a sua chance de vitória foi de |tu probabilidad de victoria pasó de |your winning chances went from |ваши шансы на победу: с ')
 out.lead=out.move+' ('+labels()[k]+'): '+who+pct(at.a)+t(' para | a | to | до ')+pct(at.b)+'.'+(best&&side?' '+t('Melhor era |Lo mejor era |Better was |Лучше было ')+best+'.':'')
 if(x.kind==='winClean')out.lead=t('O adversário errou em |El rival falló en |Your opponent slipped with |Соперник ошибся: ')+out.move+t(', e você não devolveu.|, y tú no fallaste después.|, and you gave nothing back.|, а вы не вернули долг.')}

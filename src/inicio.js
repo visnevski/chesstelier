@@ -5,7 +5,7 @@ const ownNicks=site=>[...accounts].filter(([k,v])=>v==='yes'&&k.startsWith(site+
 function setHomeTab(k){homeTab=k;keep('paw.homeTab',k);drawHomeTabs();if(k==='plano')drawPlan();else autoGuide()}
 function drawHomeTabs(){
 $('#home').dataset.tab=homeTab;installInvite()
-html('#homeTabs',homeTab==='partidas'?'<h1>'+gamesTitle()+'</h1>'+boardLinks():'');begInvite();markMenu()}
+html('#homeTabs',homeTab==='partidas'?'<h1>'+gamesTitle()+'</h1>'+boardLinks():'');begInvite();visitTip();markMenu()}
 
 // ---------- Partidas
 function pickList(k){
@@ -105,7 +105,7 @@ if(!remote.length)return html('#results',pupSays(13,t('Busque pelo seu nick para
 let list=recentMatches()
 html('#results',(recentAt?'<small class="mut">'+t('Atualizado |Actualizado |Updated ')+new Date(recentAt).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small>':'')+(dayList(list)||none()))}
 function historyHtml(){
-if(!historyRows.length)return pupSays(5,t('Nenhuma partida analisada ainda.|Aún no hay partidas analizadas.|No analyzed games yet.'))
+if(!historyRows.length)return '<p class="mut">'+t('Nenhuma partida analisada ainda.|Aún no hay partidas analizadas.|No analyzed games yet.')+'</p>'
 return dayList(historyMatches())||none()}
 function historyMatches(){
 let list=historyRows.map((r,i)=>{let h=sideTags(tagsOf(r.pgn)),side=ownedSide(r),x=remoteRow(r.pgn,h,side!=='b');return {...x,when:x.when||r.time,side,both:[h.White||colorWord('w'),h.Black||colorWord('b')].join(' × '),elo2:side==='w'?h.WhiteElo:h.BlackElo,row:r,at:i,attr:'data-history="'+i+'"'}}).sort((a,b)=>b.when-a.when)

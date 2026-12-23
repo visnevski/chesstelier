@@ -16,7 +16,7 @@ O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chessteli
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |
 | Peças · Pieces: Geométrica | Chesstelier | GPL-3.0 | `src/build.cjs` |
 | Peças · Pieces: Cartilha, Livro, Gravura, Pincel, Diagrama, Facetada, Bloco, Traço | Vários · Various | Ver · See [THIRD_PARTY.md](THIRD_PARTY.md) | `src/pecas/` |
-| Fontes · Fonts: Archivo, Inter, Newsreader, Nunito, Lora, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
+| Fontes · Fonts: Archivo, Inter, Newsreader, Nunito, Lora, Source Sans 3, Manrope, Literata, Noto Serif, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
 | Treinadores · Entrenadores · Coaches: Pibble, Farofa, Mingau, Íris, Nilo | Chesstelier | GPL-3.0 | Desenhos originais em SVG · Dibujos originales · Original drawings (`src/elenco.js`, `src/app.js`) |
 | Sons · Sounds | Chesstelier | GPL-3.0 | `src/som.js`, `src/app.js` |
 

@@ -1,5 +1,21 @@
 # Mudanças
 
+## 7.49.0-beta (23/12/2026) — Fischer padrão, bot completo e fim das patinhas
+
+- **Treinador padrão**: Fischer. Quem tem outro treinador gravado continua com ele. O Pibble era o padrão sem registro, então quem o usava precisa escolher de novo, uma vez, em Ajustes.
+- **Corrigido**: a faixa de progresso continuava com o desenho do treinador anterior.
+- **Ver reações** em cada treinador. **Ícones**: a pata saiu do menu e da medalha.
+- **Bot e motor**: Desistir, Nova partida e Analisar esta partida, já com o lado e o resultado certos.
+- **Cores das classificações** mais saturadas e com mais contraste no claro. Só as cores: limiares iguais.
+- **Início**: o lance da manchete vai com letras (Tc6). **Partidas**: sem treinador na lista vazia.
+- **Fischer**: Ótimo, Melhor, Excelente, Bom, Vitória e Derrota têm poses próprias, e o sentado no chão ficou maior.
+- **Roupa do Fischer** em Aparência: cores de terno, gravata e camisa, com botão para voltar ao preto e branco.
+- **Texto**: peso normal ou negrito, e quatro fontes livres (Source Sans 3, Manrope, Literata, Noto Serif), servidas pelo próprio site e baixadas só por quem escolher.
+- **Feedback** em destaque no rodapé. **Dicas**: Ajustes na segunda visita e favoritos em outra, só no computador.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e formato do backup.
+
+[Publicada e verificada](https://4f0cbdb0.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.48.1-beta (23/12/2026) — Endereço antigo fechado
 
 - **pawchess.pages.dev** mostra só o aviso de mudança, o link para chesstelier.pages.dev e o botão "Exportar meus dados e livros", em 4 idiomas.

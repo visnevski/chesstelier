@@ -32,6 +32,9 @@ if(typeof x.pibble==='boolean')o.pibble=x.pibble
 if(x.fischer===false)o.fischer=false
 if(x.weight==='bold')o.weight='bold'
 for(let k in SUIT)if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==SUIT[k][1])o[k]=x[k].toLowerCase()
+// Quem já tinha escolhido cor de roupa passa para a colorida.
+if(x.figure==='color'||x.figure!=='plain'&&Object.keys(SUIT).some(k=>o[k]))o.figure='color'
+else if(Object.keys(SUIT).some(k=>o[k]))o.figure='plain'
 if(x.markShape==='square')o.markShape='square'
 if(x.knightArrow==='L')o.knightArrow='L'
 for(let k of ['markColor','arrowColor'])if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==MARK_GREEN.toLowerCase())o[k]=x[k].toLowerCase()
@@ -39,8 +42,8 @@ if(typeof x.coach==='string'&&Object.hasOwn(CAST,x.coach))o.coach=x.coach
 return o}
 const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
 function cleanFull(x){return {...cleanTheme(x),base:LOOKS.includes(x?.base)?x.base:'original',scheme:['auto','light','dark'].includes(x?.scheme)?x.scheme:'auto',board:cleanBoard(x?.board)}}
-// Roupa do Fischer; sem cor gravada, fica a versão em preto e branco.
-const SUIT={suit:['Terno|Traje|Suit|Костюм','#121212'],tie:['Gravata|Corbata|Tie|Галстук','#121212'],shirt:['Camisa|Camisa|Shirt|Рубашка','#f7f5ef']}
+// Fischer tem duas versões: preto e branco (o desenho puro) e colorida (tudo em cor). A roupa só tem cor na colorida.
+const SUIT={suit:['Terno|Traje|Suit|Костюм','#2f4163'],tie:['Gravata|Corbata|Tie|Галстук','#9c2733'],shirt:['Camisa|Camisa|Shirt|Рубашка','#f6f9ff']}
 let custom={},fixes=[],profiles=new Map(),ownStyle=null
 try{let x=JSON.parse(localStorage.getItem('paw.meu'));if(x&&typeof x==='object')ownStyle=cleanFull(x)}catch{}
 // Original e Meu estilo: sair de Meu estilo guarda as escolhas, voltar as devolve.
@@ -80,6 +83,7 @@ if(custom.radius!=null){set('--radius',custom.radius+'px');set('--buttonRadius',
 set('--zoom',(custom.size||100)/100);b.dataset.density=custom.density||'comfortable';b.classList.toggle('noPup',custom.pibble===false)
 b.dataset.pieces=custom.pieces&&custom.pieces!=='auto'?custom.pieces:boardChoice==='green'||boardChoice==='auto'&&appearance==='chess'?'chessnut':'cburnett'
 for(let k in SUIT)if(custom[k])set('--f-'+k,custom[k])
+b.dataset.fischer=custom.figure==='color'?'cor':'pb'
 b.dataset.weight=custom.weight||'normal'
 paintPawn()
 let bar=$('meta[name=theme-color]');if(bar)bar.content=cssColor('--canvas')
@@ -116,7 +120,7 @@ html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Es
 '<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+boardGallery()+colors(SQUARES)+'<h4>'+t('Peças|Piezas|Pieces')+'</h4>'+pieceGallery()+
 markPanel()+'<h4>'+t('Gráfico de avaliação|Gráfico de evaluación|Evaluation graph')+'</h4>'+colors(GRAPH_FIELDS)+
 '<h4>'+t('Treinador|Entrenador|Coach')+'</h4><p class="mut">'+t('Muda o desenho, a voz e o jeito de falar. A análise é a mesma.|Cambia el dibujo, la voz y la forma de hablar. El análisis es el mismo.|Changes the drawing, the voice and the way of speaking. The analysis is the same.')+'</p><div class="cast">'+Object.entries(CAST).filter(([k])=>k!=='fischer'||fischerOn()).map(([k,x])=>'<div class="castOne"><button data-coach="'+k+'" aria-pressed="'+(coachId()===k)+'">'+dog(13,true,k)+'<b>'+x.name+'</b><small>'+t(x.about)+'</small></button><button class="link seePoses" data-poses="'+k+'">'+t('Ver reações|Ver reacciones|See reactions|Все реакции')+' · '+x.name+'</button></div>').join('')+'</div><label>'+t('Mostrar o treinador|Mostrar al entrenador|Show the coach')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label><label>'+t('Fischer: treinador, treino e bot|Fischer: entrenador, práctica y bot|Fischer: coach, practice and bot|Фишер: тренер, тренировка и бот')+'<input type="checkbox" role="switch" data-set="fischer" '+(fischerOn()?'checked':'')+'></label>'+(fischerOn()?fiNotice():'')+
-(fischerCoach()?'<h4>'+t('Roupa do Fischer|Ropa de Fischer|Fischer’s outfit|Одежда Фишера')+'</h4><div class="suitUp">'+dog(4,true)+'<div class="swatches">'+Object.entries(SUIT).map(([k,[n,v]])=>'<label class="swatch"><input type="color" data-suit data-set="'+k+'" value="'+(custom[k]||v)+'"><span>'+t(n)+'</span></label>').join('')+'</div><button id="suitReset">'+t('Preto e branco|Blanco y negro|Black and white|Чёрно-белый')+'</button></div>':'')+
+(fischerCoach()?'<h4>'+t('Desenho do Fischer|Dibujo de Fischer|Fischer drawing|Рисунок Фишера')+'</h4><div class="suitUp">'+dog(4,true)+'<div class="row wrap">'+[['plain',t('Preto e branco|Blanco y negro|Black and white|Чёрно-белый')],['color',t('Colorido|A color|In color|Цветной')]].map(([k,n])=>'<button data-figure="'+k+'" aria-pressed="'+((custom.figure==='color')===(k==='color'))+'">'+n+'</button>').join('')+'</div>'+(custom.figure!=='color'?'':'<div class="swatches">'+Object.entries(SUIT).map(([k,[n,v]])=>'<label class="swatch"><input type="color" data-suit data-set="'+k+'" value="'+(custom[k]||v)+'"><span>'+t(n)+'</span></label>').join('')+'</div><button id="suitReset">'+t('Cores originais|Colores originales|Original colors|Исходные цвета')+'</button>')+'</div>':'')+
 '<h4>'+t('Perfis|Perfiles|Profiles')+'</h4><div class="row"><input type="text" id="profileName" class="sp" maxlength="40" placeholder="'+nameHint+'" aria-label="'+nameHint+'"><button id="saveProfile">'+t('Salvar|Guardar|Save')+'</button></div>'+
 [...profiles.keys()].map((n,i)=>'<div class="row profile"><b class="sp cut">'+esc(n)+'</b><button data-profile="'+i+'">'+t('Usar|Usar|Use')+'</button><button data-unprofile="'+i+'" aria-label="'+t('Excluir|Eliminar|Delete')+' '+esc(n)+'">×</button></div>').join('')+
 '<div class="row wrap"><button id="exportTheme">'+t('Exportar tema|Exportar tema|Export theme')+'</button><button id="importTheme">'+t('Importar tema|Importar tema|Import theme')+'</button><button id="resetTheme">'+t('Restaurar tudo, com tabuleiro e peças|Restaurar todo, con tablero y piezas|Reset everything, board and pieces too|Сбросить всё, включая доску и фигуры')+'</button></div>')
@@ -144,6 +148,7 @@ let d=b.dataset,names=[...profiles.keys()]
 if(d.board){if(d.board==='custom'&&boardChoice!=='custom')for(let k in SQUARES)custom[k]=cssColor(SQUARES[k][1]);boardChoice=d.board}
 if(d.piece)custom.pieces=d.piece
 if(b.id==='suitReset'){for(let k in SUIT){delete custom[k];$('[data-set='+k+']').value=SUIT[k][1]}applyTheme();saveTheme()}
+if(d.figure){custom.figure=d.figure;custom=cleanTheme(custom);applyTheme();saveTheme();drawCustomize();$('[data-figure="'+d.figure+'"]')?.focus()}
 if(d.coach){custom.coach=d.coach;hush();saveTheme();drawCustomize();drawSounds();$('[data-coach="'+d.coach+'"]')?.focus();if(!home)paint()}
 if(d.board||d.piece){applyTheme();saveTheme();drawCustomize();cg.redrawAll()}
 if(d.mode)setMode(d.mode)

@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.51.0-beta','2026-12-23',
+'Fischer tem rosto, mãos e reações novos, e duas versões: preto e branco ou toda colorida. Escolha em Ajustes, Aparência.|Fischer tiene cara, manos y reacciones nuevas, y dos versiones: blanco y negro o todo a color. Elige en Ajustes, Apariencia.|Fischer has a new face, hands and reactions, and two versions: black and white or full color. Choose in Settings, Appearance.|У Фишера новое лицо, руки и реакции и две версии: чёрно-белая и полностью цветная. Выбор: Настройки, Внешний вид.'],
 ['7.50.0-beta','2026-12-23',
 'O tabuleiro funciona só com o teclado: Tab, setas, Enter e Esc.|El tablero funciona solo con el teclado: Tab, flechas, Enter y Esc.|The board works with the keyboard alone: Tab, arrows, Enter and Esc.|Доской можно управлять с клавиатуры: Tab, стрелки, Enter и Esc.',
 'Com a sua conta salva, o Início mostra uma prévia da última partida. Dá para desligar em Minhas contas.|Con tu cuenta guardada, Inicio muestra una vista previa de la última partida. Se desactiva en Mis cuentas.|With your account saved, Home shows a preview of your latest game. Turn it off in My accounts.|Если аккаунт сохранён, на главной появляется предпросмотр последней партии. Отключить можно в «Мои аккаунты».'],

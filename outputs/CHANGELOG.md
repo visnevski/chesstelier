@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.51.0-beta (23/12/2026) — Fischer: rosto novo e versão toda colorida
+
+- **Duas versões**: preto e branco (sem cor nenhuma) e colorida (pele, cabelo, olhos, boca, mãos e roupa). A cor do terno, da gravata e da camisa só aparece na colorida. Quem já tinha escolhido cor de roupa passa para a colorida.
+- **Rosto novo**, escolhido pelo Eduardo entre cinco desenhos próprios.
+- **Mãos redesenhadas** em imprecisão, livro, melhor, excelente, capivarada, chance perdida, vitória e pensando.
+- **Reações**: Bom continua igual; Ótimo sorri sem mostrar os dentes; Melhor sorri com a planilha; Excelente faz o polegar para cima; Brilhante continua surpreso. Erro virou careta, Capivarada cobre o rosto com as mãos, e a Derrota é sentado no chão.
+- Animações refeitas para as poses novas; com movimento reduzido, ficam paradas.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e formato do backup.
+
+[Publicada e verificada](https://a7806789.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.50.0-beta (23/12/2026) — Tabuleiro pelo teclado, prévia da última partida e sombra de dama
 
 - **Teclado**: Tab chega ao tabuleiro, as setas andam pelas casas, Enter escolhe e joga, Esc solta. O leitor de tela ouve a casa e a peça. Fora do tabuleiro, as setas continuam andando pelos lances.

@@ -1,5 +1,13 @@
 # Mudanças
 
+## 7.45.2-beta (23/12/2026) — Verificação do Google, com `<head>` explícito
+
+- **Corrigido**: o Google recusava a metatag porque o HTML não tinha `<head>`, `</head>` nem `</body>` escritos. Agora tem, e a metatag fica dentro do `<head>`.
+- A publicação para com erro se a tag sair do `<head>`.
+- Nenhuma mudança de função.
+
+[Publicada e verificada](https://11c8cebc.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.45.1-beta (23/12/2026) — Verificação do Google
 
 - **Google Search Console**: metatag de verificação no `<head>` da página inicial, pedida pelo Eduardo. Não remover: a publicação para com erro se ela sumir.

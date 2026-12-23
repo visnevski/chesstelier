@@ -24,7 +24,9 @@ let image='share-'+version+'.png',title=escape(name)+' · Análise de xadrez gr�
 const GOOGLE='<meta name="google-site-verification" content="TULrFOFJS0A1_62tn6bZG-1bo4ehvEpFVOqAprWIBeM" />'
 let meta=GOOGLE+'<link rel="canonical" href="'+url+'/"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icone-180.png"><meta name="theme-color" content="#F1EEE7"><meta name="apple-mobile-web-app-capable" content="yes"><title>'+title+'</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="'+desc+'"><meta property="og:type" content="website"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+url+'/'+image+'"><meta property="og:url" content="'+url+'/"><meta name="twitter:card" content="summary_large_image">'
 let pub=html.replace(/<link rel="icon".*?<\/title>/,()=>meta).replace('const WEB_RELEASE = null;',()=> 'const WEB_RELEASE = '+JSON.stringify(release)+';')
-if(!pub.includes(GOOGLE)||!pub.includes(release.engine)||pub.includes('noindex')||!pub.includes('rel="canonical" href="https://chesstelier.pages.dev/"')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
+// O Google só aceita a tag dentro de um <head> escrito por extenso, antes do <body>.
+let head=pub.match(/^<!doctype html><html[^>]*><head>([\s\S]*?)<\/head>\s*<body[\s>]/i)?.[1]||''
+if(!head.includes(GOOGLE)||!head.includes('rel="canonical"')||!/<\/body><\/html>\s*$/.test(pub)||!pub.includes(release.engine)||pub.includes('noindex')||!pub.includes('rel="canonical" href="https://chesstelier.pages.dev/"')||/\b[A-Z]:[\\/]|BEGIN [A-Z ]*PRIVATE KEY|CLOUDFLARE_API_TOKEN/i.test(pub))throw Error('Verifique dist antes de publicar')
 // Um único script embutido, liberado pelo próprio resumo: qualquer outro script na página é recusado pelo navegador.
 let inline=[...pub.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+crypto.createHash('sha256').update(m[1]).digest('base64')+"'")
 if(inline.length!==1)throw Error('Esperado um script embutido, achei '+inline.length)

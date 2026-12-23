@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.52.1-beta (23/12/2026) — Correção da tela Partidas no computador
+
+- **Partidas no PC:** o cartão de dica ("Em Ajustes você muda cores, peças...") entrava como coluna da grade, empurrava as contas para a direita e espremia a lista. Agora ocupa a linha inteira.
+- **Setas:** toda seta volta a ter ponta. Os tabuleiros da página dividiam o mesmo identificador de ponta, e ela sumia quando o primeiro tabuleiro estava escondido.
+- **Estilos da 7.52.0:** 21 regras de tamanho e espaço tinham sido gravadas com erro de escrita e eram ignoradas pelo navegador. Corrigidas.
+- Nada mudou em limiares, fórmulas, calibração, dados salvos ou backup.
+
+[Publicada e verificada](https://769bec13.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.52.0-beta (23/12/2026) — Rever erros na hora e fim do plano de QA
 
 - **Rever meus erros**: se o lance jogado está entre os que a análise já calculou, a resposta sai na hora, sem motor. Se faltam linhas, elas são calculadas enquanto a pessoa pensa, e as do próximo erro em seguida. Só um lance fora delas é conferido depois.

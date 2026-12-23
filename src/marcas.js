@@ -1,11 +1,18 @@
 // ---------- Marcações do tabuleiro: forma e cor das casas, cor e forma das setas. Vale em todos os tabuleiros, sem mudar o que cada marca quer dizer.
 const MARK_GREEN='#15781B',svgPart=(n,a)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',n);for(let k in a)e.setAttribute(k,a[k]);return e}
 const customMarks=()=>custom.markShape==='square'||!!custom.markColor||!!custom.arrowColor||custom.knightArrow==='L'
+// Cada tabuleiro usa a própria ponta de seta. Com o mesmo id em todos, o navegador pegava a do primeiro, e ela some se ele está escondido.
+let headId=0
+function ownHeads(svg){
+let own=svg.dataset.pontas||=String(++headId)
+for(let m of svg.querySelectorAll('marker:not([data-ponta])')){m.dataset.ponta=m.id;m.id+='-'+own}
+for(let e of svg.querySelectorAll('[marker-end]')){let id=e.getAttribute('marker-end').slice(5,-1);if(!id.endsWith('-'+own))e.setAttribute('marker-end','url(#'+id+'-'+own+')')}}
 function restyleMarks(root){
 for(let svg of root.querySelectorAll('svg.cg-shapes')){
+ownHeads(svg)
 for(let old of svg.querySelectorAll('.mk'))old.remove()
 for(let e of svg.querySelectorAll('[data-mk]')){e.style.display='';if(e.dataset.mk)e.setAttribute('stroke',e.dataset.mk);delete e.dataset.mk}
-let head=svg.querySelector('#arrowhead-g path');if(head)head.setAttribute('fill',custom.arrowColor||MARK_GREEN)
+let head=svg.querySelector('[data-ponta="arrowhead-g"] path');if(head)head.setAttribute('fill',custom.arrowColor||MARK_GREEN)
 if(!customMarks())continue
 for(let e of svg.querySelectorAll('circle')){
 let color=e.getAttribute('stroke');if(!color||color==='white')continue
@@ -20,7 +27,7 @@ let tall=Math.abs(dy)>1,mx=tall?x1:x1+dx,my=tall?y1+dy:y1,ex=tall?x1+dx-Math.sig
 let p=svgPart('path',{class:'mk',fill:'none','stroke-linejoin':'round',d:'M'+x1+' '+y1+'L'+mx+' '+my+'L'+ex+' '+ey});for(let k of ['stroke','stroke-width','stroke-linecap','marker-end','opacity'])if(e.getAttribute(k))p.setAttribute(k,e.getAttribute(k))
 e.style.display='none';e.after(p);break}}}}
 function watchMarks(el){
-let ob=new MutationObserver(l=>{if(!customMarks()||!l.some(m=>m.target.closest?.('svg.cg-shapes')||[...m.addedNodes].some(n=>n.nodeName==='svg'||n.querySelector?.('svg.cg-shapes'))))return
+let ob=new MutationObserver(l=>{if(!l.some(m=>m.target.closest?.('svg.cg-shapes')||[...m.addedNodes].some(n=>n.nodeName==='svg'||n.querySelector?.('svg.cg-shapes'))))return
 ob.disconnect();restyleMarks(el);see()}),see=()=>ob.observe(el,{childList:true,subtree:true});see();restyleMarks(el);return ()=>ob.disconnect()}
 const markPanel=()=>'<h4>'+t('Marcações e setas|Marcas y flechas|Marks and arrows|Метки и стрелки')+'</h4><p class="mut">'+t('No computador, clique ou arraste com o botão direito. As cores valem para as marcas verdes; amarelo e vermelho continuam avisando erro.|En el ordenador, haz clic o arrastra con el botón derecho. Los colores valen para las marcas verdes; amarillo y rojo siguen avisando errores.|On a computer, right-click or right-drag. Colors apply to the green marks; yellow and red still signal mistakes.|На компьютере нажмите или тяните правой кнопкой. Цвета меняют зелёные метки; жёлтый и красный по-прежнему указывают на ошибки.')+'</p><div class="markRow"><div id="markPreview" class="pzCg"></div><div>'
 +'<label>'+t('Casa marcada|Casilla marcada|Marked square|Отмеченное поле')+'<select data-set="markShape"><option value="circle">'+t('Círculo|Círculo|Circle|Круг')+'</option><option value="square" '+(custom.markShape==='square'?'selected':'')+'>'+t('Casa pintada|Casilla pintada|Filled square|Закрашенное поле')+'</option></select></label>'

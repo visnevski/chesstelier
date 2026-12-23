@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.69.0-beta (23/12/2026) — Muito mais problemas e livros mais fiéis
+
+- **Problemas: 440.492 posições**, contra 25.652 antes. São as mais populares do banco aberto do Lichess (CC0), em blocos de cerca de 27 KB baixados só quando preciso. O site não abre mais devagar por isso.
+- **Repetição corrigida:** sair de um problema sem responder não o marcava como visto, e cada tema tinha só 329 por nível. Agora um problema já visto só volta depois de esgotar o tema. A revisão dos errados continua igual.
+- **Fim do nível:** quando acabam os problemas do seu nível num tema, vem um do nível vizinho, com aviso.
+- **Lichess com crédito visível** na aba Problemas e em "Créditos e licenças".
+- **Livros, lances soltos:** lances sem número no meio do texto ("Cxb5 … cxb5 … Axb5+") viram clicáveis quando são legais a partir do diagrama da mesma página. Se não der para provar, ficam como texto.
+- **Livros, frases inteiras:** o diagrama espera a frase terminar em vez de cortá-la.
+- **Livros, partidas conhecidas:** se o diagrama é de uma das partidas históricas do site, aparece "Ver os lances até aqui".
+- **Livros, botões:** marcar capítulo, baixar texto e notação ficam em linha. No celular, os botões do tabuleiro não quebram mais palavras no meio.
+- O zip do código-fonte traz o primeiro bloco de cada tema; os outros estão no repositório e no próprio site.
+
+[Publicada e verificada](https://4c836c2f.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.68.0-beta (23/12/2026) — Notícias
 
 - **Notícias**, em Partidas: torneios ao vivo, em breve e terminados, com local e horário no fuso da pessoa.

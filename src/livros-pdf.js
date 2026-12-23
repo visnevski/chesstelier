@@ -129,11 +129,11 @@ const diagWord=d=>d.rot?(d.tipo==='teste'?t('Teste |Test |Test |Тест '):t('D
 function rootPDF(P,k){while(P.nos[k].pai>=0)k=P.nos[k].pai;return k}
 function pageText(P){
 let s=P.txt,asBook=kept('paw.livros.nota')==='1',marks=[]
-P.nos.forEach((n,k)=>{if(P.contexto!==2&&P.nos[rootPDF(P,k)].de)return;if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});let grids=new Map(),display=s
+P.nos.forEach((n,k)=>{if(P.contexto!==2&&P.nos[rootPDF(P,k)].de&&!n.solto)return;if(n.i>=0)marks.push({i:n.i,f:n.f,k});for(let [i,f] of n.ecos||[])marks.push({i,f,k})});for(let [i,f] of P.bad||[])marks.push({i,f,bad:true});for(let [i,n] of P.marcas||[])marks.push({i,f:i,pag:n});let grids=new Map(),display=s,busy=marks.filter(m=>m.f>m.i).map(m=>[m.i,m.f])
 for(let d of P.diags||[]){
 if(d.seriesPage){if(!grids.has(d.seriesPage))grids.set(d.seriesPage,[])
 grids.get(d.seriesPage).push(d);continue}
-let i=Math.max(0,Math.min(d.i,s.length-1));marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
+let i=sentenceEnd(s,Math.max(0,Math.min(d.i,s.length-1)),P.pars||[],busy);i=Math.min(i,s.length-1);marks.push({i,f:i,dg:d.id,tab:boardText(d.tab)?d.tab:'',cap:diagWord(d)})}
 for(let [pag,group] of grids){
 group.sort((a,b)=>a.rot-b.rot)
 let start=P.marcas?.find(m=>m[1]===pag)?.[0]??0,end=P.marcas?.find(m=>m[1]>pag)?.[0]??s.length

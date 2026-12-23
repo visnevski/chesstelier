@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.69.0-beta','2026-12-23',
+'Problemas: agora são 440 mil, sem repetir os que você já viu. Livros: lances soltos no texto ficam clicáveis, e os diagramas não cortam mais as frases.|Problemas: ahora son 440 mil, sin repetir los que ya viste. Libros: las jugadas sueltas del texto se pueden pulsar y los diagramas ya no cortan las frases.|Puzzles: there are now 440 thousand, and the ones you have seen do not repeat. Books: loose moves in the text are clickable, and diagrams no longer cut sentences.|Задачи: теперь их 440 тысяч, и уже виденные не повторяются. Книги: отдельные ходы в тексте можно нажимать, а диаграммы больше не разрывают фразы.'],
 ['7.68.0-beta','2026-12-23',
 'Notícias, em Partidas: torneios ao vivo, próximos e terminados, resultados por rodada, e cada partida abre direto na análise.|Noticias, en Partidas: torneos en vivo, próximos y terminados, resultados por ronda, y cada partida se abre en el análisis.|News, under Games: live, upcoming and finished tournaments, results by round, and every game opens in the analysis.|Новости в разделе «Партии»: идущие, будущие и прошедшие турниры, результаты по турам, и каждая партия открывается в разборе.'],
 ['7.67.0-beta','2026-12-23',

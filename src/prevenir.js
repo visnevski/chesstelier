@@ -13,7 +13,7 @@ sheet('prevenir',prTitle(),'<div class="pzHome">'+pupSays(13,t('Eu mostro um lan
 const prShuffle=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 async function prPack(p,theme){
 let b=bandOf(pz.r),lost
-for(let k of [b,b-1,b+1].filter(x=>x>=0&&x<5))try{let q=choose(await pzPack(theme+'-'+k),pz.r,p.used);if(q)return q}catch(e){lost=e}
+for(let k of [b,b-1,b+1].filter(x=>x>=0&&x<5))try{let q=await pzFrom(theme,k,pz.r,p.used);if(q)return q}catch(e){lost=e}
 for(let k of await pzCached(theme)){let q=choose(await pzPack(k),pz.r,p.used);if(q)return q}
 if(lost)throw lost
 return null}

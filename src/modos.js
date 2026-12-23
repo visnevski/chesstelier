@@ -11,7 +11,7 @@ mdDrop();let x=mdPrefs(),M=mdModes()
 sheet('modos',mdTitle(),'<p>'+t('Não gastam vidas nem mudam a sua nota. O que você errar volta na revisão.|No gastan vidas ni cambian tu nota. Lo que falles vuelve en el repaso.|They cost no hearts and do not change your rating. Misses come back in review.|Не тратят жизни и не меняют рейтинг. Ошибки вернутся на повторение.')+'</p>'+Object.keys(MODES).map(k=>{let [n,what]=M[k],best=x.best[mdKey(k)];if(k==='corrida'&&best)best=raceTime(best.ms);return '<section class="mdRow"><div><h4>'+n+'</h4><p class="mut">'+what+'</p>'+(k==='cegas'?'<div class="modes" role="group" aria-label="'+t('Tempo para olhar|Tiempo para mirar|Time to look|Время на просмотр')+'">'+MD_SEE.map(s=>'<button data-mdsee="'+s+'" aria-pressed="'+(x.see===s)+'" class="'+(x.see===s?'on':'')+'">'+s+' s</button>').join('')+'</div>':'')+(best!=null?'<small>'+t('Recorde: |Récord: |Best: |Рекорд: ')+best+(k==='cegas'||k==='tempo'?' / '+MODES[k].round:'')+'</small>':'')+(k==='tempo'?timeCards('mdtime',x)+(x.time==='seu'?'<label class="row">'+timeName('seu')+' <input type="number" id="mdOwn" min="1" max="300" value="'+x.own+'" inputmode="numeric"> s</label>':''):'')+'</div><button class="main" data-md="'+k+'">'+pzStartWord()+'</button></section>'}).join(''))}
 async function mdPick(p){
 let T=Object.keys(PZ_THEMES()).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),r=p.level,b=bandOf(r),lost=null
-for(let k of T.slice(0,4))try{let q=choose(await pzPack(k+'-'+b),r,p.used);if(q){p.used.add(q.id);return q}}catch(e){lost=e;break}
+for(let k of T.slice(0,4))try{let q=await pzFrom(k,b,r,p.used);if(q){p.used.add(q.id);return q}}catch(e){lost=e;break}
 for(let k of await pzCached())try{let q=choose(await pzPack(k),r,p.used);if(q){p.used.add(q.id);return q}}catch{}
 if(lost)throw lost
 return null}
@@ -55,7 +55,7 @@ p.busy=true;mdDraw();setTimeout(()=>{if(md!==p||p.over||away('modos'))return;let
 function mdEnd(ok,late=false){
 let p=md;p.over=true;p.n++;ok?p.ok++:p.miss++;if(p.mode==='cegas'||p.o.each||p.o.race&&p.n>=p.o.round)clearInterval(mdTick);if(p.o.race){p.split.push(Math.round(mdTotal(p)));mdRace(p)}
 let q=p.q,best=new Chess(q.fen),shown=[];pzMark(q,ok);q.line.forEach((u,i)=>{let m=best.move(uciMove(u));if(i)shown.push(formatMove(m))})
-if(!ok)pz.due[q.id]??={q,box:0,due:addDays(dayKey(),1)};if(!pz.seen.includes(q.id))pz.seen.push(q.id);pz.seen=pz.seen.slice(-4000);let ids=Object.keys(pz.due);if(ids.length>400)delete pz.due[ids[0]];pzSave()
+if(!ok)pz.due[q.id]??={q,box:0,due:addDays(dayKey(),1)};pzSeen(q.id);let ids=Object.keys(pz.due);if(ids.length>400)delete pz.due[ids[0]];pzSave()
 logTry('modos',(late?'tempo:':'')+p.mode+':'+q.id,ok,window.performance.now()-p.since,pzTry(q.th));logDay(d=>{d.puz=[...new Set([...d.puz||[],q.id])]})
 mdHide(false);mdHead();p.list.push([q.id,ok]);mdDraw();html('#begMsg',(late?t('Tempo esgotado. |Se acabó el tiempo. |Time is up. |Время вышло. '):'')+(ok?'✓ '+t('Isso. |Eso es. |Yes. |Верно. '):t('A solução é |La solución es |The solution is |Решение: '))+shown.join(' ')+(p.o.race?'.'+mdPace(p):''));$('#begMsg').className=ok?'ok':'no'
 // Contra o relógio segue sozinho; nos outros, a pessoa lê a solução antes de seguir.

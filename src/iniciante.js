@@ -84,7 +84,7 @@ let d=diag,k=DIAG.plan[d.i];if(!k)return diagEnd()
 diagClock();html('#begActs','');begText('#begMsg','')
 if(k==='a'){let [fen,right]=d.judge.pop();d.q={k,right,fen};begText('#begSay',t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'));begDraw({fen,me:'w'});return html('#begActs',[t('Brancas|Blancas|White'),t('Igual|Igualado|Equal|Равно'),t('Pretas|Negras|Black')].map((x,i)=>'<button data-diag="'+i+'">'+x+'</button>').join('')+diagSkip())}
 let list=DIAG.packs[k],theme=list[Math.floor(Math.random()*list.length)],q=null,at=bandOf(d.s.r)
-for(let b of [at,at-1,at+1])if(!q&&b>=0&&b<5)try{q=choose(await pzPack(theme+'-'+b),d.s.r,d.used)}catch{}
+for(let b of [at,at-1,at+1])if(!q&&b>=0&&b<5)try{q=await pzFrom(theme,b,d.s.r,d.used)}catch{}
 if(diag!==d||away('iniciante'))return
 if(!q){begDrop();return sheet('iniciante',begTitle(),pupSays(4,t('O teste precisa de internet na primeira vez. Você pode escolher o nível na página anterior.|La prueba necesita internet la primera vez. Puedes elegir el nivel en la página anterior.|The test needs internet the first time. You can pick your level on the previous page.|Для первого теста нужен интернет. Уровень можно выбрать на предыдущей странице.'))+'<button data-beg="casa">'+backWord()+'</button>')}
 d.used.add(q.id);let c=new Chess(q.fen)

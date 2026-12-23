@@ -24,7 +24,7 @@ let o=one,want=o.q.line[1],before=o.c.fen(),u=a+b+(o.c.get(a)?.type==='p'&&/[18]
 let m=o.c.move(uciMove(u)),ok=u===want||o.c.isCheckmate();o.last=[a,b]
 // Sem carregar o motor no Início: vale a solução do problema, ou qualquer mate.
 if(!ok){o.c=new Chess(before);let x=o.c.move(uciMove(want));o.last=[x.from,x.to];pz.due[o.q.id]??={q:o.q,box:0,due:addDays(dayKey(),1)}}
-o.over=ok;if(!pz.seen.includes(o.q.id))pz.seen.push(o.q.id);pzSave();logTry('problemas',o.q.id,ok,null,pzTry(o.q.th));logDay(d=>{d.puz=[...new Set([...d.puz||[],o.q.id])]});if(oneCg&&$('#umSay')){oneDraw();if(m.captured&&prefs.volume&&prefs.capture)playSound('capture',true)}drawStreak()}
+o.over=ok;pzSeen(o.q.id);pzSave();logTry('problemas',o.q.id,ok,null,pzTry(o.q.th));logDay(d=>{d.puz=[...new Set([...d.puz||[],o.q.id])]});if(oneCg&&$('#umSay')){oneDraw();if(m.captured&&prefs.volume&&prefs.capture)playSound('capture',true)}drawStreak()}
 // Rating da conta: ritmo com mais partidas entre as 60 últimas, rápidas na frente. Com menos de 5 partidas no ritmo não ajusta.
 // Lichess e Chess.com são escalas diferentes: o desconto de 300 pontos no Lichess é estimativa.
 function accountLevel(){

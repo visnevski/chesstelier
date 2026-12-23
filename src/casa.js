@@ -115,7 +115,7 @@ followStep(k)}
 function visit(k){
 if(k==='config'&&!home)return settings()
 if(home)return arrive(k)
-if(busyWith()){goHome();wanted=k;return}
+if(busyWith())return goHome(k)
 leaveForHome();arrive(k)}
 const placeList=list=>'<div class="places">'+list.map(k=>{let [icon,name,what]=PLACES()[k];return '<button data-go="'+k+'">'+ico(icon)+'<span><b>'+name+'</b><small>'+what+'</small></span>'+(k==='novidades'?'<i class="newDot"></i>':'')+'</button>'}).join('')+'</div>'
 document.addEventListener('click',e=>{

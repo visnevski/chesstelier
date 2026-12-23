@@ -11,13 +11,14 @@ if(scanning&&!failed)return t('A análise está em andamento e será cancelada.|
 if(verifying&&!deepDone)return t('O resultado está pronto, mas a conferência final ainda está em andamento.|El resultado está listo, pero la verificación final sigue en curso.|The result is ready, but the final check is still running.')
 return ''}
 function leaveForHome(){raceEnd(false);for(let d of document.querySelectorAll('dialog[open]'))d.close();if(deepDone)conclude();entrance()}
-function goHome(){
-wanted=''
+function goHome(to=''){
+wanted=to
 if(home)return arrive('inicio')
 raceEnd()
 let why=busyWith()
 if(!why)return leaveForHome()
-detail(t('Sair para a tela inicial?|¿Salir a la pantalla de inicio?|Leave for the home screen?'),'<p>'+why+'</p><div class="row"><button class="main" id="leaveYes">'+t('Sair|Salir|Leave')+'</button><button id="leaveNo">'+t('Continuar aqui|Seguir aquí|Stay here')+'</button></div>')
+let place=to&&to!=='inicio'&&PLACES()[to]?.[1]
+detail(place?t('Sair para |¿Salir a |Leave for |Перейти в раздел ')+place+'?':t('Sair para a tela inicial?|¿Salir a la pantalla de inicio?|Leave for the home screen?'),'<p>'+why+'</p><div class="row"><button class="main" id="leaveYes">'+t('Sair|Salir|Leave')+'</button><button id="leaveNo">'+t('Continuar aqui|Seguir aquí|Stay here')+'</button></div>')
 $('#leaveNo').focus()}
 $('#goHome').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();goHome()})
 document.addEventListener('click',e=>{

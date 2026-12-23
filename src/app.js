@@ -147,7 +147,9 @@ row(t('Último erro grave|Último error grave|Last serious mistake'),(_,c)=>move
 '<p>'+t('Maior virada|Mayor cambio|Largest swing')+' · '+(swing?colorWord(game[swing.i].m.color)+' · '+t('lance |jugada |move ')+game[swing.i].m.before.split(' ')[5]+' ('+formatMove(game[swing.i].m)+'), '+new Intl.NumberFormat(locale(),{maximumFractionDigits:1,minimumFractionDigits:1,signDisplay:'always'}).format(swing.delta)+t(' pontos de chance de vitória| puntos de probabilidad de victoria| percentage points in winning chances'):'—')+'</p></div>'}
 function gameIntro(){
 let major=decisive()
-return scanning||failed?statusText():major?t('O lance que mais mudou a partida foi |La jugada que más cambió la partida fue |The biggest turning point was ')+game[major.i].m.before.split(' ')[5]+(game[major.i].m.color=='b'?'...':'.')+formatMove(game[major.i].m)+'.':t('Vamos conferir os momentos importantes.|Veamos los momentos clave.|Let’s review the key moments.')}
+return scanning?t('O resumo aparece aqui quando a análise terminar.|El resumen aparecerá aquí cuando termine el análisis.|The summary will appear here when the analysis is done.|Итоги появятся здесь, когда анализ закончится.'):failed?t('Sem resumo: a análise não terminou.|Sin resumen: el análisis no terminó.|No summary: the analysis did not finish.|Нет итогов: анализ не завершён.'):major?t('O lance que mais mudou a partida foi |La jugada que más cambió la partida fue |The biggest turning point was ')+game[major.i].m.before.split(' ')[5]+(game[major.i].m.color=='b'?'...':'.')+formatMove(game[major.i].m)+'.':t('Vamos conferir os momentos importantes.|Veamos los momentos clave.|Let’s review the key moments.')}
+// Sem saber o lado, o site não pode dizer que não houve erros.
+const sideMissing=()=>!me&&!training&&!drill&&!free&&!example&&!!original&&!!moves.length
 function nextKey(){
 let keys=stats.filter(s=>s&&(s.i===book||C.verifyClasses.includes(s.k))&&(focusSide===2||!me||(game[s.i].m.color===me)===(focusSide===0)))
 if(!keys.length){detail(t('Lances-chave|Jugadas clave|Key moves'),t('Nenhum lance neste filtro.|No hay jugadas con este filtro.|No moves match this filter.'));return}
@@ -185,6 +187,13 @@ return {game:histID(original),rating:{white:rating('w'),black:rating('b')},accur
 function extras(){
 return '<div class="row tools"><button id="shareImage" '+(scanning||failed?'disabled':'')+'>'+ico('image')+t('Baixar imagem|Descargar imagen|Download image')+'</button><button id="pgnSummary" '+(scanning||failed?'disabled':'')+'>↓ '+t('PGN anotado|PGN anotado|Annotated PGN')+'</button><button id="infoGame">'+t('Informações da partida|Información de la partida|Game information')+'</button>'+(failed||unverified?'<button id="reanalyze">'+t('Tentar novamente|Volver a intentar|Try again')+'</button>':legacy?'<small>'+t('Reanalise para exportar calibração|Vuelve a analizar para exportar la calibración|Reanalyze to export calibration')+'</small><button id="reanalyze">'+t('Reanalisar|Volver a analizar|Reanalyze')+'</button>':'<button id="calibrate" '+(scanning||verifying||failed?'disabled':'')+'>'+t('Exportar dados de calibração|Exportar datos de calibración|Export calibration data')+'</button>')+'</div>'}
 const graphCard=$('#graph').parentElement
+// O que a conferência mudou em relação ao primeiro resultado, só quando um lance importante trocou de classe.
+let firstLook=null
+function checkChanges(){
+if(!firstLook||scanning||verifying||!stats.length)return ''
+let moved=stats.filter(s=>s&&firstLook.k[s.i]!=null&&firstLook.k[s.i]!==s.k&&(s.k>=7||firstLook.k[s.i]>=7));if(!moved.length)return ''
+let now=['w','b'].map(c=>percentOf(stats.filter(s=>s&&game[s.i].m.color===c))),acc=['w','b'].map((c,i)=>firstLook.acc[i]===now[i]?'':colorWord(c)+' '+firstLook.acc[i]+' → '+now[i]).filter(Boolean).join(' · ')
+return '<details class="how" id="checkChanges"><summary>'+t('A conferência mudou |La verificación cambió |The final check changed |Проверка изменила ')+moved.length+' '+(moved.length===1?t('lance|jugada|move|ход'):t('lances|jugadas|moves|ход.'))+'</summary><p>'+moved.slice(0,8).map(s=>game[s.i].m.before.split(' ')[5]+(game[s.i].m.color==='b'?'...':'.')+formatMove(game[s.i].m)+': '+labels()[firstLook.k[s.i]]+' → '+labels()[s.k]).join('<br>')+(acc?'<br>'+t('Precisão: |Precisión: |Accuracy: |Точность: ')+acc:'')+'</p></details>'}
 function summary(){
 let groups=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color==c))
 const row=(text,fn,cls='')=>'<div class="stat '+cls+'"><span>'+text+'</span>'+groups.map((z,i)=>'<b>'+fn(z,i?'b':'w')+'</b>').join('')+'</div>'
@@ -195,7 +204,7 @@ row(t('CPL médio|CPL medio|Average CPL')+ask('cpl',t('O que é o CPL|Qué es el
 row(t('Rating da partida (estimativa)|Rating estimado|Est. game rating')+provTag(),(z,c)=>z.length?(scanning?'≈ ':'')+performance(z,c):'—','rating')+
 order.filter(i=>expanded||stats.some(s=>s?.k===i)).map(i=>row('<span class="row">'+mark(i)+labels()[i]+'</span>',(z,c)=>countCell(z,c,i),'classRow').replace('class="stat classRow"','class="stat classRow" style="--rowTint:'+colors[i]+'"')).join('')+
 '<button id="expand">'+(expanded?'⌃ '+t('Recolher|Contraer|Collapse'):'⌄ '+t('Todas as categorias|Todas las categorías|All categories'))+'</button>'+
-t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',').map((l,i)=>row(l,z=>{let x=z.filter(s=>s.phase==i),icon=phaseIcon(x);return x.length?'<span class="phaseScore">'+(icon==='—'?'':icon)+percentOf(x,true)+'</span>':'—'},'phaseRow')).join('')+summaryExtras(groups)+extras()+'</div>'}
+t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',').map((l,i)=>row(l,z=>{let x=z.filter(s=>s.phase==i),icon=phaseIcon(x);return x.length?'<span class="phaseScore">'+(icon==='—'?'':icon)+percentOf(x,true)+'</span>':'—'},'phaseRow')).join('')+checkChanges()+summaryExtras(groups)+extras()+'</div>'}
 
 async function showHistory(){cancelLookup();html('#filters','');html('#results',await historyList())}
 function parseLink(s){
@@ -496,7 +505,7 @@ moveNotice()
 html('#footbeta',esc(APP_NAME)+' · v'+C.version+' · '+madeBy()+' '+feedbackLink()+'<button id="aboutBeta">'+t('Sobre e licenças|Información y licencias|About & licenses')+'</button>')}
 async function copyInfo(){
 let browser=navigator.userAgent.match(/(?:Edg|Firefox|Chrome|Version)\/[\d.]+/g)?.at(-1)||navigator.userAgent
-let data=[APP_NAME+' v'+C.version,browser,document.documentElement.lang,$('#reviewDepth')?.value||review,original?histID(original):'—'].join(' · ')
+let data=[APP_NAME+' v'+C.version,browser,document.documentElement.lang,'depth '+review,'stage '+(home?'home':failed?'failed':scanning?'scan':verifying?'refine':unverified?'unverified':'done'),'time '+Math.round(elapsed)+'s','engine '+(full?'full':'lite')+' x'+threads+' '+hash+'MB','restarts '+engineLog.length,'screen '+innerWidth+'x'+innerHeight+'@'+devicePixelRatio].join(' · ')+(engineLog.length?'\n'+engineLog.join('\n'):'')
 try{await navigator.clipboard.writeText(data);toast(t('Informações copiadas|Información copiada|Information copied'))}catch{prompt(t('Copiar informações|Copiar información|Copy information'),data)}}
 
 
@@ -504,7 +513,7 @@ function about(){
 html('#modal h3',esc(APP_NAME)+' · GPL v3')
 let msg=t('A precisão estimada usa as categorias. O método Lichess combina médias ponderada e harmônica. O rating é uma estimativa.|La precisión estimada usa categorías. El método Lichess combina medias ponderada y armónica. El rating es una estimación.|Estimated accuracy uses categories. Lichess combines weighted and harmonic means. Ratings are estimates.')
 html('#info','<p><b>'+madeBy()+'</b></p>'+transparency()+'<p>'+msg+'</p><p>'+t('Consulte as regras no botão ?.|Consulta las reglas en el botón ?.|See the ? button for the rules.')+'</p><b>'+t('Créditos e licenças|Créditos y licencias|Credits and licenses')+'</b><p>Stockfish.js 19.0.2 · GPLv3<br>Chessground 9.2.1 · GPLv3<br>chess.js 1.4.0 · BSD-2-Clause<br>pdf.js 6.5.438 · Mozilla · Apache 2.0<br>chess-diagram-net · AGPLv3+ · <a href="leitor/codigo-fonte.zip" download>'+t('Código-fonte deste site|Código fuente de este sitio|Source code of this site')+'</a><br>Lichess chess-openings · CC0<br>'+t('Peças|Piezas|Pieces')+': Cburnett · Colin M. L. Burnett · GPLv2+<br>'+t('Peças|Piezas|Pieces')+': Chessnut · Alexis Luengas · Apache 2.0<br>'+t('Peças|Piezas|Pieces')+': '+t('Geométrica|Geométrica|Geometric')+' · '+esc(APP_NAME)+' · GPLv3<br>'+t('Fontes|Fuentes|Fonts')+': Nunito, Atkinson Hyperlegible, Lora · SIL OFL 1.1<br>'+t('Sons|Sonidos|Sounds')+': '+soundTitles().join(', ')+' · '+t('sintetizados no navegador pelo código do|sintetizados en el navegador por el código de|synthesized in the browser by the code of')+' '+esc(APP_NAME)+', '+t('pacotes Madeira e Clássico|paquetes Madera y Clásico|Wood and Classic packs')+' · GPLv3<br>'+t('Voz|Voz|Voice')+': '+t('síntese do navegador|síntesis del navegador|browser speech synthesis')+'. '+voiceNotice()+'</p><button id="licenses">'+t('Baixar licenças originais|Descargar licencias originales|Download original licenses')+'</button>')
-$('#info').insertAdjacentHTML('beforeend',privacy()+installPanel()+'<p>'+feedbackLink()+'</p>'+(home?'':'<button id="copyInfo">'+t('Copiar informações da partida|Copiar datos de la partida|Copy game information')+'</button>'))
+$('#info').insertAdjacentHTML('beforeend',privacy()+installPanel()+'<p>'+feedbackLink()+'</p>'+'<button id="copyInfo">'+t('Copiar diagnóstico|Copiar diagnóstico|Copy diagnostics|Скопировать диагностику')+'</button> <small class="mut">'+t('Versão, etapa da análise, reinícios do motor e tamanho da tela. Sem dados pessoais.|Versión, etapa del análisis, reinicios del motor y tamaño de pantalla. Sin datos personales.|Version, analysis stage, engine restarts and screen size. No personal data.|Версия, этап анализа, перезапуски движка и размер экрана. Без личных данных.')+'</small>')
 $('#modal').showModal();$('#info').scrollTop=0}
 const poses=['euphoric','delighted','proud','pleased','nod','reading','dubious','sad','crying','shocked','win','loss','ponder','idle']
 function moodFor(k){
@@ -552,7 +561,7 @@ ${[0,1,10].includes(n)?'<path fill="#ffdb67" stroke="none" d="M14 2L17 11L25 14L
 </svg>`}
 function poseNames(){return [...labels(),...t('Vitória,Derrota,Analisando,Em repouso|Victoria,Derrota,Analizando,En reposo|Victory,Defeat,Analyzing,Idle').split(',')]}
 function reactions(){let names=poseNames()
-html('#reactions','<div class="row"><h3 class="sp">'+t('Reações: |Reacciones: |Reactions: ')+coachName()+'</h3><button id="closePoses">×</button></div><div id="featured">'+dog(13,true)+'<b>'+names[13]+'</b></div><div id="poses">'+[0,1,2,3,4,5,6,7,9,8,10,11,12,13].map(n=>'<button data-pose="'+n+'">'+dog(n,true)+names[n]+'</button>').join('')+'</div>')
+html('#reactions','<div class="row"><h3 class="sp">'+t('Reações: |Reacciones: |Reactions: ')+coachName()+'</h3><button id="closePoses" aria-label="'+t('Fechar|Cerrar|Close|Закрыть')+'">×</button></div><div id="featured">'+dog(13,true)+'<b>'+names[13]+'</b></div><div id="poses">'+[0,1,2,3,4,5,6,7,9,8,10,11,12,13].map(n=>'<button data-pose="'+n+'">'+dog(n,true)+names[n]+'</button>').join('')+'</div>')
 $('#reactions').showModal()}
 
 let openAt=0,game=[],moves=[],idx=0,branch=[],h={},opening='',tab=0,flip=false,depth=C.liveDepth,training=false,shown=false,wrong=false,solved=false,timer,example=false,book=0
@@ -660,12 +669,15 @@ if(base&&!p.end&&(line||seen)){put(p,line?{lines:[{v:line.v,seq:line.seq.slice(1
 if(base&&(p.end||p.quick))gradeVariant(p,prior,base,before)
 else setTimeout(()=>{if(cur()===p&&!p.grade&&!tab&&!home)coach()},520)
 return p}
-function begin(retry=false){if(drill)return seat();if(free)return restartFree();silence();engineLoading=false;if(!retry)retried=restarting=false
+function begin(retry=false){if(drill)return seat();if(free)return restartFree();silence();engineLoading=false;firstLook=null;if(!retry)retried=restarting=false
 stop();branch=[];let token=++version;clearPool();failed=false;scanning=true;verifying=deepDone=unverified=false;plan=new Map();pendingDeep.clear();deepBuffer.clear();effort=null;readyTime=0;if(!retry)started=window.performance.now();pass=1;completed=passFrom=0;engineNotice();attempt=null;training=false;cycle=null
 for(let p of game){p.report=null;if(!p.end)put(p,{done:false,d:0,lines:[]})}
 known.clear();verified={};chosen=new Set();gameKey='r4-'+C.verifyDepth[review]+'-'+key(game[0],review,2)+'|'+moves.map(m=>m.lan).join(' ')
 scan(token).catch(e=>recover(e,token))}
+// Só neste navegador e só na memória: entra no texto que a pessoa copia ao relatar um problema.
+const engineLog=[]
 function recover(e,token){if(token!=version||e.message=='cancel')return
+engineLog.push([new Date().toTimeString().slice(0,8),e.message.slice(0,60),verifying?'refine':'scan',Math.round((window.performance.now()-started)/1000)+'s',document.visibilityState].join(' '));if(engineLog.length>10)engineLog.shift()
 // Invalidar todas as respostas da tentativa anterior antes de abrir outro motor.
 version++;clearPool();engineLoading=false
 if(retried){
@@ -703,8 +715,7 @@ function progressOnly(){
 working()
 
 if($('#progress div'))$('#progress div').style.width=progressValue()+'%'
-let status=$('#analysisStatus');if(status)status.textContent=statusText()
-if(scanning&&tab===1&&$('#coach>div'))$('#coach>div').textContent=statusText()}
+let status=$('#analysisStatus');if(status)status.textContent=statusText()}
 const downloading=()=>engineLoading&&transfer&&transfer.loaded<transfer.total&&window.performance.now()-transfer.start>700
 function almost(){return t('quase lá|ya casi|almost there')+' · '+Math.floor((window.performance.now()-started)/1000)+t(' s decorridos| s transcurridos| s elapsed')}
 function approx(s){
@@ -752,6 +763,7 @@ for(let s of ss)if(s&&C.verifyClasses.includes(s.k)){
 let i=s.i;chosen.add(i);need(i,1);need(i-1,s.brill[1]?3:2)
 if(i>=2&&(s.k===9||ss[i-1]?.peLoss>=C.miss))need(i-2,1)}
 for(let i of plan.keys())pendingDeep.add(i)
+firstLook={k:ss.map(s=>s?.k),acc:['w','b'].map(c=>percentOf(ss.filter(s=>s&&game[s.i].m.color===c)))}
 scanning=false;verifying=true;completed=game.length;readyTime=(window.performance.now()-started)/1000
 paint();if(!example&&!legacy)saveReview(true)
 pump();await verify(token)}
@@ -830,9 +842,10 @@ let match=null
 function closeMatch(){
 if(!match)return
 let base=match.bot?branch.slice():match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
-function beginMatch(){
-if(scanning||cur().end||training)return
+function beginMatch(fresh){
+if(scanning||!fresh&&cur().end||training)return
 let level=+$('#skill').value,side=$('#playSide').value
+if(fresh)openFree({side})
 $('#details').close();version++;clearPool();stop();cycle=null
 let c=new Chess(game[0].fen)
 for(let p of [...game.slice(1,idx+1),...branch])c.move(p.m.lan)
@@ -862,7 +875,7 @@ html('footer','');html('#badge','');cg.setAutoShapes([])
 for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
 function chooseMatch(){
 let opts=Array.from({length:C.skillMax+1},(_,i)=>i).map(i=>'<option '+(i==C.defaultSkill?'selected':'')+'>'+i+'</option>').join('')
-detail(t('Jogar a partir daqui|Jugar desde aquí|Play from here'),'<p class="row">'+t('Nível|Nivel|Level')+'<select id="skill">'+opts+'</select><select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></p><button id="beginMatch" class="main">'+t('Jogar|Jugar|Play')+'</button>')
+detail(t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'<p class="row">'+t('Nível|Nivel|Level')+'<select id="skill">'+opts+'</select><select id="playSide"><option value="w">'+colorWord('w')+'</option><option value="b">'+colorWord('b')+'</option></select></p>'+(cur().fen===START?'<button id="beginMatch" class="main">'+t('Jogar|Jugar|Play')+'</button>':'<div class="gameMenu"><button id="newMatch" class="main">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(cur().end?'':'<button id="beginMatch">'+t('Continuar desta posição|Continuar desde esta posición|Continue from this position|Продолжить с этой позиции')+'</button>')+'</div>'))
 $('#playSide').value=cur().fen.split(' ')[1]}
 
 
@@ -1075,7 +1088,7 @@ t('Primeira escolha do motor.|Primera opción del motor.|Top engine choice.'),
 '> '+pct(C.good)+' – '+pct(C.inaccuracy),'> '+pct(C.inaccuracy)+' – '+pct(C.mistake)+t(' ou perda maior sem material ou mate.| o pérdida mayor sin material ni mate.| or a larger loss without material loss or mate.'),
 '> '+pct(C.mistake)+t(' com perda de material ou mate forçado.| con pérdida de material o mate forzado.| with material loss or forced mate.'),
 t('Após erro do rival ≥ |Tras error del rival ≥ |After an opponent mistake ≥ ')+pct(C.miss)+t(', deixa escapar |, deja escapar |, drops below ')+pct(C.winning)+t(' e perde ao menos | y pierde al menos | and loses at least ')+pct(C.missLoss)]}
-function detail(title,body){html('#details','<div class="row"><strong class="sp">'+title+'</strong><button id="dismiss">×</button></div>'+body);showDetail()}
+function detail(title,body){html('#details','<div class="row"><strong class="sp">'+title+'</strong><button id="dismiss" aria-label="'+t('Fechar|Cerrar|Close|Закрыть')+'">×</button></div>'+body);showDetail()}
 function help(){
 detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<h4>'+t('Onde fica cada coisa|Dónde está cada cosa|Where everything is')+'</h4>'+placeList(Object.keys(PLACES()))+tips()+'<h4>'+t('Classes de lance|Clases de jugada|Move categories')+'</h4><p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>')}
 function why(g){
@@ -1171,8 +1184,8 @@ if(!tab)coach()
 if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida|Datos de la partida|Game facts')+'</h4>'+gameInfo())
 $('.scroll').scrollTop=old
 let on=$('.turn .on');if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paintedTab=tab;if(jump&&on&&!tab)$('.scroll').scrollTop=on.offsetTop-$('.scroll').clientHeight/2+20
-drawNav([['first',0],['left',1],['right',3],['last',4]].map(([n,i])=>'<button data-nav="'+i+'" title="'+t('Início,Anterior,,Próximo,Fim|Inicio,Anterior,,Siguiente,Fin|Start,Previous,,Next,End').split(',')[i]+'">'+ico(n)+'</button>').join('')+(training?'':'<button id="nextKey">'+t('Próxima virada|Siguiente giro|Next turning point|Следующий перелом')+'</button>'))
-html('.bottom',(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="train" '+(!errors.length||failed||scanning||training&&attempt&&!attempt.ready?'disabled':'')+'>'+ico('retry')+(training?shown?t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
+drawNav([['first',0],['left',1],['right',3],['last',4]].map(([n,i])=>'<button data-nav="'+i+'" title="'+t('Ir para o primeiro lance,Lance anterior,,Próximo lance,Ir para o último lance|Ir a la primera jugada,Jugada anterior,,Jugada siguiente,Ir a la última jugada|Go to the first move,Previous move,,Next move,Go to the last move|К первому ходу,Предыдущий ход,,Следующий ход,К последнему ходу').split(',')[i]+'">'+ico(n)+'</button>').join('')+(training?'':'<button id="nextKey">'+t('Próxima virada|Siguiente giro|Next turning point|Следующий перелом')+'</button>'))
+html('.bottom',(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="'+(sideMissing()?'askSide':'train')+'" '+(failed||scanning||!sideMissing()&&(!errors.length||training&&attempt&&!attempt.ready)?'disabled':'')+'>'+ico('retry')+(training?shown?t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(sideMissing()?t('Escolha seu lado para rever seus erros|Elige tu color para revisar tus errores|Choose your side to review your mistakes|Выберите свой цвет, чтобы разобрать ошибки'):!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
 if(drill){$('#engine').style.display=drill.answered?'':'none';html('.tabs',drillTop());html('.bottom',drillBar());$('#coach>div')?.insertAdjacentHTML('beforeend','<small class="drillStory">'+drillStory()+'</small>')}
 if(tab) $('.tabs').insertAdjacentHTML('beforeend','<button id="summaryGear" style="flex:0.25" aria-label="Stockfish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>');html('footer',(example&&!famous?t('Demonstração · tempos simulados|Ejemplo · tiempos simulados|Demo · simulated clocks')+' &nbsp; · &nbsp; ':'')+'← → Home End · F · 1 2 3 · N · R &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
 famousBar();talk()
@@ -1219,7 +1232,7 @@ $('#promo').oncancel=()=>render()
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b){let row=e.target.closest('.pv');if(row)row.querySelector('button')?.click();return}let d=b.dataset
 if(b.id=='playHere')chooseMatch()
-if(b.id=='beginMatch')beginMatch()
+if(b.id=='beginMatch'||b.id=='newMatch')beginMatch(b.id=='newMatch')
 if(b.id=='leaveMatch'){closeMatch();render()}
 if(d.category)jumpCategory(d.category[0],+d.category.slice(1))
 if(d.step&&cycle)jumpCategory(cycle.c,cycle.k,+d.step)
@@ -1251,6 +1264,7 @@ if(d.back){branch.length=+d.back;render()}
 if(d.prom){$('#promo').close();tryMove(d.prom)}
 if(d.pv){cycle=null;let [n,i]=d.pv.split(',').map(Number),c=new Chess(cur().fen);training=false;stop();for(let u of visible(cur()).lines[n].seq.slice(0,i+1))extend(c,u);moveFeedback(cur(),{pending:!cur().grade});render()}
 
+if(b.id=='askSide')chooseOwner({...identity,pgn:original,aqui:true})
 if(b.id=='train'){cycle=null;
 if(hide()){shown=true;drillAnswer(false);paint();talk();return}
 stop();if(training&&errors.length===1){toast(t('Este é o único erro para rever.|Este es el único error para revisar.|This is the only mistake to review.'));paint();return}

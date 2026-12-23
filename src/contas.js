@@ -1,7 +1,7 @@
 // A busca não identifica o dono. A escolha explícita por partida tem prioridade.
 const accountTitle=()=>t('Minhas contas|Mis cuentas|My accounts')
 const otherGame=()=>t('Partida de outra pessoa|Partida de otra persona|Someone else’s game')
-const accountHelp=()=>'<p>'+t('Adicione seu nick em Minhas contas ou indique seu lado em Partidas analisadas, no Início.|Añade tu usuario en Mis cuentas o indica tu color en Partidas analizadas, en Inicio.|Add your username in My accounts or choose your side in Analyzed games, on Home.')+'</p><button id="manageUsers">'+accountTitle()+'</button>'
+const accountHelp=()=>'<p>'+t('Adicione seu nick em Minhas contas ou abra uma partida em Partidas, na aba Analisadas, e indique seu lado.|Añade tu usuario en Mis cuentas o abre una partida en Partidas, pestaña Analizadas, e indica tu color.|Add your username in My accounts, or open a game in Games, under Analyzed, and choose your side.|Добавьте свой ник в «Мои аккаунты» или откройте партию в разделе «Партии», вкладка «Проанализированные», и укажите свой цвет.')+'</p><button id="manageUsers">'+accountTitle()+'</button>'
 const siteName=s=>s==='cc'?'Chess.com':'Lichess'
 const accountKey=(site,user)=>site+':'+(user||'').trim().toLowerCase()
 const accounts=new Map()
@@ -96,11 +96,12 @@ if(!/^[\w-]{1,40}$/.test(u))return $('#accountNick').focus()
 changeAccount(accountKey($('#accountSite').value,u),'yes')}
 if(d.forget)changeAccount(d.forget,null)
 if(d.precision!=null)precisionInfo(historyRows[+d.precision])
-if(d.editOwner!=null)chooseOwner({...historyRows[+d.editOwner],edit:true})
+if(d.editOwner!=null)chooseOwner({...historyRows[+d.editOwner],edit:true,volta:spot==='caderno'})
 if(d.removeGame!=null&&confirm(t('Apagar esta análise e o treino associado?|¿Borrar este análisis y su entrenamiento?|Delete this analysis and its practice data?'))){$('#details').close();updateHistory(historyRows[+d.removeGame]).catch(dataError)}
 if((d.owner||d.side)&&sidePending){
 let x=sidePending;sidePending=null;$('#details').close()
 if(d.owner==='ask')return chooseOwner(x)
 if(d.owner){changeAccount(x.k,d.owner);enterOnline(x)}
-else if(x.edit)updateHistory(x,d.side).catch(dataError)
+else if(x.aqui){identity.pick=d.side;me=d.side==='none'?null:d.side;updateHistory({pgn:original},d.side).catch(dataError);paint()}
+else if(x.edit)updateHistory(x,d.side).then(()=>{if(x.volta)visit('caderno')}).catch(dataError)
 else{if(x.item)updateHistory(x.item,d.side).catch(dataError);enterGame({...x,pick:d.side})}}})

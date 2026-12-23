@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.48.0-beta','2026-12-23',
+'Se o site não sabe qual foi o seu lado, ele pergunta em vez de dizer que você não errou.|Si el sitio no sabe cuál fue tu color, pregunta en vez de decir que no fallaste.|If the site does not know your side, it asks instead of saying you made no mistakes.|Если сайт не знает ваш цвет, он спросит, а не скажет, что ошибок нет.',
+'Contra o motor: escolha entre nova partida e continuar da posição. O Caderno mostra quais partidas ficaram fora das notas.|Contra el motor: elige entre nueva partida o continuar desde la posición. El Cuaderno muestra qué partidas quedaron fuera de las notas.|Against the engine: choose a new game or continue from the position. The Notebook shows which games were not counted.|Против движка: новая партия или продолжение с позиции. В тетради видно, какие партии не учтены.'],
 ['7.47.0-beta','2026-12-23',
 'O motor não é mais reiniciado só porque o computador está ocupado.|El motor ya no se reinicia solo porque el ordenador está ocupado.|The engine is no longer restarted just because the computer is busy.|Движок больше не перезапускается только из-за занятого компьютера.',
 'Análise interrompida fica marcada em Partidas, com o último valor visto, e continua ao abrir.|El análisis interrumpido queda marcado en Partidas, con el último valor visto, y continúa al abrirlo.|An interrupted analysis is marked in Games, with the last value you saw, and continues when opened.|Прерванный анализ отмечен в «Партиях» с последним показанным значением и продолжится при открытии.'],

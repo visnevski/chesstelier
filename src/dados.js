@@ -63,7 +63,11 @@ tx.oncomplete=()=>ok({local:localPrefs(),stores})})
 for(let [k,v] of payload.stores.meta)if(k.startsWith('sound:'))v.data=audioBase64(v.data)
 if(books===true)payload.livros=await booksDump()
 let file={type:'pawchess-backup',format:1,version:C.version,date:new Date().toISOString(),payload,sha256:await backupHash(payload)}
-download(JSON.stringify(file),APP_NAME+'-backup-'+dayKey()+'.json')}
+download(JSON.stringify(file),APP_NAME+'-backup-'+dayKey()+'.json')
+let n=payload.stores.history?.length||0,books_=payload.livros,m=!books_?0:Array.isArray(books_)?books_.length:(books_.livros||books_.books||Object.values(books_)[0]||[]).length||0
+let text=t('Backup gerado: |Copia creada: |Backup created: |Копия создана: ')+new Date().toLocaleString(locale(),{dateStyle:'short',timeStyle:'short'})+' · '+n+' '+(n===1?t('partida|partida|game|партия'):t('partidas|partidas|games|партий'))+' · '+(books===true?m+' '+(m===1?t('livro incluído|libro incluido|book included|книга включена'):t('livros incluídos|libros incluidos|books included|книг включено')):t('livros não incluídos|libros no incluidos|books not included|без книг'))
+for(let x of document.querySelectorAll('.backupDone'))x.remove()
+for(let id of ['saveData','movedSave'])$('#'+id)?.insertAdjacentHTML('afterend','<p class="backupDone" role="status">✓ '+text+'</p>')}
 function requireData(ok){if(!ok)throw Error('backup')}
 function validateEntry(store,key,v){
 requireData(typeof key==='string'&&v&&typeof v==='object'&&!Array.isArray(v))

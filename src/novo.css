@@ -715,3 +715,9 @@ body[data-look] .visTimes button[aria-pressed=true] small{color:inherit}
 #histBar.nota p{border-left:3px solid var(--ink,currentColor);padding-left:12px}
 #details .histSee .opRow{display:block;text-align:left}#details .histSee .opRow b,#details .histSee .opRow span{display:block;text-align:left;margin:0;max-width:72ch}#details .histSee .opRow span{margin-top:3px}
 .gmAcc.half b{color:var(--mut)}.gmAcc.half i{border-style:dashed;white-space:nowrap}.gmAcc.half .go{border:0;padding:0;font-size:12px;color:var(--ink,inherit);text-decoration:underline}
+#details .row:has(>[data-owner]){flex-wrap:wrap}#details [data-owner]{white-space:nowrap}
+#leftOut{margin:14px 0;padding:12px 14px;border:1px solid var(--line)}#leftOut p{margin:0 0 6px}#leftOut .opRow{display:flex;gap:10px;align-items:center;justify-content:space-between}#leftOut .opRow button{flex:none}.backupDone{margin:8px 0;font-size:13px;flex-basis:100%}
+#dock button{white-space:nowrap}
+@media(max-width:400px){html:lang(ru) #dock button{padding-inline:0;letter-spacing:-.045em}
+#soundPrefs .soundRow{display:flex;flex-wrap:wrap}#soundPrefs .soundRow label{flex:1 0 100%}#soundPrefs .soundRow small{flex-basis:100%}
+#settings .themes{grid-template-columns:repeat(3,minmax(0,1fr))}#settings .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}

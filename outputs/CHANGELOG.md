@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.48.0-beta (23/12/2026) — Correções do QA e textos que cabem
+
+- **B04**: sem lado definido, o botão diz "Escolha seu lado para rever seus erros" e resolve ali mesmo.
+- **B05**: jogar contra o motor oferece "Nova partida" ou "Continuar desta posição".
+- **B06**: a pergunta de saída cita o destino real. **B07 e B08**: Caderno e Quintal vazios explicam o motivo certo.
+- **B09**: "Sim" não quebra mais em duas linhas. **B10**: a mensagem de progresso não se repete no resumo.
+- **B13 e B14**: nomes acessíveis no "×" e nos botões de primeiro e último lance.
+- **Caderno**: mostra as partidas fora das notas, o motivo e um botão para escolher o lado.
+- **Análise**: "A conferência mudou N lances" compara o primeiro resultado com o final.
+- **Backup**: recibo com data, partidas e livros. **Sobre**: "Copiar diagnóstico", sem dados pessoais.
+- **Textos cortados**: teste novo mede botões em 4 idiomas a 360 e 390 px. Achou e corrigi cortes no menu em russo, nos sons e nos temas.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e formato do backup.
+
+[Publicada e verificada](https://e95b0f03.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.47.0-beta (23/12/2026) — Motor e histórico confiáveis (QA B01, B02, B03)
 
 - **B01, motor que "parava" no refinamento**: a causa medida era o vigia do site, que derrubava o motor após 30 s sem linha nova. Com o computador ocupado, uma busca normal ficou 22 s calada. Agora, vencido o prazo, o site pergunta ao motor se ele está vivo e só reinicia se não houver resposta.

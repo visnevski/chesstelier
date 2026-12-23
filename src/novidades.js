@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.43.0-beta','2026-12-22',
+'Partidas históricas das aberturas que você joga, na lista e na página de cada abertura.|Partidas históricas de las aperturas que juegas, en la lista y en la página de cada apertura.|Famous games from the openings you play, in the list and on each opening page.|Знаменитые партии из ваших дебютов: в списке и на странице каждого дебюта.',
+'Treino de aberturas às cegas: as peças somem e você segue a linha pela notação.|Entrenamiento de aperturas a ciegas: las piezas desaparecen y sigues la línea por la notación.|Blindfold opening practice: the pieces disappear and you follow the line by notation.|Дебюты вслепую: фигуры исчезают, и вы ведёте вариант по записи.',
+'Caderno: evolução nos treinos, comparando os últimos 28 dias com os 28 anteriores.|Cuaderno: evolución en los entrenamientos, comparando los últimos 28 días con los 28 anteriores.|Notebook: practice progress, comparing the last 28 days with the 28 before.|Тетрадь: прогресс в тренировках, последние 28 дней против предыдущих 28.'],
 ['7.42.0-beta','2026-12-22',
 'Preparar contra um rival: digite o nick público e veja o que ele joga, onde pontua menos e o que treinar.|Prepararte contra un rival: escribe su nombre público y mira qué juega, dónde puntúa menos y qué entrenar.|Prepare for an opponent: enter a public username to see what they play, where they score worst and what to practice.|Подготовка к сопернику: введите открытый ник и узнайте, что он играет, где набирает меньше и что тренировать.',
 'Problemas: cada tema mostra quantos você fez e quantos acertou.|Problemas: cada tema muestra cuántos hiciste y cuántos acertaste.|Puzzles: each theme shows how many you attempted and solved.|Задачи: в каждой теме видно, сколько вы решали и сколько решили верно.'],

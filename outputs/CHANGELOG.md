@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.43.0-beta (22/12/2026) — Partidas do seu repertório, aberturas às cegas e evolução nos treinos
+
+- **Partidas-modelo** (11.14, parte): as Partidas históricas mostram primeiro até 3 partidas das aberturas que você joga, dizendo quantas vezes e com que cor. A página de cada abertura também lista as partidas famosas dela.
+- **Aberturas às cegas** (11.31h, parte): botão "Às cegas" no treino. As peças somem, a linha segue pela notação e "Mostrar o lance" traz as peças de volta. A escolha fica guardada.
+- **Evolução nos treinos** (11.35g), no Caderno: tentativas e acertos dos últimos 28 dias em cada treino, comparados com os 28 anteriores, e a nota dos Problemas por dia. A nota por dia conta a partir desta versão e entra no backup.
+- Não mudaram: classificação dos lances, precisão, calibração e dados salvos.
+- Falta: linhas longas de abertura (15 a 25 lances) às cegas e partidas-modelo por tema fraco.
+- Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://b4bd1a1c.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.42.0-beta (22/12/2026) — Preparação contra um rival e progresso por tema
 
 - **Preparar contra um rival** (11.19e), em Treinar: digite o nick público no Chess.com ou no Lichess. O site lê até 120 partidas dos últimos 4 meses e mostra o que a pessoa joga com cada cor, os pontos por abertura, onde ela pontua menos e quantas derrotas vieram em até 25 lances. "Praticar" abre a abertura com a cor contrária. Os 5 últimos resumos ficam só no aparelho.

@@ -23,7 +23,7 @@ const pzNoHearts=()=>t('As vidas de hoje acabaram. Amanhã voltam as cinco. O re
 let pz=null,pq=null,pzCg=null,pzRun=0
 const pzFresh=()=>({v:1,r:null,rd:PZ.rd,n:0,ok:0,h:PZ.hearts,run:0,day:'',seen:[],due:{},daily:{},now:null})
 const pzItem=q=>!!q&&/^\w{5}$/.test(q.id)&&/^[\w\/ -]{15,90}$/.test(q.fen)&&Array.isArray(q.line)&&q.line.every(u=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))&&Number.isFinite(q.rt)&&/^\w{3,12}$/.test(q.th)
-const pzOk=v=>v.v===1&&(v.th===undefined||!!v.th&&typeof v.th==='object'&&Object.values(v.th).every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>Number.isInteger(y)&&y>=0)&&x[1]<=x[0]))&&(v.r===null||Number.isFinite(v.r))&&[v.rd,v.n,v.ok,v.h,v.run].every(Number.isFinite)&&typeof v.day==='string'&&Array.isArray(v.seen)&&v.seen.every(x=>/^\w{5}$/.test(x))&&!!v.due&&!!v.daily&&Object.values(v.daily).every(x=>typeof x==='boolean')&&Object.values(v.due).every(x=>Number.isInteger(x.box)&&/^\d{4}-\d\d-\d\d$/.test(x.due)&&pzItem(x.q))&&(v.now===null||pzItem(v.now?.q)&&/^\w{4,5}$/.test(v.now.mode)&&/^\w{0,12}$/.test(v.now.theme))
+const pzOk=v=>v.v===1&&(v.log===undefined||Array.isArray(v.log)&&v.log.every(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1])))&&(v.th===undefined||!!v.th&&typeof v.th==='object'&&Object.values(v.th).every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>Number.isInteger(y)&&y>=0)&&x[1]<=x[0]))&&(v.r===null||Number.isFinite(v.r))&&[v.rd,v.n,v.ok,v.h,v.run].every(Number.isFinite)&&typeof v.day==='string'&&Array.isArray(v.seen)&&v.seen.every(x=>/^\w{5}$/.test(x))&&!!v.due&&!!v.daily&&Object.values(v.daily).every(x=>typeof x==='boolean')&&Object.values(v.due).every(x=>Number.isInteger(x.box)&&/^\d{4}-\d\d-\d\d$/.test(x.due)&&pzItem(x.q))&&(v.now===null||pzItem(v.now?.q)&&/^\w{4,5}$/.test(v.now.mode)&&/^\w{0,12}$/.test(v.now.theme))
 async function pzLoad(){
 if(!pz){let x=null;try{x=await metaStore('readonly',s=>s.get('problemas'))}catch{}pz=x&&pzOk(x)?x:pzFresh()}
 await begLoad();if(pz.r===null){let mine=myGames().filter(g=>g.elo).at(-1)?.elo;pz.r=mine?Math.max(PZ.min,Math.min(2400,mine)):beg.level!=null?LEVEL_START[beg.level]:PZ.start}
@@ -97,7 +97,7 @@ function pzCount(ok){
 if(pq.first!==null)return
 pq.first=ok
 let {q,mode}=pq,ms=window.performance.now()-pq.since;pz.n++;pzMark(q,ok);pq.tally.n++;if(ok){pz.ok++;pq.tally.ok++}
-if(mode==='nivel'){let old=Math.round(pz.r);Object.assign(pz,rate(pz,q.rt,ok));pq.change=Math.round(pz.r)-old}
+if(mode==='nivel'){let old=Math.round(pz.r);Object.assign(pz,rate(pz,q.rt,ok));pq.change=Math.round(pz.r)-old;pzLog()}
 if(pzCosts(mode)){hearts(pz,dayKey());pq.heart=beat(pz,ok)}
 if(mode==='dia'&&pz.daily[pq.day]===undefined)pz.daily[pq.day]=ok
 if(!pz.seen.includes(q.id))pz.seen.push(q.id);pz.seen=pz.seen.slice(-4000)

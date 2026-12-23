@@ -14,7 +14,7 @@ let r=h.Result,when=Date.parse((h.UTCDate||h.Date||'').replaceAll('.','-')+'T'+(
 return {pgn,opp:white?h.Black:h.White,elo:(white?h.BlackElo:h.WhiteElo)||'',side:white?'w':'b',result:r==='1/2-1/2'?'d':r==='*'||!r?'*':(r==='1-0')===white?'w':'l',speed:speedOf(h.TimeControl),rate:h.TimeControl,when}}
 function keepRecent(site,u){recentAt=Date.now()
 // Buscar outra pessoa não apaga a lista guardada da própria conta.
-let own=ownNicks(site);if(own.length&&!own.includes(u))return
+let own=ownNicks(site);if(own.length&&!own.includes(u)||accounts.get(accountKey(site,u))==='no')return
 try{localStorage.setItem('paw.recent.'+site,JSON.stringify({u,at:recentAt,rows:remote.slice(0,60)}))}catch{}}
 function storedRecent(){
 remote=[];recentAt=0

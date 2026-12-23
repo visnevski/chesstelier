@@ -136,7 +136,7 @@ $('#details').close();updateFolders();drawLists()}}
 function fillOwnNick(){for(let s of ['cc','li']){let own=ownNicks(s);if(own.length&&!own.includes(nick(s)))keep('paw.'+s,own[0])}}
 function nickChips(){
 let own=ownNicks(activeSite);if(!$('#nickChips'))return
-html('#nickChips',own.length&&fonte!=='pgn'?'<small>'+t('Suas contas|Tus cuentas|Your accounts')+'</small>'+own.map(u=>'<button data-nick="'+esc(u)+'" aria-pressed="'+(u===nick(activeSite))+'" class="'+(u===nick(activeSite)?'on':'')+'">'+esc(u)+'</button>').join(''):'');$('#liOpen')?.remove();if(activeSite==='li'&&fonte!=='pgn'&&liCan())$('#nickChips').insertAdjacentHTML('afterend','<button class="sublinha" id="liOpen">'+(liSaved()?t('Conexão com o Lichess|Conexión con Lichess|Lichess connection|Подключение к Lichess'):liTitle())+'</button>')}
+html('#nickChips',own.length&&fonte!=='pgn'?'<small>'+t('Suas contas|Tus cuentas|Your accounts')+'</small>'+own.map(u=>'<button data-nick="'+esc(u)+'" aria-pressed="'+(u===nick(activeSite))+'" class="'+(u===nick(activeSite)?'on':'')+'">'+esc(u)+'</button>').join(''):famousRow());$('#liOpen')?.remove();if(activeSite==='li'&&fonte!=='pgn'&&liCan())$('#nickChips').insertAdjacentHTML('afterend','<button class="sublinha" id="liOpen">'+(liSaved()?t('Conexão com o Lichess|Conexión con Lichess|Lichess connection|Подключение к Lichess'):liTitle())+'</button>')}
 function useNick(u){
 keep('paw.'+activeSite,u);$('#nick'+activeSite).value=u;nickChips();storedRecent()
 if(remote.length){listHeader();drawLists();pickList('recentes')}else search(false,null,true)}

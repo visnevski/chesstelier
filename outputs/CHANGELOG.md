@@ -1,5 +1,28 @@
 # Mudanças
 
+## 7.77.0-beta (23/12/2026) — Diagnóstico das partidas, confirmação ao sair e jogadores famosos
+
+**Diagnóstico das partidas** (Início e Caderno)
+- Uma pergunta por tela, sempre com "Pular": usuário, "é você?", ritmo, o que te trava, tempo por dia e rating dos sonhos. Quem já tem a conta salva não digita de novo.
+- O motor lê as últimas 15 partidas enquanto a pessoa responde. O progresso é o real; dá para ver o resultado parcial, parar e continuar depois. "Atualizar" lê só as partidas novas.
+- O resultado diz por onde começar e abre o treino que o site já tinha: suas posições, Lance seguro?, Pensar primeiro, Defesa e conversão, finais, aberturas ou problemas. Mostra mate perdido e permitido, peça pendurada, garfo, cravada, relógio, vantagem não convertida e aproveitamento por abertura. Cada número abre as posições, com filtro "encontrei", "deixei passar" e "permiti".
+- As áreas vêm em ordem pela chance de vitória perdida nos erros. Não há "+X de rating": o site não tem dado de referência por faixa.
+- Caminho até o rating escolhido em degraus redondos (621 vai para 700), com o treino de cada um. Sem prazo e sem previsão. Bater o degrau aparece na próxima atualização.
+- Mini aula com o lance em que você saiu da teoria, tarefas de hoje para marcar e um compromisso opcional, que usa a meta de Sua semana.
+- É uma prévia: não entra no histórico, nas notas nem na precisão. Os cortes de erro são os da análise. Entra no backup e pode ser apagada.
+- Tempo medido no PC, 15 partidas de blitz: 3 em 1,9 s e 15 em 11 s. Em celular simulado, com um motor só: 5,4 s e 29 s. Um celular real tende a demorar mais; não foi medido.
+
+**Sair sem perder**
+- Fechar ou recarregar a aba só pergunta quando algo se perderia: partida em andamento, análise, diagnóstico, edição ou leitura de livro. Fora disso, sai direto.
+- A partida contra o motor é gravada a cada lance e pode ser retomada pelo Início, inclusive onde o navegador não mostra o aviso.
+
+**Jogadores famosos**
+- Quem não tem conta salva pode ver as partidas públicas de Magnus Carlsen, GothamChess e Hikaru Nakamura, no Início, em Partidas e no diagnóstico. Só iniciais, com aviso de que eles não apoiam o site. Nada entra no Caderno, nas notas, no plano nem na sequência.
+
+Nada mudou nos limiares, nas fórmulas de precisão nem na calibração.
+
+[Publicada e verificada](https://b925ce65.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.76.0-beta (23/12/2026) — Vinte níveis, trilha do zero, sons e exercícios com estrelas
 
 **Parceiro de clube**

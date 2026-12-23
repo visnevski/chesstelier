@@ -105,6 +105,8 @@ if(!$('#wkHome'))return
 let x=wkPrefs(),tries=await wkTries(),box=$('#wkHome');if(!box)return
 let last=wkFacts(tries,[],wkSpan('semana',1)),next=wkNext(),out=''
 if(next)out+='<div><p>'+t('Continue de onde parou|Sigue donde lo dejaste|Pick up where you left off|Продолжите с того же места')+'</p><button class="main" '+next.html+'>'+esc(next.name)+'</button></div>'
+let sv=match?null:savedMatch();if(sv)out='<div id="abertaHome"><p>'+t('Partida em andamento: |Partida en curso: |Game in progress: |Незаконченная партия: ')+esc(savedMatchName(sv))+'</p><button class="main" data-aberta="volta">'+t('Continuar a partida|Seguir la partida|Resume the game|Продолжить партию')+'</button><button class="sublinha" data-aberta="x">'+t('Descartar|Descartar|Discard|Удалить')+'</button></div>'+out
+out+=await dgCall();if(box!==$('#wkHome'))return
 if(!x.off){
 if(x.seen<wkDay()&&(last.tries||last.days))out+='<div><p>'+t('O resumo da sua semana passada está pronto.|El resumen de tu semana pasada está listo.|Your summary of last week is ready.|Готов итог прошлой недели.')+'</p><button data-wk="abre">'+t('Ver resumo|Ver resumen|See summary|Открыть итог')+'</button></div>'
 if(x.goal){let n=wkCount(x.goal.k,tries,wkDay());out+='<div><p>'+t('Meta: |Meta: |Goal: |Цель: ')+'<b>'+n+' / '+x.goal.n+'</b> '+Object.fromEntries(WK_GOALS())[x.goal.k]+(n>=x.goal.n?' ✓':'')+'</p>'+wkBar(n,x.goal.n)+'<button class="sublinha" data-wk="hoje">'+wkTitle()+'</button></div>'}}

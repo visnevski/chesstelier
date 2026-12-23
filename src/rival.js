@@ -13,13 +13,13 @@ let s=h.White.toLowerCase()===u?'w':h.Black.toLowerCase()===u?'b':'';if(!s||!['1
 let all=rvMoves(pgn);if(all.length<4)return null
 let seq='',fam='';for(let [i,m] of all.slice(0,C.bookPlies).entries()){seq+=(i?' ':'')+m;if(eco[seq])fam=eco[seq].replace(/^[A-E]\d\d · /,'').split(': ')[0]}
 return {s,r:h.Result==='1/2-1/2'?'d':(h.Result==='1-0')===(s==='w')?'w':'l',fam,first:s==='w'?all[0]:all[0]+' '+all[1],n:Math.ceil(all.length/2),elo:+h[s==='w'?'WhiteElo':'BlackElo']||0,end:/checkmate|resign|time/i.exec(h.Termination||'')?.[0].toLowerCase()||''}}
-async function rvFetch(site,u,signal){
+async function rvFetch(site,u,signal,read=rvRead,most=RIVAL.games){
 let base=location.protocol==='file:'?null:(WEB_RELEASE?'/api':''),get=async(local,url,type)=>{let r=await fetch(base===null?url:base+local,{signal,headers:{Accept:type}});let bad=r.headers.get('X-Game-Error');if(bad)throw Error(bad);if(!r.ok)throw Error(r.status);return r}
 let now=new Date(),dates=Array.from({length:RIVAL.months},(_,i)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i)).toISOString().slice(0,7)),out=[]
 if(site==='cc')dates=(await (await get('/archives/'+u,'https://api.chess.com/pub/player/'+u+'/games/archives','application/json')).json()).archives.map(x=>x.slice(-7).replace('/','-')).reverse().slice(0,RIVAL.months)
 for(let d of dates){let [y,m]=d.split('-').map(Number),r=await get('/games/'+site+'/'+u+'/'+d,site==='cc'?'https://api.chess.com/pub/player/'+u+'/games/'+d.replace('-','/'):'https://lichess.org/api/games/user/'+u+'?clocks=true&since='+Date.UTC(y,m-1)+'&until='+(Date.UTC(y,m)-1),site==='cc'?'application/json':'application/x-chess-pgn')
 let list=site==='cc'?(await r.json()).games.filter(g=>g.pgn&&(!g.rules||g.rules==='chess')).sort((a,b)=>b.end_time-a.end_time).map(g=>g.pgn):(await r.text()).replace(/\r/g,'').split(/(?=^\[Event ")/m)
-for(let p of list){let x=p.trim()&&rvRead(p,u);if(x)out.push(x);if(out.length>=RIVAL.games)return out}}
+for(let p of list){let x=p.trim()&&read(p,u);if(x)out.push(x);if(out.length>=most)return out}}
 return out}
 function rvSum(site,u,list){
 let rows=[];for(let s of ['w','b']){let by=new Map();for(let g of list)if(g.s===s&&g.fam){let x=by.get(g.fam)||{s,fam:g.fam,w:0,d:0,l:0};x[g.r]++;by.set(g.fam,x)}rows.push(...by.values())}

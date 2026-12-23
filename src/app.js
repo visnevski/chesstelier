@@ -858,7 +858,7 @@ pump()}
 let match=null
 function closeMatch(){
 if(!match)return
-let base=match.bot==='fischer'||match.solta?branch.slice():match.base;match=null;version++;clearPool();branch=base;markMenu();if(verifying&&!deepDone)verify(version)}
+let base=match.bot==='fischer'||match.solta?branch.slice():match.base;match=null;dropMatch();version++;clearPool();branch=base;markMenu();if(verifying&&!deepDone)verify(version)}
 function beginMatch(fresh){
 if(scanning||!fresh&&cur().end||training)return
 let level=+$('#skill').value,side=$('#playSide').value
@@ -871,7 +871,7 @@ let c=new Chess(game[0].fen)
 for(let p of [...game.slice(1,idx+1),...branch])c.move(p.m.lan)
 match={base:branch.slice(),c,thinking:false,moves:[],...extra};markMenu();flip=extra.side=='b';tab=0;render()}
 function playTurn(u){
-let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));if(match.alvo)dsCheck(match);render();moveFeedback(cur(),{auto:true})}
+let m=match.c.move(u);match.moves.push(m);branch.push(point(match.c,m));if(match.alvo)dsCheck(match);saveMatch();render();moveFeedback(cur(),{auto:true})}
 async function reply(){
 let a=match,token=version
 if(!a||a.thinking||a.c.isGameOver())return

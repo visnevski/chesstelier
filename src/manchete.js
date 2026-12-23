@@ -74,10 +74,11 @@ return '<div id="capa" data-kind="'+s.kind+'"><h1>'+s.title+'</h1><p class="lead
 let heroFrom=''
 function newHero(){
 heroFrom=heroFrom||activeSite
-return '<div id="capa" class="novo"><h1>'+t('Reveja a<br>sua partida|Revisa<br>tu partida|Review<br>your game|Разберите<br>свою партию')+'</h1><p class="lead">'+t('Cole uma partida ou busque pelo seu nick. O Stockfish mostra onde ela virou, e você treina a partir daí.|Pega una partida o búscala por tu usuario. Stockfish muestra dónde giró, y entrenas a partir de ahí.|Paste a game or search by username. Stockfish shows where it turned, and you practice from there.|Вставьте партию или найдите её по нику. Stockfish покажет перелом, и вы начнёте тренировку с него.')+'</p><div class="heroFrom" role="group">'+[['cc','Chess.com'],['li','Lichess'],['pgn','PGN']].map(([k,n])=>'<button data-hero="'+k+'" aria-pressed="'+(heroFrom===k)+'">'+n+'</button>').join('')+'</div><form id="heroForm"><input id="heroNick" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" placeholder="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" value="'+esc(heroFrom==='pgn'?'':nick(heroFrom))+'"><button class="main">'+t('Buscar|Buscar|Find')+'</button></form><button class="sublinha" data-go="iniciante">'+t('Estou começando no xadrez|Estoy empezando en el ajedrez|I am new to chess|Я только начинаю')+'</button>'+pawnArt()+'</div>'}
+return '<div id="capa" class="novo"><h1>'+t('Reveja a<br>sua partida|Revisa<br>tu partida|Review<br>your game|Разберите<br>свою партию')+'</h1><p class="lead">'+t('Cole uma partida ou busque pelo seu nick. O Stockfish mostra onde ela virou, e você treina a partir daí.|Pega una partida o búscala por tu usuario. Stockfish muestra dónde giró, y entrenas a partir de ahí.|Paste a game or search by username. Stockfish shows where it turned, and you practice from there.|Вставьте партию или найдите её по нику. Stockfish покажет перелом, и вы начнёте тренировку с него.')+'</p><div class="heroFrom" role="group">'+[['cc','Chess.com'],['li','Lichess'],['pgn','PGN']].map(([k,n])=>'<button data-hero="'+k+'" aria-pressed="'+(heroFrom===k)+'">'+n+'</button>').join('')+'</div><form id="heroForm"><input id="heroNick" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" placeholder="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" value="'+esc(heroFrom==='pgn'?'':nick(heroFrom))+'"><button class="main">'+t('Buscar|Buscar|Find')+'</button></form><div id="heroFamous">'+famousRow(heroFrom)+'</div><button class="sublinha" data-go="iniciante">'+t('Estou começando no xadrez|Estoy empezando en el ajedrez|I am new to chess|Я только начинаю')+'</button>'+pawnArt()+'</div>'}
 function heroSource(k){
 if(k==='pgn'){setHomeTab('partidas');setSource('pgn');$('#form textarea').focus();return}
 heroFrom=k;for(let b of document.querySelectorAll('[data-hero]'))b.setAttribute('aria-pressed',b.dataset.hero===k)
+html('#heroFamous',famousRow(k))
 $('#heroNick').value=nick(k);$('#heroNick').focus()}
 document.addEventListener('submit',e=>{
 if(e.target.id!=='heroForm')return
@@ -133,7 +134,7 @@ if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPan
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
 const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','clube','desafios','visao','historicas','defesa','armadilhas','cegas','modos','rival']
-const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':k==='elo'?'caderno':k==='novidades'?'config':['livre','editor','noticias'].includes(k)?'partidas':k
+const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':['elo','diagnostico'].includes(k)?'caderno':k==='novidades'?'config':['livre','editor','noticias'].includes(k)?'partidas':k
 // Entrada por objetivo e por tema, antes do índice completo.
 function trainGoals(){
 let go=(k,n,then)=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'>'+n+'</button>',T=PZ_THEMES()

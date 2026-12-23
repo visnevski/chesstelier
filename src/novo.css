@@ -915,3 +915,14 @@ body[data-look] #details[data-lugar=caderno] .bk{border:0!important;border-top:1
 #nwBox h3{margin:22px 0 8px}
 .bkTop{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.bkFamous{margin:12px 0;padding:12px 0;border-block:1px solid var(--line,rgba(128,128,128,.3))}.bkFamous p{margin:0 0 8px}
 .bkCols{margin:10px 0}.bkCols summary{min-height:44px;display:list-item;padding:11px 0;cursor:pointer}#colForm{display:flex;flex-wrap:wrap;gap:8px}#colName{flex:1 1 180px;min-width:0;min-height:44px}
+/* 7.71: contagens separadas, um só fio entre blocos do Início, caixas de Ajustes, tempos numa grade certa e respiro antes do texto institucional */
+.contas{display:flex;flex-wrap:wrap;gap:8px 36px;margin:0;flex:1 1 340px}.contas dt{font-size:13px;color:var(--mut)}.contas dd{margin:1px 0 0;font-size:15px;font-weight:600;color:var(--ink)}.regra>small{flex-basis:100%;order:3;font-size:13px}
+#wkHome,#dica{margin:0;padding:clamp(18px,3vh,30px) 0;border-block:0;border-bottom:1px solid var(--line)}
+#settings .localData label:is(#backupBooksRow,#backupImgsRow){display:flex;justify-content:flex-start;align-items:center;gap:10px}#settings .localData label:is(#backupBooksRow,#backupImgsRow) input{flex:none;margin:0}
+#settings #accountSite{flex:0 0 auto;width:auto;min-width:9.5em}
+.jogo .vira small{color:var(--mut);font-weight:400}
+@media(min-width:821px){.visTimes,.mdRow .visTimes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#what{margin-top:clamp(48px,8vh,84px)}
+.jogo .vira{flex-wrap:wrap;gap:0 8px}.jogo .vira b{font-weight:inherit;white-space:nowrap}.jogo .vira small{flex-basis:100%;white-space:nowrap}
+#home #installInvite{min-height:0!important;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}#home #installInvite>*{flex:none;height:auto;max-width:100%}
+.visTimes button{justify-content:start}

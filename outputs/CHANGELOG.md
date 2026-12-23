@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.71.0-beta (23/12/2026) — Teste ao vivo da 7.70.0
+
+- **De quem foi o erro:** o Início agora diz "do adversário" quando a capivarada foi dele. Vale também na lista "Suas partidas".
+- **Um só lance decisivo:** Início, Resumo e painel do lance usam o mesmo critério (a maior perda de pontos esperados) e as mesmas porcentagens, do lado de quem jogou. Antes, o Início fazia outra conta, sem o rating. Nenhum limiar, fórmula de precisão ou calibração mudou.
+- **Contagens separadas:** "Plano de hoje: 0 de 5 tarefas feitas" e "Sequência de dias: garantida hoje", ou quantas posições faltam.
+- **Ajustes:** a caixa "Incluir livros" fica ao lado do texto, e o seletor mostra "Chess.com" inteiro.
+- **Modos de tática:** os oito tempos ficam em duas linhas de quatro no computador e em pares no celular.
+- **Início:** um só fio entre os blocos, sem faixa vazia. No celular, o convite para instalar não abre mais um vão enorme.
+- **Livros:** o texto institucional tem respiro depois do último livro.
+
+[Publicada e verificada](https://59419747.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.70.0-beta (23/12/2026) — Coleções e aberturas nos livros
 
 - **Coleções:** em qualquer posição de um livro, dê um nome e junte exercícios ("Para sábado"). Cada coleção vira um filtro na lista e pode ser treinada como os outros filtros. Valem dentro de cada livro.

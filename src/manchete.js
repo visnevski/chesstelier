@@ -2,31 +2,31 @@
 // Na manchete o lance vai com letras (Tc6), sem figura no meio da frase.
 const letterMove=san=>{let L=pieceLetters();return esc(san).replace(/(^|=)([RNBQK])/g,(_,a,p)=>a+L['RNBQK'.indexOf(p)])}
 const storyData=r=>{let a=r?.analyses?.[r.review]||Object.values(r?.analyses||{})[0];return a&&!a.partial&&a.moves?.length?a:null}
-// Escolhe o momento da manchete. rows: lances salvos; mine: 'w', 'b' ou null; res: 'w', 'd', 'l' ou '*'.
-// k é o índice da classe; grave = Erro, Capivarada ou Chance Perdida. As chances vão de 0 a 100, do lado de quem lê.
+// Pontos esperados e perda de um lance salvo, do lado de quem jogou: os mesmos números do Resumo e do painel do lance.
+// Mesma conta de pe(), com o rating dado: o Início usa a partida salva, sem ela estar aberta. fase9/decisivo.cjs confere que os números batem.
+function peAt(x,r){return Math.abs(x)>=C.mateThreshold?Number(x>0):1/(1+Math.exp(-C.winSlope*clamp((r||C.ratingBase)/C.ratingBase,C.minRatingFactor,1)*x))}
+function savedMove(m,rate){
+let one=m.color==='w'?1:-1,q=m.scoring||m,x=scoreOf(q.before),y=scoreOf(q.after);if(x==null||y==null)return {}
+let r=rate?.[m.color==='w'?'white':'black'],a=peAt(one*x,r),b=peAt(one*y,r);return {a:100*a,b:100*b,loss:Number.isFinite(m.expectedLoss)?m.expectedLoss:Math.max(0,a-b)}}
+// Escolhe o momento da manchete: sempre o lance decisivo, o de maior perda, como no Resumo.
+// rows: lances salvos; mine: 'w', 'b' ou null; res: 'w', 'd', 'l' ou '*'. a e b vão de 0 a 100, do lado de quem jogou.
+// k é o índice da classe; grave = Erro, Capivarada ou Chance Perdida.
 function pickStory(rows,mine,res){
-let pov=mine||'w',see=x=>x==null?null:pov==='w'?win(x):100-win(x)
-let list=rows.map((m,i)=>({ply:i+1,own:m.color===pov,k:m.k,a:see(m.before),b:see(m.after)})).filter(x=>x.a!=null&&x.b!=null),bad=list.filter(x=>x.k>=7&&x.k<=9)
-let big=l=>l.reduce((x,y)=>!x||Math.abs(y.b-y.a)>Math.abs(x.b-x.a)?y:x,null),last=l=>l.at(-1)||null,made=(kind,x)=>({kind,at:x})
-if(!mine||!'wdl'.includes(res)){let x=big(bad);return x?made('change',x):made('clean',null)}
-let own=bad.filter(x=>x.own),his=bad.filter(x=>!x.own)
-if(res==='l'){
-let turn=last(own.filter(x=>x.a>=45&&x.b<45));if(turn)return made('lossTurn',turn)
-return own.length?made('lossError',big(own)):made('lossClean',null)}
-if(res==='w'){
-if(!own.length)return made('winClean',big(his))
-let turn=last(his.filter(x=>x.a<45&&x.b>=50));if(turn)return made('winTurn',turn)
-return his.length?made('winError',big(his)):made('winScare',big(own))}
-if(!own.length)return his.length&&big(his).a<=30?made('drawSaved',big(his)):made('drawClean',null)
-let lost=last(own.filter(x=>x.a>=70&&x.b<70));if(lost)return made('drawLost',lost)
-let saved=last(his.filter(x=>x.a<=30&&x.b>30));if(saved)return made('drawSaved',saved)
-return made('drawError',big(own))}
+let pov=mine||'w',list=rows.map((m,i)=>({...m,ply:i+1,own:m.color===pov})).filter(x=>x.a!=null&&x.b!=null),bad=list.filter(x=>x.k>=7&&x.k<=9),made=(kind,at)=>({kind,at})
+let top=list.reduce((x,y)=>!x||y.loss>x.loss?y:x,null);if(!(top?.loss>=C.good))top=null
+if(!mine||!'wdl'.includes(res))return bad.length&&top?made('change',top):made('clean',null)
+let clean=!top||!bad.some(x=>x.own),his=top&&!top.own
+if(res==='l')return clean?made('lossClean',null):his?made('lossMissed',top):made(top.a>=45&&top.b<45?'lossTurn':'lossError',top)
+if(res==='w')return clean?made('winClean',his&&top.k>=7?top:null):his?made(100-top.a<45&&100-top.b>=50?'winTurn':'winError',top):made('winScare',top)
+if(his&&100-top.a<=30&&100-top.b>30)return made('drawSaved',top)
+return clean?made('drawClean',null):made(!his&&top.a>=70&&top.b<70?'drawLost':'drawError',top)}
 const STORY={
 lossTurn:'A partida virou/no lance #|La partida giró/en la jugada #|The game turned/on move #|Перелом случился/на ходу #',
 lossError:'O maior erro/foi no lance #|El mayor error/fue en la jugada #|The biggest mistake/was move #|Главная ошибка —/на ходу #',
 lossClean:'Derrota sem/erro grave|Derrota sin/errores graves|A loss with no/serious mistake|Поражение без/грубых ошибок',
 winClean:'Vitória sem/erro grave|Victoria sin/errores graves|A win with no/serious mistake|Победа без/грубых ошибок',
-winTurn:'Você virou/no lance #|Le diste la vuelta/en la jugada #|You turned it/on move #|Вы переломили игру/на ходу #',
+lossMissed:'A sua chance veio/no lance #|Tu oportunidad llegó/en la jugada #|Your chance came/on move #|Ваш шанс был/на ходу #',
+winTurn:'A virada veio/no lance #|La remontada llegó/en la jugada #|The turnaround came/on move #|Перелом наступил/на ходу #',
 winError:'A vitória veio/no lance #|La victoria llegó/en la jugada #|The win came/on move #|Победа пришла/на ходу #',
 winScare:'Vitória com susto/no lance #|Victoria con susto/en la jugada #|A win with a scare/on move #|Победа с испугом/на ходу #',
 drawLost:'A vitória escapou/no lance #|La victoria se escapó/en la jugada #|The win slipped away/on move #|Победа ускользнула/на ходу #',
@@ -42,13 +42,13 @@ let a=storyData(r);if(!a)return null
 let key=histID(r.pgn)+a.preset+a.moves.length+lang+ownedSide(r)+style+notation+a.moves.at(-1).depth;if(storyCache.has(key))return storyCache.get(key)
 let side=ownedSide(r),tags=sideTags(tagsOf(r.pgn)),R=tags.Result,res=!side||!R||R==='*'?'*':R==='1/2-1/2'?'d':(R==='1-0')===(side==='w')?'w':'l'
 let hits=labelSets.map(x=>a.moves.filter(m=>x.includes(m.classification)).length),names=labelSets[hits.indexOf(Math.max(...hits))]
-let rows=a.moves.map(m=>({color:m.color,k:names.indexOf(m.classification),before:scoreOf(m.before),after:scoreOf(m.after)})),x=pickStory(rows,side,res),at=x.at,out={...x,ply:at?.ply||0,row:historyRows.indexOf(r),side,res,rows,tags,acc:accOf(r)}
+let rows=a.moves.map(m=>({color:m.color,k:names.indexOf(m.classification),before:scoreOf(m.before),after:scoreOf(m.after),...savedMove(m,a.rating)})),x=pickStory(rows,side,res),at=x.at,out={...x,ply:at?.ply||0,row:historyRows.indexOf(r),side,res,rows,tags,acc:accOf(r)}
 let foe=side?tags[side==='w'?'Black':'White']:'',acc=out.acc[side==='b'?1:0],n=Math.ceil(rows.length/2),pct=v=>Math.round(v)+'%'
 if(at){
 let m=a.moves[at.ply-1],p=plyName(r,at.ply),k=rows[at.ply-1].k;out.no=p.no;out.k=k;out.move=p.no+p.dots+letterMove(m.san)
 let best;try{let u=m.bestLines?.[0]?.uci?.[0];if(at.own&&u){let c=new Chess(tags.FEN||undefined);for(let y of a.moves.slice(0,at.ply-1))c.move(y.san);let b=c.move(u);if(b.san!==m.san)best=p.no+p.dots+letterMove(b.san)}}catch{}
-let who=!side?t('a chance das brancas foi de |la probabilidad de las blancas pasó de |White’s chances went from |шансы белых: с '):t('a sua chance de vitória foi de |tu probabilidad de victoria pasó de |your winning chances went from |ваши шансы на победу: с ')
-out.lead=out.move+' ('+labels()[k]+'): '+who+pct(at.a)+t(' para | a | to | до ')+pct(at.b)+'.'+(best&&side?' '+t('Melhor era |Lo mejor era |Better was |Лучше было ')+best+'.':'')
+let whose=!side?colorWord(rows[at.ply-1].color):at.own?'':t('do adversário|del rival|your opponent’s move|ход соперника'),of=!side?t('a chance de vitória de quem jogou caiu de |la probabilidad de victoria de quien jugó bajó de |winning chances for the side that moved dropped from |шансы на победу у сделавшего ход упали с '):at.own?t('a sua chance de vitória caiu de |tu probabilidad de victoria bajó de |your winning chances dropped from |ваши шансы на победу упали с '):t('a chance de vitória do adversário caiu de |la probabilidad de victoria del rival bajó de |your opponent’s winning chances dropped from |шансы соперника на победу упали с ')
+out.lead=out.move+(whose?', '+whose:'')+' ('+labels()[k]+'): '+of+pct(at.a)+t(' para | a | to | до ')+pct(at.b)+'.'+(best&&side?' '+t('Melhor era |Lo mejor era |Better was |Лучше было ')+best+'.':'')
 if(x.kind==='winClean')out.lead=t('O adversário errou em |El rival falló en |Your opponent slipped with |Соперник ошибся: ')+out.move+t(', e você não devolveu.|, y tú no fallaste después.|, and you gave nothing back.|, а вы не вернули долг.')}
 else out.lead=(foe?t('Contra |Contra |Against |Соперник: ')+esc(foe)+'. ':'')+n+t(' lances| jugadas| moves')+(Number.isFinite(acc)?', '+t('precisão de |precisión de |accuracy |точность ')+acc.toFixed(1)+'%':'')+'.'
 let [one,two]=t(STORY[x.kind]).split('/');out.title=one+'<br>'+two.replace('#','<em>'+out.no+'</em>')
@@ -87,7 +87,7 @@ let site=heroFrom==='li'?'li':'cc';setHomeTab('partidas');setSource(site);$('#ni
 function lastGames(){
 let list=historyRows.filter(storyData).slice(0,4);if(!list.length)return ''
 return '<div id="minhas"><h2>'+t('Suas partidas|Tus partidas|Your games|Ваши партии')+'</h2><div>'+list.map(r=>{let s=storyOf(r),a=s.acc[s.side==='b'?1:0],who=s.side?s.tags[s.side==='w'?'Black':'White']||'—':[s.tags.White,s.tags.Black].join(' × ')
-return '<button class="jogo" data-history="'+s.row+'"'+(s.ply?' data-ply="'+s.ply+'"':'')+'><span><b>'+esc(who)+'</b><small>'+(s.side&&s.res!=='*'?outcomeName(s.res)+' · ':'')+new Date(r.time).toLocaleDateString(locale(),{day:'numeric',month:'short'})+'</small></span>'+sparkline(s.rows)+'<span class="num" title="'+t('Precisão|Precisión|Accuracy')+'">'+(Number.isFinite(a)?a.toFixed(1):'—')+'</span><span class="vira">'+(s.ply?mark(s.k)+s.move:t('sem erro grave|sin errores graves|no serious mistake|без грубых ошибок'))+'</span></button>'}).join('')+'<button class="sublinha" data-home="partidas">'+t('Ver todas|Ver todas|See all|Показать все')+'</button></div></div>'}
+return '<button class="jogo" data-history="'+s.row+'"'+(s.ply?' data-ply="'+s.ply+'"':'')+'><span><b>'+esc(who)+'</b><small>'+(s.side&&s.res!=='*'?outcomeName(s.res)+' · ':'')+new Date(r.time).toLocaleDateString(locale(),{day:'numeric',month:'short'})+'</small></span>'+sparkline(s.rows)+'<span class="num" title="'+t('Precisão|Precisión|Accuracy')+'">'+(Number.isFinite(a)?a.toFixed(1):'—')+'</span><span class="vira">'+(s.ply?mark(s.k)+'<b>'+s.move+'</b>'+(s.side&&!s.at.own?'<small>'+t('do adversário|del rival|opponent|соперник')+'</small>':''):t('sem erro grave|sin errores graves|no serious mistake|без грубых ошибок'))+'</span></button>'}).join('')+'<button class="sublinha" data-home="partidas">'+t('Ver todas|Ver todas|See all|Показать все')+'</button></div></div>'}
 // O peão claro aparece nos temas escuros.
 function paintPawn(){document.body.classList.toggle('escuro',lum(cssColor('--canvas'))<.2)}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>paintPawn())

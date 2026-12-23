@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.71.0-beta','2026-12-23',
+'O Início diz de quem foi o erro decisivo e usa o mesmo lance e as mesmas porcentagens do Resumo. Plano do dia e sequência agora aparecem separados.|El Inicio dice de quién fue el error decisivo y usa la misma jugada y los mismos porcentajes que el Resumen. El plan del día y la racha ahora aparecen por separado.|Home now says whose decisive mistake it was, with the same move and percentages as the Summary. The daily plan and the streak are shown separately.|На главной теперь видно, чья это решающая ошибка, а ход и проценты те же, что в итогах. План на день и серия показаны отдельно.'],
 ['7.70.0-beta','2026-12-23',
 'Livros: monte coleções de exercícios com o nome que quiser e filtre as posições pela abertura da partida.|Libros: crea colecciones de ejercicios con el nombre que quieras y filtra las posiciones por la apertura de la partida.|Books: build exercise collections with any name and filter positions by the opening of the game.|Книги: собирайте упражнения в подборки со своими названиями и отбирайте позиции по дебюту партии.'],
 ['7.69.0-beta','2026-12-23',

@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.60.0-beta (23/12/2026) — Treinos com relógio
+
+- **Corrida de 10** (Modos de tática): dez problemas no menor tempo, 10 s a mais por erro, e a cada problema quanto você está à frente ou atrás do seu recorde.
+- **Sem errar:** continua até o primeiro erro, cada vez mais difícil.
+- **Tempo por problema:** Livre, 60, 30, 10, 5, 3 e 1 s, ou o seu tempo de 1 a 300 s. Quando acaba, mostra a solução. Recorde separado por nível.
+- **Tempo por casa** no Treino de casas, com os mesmos níveis e recorde próprio.
+- **Erro por tempo esgotado** é contado à parte no seu Caderno, na evolução dos treinos.
+- Nada disso muda a nota dos Problemas nem gasta vidas. Limiares, fórmulas e calibração iguais.
+
+[Publicada e verificada](https://8d5d2286.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.59.0-beta (23/12/2026) — Meu estilo com imagens próprias
 
 - **Foto de fundo** com desfoque de 0 a 40 px, escurecer ou clarear e ajuste (preencher, inteira, centralizar). Há 4 fundos prontos, desenhados no próprio site. A cor do tema cobre a foto só o necessário para o texto passar de 4,5:1 em qualquer ponto; se cobrir demais, o painel sugere aumentar o desfoque.

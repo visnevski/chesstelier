@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.60.0-beta','2026-12-23',
+'Treinos com relógio: Corrida de 10 contra o seu recorde, Sem errar, tempo por problema, de 60 s a 1 s, e tempo por casa no Treino de casas.|Entrenos con reloj: Carrera de 10 contra tu récord, Sin fallar, tiempo por problema, de 60 s a 1 s, y tiempo por casilla en Entrena casillas.|Timed practice: a Race of 10 against your best, No misses, time per puzzle from 60 s to 1 s, and time per square in Square drills.|Тренировки на время: гонка на 10 против своего рекорда, «Без ошибок», время на задачу от 60 до 1 с и время на поле в тренировке полей.'],
 ['7.59.0-beta','2026-12-23',
 'Meu estilo completo: use uma foto sua de fundo, com desfoque, fotos nas casas do tabuleiro e o seu próprio desenho das peças. Tudo fica só no seu aparelho. E há 8 tabuleiros novos.|Mi estilo completo: usa una foto tuya de fondo, con desenfoque, fotos en las casillas y tu propio dibujo de las piezas. Todo queda solo en tu dispositivo. Y hay 8 tableros nuevos.|My style is complete: use your own photo as a background, with blur, photos on the board squares and your own piece drawings. Everything stays on your device. Plus 8 new boards.|«Мой стиль» готов: своё фото на фоне с размытием, фото на полях доски и свои фигуры. Всё хранится только на вашем устройстве. И ещё 8 новых досок.'],
 ['7.58.0-beta','2026-12-23',

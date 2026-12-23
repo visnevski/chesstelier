@@ -16,7 +16,7 @@ iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Leccio
 prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Decide si una jugada pierde algo antes de jugarla|Decide whether a move loses something before playing it|Решите, теряет ли ход что-то, до того как сыграть'),'prevent'],
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
 rival:['flag',rvTitle(),t('As aberturas dele e o que treinar, pelo nick público|Sus aperturas y qué entrenar, por su nombre público|Their openings and what to practice, from a public username|Его дебюты и что тренировать, по открытому нику'),'rivalGo'],
-modos:['clock',mdTitle(),t('Sobrevivência, contra o relógio e às cegas|Supervivencia, contrarreloj y a ciegas|Survival, against the clock and blindfold|Выживание, на время и вслепую'),'modosGo'],
+modos:['clock',mdTitle(),t('Corrida, sem errar, tempo por problema e às cegas|Carrera, sin fallar, tiempo por problema y a ciegas|Race, no misses, time per puzzle and blindfold|Гонка, без ошибок, время на задачу и вслепую'),'modosGo'],
 defesa:['shield',defTitle(),t('Converta, sobreviva e resista nas suas próprias posições|Convierte, sobrevive y resiste en tus propias posiciones|Convert, survive and resist in your own positions|Реализация, спасение и защита в ваших позициях'),'defesaGo'],
 armadilhas:['flag',trapTitle(),t('Treze armadilhas, para aplicar e para evitar|Trece trampas, para aplicar y para evitar|Thirteen traps, to set and to avoid|Тринадцать ловушек: поставить и избежать'),'armadilhasGo'],
 historicas:['book',histTitle(),t('41 partidas famosas para assistir ou adivinhar|41 partidas famosas para ver o adivinar|41 famous games to watch or guess|41 знаменитая партия: смотреть или угадывать'),'historicasGo'],
@@ -171,16 +171,18 @@ function squareTitle(){return t('Treino de casas|Entrena casillas|Square drills|
 function squareGamesPage(){
 let names=[t('Coordenadas|Coordenadas|Coordinates|Координаты'),t('Cor da casa|Color de casilla|Square color|Цвет поля'),t('Diagonal|Diagonal|Diagonal|Диагональ'),t('Cavalo|Caballo|Knight|Конь')]
 let dark=t('Escura|Oscura|Dark|Тёмное'),light=t('Clara|Clara|Light|Светлое'),yes=t('Sim|Sí|Yes|Да'),no=t('Não|No|No|Нет')
-sheet('casas',squareTitle(),'<section id="sqLab"><button id="memoryStart">'+memoryTitle()+'</button><div class="row">'+names.map((v,i)=>'<button data-mode="'+i+'">'+v+'</button>').join('')+'</div><p id="sqTip"></p><p id="sqBest"></p><div id="sqTask" aria-live="polite"></div><div id="sqPlay"></div><p id="sqResult" role="status"></p><button id="sqStart"></button></section>')
+sheet('casas',squareTitle(),'<section id="sqLab"><button id="memoryStart">'+memoryTitle()+'</button><div class="row">'+names.map((v,i)=>'<button data-mode="'+i+'">'+v+'</button>').join('')+'</div><label class="sqTime">'+t('Tempo por casa|Tiempo por casilla|Time per square|Время на поле')+' <select id="sqTime">'+TIMES.map(([k,s])=>'<option value="'+k+'"'+(kept('paw.squares.time')===k?' selected':'')+'>'+timeName(k)+(s?' · '+s+' s':'')+'</option>').join('')+'</select></label><p id="sqTip"></p><p id="sqBest"></p><div class="sqHead"><div id="sqTask" aria-live="polite"></div><b id="sqClock" class="clockRed" role="timer"></b></div><div id="sqPlay"></div><p id="sqResult" role="status"></p><button id="sqStart"></button></section>')
 $('#memoryStart').onclick=memoryLab
 let mode,goal,correct,count,start,previous,active=false
-let key=()=>'paw.squares.v1.'+mode,random=()=>Math.floor(Math.random()*64),name=i=>'abcdefgh'[i%8]+(1+(i>>3))
+let limit=()=>TIMES.find(x=>x[0]===$('#sqTime')?.value)?.[1]||0,tick=0,lab=$('#sqLab')
+$('#sqTime').onchange=e=>{keep('paw.squares.time',e.target.value);select(mode)}
+let key=()=>'paw.squares.v1.'+mode+(limit()?'.'+$('#sqTime').value:''),random=()=>Math.floor(Math.random()*64),name=i=>'abcdefgh'[i%8]+(1+(i>>3))
 let tips=[t('Clique na casa indicada.|Pulsa la casilla indicada.|Tap the named square.|Нажмите указанное поле.'),t('Qual é a cor da casa?|¿De qué color es la casilla?|What color is this square?|Какого цвета поле?'),t('Estão na mesma diagonal?|¿Están en la misma diagonal?|On the same diagonal?|На одной диагонали?'),t('Leve o cavalo ao alvo pelo caminho mais curto.|Lleva el caballo a la meta por el camino más corto.|Reach the target in the fewest knight moves.|Доведите коня до цели за минимум ходов.')]
 function record(){
 let best=Number(kept(key()))
 $('#sqBest').textContent=t('Recorde sem erros|Récord sin errores|Fastest perfect round|Рекорд без ошибок')+' · '+(best>0?(best/1000).toFixed(2)+' s':'—')}
 function select(i){
-active=false;mode=i
+active=false;clearInterval(tick);$('#sqClock').textContent='';mode=i
 for(let b of document.querySelectorAll('#sqLab [data-mode]'))b.setAttribute('aria-pressed',String(+b.dataset.mode===i))
 $('#sqTip').textContent=tips[i]+' · 10 ×'
 $('#sqStart').textContent=t('Começar|Empezar|Start|Начать')
@@ -198,8 +200,13 @@ for(let b of document.querySelectorAll('#sqPlay [data-answer]')){
 let i=+b.dataset.answer
 b.classList.toggle('horse',i===horse);b.classList.toggle('target',i===goal)}
 $('#sqTask').textContent=(count+1)+'/10 · '+name(horse)+' → '+name(goal)+' · '+steps[horse]}
+// Tempo por casa: ao acabar conta como erro, mostra a resposta e segue.
+function clock(){
+clearInterval(tick);let s=limit();if(!s){$('#sqClock').textContent='';return}
+tick=setInterval(()=>{if(!active||!lab.isConnected)return clearInterval(tick)
+let left=s-(window.performance.now()-asked)/1000;$('#sqClock').textContent=clockText(left,s);if(left<=0){clearInterval(tick);settle(false,true)}},50)}
 function next(){
-asked=window.performance.now()
+asked=window.performance.now();clock()
 let a=random(),b=random()
 while(a===previous)a=random()
 previous=a
@@ -238,12 +245,14 @@ if(steps[choice]>=steps[horse])clean=false
 horse=choice
 if(!hit){markHorse();$('#sqResult').textContent=clean?'✓':'↺';return}
 hit=clean}
-logTry('casas',['coordenada','cor','diagonal','cavalo'][mode]+':'+item,hit,window.performance.now()-asked)
+settle(hit)}
+function settle(hit,late=false){
+logTry('casas',(late?'tempo:':'')+['coordenada','cor','diagonal','cavalo'][mode]+':'+item,hit,window.performance.now()-asked)
 if(hit)correct++
 let answer=mode===0||mode===3?name(goal):mode===1?(goal?light:dark):(goal?yes:no)
-$('#sqResult').textContent=(hit?'✓ ':'✗ ')+$('#sqTask').textContent.split(' · ').slice(1).join(' · ')+(mode===1||mode===2?' → '+answer:'')
+$('#sqResult').textContent=(late?t('Tempo esgotado. |Se acabó el tiempo. |Time is up. |Время вышло. '):'')+(hit?'✓ ':'✗ ')+$('#sqTask').textContent.split(' · ').slice(1).join(' · ')+(mode===1||mode===2?' → '+answer:'')
 if(++count<10)return next()
-active=false
+active=false;clearInterval(tick);$('#sqClock').textContent=''
 let ms=Math.round(window.performance.now()-start)
 if(correct===10&&(!Number(kept(key()))||ms<Number(kept(key()))))keep(key(),String(ms))
 html('#sqPlay','');record()

@@ -866,3 +866,8 @@ body[data-look] .ownPieces button{padding:0;aspect-ratio:1;min-height:44px;min-w
 body[data-minhas] .cg-wrap piece{background-size:contain;background-position:center;background-repeat:no-repeat}
 .ownPieces [data-tem]{box-shadow:inset 0 -4px var(--mint)!important}.imgWarn{font-weight:700}
 #customizeBody .swatch{justify-content:flex-start}
+
+/* ---- 7.60: tempo por problema e por casa ---- */
+.mdRow .visTimes{margin-top:12px}.sqHead{display:flex;align-items:baseline;gap:18px}.sqHead .clockRed{margin:0;text-align:left}.sqTime{display:flex;align-items:center;gap:10px;margin:8px 0}
+#details .mdRow label.row{margin-top:10px}#mdOwn{width:90px}
+@media(max-width:700px){.mdRow:has(.visTimes){grid-template-columns:minmax(0,1fr)}.mdRow .visTimes{grid-template-columns:repeat(2,minmax(0,1fr))}.mdRow:has(.visTimes)>.main{justify-self:start;min-width:160px}}

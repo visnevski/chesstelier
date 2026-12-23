@@ -27,19 +27,22 @@ let fen=c.fen(),want=visAnswers(fen,v.mode);if(want.size>=(v.mode==='xeques'?1:2
 return null}
 async function visStart(){
 let x=visPrefs();visDrop();let run=visRun;sheet('visao',visTitle(),pupWait());await pzLoad();if(away('visao')||run!==visRun)return
-vis={mode:x.mode,time:x.time,own:x.own,secs:visSecs(x),at:0,ok:0,late:0,used:new Set()};vis.next=visFind(vis);vis.next.catch(()=>{});begBoard(visModes()[x.mode],'casa','visao','vis');$('.pzBar').insertAdjacentHTML('beforeend','<b id="visClock" class="clockRed" role="timer"></b>');visNext()}
+vis={mode:x.mode,time:x.time,own:x.own,secs:visSecs(x),at:0,ok:0,late:0,used:new Set(),done:{}};visBoard(x.mode);visNext()}
+function visBoard(mode){begBoard(visModes()[mode],'casa','visao','vis');$('.pzBar').insertAdjacentHTML('beforeend','<b id="visClock" class="clockRed" role="timer"></b>')}
 async function visNext(){
-let v=vis,q,lost=false;v.over=true;begText('#begCount',(v.at+1)+' / '+VIS.round);begText('#begMsg','');html('#begActs','');begText('#visClock','','clockRed')
-try{q=await v.next}catch{lost=true}
-if(vis!==v||away('visao'))return
+let v=vis,q,lost=false,at=v.at;v.over=true;begText('#begCount',(v.at+1)+' / '+VIS.round);begText('#begMsg','');html('#begActs','');begText('#visClock','','clockRed')
+srBar('visao')
+try{q=await srGet(v,()=>visFind(v))}catch{lost=true}
+if(vis!==v||v.at!==at||away('visao'))return
 if(!q){visDrop();return sheet('visao',visTitle(),'<p>'+(lost?t('Sem internet e sem posições guardadas. Conecte uma vez e elas ficam no aparelho.|Sin internet y sin posiciones guardadas. Conéctate una vez y quedarán en el dispositivo.|No internet and no saved positions. Connect once and they stay on your device.|Нет интернета и сохранённых позиций. Подключитесь один раз, и они останутся на устройстве.'):t('Não achei posições novas agora. Tente outra rodada.|No encontré posiciones nuevas ahora. Prueba otra ronda.|No new positions right now. Try another round.|Новых позиций пока нет. Попробуйте ещё раз.'))+'</p><button data-vis="casa">'+backWord()+'</button>')}
-if(v.at+1<VIS.round){v.next=visFind(v);v.next.catch(()=>{})}
+if(v.at+1<VIS.round)srGet(v,()=>visFind(v),at+1).catch(()=>{})
 Object.assign(v,{q,c:new Chess(q.fen),hit:new Set(),over:false,since:window.performance.now()})
 begText('#begSay',colorWord(v.c.turn())+t(' jogam. | juegan. | to move. |: ход. ')+(v.mode==='xeques'?t('Toque nas peças que podem dar xeque agora.|Toca las piezas que pueden dar jaque ahora.|Tap the pieces that can give check now.|Коснитесь фигур, которые могут дать шах.'):t('Toque nas peças adversárias que podem ser capturadas agora.|Toca las piezas rivales que se pueden capturar ahora.|Tap the enemy pieces that can be captured now.|Коснитесь фигур соперника, которые можно взять.')))
+if(srShow('visao'))return
 visDraw();if(v.secs)visTicking(v,q)}
 function visTicking(v,q){
 let left=v.secs-(window.performance.now()-v.since)/1000;if(vis!==v||v.q!==q||v.over||away('visao'))return
-if(left<=0){v.late++;return visEnd(false,true)}
+if(left<=0){if(srFirst(v))v.late++;return visEnd(false,true)}
 let el=$('#visClock');if(el)el.textContent=clockText(left,v.secs)
 visTick=requestAnimationFrame(()=>visTicking(v,q))}
 // Perto do fim aparecem os décimos: últimos 10 s, ou o terço final quando o limite é curto.
@@ -51,11 +54,12 @@ let v=vis;if(!v||v.over||v.hit.has(s))return
 if(!v.q.want.has(s))return visEnd(false,false,s)
 v.hit.add(s);if(v.hit.size===v.q.want.size)return visEnd(true);visDraw()}
 function visEnd(ok,late=false,bad=''){
-let v=vis;v.over=true;cancelAnimationFrame(visTick);if(ok)v.ok++;logTry('visao',(late?'tempo:':'')+v.mode+':'+v.q.fen,ok,window.performance.now()-v.since,'outro');visDraw(bad)
+let v=vis;v.over=true;cancelAnimationFrame(visTick);if(srFirst(v)){if(ok)v.ok++;logTry('visao',(late?'tempo:':'')+v.mode+':'+v.q.fen,ok,window.performance.now()-v.since,'outro')}visDraw(bad)
 let left=v.q.want.size-v.hit.size,miss=left?t('Faltavam |Faltaban |Missing: |Осталось: ')+left+t(', em amarelo.|, en amarillo.|, in yellow.|, жёлтым.'):''
 begText('#begMsg',ok?'✓ '+t('Todas: |Todas: |All of them: |Все: ')+v.q.want.size+'.':(late?t('Tempo esgotado. |Se acabó el tiempo. |Time is up. |Время вышло. '):t('Essa casa não. |Esa casilla no. |Not that square. |Не это поле. '))+miss,ok?'ok':'no')
-html('#begActs','<button class="main" data-vis="mais">'+(v.at+1<VIS.round?nextWord():t('Concluir|Terminar|Finish'))+'</button>');$('#begActs .main').focus({preventScroll:true})}
+html('#begActs','<button class="main" data-vis="mais">'+(v.at+1<VIS.round?nextWord():t('Concluir|Terminar|Finish'))+'</button>');srDone('visao',ok,{fen:v.q.fen,me:v.c.turn(),arrows:[...v.q.want]});$('#begActs .main').focus({preventScroll:true})}
 function visFinish(){
+srClear('visao')
 let {ok,late,mode,time,own}=vis,x=visPrefs(),key=mode+'|'+(time==='seu'?own+'s':time),old=x.best[key]?.ok??-1,record=ok>old;if(record){x.best[key]={ok,day:dayKey()};visSave(x)}
 visDrop();sheet('visao',visTitle(),'<div class="drillEnd"><p class="visScore"><b>'+ok+' / '+VIS.round+'</b></p><p>'+visModes()[mode]+' · '+timeName(time)+(record&&ok?' · '+t('novo recorde|nuevo récord|new best|новый рекорд'):'')+'</p>'+(late?'<p class="mut">'+t('Por tempo esgotado: |Por tiempo agotado: |Out of time: |Не хватило времени: ')+late+'</p>':'')+'<button class="main" data-vis="ir">'+t('Outra rodada|Otra ronda|Another round|Ещё раунд')+'</button><button data-vis="casa">'+backWord()+'</button></div>')}
 document.addEventListener('click',e=>{

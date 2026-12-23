@@ -42,15 +42,17 @@ let lv=levelAt(white(b).cp);if(p.last===lv&&Math.random()<.6)continue
 p.last=lv;return {...x,lv,...reasonsFor(x.fen,lv),best:b}}
 return null}
 function thStart(mode){
-thDrop();let p=th={mode,at:0,ok:0,used:new Set(),log:[]};p.next=thMake(p);p.next.catch(()=>{});begBoard(mode==='real'?t('Partida real|Partida real|Real game|Как в партии'):t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'),'casa','pensar','th');thNext()}
+thDrop();let p=th={mode,at:0,ok:0,used:new Set(),log:[],done:{}};thBoard(mode);thNext()}
+const thBoard=mode=>begBoard(mode==='real'?t('Partida real|Partida real|Real game|Как в партии'):t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'),'casa','pensar','th')
 async function thNext(){
-let p=th,x=null,bad=false;p.x=null;begText('#begCount',(p.at+1)+' / '+THINK.round);begText('#begSay',t('Procurando uma posição…|Buscando una posición…|Finding a position…|Ищем позицию…'));begText('#begMsg','');html('#begActs','')
-try{x=await p.next}catch{bad=true}
-if(th!==p||away('pensar'))return
+let p=th,x=null,bad=false,at=p.at;p.x=null;srBar('pensar');begText('#begCount',(p.at+1)+' / '+THINK.round);begText('#begSay',t('Procurando uma posição…|Buscando una posición…|Finding a position…|Ищем позицию…'));begText('#begMsg','');html('#begActs','')
+try{x=await srGet(p,()=>thMake(p))}catch{bad=true}
+if(th!==p||p.at!==at||away('pensar'))return
 if(!x){thDrop();return sheet('pensar',thTitle(),pupSays(4,bad?t('Sem internet e sem posições guardadas. Conecte uma vez e elas ficam no aparelho.|Sin internet y sin posiciones guardadas. Conéctate una vez y quedarán en el dispositivo.|No internet and no saved positions. Connect once and they stay on your device.|Нет интернета и сохранённых позиций. Подключитесь один раз, и они останутся на устройстве.'):t('Não achei posições novas agora. Tente outra rodada.|No encontré posiciones nuevas ahora. Prueba otra ronda.|No new positions right now. Try another round.|Новых позиций сейчас нет. Попробуйте ещё раунд.'))+'<button data-th="casa">'+backWord()+'</button>')}
-if(p.at+1<THINK.round){p.next=thMake(p);p.next.catch(()=>{})}
-let c=new Chess(x.fen);Object.assign(p,{x,step:'a',since:window.performance.now(),c,me:c.turn()});begDraw({fen:x.fen,me:p.mode==='nota'?'w':p.me})
+if(p.at+1<THINK.round)srGet(p,()=>thMake(p),at+1).catch(()=>{})
+let c=new Chess(x.fen);Object.assign(p,{x,arrows:undefined,step:'a',since:window.performance.now(),c,me:c.turn()});begDraw({fen:x.fen,me:p.mode==='nota'?'w':p.me})
 let who=(x.mine?t('De uma partida sua. |De una partida tuya. |From one of your games. |Из вашей партии. '):'')+colorWord(c.turn())+t(' jogam. | juegan. | to move. | ходят. ')
+if(srShow('pensar'))return begText('#begSay',who)
 if(p.mode==='real'){begText('#begSay',who+t('Qual é a ideia do seu lance?|¿Cuál es la idea de tu jugada?|What is the idea of your move?|Какова идея вашего хода?'));return html('#begActs',IDEAS.map(k=>'<button data-thidea="'+k+'">'+ideaName(k)+'</button>').join(''))}
 begText('#begSay',who+t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'));html('#begActs',lvNames().map((n,i)=>'<button data-thlv="'+i+'">'+n+'</button>').reverse().join(''))}
 function thIdea(k){let p=th;if(p.step!=='a')return;p.idea=k;p.step='b';begText('#begSay',ideaName(k)+'. '+t('Agora jogue o lance.|Ahora juega.|Now play the move.|Теперь сделайте ход.'));html('#begActs','');begDraw({c:p.c,me:p.me,free:true,play:thMove})}
@@ -60,8 +62,8 @@ let p=th,x=p.x,u=queenIt(p.c,a,b),fen=x.fen;if(p.step!=='b')return;p.step='c';p.
 let hit=x.lines.find(l=>l.pv[0]===u),got=hit;if(!got)try{[got]=await askEngine(fen,{depth:14,moves:[u]})}catch{}
 if(th!==p||p.x!==x)return
 let good=!!got&&moveOk(x.lines[0],got),idea=x.set.has(p.idea),best=goodLines(x.lines),s=motifs(fen,x.lines[0].pv),theme=PROVADOS.find(k=>k!=='mate'&&s.has(k))||(s.has('mate')?'matePerdido':x.set.has('desenvolver')?'desenvolvimento':'outro')
-thOver(good&&idea,theme,'<b>'+(good&&idea?'✓ '+t('Boa ideia e bom lance!|¡Buena idea y buena jugada!|Good idea and good move!|Хорошая идея и хороший ход!'):good?t('O lance serve, mas a ideia era outra.|La jugada vale, pero la idea era otra.|The move works, but the idea was different.|Ход годится, но идея в другом.'):idea?t('A ideia servia, mas o lance não.|La idea valía, pero la jugada no.|The idea was fine, the move was not.|Идея верная, но ход не тот.'):t('Aqui pedia outra coisa.|Aquí pedía otra cosa.|This position needed something else.|Здесь требовалось другое.'))+'</b> '+t('Ideias aceitas: |Ideas aceptadas: |Accepted ideas: |Подходящие идеи: ')+[...x.set].map(ideaName).join(', ')+'. '+t('Lances do motor: |Jugadas del motor: |Engine moves: |Ходы движка: ')+best.map(l=>thLine(fen,l.pv,3)).join(' · ')+'.')
-begDraw({fen,me:p.me,arrows:best.map(l=>l.pv[0])})}
+p.arrows=best.map(l=>l.pv[0]);begDraw({fen,me:p.me,arrows:p.arrows})
+thOver(good&&idea,theme,'<b>'+(good&&idea?'✓ '+t('Boa ideia e bom lance!|¡Buena idea y buena jugada!|Good idea and good move!|Хорошая идея и хороший ход!'):good?t('O lance serve, mas a ideia era outra.|La jugada vale, pero la idea era otra.|The move works, but the idea was different.|Ход годится, но идея в другом.'):idea?t('A ideia servia, mas o lance não.|La idea valía, pero la jugada no.|The idea was fine, the move was not.|Идея верная, но ход не тот.'):t('Aqui pedia outra coisa.|Aquí pedía otra cosa.|This position needed something else.|Здесь требовалось другое.'))+'</b> '+t('Ideias aceitas: |Ideas aceptadas: |Accepted ideas: |Подходящие идеи: ')+[...x.set].map(ideaName).join(', ')+'. '+t('Lances do motor: |Jugadas del motor: |Engine moves: |Ходы движка: ')+best.map(l=>thLine(fen,l.pv,3)).join(' · ')+'.')}
 function thLevel(i){
 let p=th,x=p.x;if(p.step!=='a')return;p.lvOk=i===x.lv;p.near=Math.abs(i-x.lv)===1;p.step='b'
 if(x.right.length&&(p.lvOk||p.near&&Math.sign(i-2)===Math.sign(x.lv-2))){begText('#begMsg',t('E qual é o motivo principal?|¿Y cuál es el motivo principal?|And what is the main reason?|А какова главная причина?'));return html('#begActs',x.options.map(k=>'<button data-thwhy="'+k+'">'+factorName(k)+'</button>').join(''))}
@@ -70,9 +72,9 @@ function thJudge(why){
 let p=th,x=p.x,whyOk=why===null||x.right.includes(why),ok=p.lvOk&&whyOk
 thOver(ok,x.right.includes('rei')?'reiExposto':'outro','<b>'+(ok?'✓ '+t('Isso!|¡Eso es!|Yes!|Верно!'):p.lvOk?t('A avaliação está certa; o motivo é outro.|La evaluación es correcta; el motivo es otro.|Right evaluation, different reason.|Оценка верная, но причина другая.'):p.near?t('Passou perto.|Estuviste cerca.|Close.|Почти.'):t('Ainda não.|Todavía no.|Not quite.|Пока нет.'))+'</b> '+lvNames()[x.lv]+'. '+x.right.map(k=>'<b>'+factorName(k)+'.</b> '+factorWhy(k)).join(' '))}
 function thOver(ok,theme,text){
-let p=th;p.step='fim';if(ok)p.ok++;p.log.push(ok);logTry('pensar',p.mode+':'+p.x.id,ok,window.performance.now()-p.since,theme)
-html('#begMsg',text);$('#begMsg').className=ok?'ok':'no';html('#begActs','<button class="main" data-th="mais">'+(p.at+1<THINK.round?nextWord():t('Concluir|Terminar|Finish'))+'</button>');let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
-function thEnd(){let {ok,log,mode}=th,n=log.length;thDrop();sheet('pensar',thTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(ok*2>=n?1:4,true))+'<p><b>'+ok+t(' de | de | of | из ')+n+'</b></p><button class="main" data-th="'+mode+'">'+t('Outra rodada|Otra ronda|Another round|Ещё раунд')+'</button><button data-th="casa">'+backWord()+'</button></div>')}
+let p=th;p.step='fim';if(srFirst(p)){if(ok)p.ok++;p.log.push(ok);logTry('pensar',p.mode+':'+p.x.id,ok,window.performance.now()-p.since,theme)}
+html('#begMsg',text);$('#begMsg').className=ok?'ok':'no';html('#begActs','<button class="main" data-th="mais">'+(p.at+1<THINK.round?nextWord():t('Concluir|Terminar|Finish'))+'</button>');srDone('pensar',ok,{fen:p.x.fen,me:p.me,arrows:p.arrows});let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+function thEnd(){srClear('pensar');let {ok,log,mode}=th,n=log.length;thDrop();sheet('pensar',thTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(ok*2>=n?1:4,true))+'<p><b>'+ok+t(' de | de | of | из ')+n+'</b></p><button class="main" data-th="'+mode+'">'+t('Outra rodada|Otra ronda|Another round|Ещё раунд')+'</button><button data-th="casa">'+backWord()+'</button></div>')}
 
 // ---------- Minha análise: a partida lance a lance, em tabuleiro próprio, sem barra, seta, cor nem som do motor
 async function openMine(i,ply){

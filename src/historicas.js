@@ -65,13 +65,13 @@ sheet('historicas',histTitle(),'<p class="mut">'+t('Partidas reais de mestres, j
 const hgDrop=()=>{hg=null;begDrop()}
 function hgStart(id){
 let g=histBy(id);if(!g?.q.length)return;hgDrop()
-hg={g,at:0,ok:0,moves:g.m.split(' ')};begBoard(histName(g),'lista','historicas','hist');hgNext()}
+hg={g,at:0,ok:0,done:{},moves:g.m.split(' ')};begBoard(histName(g),'lista','historicas','hist');hgNext()}
 function hgNext(){
 let p=hg,ply=p.g.q[p.at],c=new Chess(),last=null;for(let m of p.moves.slice(0,ply))last=c.move(m)
 Object.assign(p,{ply,c,fen:c.fen(),last:last&&[last.from,last.to],miss:0,over:false,since:window.performance.now(),lines:histUnpack(p.g.deep[ply]||p.g.base[ply]).lines})
 begText('#begCount',(p.at+1)+' / '+p.g.q.length)
 begText('#begSay',t('Lance |Jugada |Move |Ход ')+(Math.floor(ply/2)+1)+'. '+colorWord(c.turn())+t(' jogam. O que foi jogado?| juegan. ¿Qué se jugó?| to move. What was played?|: ход. Что было сыграно?'));begText('#begMsg','')
-html('#begActs','<button data-hist="mostra">'+t('Mostrar|Mostrar|Show|Показать')+'</button>');hgDraw()}
+html('#begActs','<button data-hist="mostra">'+t('Mostrar|Mostrar|Show|Показать')+'</button>');hgDraw();srShow('historicas')}
 function hgDraw(o={}){let p=hg;begDraw({c:p.c,me:histWinner(p.g),free:!p.over,play:hgPlay,last:p.last,...o})}
 function hgPlay(a,b){
 let p=hg;if(!p||p.over)return;let u=queenIt(p.c,a,b),want=p.lines[0].seq[0]
@@ -81,12 +81,12 @@ let sign=p.c.turn()==='w'?1:-1,pct=l=>Math.round(win(sign*l.v)),second=p.lines[1
 begText('#begMsg',(second?t('É a segunda escolha do motor, com |Es la segunda opción del motor, con |That is the engine’s second choice, with |Это второй выбор движка: ')+pct(p.lines[1])+t('% de chance em vez de |% de probabilidad en vez de |% winning chances instead of |% шансов вместо ')+pct(p.lines[0])+'%. ':t('Não foi esse. |No fue esa. |Not that one. |Не этот ход. '))+t('Restou uma tentativa.|Queda un intento.|One try left.|Осталась одна попытка.'),'no')}
 function hgEnd(ok){
 let p=hg,c=new Chess(p.fen),m=c.move(p.moves[p.ply]),show=formatMove(m),rest=[],r=new Chess(p.fen);r.move(uciMove(p.lines[0].seq[0]));for(let u of p.lines[0].seq.slice(1,5))try{rest.push(formatMove(r.move(uciMove(u))))}catch{break}
-p.over=true;if(ok)p.ok++;p.c=c;logTry('historicas',p.fen,ok,window.performance.now()-p.since,'outro')
+p.over=true;p.c=c;if(srFirst(p)&&ok)p.ok++;if(srFirst(p))logTry('historicas',p.fen,ok,window.performance.now()-p.since,'outro')
 html('#begMsg','<b>'+(ok?'✓ ':'')+show+'</b> · '+t('lance da partida e primeira escolha do motor. |jugada de la partida y primera opción del motor. |played in the game and the engine’s first choice. |ход из партии и первый выбор движка. ')+capital(joined(purposes(m)))+'. '+(rest.length?t('Continuação do motor: |Continuación del motor: |Engine continuation: |Продолжение движка: ')+rest.join(' ')+'.':''))
 $('#begMsg').className=ok?'ok':'no';hgDraw({last:[m.from,m.to]})
-html('#begActs','<button class="main" data-hist="mais">'+(p.at+1<p.g.q.length?nextWord():t('Concluir|Terminar|Finish'))+'</button><button data-hist="abre" data-id="'+p.g.id+'" data-ply="'+(p.ply+1)+'">'+t('Ver na análise|Ver en el análisis|See in analysis|Открыть в анализе')+'</button>');$('#begActs .main').focus({preventScroll:true})}
+html('#begActs','<button class="main" data-hist="mais">'+(p.at+1<p.g.q.length?nextWord():t('Concluir|Terminar|Finish'))+'</button><button data-hist="abre" data-id="'+p.g.id+'" data-ply="'+(p.ply+1)+'">'+t('Ver na análise|Ver en el análisis|See in analysis|Открыть в анализе')+'</button>');srDone('historicas',ok,{fen:p.c.fen(),me:histWinner(p.g)});$('#begActs .main').focus({preventScroll:true})}
 function hgFinish(){
-let {g,ok}=hg;histSave(g.id,{best:Math.max(ok,histDone()[g.id]?.best||0)});hgDrop()
+let {g,ok}=hg;srClear('historicas');histSave(g.id,{best:Math.max(ok,histDone()[g.id]?.best||0)});hgDrop()
 sheet('historicas',histTitle(),'<div class="drillEnd"><h3>'+esc(histName(g))+'</h3><p><b>'+ok+t(' de | de | of | из ')+g.q.length+'</b> '+t('na primeira tentativa.|al primer intento.|on the first try.|с первой попытки.')+'</p><button class="main" data-hist="abre" data-id="'+g.id+'" data-ply="1">'+t('Ver a partida inteira|Ver la partida entera|Watch the whole game|Смотреть всю партию')+'</button><button data-hist="adivinhe" data-id="'+g.id+'">'+t('Outra vez|Otra vez|Again|Ещё раз')+'</button><button data-hist="lista">'+backWord()+'</button></div>')}
 document.addEventListener('change',e=>{let k=e.target.dataset?.histf;if(!k)return;histFilter[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;openHist();$('[data-histf="'+k+'"]')?.focus()})
 document.addEventListener('click',e=>{

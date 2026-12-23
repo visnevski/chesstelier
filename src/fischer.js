@@ -44,11 +44,11 @@ sheet('fischer',fiTitle(),'<div class="fiTop">'+(custom.pibble===false?'':dog(13
 '<section><h4>'+t('Aberturas que ele mais jogou|Aperturas que más jugó|Openings he played most|Самые частые дебюты')+'</h4><p class="mut">'+t('Partidas e aproveitamento dele; ao lado, quantas vezes você jogou a mesma abertura. |Partidas y rendimiento suyo; al lado, cuántas veces jugaste la misma apertura. |His games and score; beside it, how often you played the same opening. |Его партии и результат; рядом, сколько раз этот дебют играли вы. ')+t('De brancas, 1.e4 em |Con blancas, 1.e4 en |As White, 1.e4 in |Белыми 1.e4 в ')+Math.round(100*FISCHER.e4/FISCHER.brancas)+'%.</p>'+table('w')+table('b')+'</section><p class="mut"><small>'+t('Fonte das partidas: PGN Mentor. Só lances e resultados.|Fuente de las partidas: PGN Mentor. Solo jugadas y resultados.|Game source: PGN Mentor. Moves and results only.|Источник партий: PGN Mentor. Только ходы и результаты.')+'</small></p>'+fiNotice())}
 function fiStart(only){
 fiDrop();let seen=new Set(JSON.parse(kept('paw.fiSeen')||'[]')),all=FISCHER.lances.map((x,i)=>[...x,i]).filter(x=>!only||x[5]),fresh=all.filter(x=>!seen.has(x[6])),pool=prShuffle(fresh.length>=FI_ROUND?fresh:all).slice(0,FI_ROUND)
-fi={pool,at:0,ok:0,only};begBoard(fiTitle(),'casa','fischer','fi');fiNext()}
+fi={pool,at:0,ok:0,only,done:{}};begBoard(fiTitle(),'casa','fischer','fi');fiNext()}
 function fiNext(){
 let p=fi,x=p.pool[p.at];Object.assign(p,{x,c:new Chess(x[0]),miss:0,over:false,since:window.performance.now()})
 begText('#begCount',(p.at+1)+' / '+p.pool.length);begText('#begSay',x[2]+', '+x[3]+' · '+colorWord(p.c.turn())+t(' jogam. Encontre o lance da partida.| juegan. Encuentra la jugada de la partida.| to move. Find the move played.|: ход. Найдите ход из партии.'));begText('#begMsg','')
-html('#begActs','<button data-fi="mostra">'+t('Mostrar|Mostrar|Show|Показать')+'</button>');fiDraw()}
+html('#begActs','<button data-fi="mostra">'+t('Mostrar|Mostrar|Show|Показать')+'</button>');fiDraw();srShow('fischer')}
 function fiDraw(o={}){let p=fi;begDraw({c:p.c,me:new Chess(p.x[0]).turn(),free:!p.over,play:fiPlay,...o})}
 function fiPlay(a,b){
 let p=fi;if(!p||p.over)return;let u=queenIt(p.c,a,b),want=p.x[1].split(' ')[0]
@@ -57,12 +57,12 @@ p.miss++;fiDraw();if(p.miss>1)return fiEnd(false)
 begText('#begMsg',t('Não foi esse. Restou uma tentativa.|No fue esa. Queda un intento.|Not that one. One try left.|Не этот ход. Осталась одна попытка.'),'no')}
 function fiEnd(ok){
 let p=fi,line=p.x[1].split(' '),c=new Chess(p.x[0]),m=c.move(uciMove(line[0])),show=formatMove(m),rest=[];for(let u of line.slice(1,5))rest.push(formatMove(c.move(uciMove(u))))
-p.over=true;if(ok)p.ok++;p.c=new Chess(p.x[0]);p.c.move(uciMove(line[0]));logTry('fischer',p.x[0],ok,window.performance.now()-p.since,'outro')
+p.over=true;p.c=new Chess(p.x[0]);p.c.move(uciMove(line[0]));if(srFirst(p)&&ok)p.ok++;if(srFirst(p))logTry('fischer',p.x[0],ok,window.performance.now()-p.since,'outro')
 let seen=JSON.parse(kept('paw.fiSeen')||'[]').filter(i=>i!==p.x[6]);seen.push(p.x[6]);keep('paw.fiSeen',JSON.stringify(seen.slice(-100)))
 html('#begMsg','<b>'+(ok?'✓ ':'')+show+'</b> · '+t('lance da partida e primeira escolha do motor. |jugada de la partida y primera opción del motor. |played in the game and the engine’s first choice. |ход из партии и первый выбор движка. ')+capital(joined(purposes(m)))+'. '+(rest.length?t('Continuação do motor: |Continuación del motor: |Engine continuation: |Продолжение движка: ')+rest.join(' ')+'.':''))
 $('#begMsg').className=ok?'ok':'no';fiDraw({last:[line[0].slice(0,2),line[0].slice(2,4)]})
-html('#begActs','<button class="main" data-fi="mais">'+(p.at+1<p.pool.length?nextWord():t('Concluir|Terminar|Finish'))+'</button>');$('#begActs .main').focus({preventScroll:true})}
-function fiFinish(){let {ok,pool,only}=fi;fiDrop()
+html('#begActs','<button class="main" data-fi="mais">'+(p.at+1<p.pool.length?nextWord():t('Concluir|Terminar|Finish'))+'</button>');srDone('fischer',ok,{fen:p.c.fen(),me:new Chess(p.x[0]).turn()});$('#begActs .main').focus({preventScroll:true})}
+function fiFinish(){let {ok,pool,only}=fi;srClear('fischer');fiDrop()
 sheet('fischer',fiTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':dog(ok*2>=pool.length?2:6,true,'fischer'))+'<p><b>'+ok+t(' de | de | of | из ')+pool.length+'</b> '+t('na primeira tentativa.|al primer intento.|on the first try.|с первой попытки.')+'</p><button class="main" data-fi="'+(only?'final':'meio')+'">'+t('Outra rodada|Otra ronda|Another round|Ещё раунд')+'</button><button data-fi="casa">'+backWord()+'</button></div>'+fiNotice())}
 
 // ---------- Bot: livro das partidas dele e, fora do livro, Stockfish com força limitada.

@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.53.0-beta (23/12/2026) — Polimento dos treinos e retomar de onde parou
+
+- **Séries** (Lance seguro?, Pensar primeiro, Visão tática, Fischer, Partidas históricas e Quintal): Anterior, Pular e Refazer. Pular não conta como erro; refazer não conta de novo.
+- **Retomar**: sair no meio guarda o treino, o número e as respostas, mesmo depois de fechar o site. Um cartão em Treinar oferece "Retomar" ou "Deixar para depois"; na página do treino dá para recomeçar do zero.
+- **Mover as peças dos dois lados** depois da resposta, também nos problemas, nas lições, no Quintal e em Rever meus erros. Não conta tentativa nem muda nota.
+- **Lance seguro?**: não pergunta mais sobre lance que já é mate, e ganhou "Ver solução", com um lance seguro, o motivo e a punição.
+- "Voltar" dentro do exercício virou "Sair". Mais espaço entre Meus dados e Adicionar à tela inicial.
+- Não mudaram: limiares, fórmulas de precisão, calibração e formato do backup.
+
+[Publicada e verificada](https://7361f239.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.52.1-beta (23/12/2026) — Correção da tela Partidas no computador
 
 - **Partidas no PC:** o cartão de dica ("Em Ajustes você muda cores, peças...") entrava como coluna da grade, empurrava as contas para a direita e espremia a lista. Agora ocupa a linha inteira.

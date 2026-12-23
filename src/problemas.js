@@ -109,7 +109,7 @@ function pzFinish(solved,note=''){
 pzCount(solved);pq.over=true;pq.busy=false;let good=pq.first,T=PZ_THEMES()[pq.q.th]
 if(pq.touched)logDay(d=>{d.puz=[...new Set([...d.puz||[],pq.q.id])];if(pq.mode==='dia')d.daily=true},pq.day)
 html('#pzMsg','<b>'+(good?'✓ '+t('Resolvido!|¡Resuelto!|Solved!|Решено!'):t('Fica para rever.|Queda para repasar.|Saved for review.|Повторим позже.'))+'</b>'+(pq.mode==='nivel'?' <span class="pzDelta">'+(pq.change>=0?'+':'−')+Math.abs(pq.change)+'</span>':'')+(note?' '+note:'')+(pq.heart>0?' '+t('Você ganhou uma vida.|Ganaste una vida.|You got a heart back.|Вы вернули жизнь.'):'')+(T?'<span class="pzWhy"><b>'+T[0]+'.</b> '+T[1]+'</span>':'')+'<small>'+t('Nível do problema: |Nivel del problema: |Puzzle level: |Уровень задачи: ')+pq.q.rt+'</small>')
-$('#pzMsg').className=good?'ok':'';html('#pzPromo','');pzDraw();pzActs();let go=$('#pzActs .main');go?.focus({preventScroll:true});go?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});dayParty();drawStreak()}
+$('#pzMsg').className=good?'ok':'';html('#pzPromo','');pzDraw();pzActs();playOn(pzCg,pq.c.fen(),$('#pzActs'));let go=$('#pzActs .main');go?.focus({preventScroll:true});go?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});dayParty();drawStreak()}
 async function pzTryMove(u){
 let run=pzRun,want=pq.q.line[pq.i],c=pq.c;pq.touched=true;pq.busy=true;html('#pzPromo','')
 let after=new Chess(c.fen());after.move(uciMove(u));let mated=after.isCheckmate(),fine=u===want||mated

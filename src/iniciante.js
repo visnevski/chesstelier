@@ -27,7 +27,7 @@ sheet('iniciante',begTitle(),'<div class="begHome">'+pupSays(13,n===LESSONS.leng
 // ---------- Tabuleiro comum às lições e ao teste
 function begBoard(title,back='casa',place='iniciante',attr='beg'){
 begCg?.destroy?.();begCg=null
-sheet(place,title,'<div class="pzPlay"><div class="pzCg"></div><div class="pzSide"><div class="pzBar"><button data-'+attr+'="'+back+'">'+backWord()+'</button><b id="begCount"></b></div><p id="begSay"></p><p id="begMsg" role="status"></p><div id="begActs" class="row"></div></div></div>')
+sheet(place,title,'<div class="pzPlay"><div class="pzCg"></div><div class="pzSide"><div class="pzBar"><button data-'+attr+'="'+back+'">'+exitWord()+'</button><b id="begCount"></b></div><p id="begSay"></p><p id="begMsg" role="status"></p><div id="begActs" class="row"></div></div></div>')
 begCg=Chessground($('.pzCg'),{animation:{enabled:!calm(),duration:210}})}
 function begDraw(o){
 let c=o.c,turn=side(c?c.turn():'w'),dests=new Map();if(o.free&&c)for(let m of c.moves({verbose:true}))dests.set(m.from,[...dests.get(m.from)||[],m.to])
@@ -40,7 +40,7 @@ const queenIt=(c,a,b)=>a+b+(c.get(a)?.type==='p'&&/[18]$/.test(b)?'q':'')
 async function begLesson(id){
 begDrop();await begLoad();let l=LESSONS.find(x=>x[0]===id);if(!l||away('iniciante'))return
 begAt={l,i:0,slips:0,since:window.performance.now()};begBoard(t(l[1]));begStep()}
-const begDone=text=>{let a=begAt;a.over=true;begText('#begMsg',text||'','ok');html('#begActs','<button class="main" data-beg="mais">'+(a.i+1<a.l[2].length?nextWord():t('Concluir lição|Terminar lección|Finish lesson|Завершить урок'))+'</button>');let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
+const begDone=text=>{let a=begAt;a.over=true;begText('#begMsg',text||'','ok');html('#begActs','<button class="main" data-beg="mais">'+(a.i+1<a.l[2].length?nextWord():t('Concluir lição|Terminar lección|Finish lesson|Завершить урок'))+'</button>');if(/[mp]/.test(a.l[2][a.i][0]))playOn(begCg,a.c.fen());let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
 const begNo=text=>{begAt.slips++;begText('#begMsg',text||t('Ainda não. Tente de novo.|Todavía no. Prueba otra vez.|Not yet. Try again.|Пока нет. Попробуйте ещё раз.'),'no')}
 function begStep(){
 let a=begAt,run=++begRun,s=a.l[2][a.i],[k,fen]=s;a.over=false;a.help=0;$('#begCount').textContent=(a.i+1)+' / '+a.l[2].length;begText('#begMsg','');html('#begActs','')

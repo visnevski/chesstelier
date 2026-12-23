@@ -1016,7 +1016,7 @@ return t('Sua chance de um bom resultado caiu de |Tu probabilidad de un buen res
 function quizButtons(){
 let btn=(id,s)=>'<button id="'+id+'">'+t(s)+'</button>'
 let a=attempt||lastAttempt
-return (attempt?refBtns():'')+'<div class="practice-actions">'+btn('retry','Tentar de novo|Reintentar|Try again')+(a?.ref==null&&a?.ready&&a.p.lines[0].seq.length&&!solved?btn('refute','Mostrar a refutação|Mostrar refutación|Show refutation'):'')+(attempt?btn('best','Ver melhor lance|Ver mejor jugada|View best move'):btn('playBest','Jogar este lance|Jugar esta jugada|Play this move'))+btn('quitQuiz','Sair do treino|Salir del entrenamiento|End practice')+'</div>'}
+return (attempt?refBtns():'')+'<div class="practice-actions">'+btn('retry','Tentar de novo|Reintentar|Try again')+(a?.ref==null&&a?.ready&&a.p.lines[0].seq.length&&!solved?btn('refute','Mostrar a refutação|Mostrar refutación|Show refutation'):'')+(attempt?btn('best','Ver melhor lance|Ver mejor jugada|View best move'):btn('playBest','Jogar este lance|Jugar esta jugada|Play this move'))+(attempt?.ready||shown?btn('explore','Mover as peças|Mover las piezas|Move the pieces|Подвигать фигуры'):'')+btn('quitQuiz','Sair do treino|Salir del entrenamiento|End practice')+'</div>'}
 function colorWord(c){return c=='w'?t('Brancas|Blancas|White'):t('Pretas|Negras|Black')}
 const pieceWord=p=>t('peão,cavalo,bispo,torre,dama,rei|peón,caballo,alfil,torre,dama,rey|pawn,knight,bishop,rook,queen').split(',')['pnbrqk'.indexOf(p)]
 function describe(m,command=false){

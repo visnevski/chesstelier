@@ -755,6 +755,10 @@ body[data-fischer=cor] .fischer .fSs{stroke:var(--fk)}body[data-fischer=cor] .fi
 .suitUp [data-figure][aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
 
 .learn{margin:12px 0;display:grid;gap:2px 12px}.learn dt{font-size:13px;color:var(--mut)}.learn dd{margin:0 0 8px;font-weight:600}.metas{margin:0 0 22px;display:grid;gap:10px}.metas h3{margin:6px 0 0}.metas .row{justify-content:flex-start}.metas .row button{flex:0 0 auto;width:auto}.metas select{max-width:100%}
+.srCard{border:1px solid var(--line);border-left:4px solid var(--ink);padding:12px 14px;margin:0 0 18px;border-radius:var(--radius,8px)}.srCard p{margin:0 0 8px}.srCard .row{justify-content:flex-start}.srCard button{width:auto;flex:0 0 auto}
+.pzBar{flex-wrap:wrap;gap:8px}.srNav{display:inline-flex;gap:6px;margin-left:auto}.srNav button{width:auto;display:inline-flex;align-items:center;gap:4px}.srNav svg{width:16px;height:16px}
+#begActs,#pzActs,#exActs{flex-wrap:wrap}.playOn{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}.playOn button{width:auto}.playOn button[hidden]{display:none}.exCg{width:min(100%,56vh);aspect-ratio:1;margin:0 auto 12px}
+.localData .installPanel{margin-top:26px}
 body[data-look] button:hover>small{color:inherit}
 /* a dica de visita ocupa a linha inteira: nunca entra como coluna da grade */
 #home>#visitTip{grid-column:1/-1;width:100%;margin:0}#past #filters select{white-space:nowrap;text-overflow:ellipsis}

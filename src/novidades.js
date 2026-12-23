@@ -1,5 +1,8 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.53.0-beta','2026-12-23',
+'Treinos em série: volte à anterior, pule, refaça e retome de onde parou, mesmo depois de fechar o site.|Entrenamientos en serie: vuelve a la anterior, salta, rehaz y sigue donde lo dejaste, incluso tras cerrar el sitio.|Practice series: go back, skip, redo and pick up where you left off, even after closing the site.|Серии упражнений: назад, пропуск, повтор и продолжение с места остановки, даже после закрытия сайта.',
+'Depois da resposta, mova as peças dos dois lados. Lance seguro? ganhou “Ver solução”.|Tras la respuesta, mueve las piezas de ambos lados. ¿Jugada segura? ahora tiene “Ver solución”.|After answering, move the pieces of both sides. Is it safe? now has “Show solution”.|После ответа можно ходить за обе стороны. В «Безопасен ли ход?» появилось решение.'],
 ['7.52.1-beta','2026-12-23',
 'Correção: no computador, a dica de Ajustes não espreme mais a tela Partidas, e toda seta volta a ter ponta.|Corrección: en el ordenador, el consejo de Ajustes ya no aplasta la pantalla Partidas, y toda flecha vuelve a tener punta.|Fix: on desktop, the Settings tip no longer squeezes the Games screen, and every arrow has its head again.|Исправлено: на компьютере подсказка о настройках больше не сжимает экран партий, а у всех стрелок снова есть наконечник.'],
 ['7.52.0-beta','2026-12-23',

@@ -512,7 +512,7 @@ let winner=cur().m?.san.endsWith('#')?cur().m.color:!match&&!branch.length?(h.Re
 if(winner&&sidePlayed)return winner===sidePlayed?10:11}
 return k??(training&&!shown?12:13)}
 function dog(k,preview=false,cast=''){
-if(!preview&&custom.pibble===false)return '';let n=preview?k??13:moodFor(k),m=poses[n],sad=[7,8,11].includes(n),open=[0,1,2,10].includes(n),big=n===9
+if(!preview&&custom.pibble===false)return '';let n=preview?k??13:moodFor(k),m=poses[n];if((cast||coachId())==='fischer'){if(match?.bot&&!preview&&(n===10||n===11))n=21-n;return fischerArt(n,preview?'':'id="dog"',!!match?.bot)}let sad=[7,8,11].includes(n),open=[0,1,2,10].includes(n),big=n===9
 let eyes=[37,83].map((x,i)=>{
 let gaze=n===12?-5:n===7||n===5?5:0
 if(n===0)return '<path transform="translate('+x+' 41)" fill="#ffd047" d="M0-12 4-4 13-3 6 3 8 12 0 7-8 12-6 3-13-3-4-4Z"/>'
@@ -809,7 +809,7 @@ pump()}
 let match=null
 function closeMatch(){
 if(!match)return
-let base=match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
+let base=match.bot?branch.slice():match.base;match=null;version++;clearPool();branch=base;if(verifying&&!deepDone)verify(version)}
 function beginMatch(){
 if(scanning||cur().end||training)return
 let level=+$('#skill').value,side=$('#playSide').value
@@ -824,17 +824,18 @@ let a=match,token=version
 if(!a||a.thinking||a.c.isGameOver()||a.side===a.c.turn())return
 a.thinking=true
 try{
+let known=a.bot&&fischerBookMove(a.c);if(known){await new Promise(r=>setTimeout(r,calm()?0:450));if(match!==a)return;a.thinking=false;return playTurn(uciMove(known))}
 let w=pool[0]||createWorker();await w.ready;if(match!==a)return
-w.postMessage('setoption name Skill Level value '+a.level)
+if(a.bot){w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+FI_ELO)}else w.postMessage('setoption name Skill Level value '+a.level)
 let result=await compute(w,cur(),C.playDepth,1,full?threads:1,token)
 if(match!==a)return
 a.thinking=false;playTurn(result.lines[0].seq[0])}
 catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
-let msg=match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
-html('.tabs','<b style="padding:16px">Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level+'</b>')
-html('#content','<div id="coach">'+dog()+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
+let msg=match.problem?t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
+html('.tabs','<b style="padding:16px">'+(match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
+html('#content','<div id="coach">'+dog(undefined,false,match.bot||'')+'<div><strong>'+msg+'</strong>'+(last?describe(last):'')+(over?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
 html('.bottom',bookReturn()+'<button class="main" id="leaveMatch">'+t('Voltar à revisão|Volver a la revisión|Return to review')+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
@@ -1061,6 +1062,9 @@ if(!g)return
 let pct=x=>(x*100).toFixed(1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]
 detail(labels()[g.k],'<p class="lesson">'+($('#coach p')?.innerHTML||'')+'</p><details class="how"><summary>'+t('Detalhes técnicos|Detalles técnicos|Technical details')+'</summary><p>'+t('Pontos esperados|Puntos esperados|Expected points')+' '+pct(g.before)+' → '+pct(g.after)+'</p><p>'+t('Perda|Pérdida|Loss')+' '+pct(g.peLoss)+' · '+t('Posição|Puesto|Rank')+' '+(g.rank?'#'+g.rank:t('fora das linhas|fuera de las líneas|outside the lines'))+' · '+t('Prof. |Prof. |Depth ')+g.d+'</p><p>'+rules()[g.k]+'</p>'+(flags?flags[1].split(';').map((s,i)=>'<p>'+(flags[0][i]?'✓ ':'✗ ')+s+'</p>').join(''):'')+'</details>')}
 function advice(g,m,a,b,secret=false){
+if(!fischerCoach())return adviceText(g,m,a,b,secret)
+let u=a?.lines[0]?.seq[0];return fischerAdvice(g,m,a,b,!secret&&u&&g.rank!==1?new Chess(a.fen).move(uciMove(u)):null,adviceText(g,m,a,b,secret))}
+function adviceText(g,m,a,b,secret){
 let rival=me&&m.color!==me,hit=g.trade.hit
 if(m.san.includes('#'))return t('Xeque-mate. A partida terminou.|Jaque mate. La partida terminó.|Checkmate. The game is over.')
 if(g.k==5)return openingName()+'. '+(teach(g,m,a,b,secret)||(/Sicilian/.test(opening)?t('As pretas disputam o centro pela coluna c.|Las negras luchan por el centro desde la columna c.|Black contests the center from the c-file.'):t('Este lance segue a teoria da abertura.|Esta jugada sigue la teoría de apertura.|This follows opening theory.')))

@@ -24,6 +24,12 @@ Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a 
 
 Chesstelier não é afiliado ao Chess.com nem ao Lichess. · Chesstelier is not affiliated with Chess.com or Lichess.
 
+## Partidas do Bobby Fischer
+
+- Fonte: [PGN Mentor, Fischer.zip](https://www.pgnmentor.com/players/Fischer.zip), baixado em 22/12/2026, oferecido de graça no site; sem licença escrita na página. Usamos só fatos: lances, resultados, adversário, ano e torneio de 734 partidas (simultâneas, blitz e consultas ficaram de fora). Geraram o livro de aberturas do bot, os números por abertura e 130 posições em que o lance da partida é também a primeira escolha do Stockfish 19.
+- 2785 é o pico dele na lista FIDE de 1972. No bot, é o valor do limite de força do Stockfish, não um rating FIDE.
+- Desenho e nome: fora da GPL-3.0, ver [FISCHER.md](FISCHER.md). Homenagem não oficial.
+
 ## Problemas de xadrez
 
 - Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): 25.652 problemas escolhidos por tema e nível estão na aba Problemas (src/problemas); outros foram usados fora do site, para treinar e medir o reconhecimento de temas. As regras de reconhecimento (src/temas.js) são próprias; os pesos da cravada (src/cravada.js) foram treinados por nós com esses problemas. Nenhum código do Lichess foi copiado.

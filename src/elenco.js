@@ -15,7 +15,9 @@ fur:'#a86f4c',light:'#a86f4c',hair:'#33241f',shirt:'#2f8f83'},
 nilo:{name:'Nilo',kind:'person',voice:{pitch:.7,rate:1.06},about:'Jogador de praça, direto ao ponto.|Jugador de plaza, directo al grano.|A park chess player, straight to the point.',
 hi:['E aí, pronto? |¿Qué tal, listo? |Hey, ready? ','Senta aí, vamos jogar. |Siéntate, vamos a jugar. |Have a seat, let’s play. '],good:'Isso aí! |¡Eso es! |That’s it! ',miss:'Não, olha a resposta. |No, mira la respuesta. |Nope, watch the reply. ',
 fur:'#e7b08a',light:'#e7b08a',hair:'#6a4a2f',shirt:'#3d5f9e'}}
-const coachId=()=>CAST[custom.coach]?custom.coach:'pibble',coachNow=()=>CAST[coachId()],coachName=()=>coachNow().name
+// Fischer: nada é dito em nome dele; onde o site fala, o nome é "Treinador".
+CAST.fischer={name:'Fischer',kind:'fischer',voice:{pitch:.9,rate:1},about:'Sério e objetivo. Homenagem não oficial, sem vínculo nem endosso.|Serio y objetivo. Homenaje no oficial, sin vínculo ni respaldo.|Serious and to the point. Unofficial tribute, no affiliation or endorsement.|Серьёзный и краткий. Неофициальное посвящение, без связи и одобрения.'}
+const coachId=()=>CAST[custom.coach]&&(custom.coach!=='fischer'||fischerOn())?custom.coach:'pibble',coachNow=()=>CAST[coachId()],coachName=()=>fischerCoach()?t('Treinador|Entrenador|Coach|Тренер'):coachNow().name
 // Só a fala de abertura e os elogios mudam com o treinador; a explicação do lance é a mesma.
 const tone=k=>{let x=coachNow()[k];return x?t(Array.isArray(x)?x[new Date().getDate()%x.length]:x):''}
 function coachArt(id,{n,sad,open,big,eyes,brows,arm,head,m}){

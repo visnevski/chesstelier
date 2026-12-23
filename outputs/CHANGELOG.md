@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.38.0-beta (22/12/2026) — Fischer: treinador, treino e bot
+
+- **Treinador Fischer**, em Ajustes, Personalizar. Desenho próprio em preto e branco, com dez expressões. No lance brilhante, surpresa contida; na capivarada, sentado no chão. Respeita "reduzir animações".
+- **Comentários** curtos: o que o lance fez, a mudança na chance de vitória e o melhor lance, só com dados do motor. Nenhuma frase é dita em nome dele, e o desenho some ao lado de textos do site em primeira pessoa.
+- **Treinar com partidas do Fischer**, em Treinar: 130 posições de partidas reais, só onde o lance jogado é também a primeira escolha do motor; opção só de finais; aberturas que ele mais jogou ao lado das suas.
+- **Bot 2785:** abre com lances das partidas dele e depois usa o Stockfish com força limitada. Ao sair, a partida fica no tabuleiro livre para rever.
+- **Desligar tudo:** um botão em Ajustes tira o treinador, o treino e o bot.
+- **Homenagem não oficial**, com aviso nas telas. Nome e desenho ficam fora da GPL (FISCHER.md). Fonte das partidas em CREDITOS.md.
+- "Caderno do Pibble" agora se chama "Caderno".
+- Dados salvos, backup, classificação, precisão e calibração não mudaram.
+- Não medido: a força real do bot. Não testado em iPhone, Android nem Safari reais.
+
+[Publicada e verificada](https://81398864.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.37.1-beta (22/12/2026) — Correções da tela de análise
 
 - **Linhas do Stockfish** aparecem inteiras no computador e no celular: quebram para a linha de baixo em vez de serem cortadas na lateral.

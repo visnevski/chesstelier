@@ -70,3 +70,5 @@ Opening practice uses the [lichess-org/chess-openings](https://github.com/liches
 **Contribute:** open an issue with the problem or idea. To change the code, edit `src/`, run `npm run build`, test it and send a pull request. New text needs Portuguese, Spanish and English versions, and any new asset needs a free license listed in [CREDITOS.md](CREDITOS.md).
 
 Chesstelier is not affiliated with Chess.com or Lichess.
+
+> O nome, a imagem e o desenho do Fischer não são cobertos pela GPL-3.0. The Fischer name, likeness and drawing are not covered by the GPL-3.0. Ver · See [FISCHER.md](FISCHER.md).

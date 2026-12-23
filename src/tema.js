@@ -29,6 +29,7 @@ if([90,100,115,130].includes(+x.size))o.size=+x.size
 if(Number.isFinite(x.radius))o.radius=Math.round(clamp(x.radius,0,28))
 if(['compact','comfortable'].includes(x.density))o.density=x.density
 if(typeof x.pibble==='boolean')o.pibble=x.pibble
+if(x.fischer===false)o.fischer=false
 if(typeof x.coach==='string'&&Object.hasOwn(CAST,x.coach)&&x.coach!=='pibble')o.coach=x.coach
 return o}
 const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
@@ -105,7 +106,7 @@ html('#customizeBody','<div id="contrast" role="status" hidden></div><h4>'+t('Es
 '<label>'+t('Arredondamento|Redondeo|Rounding')+'<input type="range" min="0" max="28" data-set="radius" value="'+(custom.radius??(parseInt(getComputedStyle(document.body).getPropertyValue('--radius'))||14))+'"></label>'+
 '<h4>'+t('Tabuleiro|Tablero|Board')+'</h4>'+boardGallery()+colors(SQUARES)+'<h4>'+t('Peças|Piezas|Pieces')+'</h4>'+pieceGallery()+
 '<h4>'+t('Gráfico de avaliação|Gráfico de evaluación|Evaluation graph')+'</h4>'+colors(GRAPH_FIELDS)+
-'<h4>'+t('Treinador|Entrenador|Coach')+'</h4><p class="mut">'+t('Muda o desenho, a voz e o jeito de falar. A análise é a mesma.|Cambia el dibujo, la voz y la forma de hablar. El análisis es el mismo.|Changes the drawing, the voice and the way of speaking. The analysis is the same.')+'</p><div class="cast">'+Object.entries(CAST).map(([k,x])=>'<button data-coach="'+k+'" aria-pressed="'+(coachId()===k)+'">'+dog(13,true,k)+'<b>'+x.name+'</b><small>'+t(x.about)+'</small></button>').join('')+'</div><label>'+t('Mostrar o treinador|Mostrar al entrenador|Show the coach')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label>'+
+'<h4>'+t('Treinador|Entrenador|Coach')+'</h4><p class="mut">'+t('Muda o desenho, a voz e o jeito de falar. A análise é a mesma.|Cambia el dibujo, la voz y la forma de hablar. El análisis es el mismo.|Changes the drawing, the voice and the way of speaking. The analysis is the same.')+'</p><div class="cast">'+Object.entries(CAST).filter(([k])=>k!=='fischer'||fischerOn()).map(([k,x])=>'<button data-coach="'+k+'" aria-pressed="'+(coachId()===k)+'">'+dog(13,true,k)+'<b>'+x.name+'</b><small>'+t(x.about)+'</small></button>').join('')+'</div><label>'+t('Mostrar o treinador|Mostrar al entrenador|Show the coach')+'<input type="checkbox" role="switch" data-set="pibble" '+(custom.pibble===false?'':'checked')+'></label><label>'+t('Fischer: treinador, treino e bot|Fischer: entrenador, práctica y bot|Fischer: coach, practice and bot|Фишер: тренер, тренировка и бот')+'<input type="checkbox" role="switch" data-set="fischer" '+(fischerOn()?'checked':'')+'></label>'+(fischerOn()?fiNotice():'')+
 '<h4>'+t('Perfis|Perfiles|Profiles')+'</h4><div class="row"><input type="text" id="profileName" class="sp" maxlength="40" placeholder="'+nameHint+'" aria-label="'+nameHint+'"><button id="saveProfile">'+t('Salvar|Guardar|Save')+'</button></div>'+
 [...profiles.keys()].map((n,i)=>'<div class="row profile"><b class="sp cut">'+esc(n)+'</b><button data-profile="'+i+'">'+t('Usar|Usar|Use')+'</button><button data-unprofile="'+i+'" aria-label="'+t('Excluir|Eliminar|Delete')+' '+esc(n)+'">×</button></div>').join('')+
 '<div class="row wrap"><button id="exportTheme">'+t('Exportar tema|Exportar tema|Export theme')+'</button><button id="importTheme">'+t('Importar tema|Importar tema|Import theme')+'</button><button id="resetTheme">'+t('Restaurar tudo, com tabuleiro e peças|Restaurar todo, con tablero y piezas|Reset everything, board and pieces too|Сбросить всё, включая доску и фигуры')+'</button></div>')
@@ -118,12 +119,14 @@ custom[color]=el.value}
 else if(set==='radius')custom.radius=+el.value
 else if(set==='size')custom.size=+el.value
 else if(set==='pibble')custom.pibble=el.checked
+else if(set==='fischer'){if(el.checked)delete custom.fischer;else custom.fischer=false}
 else if(set==='scheme'){scheme=el.value;chooseLook()}
 else if(set)custom[set]=el.value
 else return
 custom=cleanTheme(custom);applyTheme();saveTheme();{let o=isOriginal(),[a,b]=document.querySelectorAll('[data-mode]');a.className=o?'on':'';b.className=o?'':'on';a.setAttribute('aria-pressed',o);b.setAttribute('aria-pressed',!o);a.textContent=o?t('Original|Original|Original|Оригинал'):t('Voltar ao original|Volver al original|Back to original|Вернуть оригинал')}
 for(let x of document.querySelectorAll('#customizeBody [data-color]'))if(!custom[x.dataset.color]||SQUARES[x.dataset.color]&&boardChoice!=='custom')x.value=cssColor({...COLOR_FIELDS,...SQUARES,...GRAPH_FIELDS}[x.dataset.color][1])
-if(!home){if(set==='pibble')paint();cg.redrawAll()}})
+if(set==='fischer'){drawCustomize();drawSounds();$('[data-set=fischer]')?.focus()}
+if(!home){if(set==='pibble'||set==='fischer')paint();cg.redrawAll()}})
 $('#settings').addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset,names=[...profiles.keys()]

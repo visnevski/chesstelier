@@ -1,5 +1,9 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.38.0-beta','2026-12-22',
+'Treinador novo: Fischer, em desenho próprio, com comentários curtos e baseados no motor. Escolha em Ajustes, Personalizar.|Entrenador nuevo: Fischer, en dibujo propio, con comentarios cortos basados en el motor. Elígelo en Ajustes, Personalizar.|New coach: Fischer, an original drawing, with short comments based on the engine. Pick it in Settings, Customize.|Новый тренер: Фишер, собственный рисунок, короткие комментарии по данным движка. Выберите его в настройках.',
+'Treino com 130 posições de partidas reais dele e um bot que abre como nessas partidas, com força limitada a 2785.|Entrenamiento con 130 posiciones de sus partidas reales y un bot que abre como en ellas, con fuerza limitada a 2785.|Practice with 130 positions from his real games, and a bot that opens as he did, limited to 2785.|Тренировка на 130 позициях из его партий и бот, который начинает так же, с силой 2785.',
+'É uma homenagem não oficial. Um botão em Ajustes desliga tudo.|Es un homenaje no oficial. Un botón en Ajustes lo desactiva todo.|It is an unofficial tribute. One switch in Settings turns it all off.|Это неофициальное посвящение. Всё отключается одной кнопкой в настройках.'],
 ['7.37.1-beta','2026-12-22',
 'As linhas do motor aparecem inteiras, sem corte na lateral. Em telas baixas, o comentário não cobre mais a lista de lances.|Las líneas del motor se ven completas, sin corte lateral. En pantallas bajas, el comentario ya no tapa la lista de jugadas.|Engine lines now show in full, with no side cut-off. On short screens, the comment no longer covers the move list.|Линии движка видны целиком. На низких экранах комментарий больше не закрывает список ходов.'],
 ['7.37.0-beta','2026-12-22',

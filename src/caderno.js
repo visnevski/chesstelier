@@ -1,7 +1,7 @@
 // ---------- Caderno do Pibble: cinco notas, evolução e atividade. Só dados deste navegador.
 // Toda nota é a mesma conta: 100 × acertos ÷ oportunidades, nas últimas 30 partidas.
 const NOTES={games:30,window:10,minGames:5,need:[40,15,12,5,15],block:10,opening:12,clear:.8,hurry:3}
-const bookName=()=>t('Caderno do Pibble|Cuaderno de Pibble|Pibble’s Notebook')
+const bookName=()=>t('Caderno|Cuaderno|Notebook|Тетрадь')
 const noteNames=()=>t('Largada,Firmeza,Faro,Mordida,Fôlego|Salida,Firmeza,Olfato,Mordida,Aliento|Launch,Footing,Scent,Bite,Breath').split(',')
 const noteTopics=()=>t('Abertura,Erros graves,Tática,Converter vantagem,Relógio|Apertura,Errores graves,Táctica,Convertir ventaja,Reloj|Opening,Serious mistakes,Tactics,Converting an edge,Clock').split(',')
 const noteHelp=()=>t('lances até o 12º, fora do livro, sem imprecisão ou erro;trechos de 10 lances sem erro grave;posições com um só lance claramente melhor, e você o achou;partidas com vantagem clara que você venceu;trechos de 10 lances sem apuro de tempo nem erro grave em menos de 3 s|jugadas hasta la 12, fuera del libro, sin imprecisión ni error;tramos de 10 jugadas sin error grave;posiciones con una sola jugada claramente mejor, y la encontraste;partidas con ventaja clara que ganaste;tramos de 10 jugadas sin apuro de tiempo ni error grave en menos de 3 s|moves up to move 12, out of book, with no inaccuracy or mistake;10-move stretches with no serious mistake;positions with one clearly best move, and you found it;games with a clear advantage that you won;10-move stretches with no time trouble and no serious mistake in under 3 s').split(';')

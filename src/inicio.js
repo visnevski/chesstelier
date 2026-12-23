@@ -158,7 +158,7 @@ let mine=planOpening();if(mine)list.push({k:'lines',title:openingsTitle(),what:e
 return list.map(x=>({...x,ok:done.has(x.k),min:minutes(x)}))}
 function greeting(){let h=new Date().getHours(),who=me1().name;return (h>=5&&h<12?t('Bom dia|Buenos días|Good morning'):h>=12&&h<18?t('Boa tarde|Buenas tardes|Good afternoon'):t('Boa noite|Buenas noches|Good evening'))+(who?', '+esc(who):'')+'!'}
 async function drawPlan(){
-let run=++planRun,stale=()=>run!==planRun||!home||homeTab!=='plano',margin=text=>'<div class="margem">'+(custom.pibble===false?'':'<button class="pet" aria-label="'+coachName()+'">'+dog(13,true)+'</button>')+'<p>'+text+'</p></div>'
+let run=++planRun,stale=()=>run!==planRun||!home||homeTab!=='plano',margin=text=>'<div class="margem">'+(custom.pibble===false||fischerCoach()&&!fiSpeaks(text)?'':'<button class="pet" aria-label="'+coachName()+'">'+dog(13,true)+'</button>')+'<p>'+text+'</p></div>'
 if(!$('#plan').children.length)html('#plan','<p class="mut">'+t('Preparando o seu plano…|Preparando tu plan…|Preparing your plan…')+'</p>')
 if(!historyRows.length)await historyList()
 if(stale())return

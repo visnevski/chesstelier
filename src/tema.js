@@ -35,9 +35,10 @@ for(let k in SUIT)if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!
 // Quem já tinha escolhido cor de roupa passa para a colorida.
 if(x.figure==='color'||x.figure!=='plain'&&Object.keys(SUIT).some(k=>o[k]))o.figure='color'
 else if(Object.keys(SUIT).some(k=>o[k]))o.figure='plain'
-if(x.markShape==='square')o.markShape='square'
+if(['square','circle'].includes(x.markShape))o.markShape=x.markShape
+if(x.highMark===true)o.highMark=true
 if(x.knightArrow==='L')o.knightArrow='L'
-for(let k of ['markColor','arrowColor'])if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==MARK_GREEN.toLowerCase())o[k]=x[k].toLowerCase()
+for(let [k,d] of [['markColor',MARK_INK],['arrowColor',ARROW_INK],['lastColor',LAST_INK],['rimColor',RIM_INK]])if(typeof x[k]==='string'&&HEX.test(x[k])&&x[k].toLowerCase()!==d)o[k]=x[k].toLowerCase()
 if(typeof x.coach==='string'&&Object.hasOwn(CAST,x.coach))o.coach=x.coach
 return o}
 const cleanBoard=b=>typeof b==='string'&&(['auto','custom'].includes(b)||Object.hasOwn(BOARDS,b))?b:'auto'
@@ -77,7 +78,7 @@ for(let [k,v] of Object.entries({canvas:bg,panel:surface,ink,control,hover,field
 for(let [k,[,v]] of Object.entries(GRAPH_FIELDS))if(custom[k])set(v,custom[k])
 let [light,dark]=boardChoice==='custom'?[custom.light||'#e6ddcb',custom.dark||'#41707c']:BOARDS[boardChoice==='auto'?LOOK_BOARD[appearance]:boardChoice].slice(1)
 if(contrast(light,dark)<1.35){let d=dark,end=lum(light)>.2?'#000000':'#ffffff';for(let p=.05;contrast(light,d)<1.35&&p<=1;p+=.05)d=mix(dark,end,p);fixes.push(['dark',dark,d]);dark=d}
-set('--light',light);set('--dark',dark)
+set('--light',light);set('--dark',dark);applyMarks(set)
 for(let k of ['font','title','note'])if(custom[k])set({font:'--ui',title:'--title',note:'--note'}[k],FONTS[custom[k]][1])
 if(custom.radius!=null){set('--radius',custom.radius+'px');set('--buttonRadius',Math.round(custom.radius*.7)+'px')}
 set('--zoom',(custom.size||100)/100);b.dataset.density=custom.density||'comfortable';b.classList.toggle('noPup',custom.pibble===false)
@@ -133,6 +134,7 @@ custom[color]=el.value}
 else if(set==='radius')custom.radius=+el.value
 else if(set==='size')custom.size=+el.value
 else if(set==='pibble')custom.pibble=el.checked
+else if(set==='highMark')custom.highMark=el.checked
 else if(set==='fischer'){if(el.checked)delete custom.fischer;else custom.fischer=false}
 else if(set==='scheme'){scheme=el.value;chooseLook()}
 else if(set)custom[set]=el.value

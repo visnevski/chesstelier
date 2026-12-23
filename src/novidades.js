@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.56.0-beta','2026-12-23',
+'Marcações novas: último lance em roxo, setas em azul e casa marcada em vermelho. Em Ajustes, Personalizar, você troca todas as cores e liga um contorno de alto contraste.|Marcas nuevas: última jugada en morado, flechas en azul y casilla marcada en rojo. En Ajustes, Personalizar, cambias todos los colores y activas un contorno de alto contraste.|New marks: last move in purple, arrows in blue and marked squares in red. Under Settings, Customize, you can change every color and turn on a high-contrast outline.|Новые метки: последний ход фиолетовый, стрелки синие, отмеченное поле красное. В настройках можно сменить все цвета и включить контрастную рамку.'],
 ['7.55.0-beta','2026-12-23',
 'Em “Por quê?”, o botão “Explicar a fundo com IA” abre uma conversa sobre o lance com as linhas do Stockfish. É opcional e usa a IA que você configurar.|En “¿Por qué?”, el botón “Explicar a fondo con IA” abre una conversación sobre la jugada con las líneas de Stockfish. Es opcional y usa la IA que configures.|Under “Why?”, the “Explain in depth with AI” button opens a chat about the move with the Stockfish lines. It is optional and uses the AI you set up.|В «Почему?» кнопка «Подробный разбор с ИИ» открывает беседу о ходе с линиями Stockfish. Это необязательно и работает с вашим ИИ.'],
 ['7.54.0-beta','2026-12-23',

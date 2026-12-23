@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.56.0-beta (23/12/2026) — Cores de marcação no tabuleiro
+
+- **Último lance** em roxo translúcido, no lugar do verde-limão, com cor à escolha.
+- **Padrões novos:** seta azul e casa marcada como quadrado vermelho. Quem já tinha escolhido uma cor continua com ela. Círculo e outras cores seguem disponíveis.
+- As setas do motor e as dicas do site usam a cor da seta, para uma dica nunca parecer erro.
+- **Alto contraste** (desligado por padrão): contorno rosa nas casas de saída e chegada, com cor à escolha.
+- Vale em todos os tabuleiros e temas, e entra no backup e nos perfis de tema.
+- Não mudaram: limiares, fórmulas de precisão, calibração e formato do backup.
+
+[Publicada e verificada](https://7f3e4139.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.55.0-beta (23/12/2026) — Explicação a fundo com a IA do usuário
 
 - **"Explicar a fundo com IA"** dentro de "Por quê?": abre a conversa sobre o lance e já pede o que ele tenta, o que permite, por que a linha do motor é melhor e o que lembrar. Depois dá para continuar perguntando.

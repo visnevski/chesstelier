@@ -989,6 +989,8 @@ if(!sq&&fen?.includes(' '))try{let c=new Chess(fen);if(c.isCheckmate())sq=kingSq
 let box=el.querySelector('cg-container');if(!sq||!box)return
 let col=sq.charCodeAt(0)-97,row=8-sq[1];if(api.state.orientation==='black'){col=7-col;row=7-row}
 box.insertAdjacentHTML('beforeend','<i class="fall" role="img" aria-label="'+t('Rei derrotado|Rey derrotado|Defeated king|Поверженный король')+'" style="left:'+(col+.94)*12.5+'%;top:'+(row+.06)*12.5+'%">'+FALL_SEAL+'</i>')}
+let shapes=api.setAutoShapes;api.state.drawable.brushes.dica={key:'dica',color:MARK_SITE,opacity:1,lineWidth:10}
+api.setAutoShapes=l=>shapes(l.map(s=>s.brush==='green'&&!s.dest?{...s,brush:'dica'}:s))
 api.set=c=>{if(c.fen!=null)fen=c.fen;set(c);show()};api.redrawAll=()=>{all();show()}
 let off=null,gone=api.destroy;queueMicrotask(()=>{off=watchMarks(el)});api.destroy=()=>{off?.();gone()}
 if(!cfg?.viewOnly)byKeyboard(el,api)
@@ -1072,7 +1074,7 @@ if(training&&attempt?.ref){let m=cur().m;shapes=[{orig:m.from,dest:m.to,brush:'r
 if(training&&shown&&!attempt){let u=bestMove().lan;if(u)shapes.push({orig:u.slice(0,2),brush:'rank0'},{orig:u.slice(2,4),brush:'rank0'},{orig:u.slice(0,2),dest:u.slice(2,4),brush:'rank0'})}
 for(let s of shapes.filter(s=>s.label)){let group=shapes.filter(g=>(g.label||g.numbered)&&g.dest==s.dest)
 if(group.length>1){let x=50+(group.indexOf(s)-(group.length-1)/2)*19
-s.customSvg={center:'dest',html:'<circle cx="'+x+'" cy="18" r="10" fill="#076238"/><text x="'+x+'" y="24" font-size="17" text-anchor="middle" fill="white">'+s.label.text+'</text>'};delete s.label;s.numbered=true}}
+s.customSvg={center:'dest',html:'<circle cx="'+x+'" cy="18" r="10" fill="'+arrowInk()+'"/><text x="'+x+'" y="24" font-size="17" text-anchor="middle" fill="'+inkFor(arrowInk())+'">'+s.label.text+'</text>'};delete s.label;s.numbered=true}}
 cg.setAutoShapes(shapes)}
 document.addEventListener('change',e=>{if(e.target.id=='exploreDepth')setDepth(+e.target.value);if(e.target.id=='focusSide')focusSide=+e.target.value;if(e.target.id=='arrowMode'){arrowMode=e.target.selectedIndex;drawRanks()}})
 document.addEventListener('mouseover',e=>{let row=e.target.closest('.pv'),n=row?+row.dataset.rank:-1;if(n!==hover){hover=n;drawRanks()}})

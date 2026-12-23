@@ -782,6 +782,10 @@ body.rev.grande main,body.rev.grande main:has(.summary){--bd:max(300px,min(calc(
 body[data-look] button:hover>small{color:inherit}
 /* a dica de visita ocupa a linha inteira: nunca entra como coluna da grade */
 #home>#visitTip{grid-column:1/-1;width:100%;margin:0}#past #filters select{white-space:nowrap;text-overflow:ellipsis}
+/* último lance e alto contraste, em todos os tabuleiros */
+cg-board square.last-move{background-color:color-mix(in srgb,var(--last,#7b4fd8) 46%,transparent)!important}
+.realce cg-board square.last-move{outline:3px solid var(--rim,#e0338a);outline-offset:-3px}
+.sumiu square.last-move{outline:none!important}
 /* tabuleiro grande em tela baixa: 6 lances visíveis no mínimo */
 @media(min-width:881px){.rev.grande nav button{min-height:44px!important}.rev.grande[data-aba="0"] .turn :is(button,div){height:28px!important;padding-block:1px!important}}
 @media(min-width:881px) and (max-height:820px){.rev.grande[data-aba="0"] .turn :is(button,div){height:25px!important}.rev.grande #graph{height:44px!important}.rev.grande .bottom{padding-top:3px}}

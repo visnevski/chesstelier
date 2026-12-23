@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.54.0-beta','2026-12-23',
+'No computador, a análise abre com o tabuleiro grande e um painel estreito ao lado. O botão “Tabuleiro menor” traz o layout anterior.|En el ordenador, el análisis se abre con el tablero grande y un panel estrecho al lado. El botón “Tablero menor” devuelve el diseño anterior.|On desktop, analysis opens with a big board and a narrow side panel. The “Smaller board” button brings back the previous layout.|На компьютере анализ открывается с большой доской и узкой панелью. Кнопка «Доска поменьше» возвращает прежний вид.'],
 ['7.53.0-beta','2026-12-23',
 'Treinos em série: volte à anterior, pule, refaça e retome de onde parou, mesmo depois de fechar o site.|Entrenamientos en serie: vuelve a la anterior, salta, rehaz y sigue donde lo dejaste, incluso tras cerrar el sitio.|Practice series: go back, skip, redo and pick up where you left off, even after closing the site.|Серии упражнений: назад, пропуск, повтор и продолжение с места остановки, даже после закрытия сайта.',
 'Depois da resposta, mova as peças dos dois lados. Lance seguro? ganhou “Ver solução”.|Tras la respuesta, mueve las piezas de ambos lados. ¿Jugada segura? ahora tiene “Ver solución”.|After answering, move the pieces of both sides. Is it safe? now has “Show solution”.|После ответа можно ходить за обе стороны. В «Безопасен ли ход?» появилось решение.'],

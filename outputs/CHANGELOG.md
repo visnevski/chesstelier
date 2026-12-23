@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.54.0-beta (23/12/2026) — Análise com tabuleiro grande no computador
+
+- No PC, a análise abre com o tabuleiro ocupando de 80% a 90% da altura útil e um painel estreito ao lado, sem rolar a página para ver o tabuleiro inteiro.
+- **"Tabuleiro menor"**, embaixo do tabuleiro, traz o layout anterior. A escolha fica salva.
+- Topo mais baixo; lance e avaliação numa linha; treinador e abertura menores, com "Ver mais" quando a fala não cabe; gráfico dentro do painel; Stockfish com a primeira linha aberta e "Mais linhas e opções" para o resto. Resumo, Lances e Insights continuam nas abas.
+- Em tela larga e baixa, a lista de lances fica ao lado das linhas do motor; pelo menos 6 lances visíveis de 1024×600 para cima.
+- O celular fica como estava.
+- Não mudaram: limiares, fórmulas de precisão, calibração, dados salvos e formato do backup.
+
+[Publicada e verificada](https://166ef118.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.53.0-beta (23/12/2026) — Polimento dos treinos e retomar de onde parou
 
 - **Séries** (Lance seguro?, Pensar primeiro, Visão tática, Fischer, Partidas históricas e Quintal): Anterior, Pular e Refazer. Pular não conta como erro; refazer não conta de novo.

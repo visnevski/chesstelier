@@ -1,5 +1,13 @@
 # Mudanças
 
+## 7.45.1-beta (23/12/2026) — Verificação do Google
+
+- **Google Search Console**: metatag de verificação no `<head>` da página inicial, pedida pelo Eduardo. Não remover: a publicação para com erro se ela sumir.
+- `robots.txt` e `sitemap.xml` já existiam desde a 7.36.0 e foram conferidos no ar.
+- Nenhuma mudança de função.
+
+[Publicada e verificada](https://760c1efc.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.45.0-beta (22/12/2026) — Comentários próprios nas partidas históricas
 
 - **Comentários nos momentos críticos** (11.23, parte): 99 textos próprios em 22 das 41 partidas, da Imortal (1851) a Carlsen × Karjakin (2016), em quatro idiomas. Aparecem no lance certo, e "Próximo comentário" pula de um para o outro.

@@ -4,9 +4,15 @@ const bigBoard=()=>kept('paw.tabGrande')!=='0'
 const bigLabel=()=>bigBoard()?t('Tabuleiro menor|Tablero menor|Smaller board|Доска поменьше'):t('Tabuleiro grande|Tablero grande|Bigger board|Большая доска')
 function bigSync(){document.body.classList.toggle('grande',bigBoard())}
 const bigButton=()=>'<button id="bigToggle" aria-pressed="'+bigBoard()+'" title="'+bigLabel()+'">'+ico('grow')+'<span>'+bigLabel()+'</span></button>'
+// Uma preferência só: o botão embaixo do tabuleiro e a escolha em Configurações passam por aqui.
+function setBig(on){
+keep('paw.tabGrande',on?'1':'0');bigSync();if(!home){render();cg.redrawAll();dispatchEvent(new Event('resize'))}
+let s=$('#boardSize');if(s)s.value=on?'1':'0'}
+const bigSetting=()=>'<label class="soPC"><span>'+t('Tabuleiro da análise|Tablero del análisis|Analysis board|Доска в анализе')+'</span><select id="boardSize"><option value="1">'+t('Grande|Grande|Large|Большая')+'</option><option value="0" '+(bigBoard()?'':'selected')+'>'+t('Menor|Más pequeño|Smaller|Поменьше')+'</option></select></label>'
+$('#settings').addEventListener('change',e=>{if(e.target.id==='boardSize')setBig(e.target.value==='1')})
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
-if(b.id==='bigToggle'){keep('paw.tabGrande',bigBoard()?'0':'1');bigSync();render();cg.redrawAll();dispatchEvent(new Event('resize'));$('#bigToggle')?.focus({preventScroll:true})}
+if(b.id==='bigToggle'){setBig(!bigBoard());$('#bigToggle')?.focus({preventScroll:true})}
 if(b.id==='moreLines'){let on=document.body.classList.toggle('maisLinhas');b.setAttribute('aria-expanded',on);b.textContent=moreLinesText()}
 if(b.id==='moreSay'){let on=$('#coach').classList.toggle('inteiro');b.setAttribute('aria-expanded',on);b.textContent=moreText(on)}})
 const moreText=on=>on?t('Ver menos|Ver menos|See less|Свернуть'):t('Ver mais|Ver más|See more|Ещё')

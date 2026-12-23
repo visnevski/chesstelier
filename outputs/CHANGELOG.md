@@ -1,5 +1,11 @@
 # Mudanças
 
+## 7.80.0-beta (23/12/2026) — Tamanho do tabuleiro nas Configurações
+
+- Configurações, Aparência: "Tabuleiro da análise", Grande ou Menor, nos 4 idiomas. É a mesma preferência do botão embaixo do tabuleiro, que continua: mudar em um lugar muda no outro. Só aparece no computador, como o botão.
+
+[Publicada e verificada](https://bd8e8f72.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.79.0-beta (23/12/2026) — Estudo do Lichess por link, promoção e mate de bispo e cavalo
 
 - **Livros:** cole o link de um estudo público do Lichess e ele vira livro, com tabuleiro e treino. O navegador pede direto ao Lichess; vai só o código do estudo. Estudo privado, link errado e falta de internet têm aviso próprio. A página de privacidade explica.

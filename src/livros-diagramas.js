@@ -90,6 +90,8 @@ let onde=new Map();r.partes.forEach((p,c)=>p.parte.diags.forEach(d=>onde.set(d.i
 for(let x of r.exercicios){
 let o=velhos.get(x.id),cap=onde.get(x.id)??0,y={...x,cap};if(x.tipo==='posicao')y.no=r.partes[cap]?.parte.nos.findIndex(n=>n.fen===x.fen)??-1
 if(o?.placement===x.placement)for(let k of ['user','motor'])if(o[k]&&!(x.serie&&k==='motor'))y[k]=o[k]
+// O que a pessoa escreveu ou marcou não se perde quando o livro é lido de novo.
+for(let k of ['noteV1','favoriteV1','colV1'])if(o?.[k]!==undefined)y[k]=o[k]
 if(y.user?.fen)for(let k of ['tipo','fen','vez','nos','main','motivos','sinal','prova'])y[k]=o[k]
 s('partes').put(y,exKey(b.id,x.id));velhos.delete(x.id)}
 for(let [k,x] of velhos)if(!x.ia)s('partes').delete(exKey(b.id,k));else s('partes').put({...x,cap:Math.max(0,r.partes.findLastIndex(p=>(p.pag||1)<=x.pag))},exKey(b.id,k))}

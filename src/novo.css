@@ -914,3 +914,4 @@ body[data-look] #details[data-lugar=caderno] .bk{border:0!important;border-top:1
 .nwPart button:hover span,#nwGames button:hover small{color:var(--ink)}
 #nwBox h3{margin:22px 0 8px}
 .bkTop{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.bkFamous{margin:12px 0;padding:12px 0;border-block:1px solid var(--line,rgba(128,128,128,.3))}.bkFamous p{margin:0 0 8px}
+.bkCols{margin:10px 0}.bkCols summary{min-height:44px;display:list-item;padding:11px 0;cursor:pointer}#colForm{display:flex;flex-wrap:wrap;gap:8px}#colName{flex:1 1 180px;min-width:0;min-height:44px}

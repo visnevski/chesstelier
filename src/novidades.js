@@ -1,5 +1,7 @@
 // Uma entrada por publicação, a mais nova primeiro. O build recusa se a primeira não for a versão atual.
 const NEWS=[
+['7.70.0-beta','2026-12-23',
+'Livros: monte coleções de exercícios com o nome que quiser e filtre as posições pela abertura da partida.|Libros: crea colecciones de ejercicios con el nombre que quieras y filtra las posiciones por la apertura de la partida.|Books: build exercise collections with any name and filter positions by the opening of the game.|Книги: собирайте упражнения в подборки со своими названиями и отбирайте позиции по дебюту партии.'],
 ['7.69.0-beta','2026-12-23',
 'Problemas: agora são 440 mil, sem repetir os que você já viu. Livros: lances soltos no texto ficam clicáveis, e os diagramas não cortam mais as frases.|Problemas: ahora son 440 mil, sin repetir los que ya viste. Libros: las jugadas sueltas del texto se pueden pulsar y los diagramas ya no cortan las frases.|Puzzles: there are now 440 thousand, and the ones you have seen do not repeat. Books: loose moves in the text are clickable, and diagrams no longer cut sentences.|Задачи: теперь их 440 тысяч, и уже виденные не повторяются. Книги: отдельные ходы в тексте можно нажимать, а диаграммы больше не разрывают фразы.'],
 ['7.68.0-beta','2026-12-23',

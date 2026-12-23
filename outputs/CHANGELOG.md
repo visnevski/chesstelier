@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.70.0-beta (23/12/2026) — Coleções e aberturas nos livros
+
+- **Coleções:** em qualquer posição de um livro, dê um nome e junte exercícios ("Para sábado"). Cada coleção vira um filtro na lista e pode ser treinada como os outros filtros. Valem dentro de cada livro.
+- **Filtro por abertura:** posições que pertencem a uma partida do livro mostram a abertura dela. Diagramas soltos não entram, porque o livro não diz de que partida vieram.
+- **Notas e favoritos não se perdem mais:** antes, quando o site relia um livro para melhorar a leitura, as notas e os favoritos das posições sumiam. Agora ficam, junto com as coleções. O que já tinha sido apagado só volta por um backup anterior.
+- As coleções entram no backup quando os livros são incluídos.
+
+[Publicada e verificada](https://4aa46d74.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.69.0-beta (23/12/2026) — Muito mais problemas e livros mais fiéis
 
 - **Problemas: 440.492 posições**, contra 25.652 antes. São as mais populares do banco aberto do Lichess (CC0), em blocos de cerca de 27 KB baixados só quando preciso. O site não abre mais devagar por isso.

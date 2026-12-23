@@ -417,6 +417,7 @@ const boardText=s=>typeof s==='string'&&s.length<90&&/^([pnbrqk1-8]{1,8}\/){7}[p
 function validEx(x,k){
 requireData(x.noteV1===undefined||typeof x.noteV1==='string'&&x.noteV1.length<=4000)
 requireData(x.favoriteV1===undefined||typeof x.favoriteV1==='boolean')
+requireData(x.colV1===undefined||colOk(x.colV1))
 let opt=(v,f)=>v===undefined||v===null||f(v),str=v=>typeof v==='string',num=Number.isFinite,squares=v=>Array.isArray(v)&&v.every(s=>/^[a-h][1-8]$/.test(s)),words=v=>Array.isArray(v)&&v.every(s=>/^\w{1,20}$/.test(s)),obj=v=>typeof v==='object'
 requireData(/^d\d+\.\d+$/.test(x.id)&&k.endsWith('*'+x.id)&&['exercicio','posicao'].includes(x.tipo)&&[x.pag,x.i,x.cap].every(Number.isInteger)&&opt(x.placement,boardText)&&opt(x.lido,boardText)&&opt(x.fen,str)&&opt(x.vez,v=>/^[wb]$/.test(v))&&opt(x.texto,str)&&opt(x.sol,str)&&opt(x.antes,str)&&opt(x.duvidosas,squares)&&opt(x.motivos,words)&&[x.rotulo,x.mate,x.pagSol,x.no].every(v=>opt(v,num))&&opt(x.user,obj)&&opt(x.motor,m=>obj(m)&&Array.isArray(m.pv)&&m.pv.every(u=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))&&[m.cp,m.mate].every(v=>opt(v,num))))
 if(x.fen&&!positionProblem(x.fen)){let nos=x.nos||[];requireData(Array.isArray(nos)&&(x.main===undefined||Array.isArray(x.main)&&x.main.every(i=>nos[i])));nos.forEach((n,i)=>{requireData(Number.isInteger(n.pai)&&n.pai<i);let m=new Chess(n.pai<0?x.fen:nos[n.pai].fen).move(n.uci);requireData(m.san===n.san&&m.after===n.fen)})}

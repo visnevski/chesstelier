@@ -12,7 +12,7 @@ const fenId=f=>typeof f==='string'&&/^[1-8pnbrqkPNBRQK/]{15,} [wb] /.test(f)?f.s
 const fenPhase=f=>{if(!fenId(f))return null;if(endgame(f))return 2;let n=+f.split(' ')[5];return n>1?n<=12?0:1:null}
 function skillOf(src,item){
 let k=item.split(':')[0]
-if(src==='pensar')return k==='calc'?'calculo':k==='nota'?'avaliacao':k==='minha'?'decisao':'estrategia'
+if(src==='pensar')return k==='calc'?'calculo':k==='nota'?'avaliacao':k==='minha'?'decisao':k==='cand'?'calculo':'estrategia'
 if(src==='defesa')return /:converta\d*$/.test(item)?'conversao':'defesa'
 if(src==='mates')return 'final'
 if(src==='iniciante')return ['mates','final'].includes(item)?'final':['abertura','brancas','pretas'].includes(item)?'abertura':'regras'

@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.93.0-beta (24/12/2026) — Todos os lances da posição
+
+- Botão "Todos os lances" na análise, no tabuleiro livre e no laboratório: cada lance legal avaliado e ordenado, com a perda contra o melhor, a linha principal, os equivalentes, o lance único e os erros.
+- O motor olha todos por pouco tempo e depois confere os principais. Quando a avaliação ainda muda bastante entre as duas passadas, a tela marca com ≈. Há três tempos, progresso e cancelar.
+- Em cada lance: ideia provável, o que parece melhorar ou piorar, quantas boas respostas o adversário tem e a melhor delas. A tela diz que são estimativas.
+- Comparar dois lances lado a lado e marcar até 3 candidatos antes de ver a resposta.
+- Testes novos: work/fase9/todos93.mjs e todos93.cjs.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://5ca0b1f0.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.92.0-beta (24/12/2026) — Backup que junta, escolhe e protege
 
 - Juntar um backup com o que já existe, sem duplicar: vale o registro mais novo e, na dúvida, a pessoa escolhe. Juntar o mesmo arquivo duas vezes não muda nada.

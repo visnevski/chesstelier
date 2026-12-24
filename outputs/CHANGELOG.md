@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.89.0-beta (24/12/2026) — Página "O que o Chesstelier faz"
+
+- Página pública em https://chesstelier.pages.dev/sobre, com link no rodapé: telas, funções, números, privacidade e limites, com um exemplo real de explicação de lance.
+- Em português, espanhol (/sobre/es), inglês (/sobre/en) e russo (/sobre/ru), cada uma com título e descrição próprios. O texto já vem pronto no arquivo e abre sem JavaScript.
+- Os nomes, as descrições e os números são tirados do código a cada montagem (src/sobre.cjs). Uma tela nova sem lugar na página interrompe a montagem.
+- llms.txt novo e sitemap.xml com os quatro endereços.
+- O endereço antigo não recebe a página: continua só com o aviso e a exportação.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://f9137daf.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.88.0-beta (24/12/2026) — Reprodução automática na análise
 
 - Botão de tocar e pausar junto das setas: a partida passa sozinha, na análise e no tabuleiro livre.

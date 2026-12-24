@@ -988,3 +988,4 @@ square.estrela{background:center/64% no-repeat url("data:image/svg+xml,%3Csvg xm
 #licencas,#licencas h3{scroll-margin-top:64px}
 nav #playSpeed{white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:480px){nav #playSpeed{font-size:14px!important}nav:not(.tocando) #playSpeed,nav.tocando #nextKey{display:none}}
 body.rev nav{gap:0!important}
+#footbeta .aboutPage{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:13px 0}

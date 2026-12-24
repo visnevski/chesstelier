@@ -39,7 +39,10 @@ let reader=path.join(root,'leitor'),walk=d=>fs.readdirSync(d,{withFileTypes:true
 for(let f of walk(reader))files.set('leitor/'+path.relative(reader,f).replaceAll('\\','/'),fs.readFileSync(f))
 for(let f of walk(path.join(root,'fontes')))files.set('fontes/'+path.basename(f),fs.readFileSync(f))
 files.set('robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+url+'/sitemap.xml\n')
-files.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url+'/</loc></url></urlset>\n')
+let about=require('../../src/sobre.cjs'),faces=[...html.matchAll(/@font-face\{font-family:"(Paw (?:Archivo|Inter))";([^}]*?)src:url\(data:font\/woff2;base64,([^)]+)\)[^}]*?(;unicode-range:[^}]+)?\}/g)].map(m=>[m[1],m[2]+(m[4]?m[4].slice(1)+';':''),m[3]])
+if(!faces.length)throw Error('Fontes da página sobre não encontradas')
+for(let [f,data] of about.sobre({url,logo,fonts:faces}))files.set(f,data)
+files.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/',...about.LANG.map(([,d])=>'/sobre'+d)].map(f=>'<url><loc>'+url+f+'</loc></url>').join('')+'</urlset>\n')
 files.set('_routes.json',JSON.stringify({version:1,include:['/api/*'],exclude:[]}))
 files.set('_headers',`/*
   Cross-Origin-Opener-Policy: same-origin
@@ -70,7 +73,7 @@ files.set(file+'.png',await p.screenshot({omitBackground:art===icon}))}}finally{
 fs.mkdirSync(dist,{recursive:true})
 if(fs.lstatSync(dist).isSymbolicLink())throw Error('dist inválida')
 for(let f of fs.readdirSync(dist))if(/^share-[\w.-]+\.png$/.test(f)&&!files.has(f)||/^paw-\d+\.png$/.test(f))fs.unlinkSync(path.join(dist,f))
-let old=walk(dist).map(f=>path.relative(dist,f).replaceAll('\\','/'));for(let f of old)if(f.startsWith('leitor/')&&!files.has(f))fs.unlinkSync(path.join(dist,f));else if(!files.has(f))throw Error('Arquivo fora da lista de publicação: '+f)
+let old=walk(dist).map(f=>path.relative(dist,f).replaceAll('\\','/'));for(let f of old)if(/^(leitor|sobre)\//.test(f)&&!files.has(f))fs.unlinkSync(path.join(dist,f));else if(!files.has(f))throw Error('Arquivo fora da lista de publicação: '+f)
 for(let [f,data] of files){let target=path.join(dist,f);if(fs.existsSync(target)&&!fs.lstatSync(target).isFile())throw Error(f)
 if(Buffer.byteLength(data)>25*1024*1024)throw Error('Arquivo maior que 25 MiB: '+f)
 fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,data);console.log(f,Buffer.byteLength(data))}

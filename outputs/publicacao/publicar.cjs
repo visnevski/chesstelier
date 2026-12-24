@@ -53,7 +53,9 @@ console.log('\n3/4 Publicando...')
 const t0=Date.now(),packs=bankIn();let sent;try{sent=wrangler(['pages','deploy','dist','--project-name',slug,'--branch','main','--commit-dirty=true']).ok}finally{bankOut(packs)}
 if(!sent)throw Error('A publicação falhou')
 console.log('Tempo de envio: '+Math.round((Date.now()-t0)/1000)+' s')
-let done;try{fs.writeFileSync(page,old);done=wrangler(['pages','deploy','dist','--project-name',OLD,'--branch','main','--commit-dirty=true']).ok}finally{fs.writeFileSync(page,open)}
+// O endereço antigo não recebe a página /sobre: lá só existe o aviso.
+const hidden=['sobre','sobre.html','llms.txt'].map(f=>path.join(root,'dist',f)),away=path.join(root,'fora-do-antigo')
+let done;try{fs.rmSync(away,{recursive:true,force:true});fs.mkdirSync(away);for(const f of hidden)fs.renameSync(f,path.join(away,path.basename(f)));fs.writeFileSync(page,old);done=wrangler(['pages','deploy','dist','--project-name',OLD,'--branch','main','--commit-dirty=true']).ok}finally{fs.writeFileSync(page,open);for(const f of hidden){const g=path.join(away,path.basename(f));if(fs.existsSync(g))fs.renameSync(g,f)}fs.rmSync(away,{recursive:true,force:true})}
 if(!done)throw Error('A publicação no endereço antigo falhou')
 console.log('\n4/4 Conferindo os sites...');await verify(url);await verify('https://'+OLD+'.pages.dev')
 console.log('\nPublicado: '+url)}

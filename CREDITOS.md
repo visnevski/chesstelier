@@ -33,7 +33,7 @@ Chesstelier não é afiliado ao Chess.com nem ao Lichess. · Chesstelier is not 
 
 ## Problemas de xadrez
 
-- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): 440.492 problemas escolhidos por tema, nível e popularidade estão na aba Problemas (src/problemas); mais 24.780 escolhidos por abertura, 20.295 deles inéditos (src/problemas/ab*); outros foram usados fora do site, para treinar e medir o reconhecimento de temas. As regras de reconhecimento (src/temas.js) são próprias; os pesos da cravada (src/cravada.js) foram treinados por nós com esses problemas. Nenhum código do Lichess foi copiado. O zip do código-fonte traz só o primeiro bloco de cada tema; os demais estão no repositório e no próprio site, em leitor/problemas.
+- Banco de problemas do Lichess (database.lichess.org, licença CC0, arquivo baixado em dezembro de 2026): 440.492 problemas escolhidos por tema, nível e popularidade estão na aba Problemas (src/problemas); mais 24.780 escolhidos por abertura, 20.295 deles inéditos (src/problemas/ab*); outros foram usados fora do site, para treinar e medir o reconhecimento de temas. As regras de reconhecimento (src/temas.js) são próprias; os pesos da cravada (src/cravada.js) foram treinados por nós com esses problemas. Nenhum código do Lichess foi copiado. Desde a 7.86.0 o site traz a base inteira, 6.217.718 problemas: os outros 5.756.931 ficam em pacotes gerados por src/banco.cjs, fora do repositório por causa do tamanho. O zip do código-fonte traz só o primeiro bloco de cada tema; todos estão no próprio site, em leitor/problemas.
 
 ## Traduções
 

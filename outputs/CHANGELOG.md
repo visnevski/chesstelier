@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.86.0-beta (24/12/2026) — Todos os problemas do Lichess
+
+- Problemas: a base inteira do Lichess (CC0), 6.217.718 problemas. Antes eram 460.787. Cada um está num pacote só, fora os repetidos da faixa fácil por abertura, que já existiam.
+- O aparelho baixa um pacote por vez, de 25 a 95 KB (cerca de metade disso pela rede), e guarda no máximo 240, uns 20 MB. Passando disso, saem os mais antigos.
+- Vem primeiro a seleção que já existia; depois, o resto, dos mais populares para os menos populares. O que a pessoa já resolveu continua valendo e não volta.
+- Tema novo: "Outros golpes", para cerca de um milhão de problemas sem nenhum dos outros temas.
+- Uma página de erro no lugar de um pacote não é mais guardada como se fosse problema.
+- Os 5.757 pacotes novos (458 MB) são gerados por src/banco.cjs e ficam fora do repositório e do zip do código. O repositório e o zip quase não mudam de tamanho.
+
+Medido: 7.376 arquivos na publicação (limite grátis: 20.000), maior pacote com 96 KB (limite: 25 MiB), primeira publicação em 42 s. Abertura do site igual: 1,6 s, contra 1,7 s na 7.85.0, em celular simulado. Conferidos 785.822 problemas dos pacotes novos, espalhados por todos os arquivos: nenhum lance ilegal.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://425774ab.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.85.0-beta (24/12/2026) — Espeto e ataque descoberto
 
 - Dois temas novos reconhecidos nos erros: espeto e ataque descoberto. Aparecem em Fraquezas, Diagnóstico, livros, Lance seguro? e "Onde o rival erra", com botão de treino.

@@ -14,6 +14,17 @@ let out=html.replace('<html lang="pt-BR">','<html lang="pt-BR" class="mudou">').
 if(!closed(out))throw Error('A trava do endereço antigo sumiu. Nada foi publicado.')
 return out}
 const closed=h=>h.startsWith('<!doctype html><html lang="pt-BR" class="mudou">')&&h.includes('html.mudou body>:not(#moved){display:none!important}')&&/pawchess\\\.pages\\\.dev\$/.test(h)&&/classList\.add\(["'`]mudou["'`]\)/.test(h)&&h.includes('id="movedSave"')&&!h.includes('rel="manifest"')
+// A base inteira de problemas (../banco, gerada por src/banco.cjs) entra só na publicação do endereço novo, por atalho de arquivo, sem copiar.
+const BANK=path.resolve(root,'../banco'),PACKS=path.join(root,'dist/leitor/problemas')
+function bankIn(){
+const src=fs.readFileSync(path.join(root,'../src/problemas.js'),'utf8'),read=k=>Function('return '+src.match(new RegExp('^const '+k+'=(.*)$','m'))[1])(),now=read('PZ_BLOCKS'),miss=[]
+const files=fs.existsSync(BANK)?fs.readdirSync(BANK):[]
+for(const f of files)if(!fs.existsSync(path.join(PACKS,f)))fs.linkSync(path.join(BANK,f),path.join(PACKS,f));else throw Error('Pacote repetido: '+f)
+for(const k in now)now[k].forEach((n,b)=>{for(let i=0;i<n;i++){const f=k+'-'+b+(i?'-'+i:'')+'.txt';if(!fs.existsSync(path.join(PACKS,f)))miss.push(f)}})
+if(miss.length)throw Error('Faltam '+miss.length+' pacotes de problemas ('+miss[0]+'). Rode src/banco.cjs.')
+const count=d=>fs.readdirSync(d,{withFileTypes:true}).reduce((s,x)=>s+(x.isDirectory()?count(path.join(d,x.name)):1),0),all=count(path.join(root,'dist'))
+if(all>19000)throw Error('Arquivos demais para o plano grátis: '+all);console.log('Arquivos: '+all);return files}
+const bankOut=files=>{for(const f of files)fs.rmSync(path.join(PACKS,f),{force:true})}
 async function verify(url){
 for(let i=0;i<12;i++){
 try{
@@ -39,7 +50,9 @@ if(!find()&&!wrangler(['pages','project','create',slug,'--production-branch','ma
 const host=new URL(url).host,row=find()
 if(!row||!row.some(c=>c.split(/[,\s]+/).includes(host)))throw Error('O Cloudflare não deu o endereço '+host+' a este projeto: '+(row||[]).filter(Boolean).join(' · '))
 console.log('\n3/4 Publicando...')
-if(!wrangler(['pages','deploy','dist','--project-name',slug,'--branch','main','--commit-dirty=true']).ok)throw Error('A publicação falhou')
+const t0=Date.now(),packs=bankIn();let sent;try{sent=wrangler(['pages','deploy','dist','--project-name',slug,'--branch','main','--commit-dirty=true']).ok}finally{bankOut(packs)}
+if(!sent)throw Error('A publicação falhou')
+console.log('Tempo de envio: '+Math.round((Date.now()-t0)/1000)+' s')
 let done;try{fs.writeFileSync(page,old);done=wrangler(['pages','deploy','dist','--project-name',OLD,'--branch','main','--commit-dirty=true']).ok}finally{fs.writeFileSync(page,open)}
 if(!done)throw Error('A publicação no endereço antigo falhou')
 console.log('\n4/4 Conferindo os sites...');await verify(url);await verify('https://'+OLD+'.pages.dev')

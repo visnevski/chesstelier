@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.90.0-beta (24/12/2026) — Página mais leve e pacotes sob demanda
+
+- A página principal foi de 2,81 MB para 1,30 MB comprimidos. Em um celular simulado (4 Mbps, processador 4 vezes mais lento), a abertura caiu de 19,0 s para 13,4 s (mediana de 3).
+- O motor leve deixou de vir dentro da página: é um arquivo à parte, usado por quem não pode rodar o motor completo e pela leitura de livros e diagnóstico.
+- Pacotes de conteúdo em formato único (id, versão, idioma, licença, autor, itens), com o resumo do conteúdo no nome do arquivo, aviso de carregamento, erro claro e nova tentativa. As avaliações das partidas históricas são o primeiro pacote.
+- Teste novo: work/fase9/carga90.cjs.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://bf72ff26.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.89.0-beta (24/12/2026) — Página "O que o Chesstelier faz"
 
 - Página pública em https://chesstelier.pages.dev/sobre, com link no rodapé: telas, funções, números, privacidade e limites, com um exemplo real de explicação de lance.

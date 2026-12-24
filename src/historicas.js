@@ -17,10 +17,11 @@ if(!histOpenings.has(g.id)){let seq='',name='';g.m.split(' ').slice(0,C.bookPlie
 return histOpenings.get(g.id)}
 // Pacote enxuto → mesmo registro que o site guarda ao terminar uma análise.
 function histUnpack(s){let [d,...l]=s.split(';');return {d:+d,done:true,lines:l.map(x=>{let [v,...seq]=x.split(' ');return {v:+v,seq}})}}
-function famousPack(){
+async function famousPack(){
 if(!famous||review!==HIST_DEPTH)return null
+let g;try{g=(await pack('historicas')).itens[famous.id]}catch{return null}
 let fill=(x,i)=>game[i].end?snapshot(game[i]):histUnpack(x)
-return {base:famous.base.map(fill),deep:Object.fromEntries(Object.entries(famous.deep).map(([i,x])=>[i,fill(x,+i)])),ids:famous.ids}}
+return {base:g.base.map(fill),deep:Object.fromEntries(Object.entries(g.deep).map(([i,x])=>[i,fill(x,+i)])),ids:g.ids}}
 const HIST_DEPTH=14
 const histPgn=g=>'[Event "'+t(g.site)+'"]\n[Site "'+t(g.site)+'"]\n[Date "'+g.y+'.??.??"]\n[White "'+t(g.w)+'"]\n[Black "'+t(g.b)+'"]\n[Result "'+g.res+'"]\n\n'+g.m.split(' ').map((m,i)=>(i%2?'':i/2+1+'. ')+m).join(' ')+' '+g.res+'\n'
 function openFamous(id,ply){
@@ -67,8 +68,9 @@ function hgStart(id){
 let g=histBy(id);if(!g?.q.length)return;hgDrop()
 hg={g,at:0,ok:0,done:{},moves:g.m.split(' ')};begBoard(histName(g),'lista','historicas','hist');hgNext()}
 function hgNext(){
-let p=hg,ply=p.g.q[p.at],c=new Chess(),last=null;for(let m of p.moves.slice(0,ply))last=c.move(m)
-Object.assign(p,{ply,c,fen:c.fen(),last:last&&[last.from,last.to],miss:0,over:false,since:window.performance.now(),lines:histUnpack(p.g.deep[ply]||p.g.base[ply]).lines})
+let p=hg;if(!p.evals)return packInto('historicas','#begActs',x=>{if(hg!==p)return;p.evals=x.itens[p.g.id];hgNext()})
+let ply=p.g.q[p.at],c=new Chess(),last=null;for(let m of p.moves.slice(0,ply))last=c.move(m)
+Object.assign(p,{ply,c,fen:c.fen(),last:last&&[last.from,last.to],miss:0,over:false,since:window.performance.now(),lines:histUnpack(p.evals.deep[ply]||p.evals.base[ply]).lines})
 begText('#begCount',(p.at+1)+' / '+p.g.q.length)
 begText('#begSay',t('Lance |Jugada |Move |Ход ')+(Math.floor(ply/2)+1)+'. '+colorWord(c.turn())+t(' jogam. O que foi jogado?| juegan. ¿Qué se jugó?| to move. What was played?|: ход. Что было сыграно?'));begText('#begMsg','')
 html('#begActs','<button data-hist="mostra">'+t('Mostrar|Mostrar|Show|Показать')+'</button>');hgDraw();srShow('historicas')}

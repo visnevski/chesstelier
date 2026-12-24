@@ -1,5 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
-const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f)),html=read('index.html').toString()
+const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f)),full=read('index.html').toString(),liteAt=full.match(/^const LITE_JS=(".*"),LITE_WASM="([^"]+)";$/m)
+if(!liteAt)throw Error('Motor leve não encontrado no index')
+// No site o motor leve é um arquivo à parte: a página abre com metade do peso.
+const html=full.replace(liteAt[0],()=>'const LITE_JS="",LITE_WASM="";')
 const name=JSON.parse(html.match(/const APP_NAME = (".*?");/)[1]),version=html.match(/version:"([.\w-]+)"/)[1]
 const slug=name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45),url='https://'+slug+'.pages.dev'
 if(!/^[a-z][a-z0-9-]+$/.test(slug))throw Error('APP_NAME inválido')
@@ -15,6 +18,8 @@ let release={sha,size:wasm.length,engine:base+'.js',parts:[],sounds:[]}
 const partSize=24*1024*1024
 for(let i=0;i<wasm.length;i+=partSize){let file=base+'-'+release.parts.length+'.bin';release.parts.push(file);files.set(file,wasm.subarray(i,i+partSize))}
 files.set(release.engine,js)
+let liteWasm=Buffer.from(liteAt[2],'base64');release.lite='stockfish-19.0.2-lite-'+crypto.createHash('sha256').update(liteWasm).digest('hex').slice(0,10)+'.js'
+files.set(release.lite,Buffer.from(JSON.parse(liteAt[1])));files.set(release.lite.replace(/js$/,'wasm'),liteWasm)
 let icon=fs.readFileSync(path.join(root,'../src/marca/icone.svg'),'utf8').trim(),square=icon.replace(' rx="112"',''),logo=fs.readFileSync(path.join(root,'../src/marca/logo.svg'),'utf8').trim()
 files.set('favicon.svg',icon)
 let sizes=[192,512],icons=['any','maskable'].flatMap(purpose=>sizes.map(px=>({src:'/icone-'+(purpose==='any'?'':'cheio-')+px+'.png',sizes:px+'x'+px,type:'image/png',purpose})))
@@ -56,6 +61,10 @@ files.set('_headers',`/*
 /index.html
   Cache-Control: no-cache
 /${base}*
+  Cache-Control: public, max-age=31536000, immutable
+/${release.lite.slice(0,-3)}*
+  Cache-Control: public, max-age=31536000, immutable
+/leitor/pacotes/*
   Cache-Control: public, max-age=31536000, immutable
 `)
 let b=await chrome().launch({channel:'chrome'})

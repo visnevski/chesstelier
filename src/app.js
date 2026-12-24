@@ -508,6 +508,9 @@ return new Blob(blobs,{type:'application/wasm'})
 }finally{clearTimeout(timer);request.abort()}}
 let lastTick=0
 function tickProgress(){let now=window.performance.now();if(match?.alvo&&now-lastTick>250){lastTick=now;return dsTick()}if(now-lastTick>250&&!home&&(scanning||free)){lastTick=now;if(scanning)progressOnly();else freeDownload()}}
+// O motor leve não vem mais dentro da página. Fica guardado com folga, para quando o completo não puder ser usado.
+function warmLite(){if(!WEB_RELEASE||MUDOU)return;for(let f of [WEB_RELEASE.lite,WEB_RELEASE.lite.replace(/js$/,'wasm')])fetch(f).then(r=>r.blob()).catch(()=>{})}
+if(!navigator.connection?.saveData)setTimeout(warmLite,20000)
 function warmEngine(){if(MUDOU)return;if(!navigator.connection?.saveData)prepareEngine().catch(()=>{})}
 
 
@@ -623,7 +626,7 @@ return new Promise(resolve=>{try{let o=d.transaction(store,value?'readwrite':'re
 let liteURL
 function workerURL(lite){
 let blob=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
-return full&&!lite?(WEB_RELEASE?WEB_RELEASE.engine+'#'+encodeURIComponent(engineBlob):'stockfish-19.js'):(liteURL??=blob('self.fetch=()=>Promise.resolve(new Response(Uint8Array.from(atob('+JSON.stringify(WASM)+'),c=>c.charCodeAt(0)),{headers:{'+JSON.stringify('Content-Type')+':'+JSON.stringify('application/wasm')+'}}));'+SF,'text/javascript'))}
+return full&&!lite?(WEB_RELEASE?WEB_RELEASE.engine+'#'+encodeURIComponent(engineBlob):'stockfish-19.js'):WEB_RELEASE?WEB_RELEASE.lite:(liteURL??=blob('self.fetch=()=>Promise.resolve(new Response(Uint8Array.from(atob('+JSON.stringify(LITE_WASM)+'),c=>c.charCodeAt(0)),{headers:{'+JSON.stringify('Content-Type')+':'+JSON.stringify('application/wasm')+'}}));'+LITE_JS,'text/javascript'))}
 // Uma busca longa pode continuar enquanto chega progresso. Um worker morto pode nunca emitir "error".
 // Silêncio não prova que ele morreu: com o computador ocupado, uma busca normal passa de 20 s sem linha nova.
 // Vencido o prazo, o site pergunta "isready" e só desiste se também não vier resposta. O limite evita uma espera sem fim.
@@ -743,7 +746,7 @@ if(s<60)return '~'+(s<10?Math.round(s):5*Math.round(s/5))+' s'
 let q=15*Math.round(s/15),m=Math.floor(q/60);return '~'+m+' min'+(q%60?' '+q%60+' s':'')}
 async function scan(token){
 let ticker=setInterval(()=>{if(token!==version||!scanning)clearInterval(ticker);else progressOnly()},1000)
-let saved=await(famousPack()||storage('games',gameKey))
+let saved=await famousPack()||await storage('games',gameKey)
 if(token!=version)return
 let ready=prepareEngine();ready.catch(()=>{})
 if(saved){game.forEach((p,i)=>put(p,saved.base[i]));verified={};for(let [i,res] of Object.entries(saved.deep))verified[i]={...game[i],...res};chosen=new Set(saved.ids);return finish()}

@@ -30,7 +30,7 @@ installInvite()
 for(let panel of document.querySelectorAll('.installPanel'))panel.outerHTML=installPanel()
 }
 function dataPanel(){
-return '<section class="localData"><h3>'+t('Meus dados|Mis datos|My data')+'</h3><p>'+t('Partidas, contas, treinos e preferências ficam só neste navegador, neste aparelho. Limpar os dados do site apaga tudo. Guarde o arquivo em local seguro. O backup não é enviado ao servidor.|Partidas, cuentas, entrenamientos y preferencias solo se guardan en este navegador y dispositivo. Borrar los datos del sitio elimina todo. Guarda el archivo en un lugar seguro. La copia no se envía al servidor.|Games, accounts, practice and preferences stay in this browser on this device. Clearing site data erases everything. Keep the file safe. Backups are never uploaded.')+'</p><div class="row"><button id="saveData">'+t('Exportar backup JSON|Exportar copia JSON|Export JSON backup')+'</button><button id="loadData">'+t('Restaurar backup|Restaurar copia|Restore backup')+'</button><input type="file" hidden id="backupFile" accept=".json,application/json"></div><label class="row" id="backupBooksRow" hidden><input type="checkbox" id="backupBooks"><span></span></label><p id="backupStatus" aria-live="polite"></p><button id="eraseData">'+eraseTitle()+'</button>'+
+return '<section class="localData"><h3>'+t('Meus dados|Mis datos|My data')+'</h3><p>'+t('Partidas, contas, treinos e preferências ficam só neste navegador, neste aparelho. Limpar os dados do site apaga tudo. Guarde o arquivo em local seguro. O backup não é enviado ao servidor.|Partidas, cuentas, entrenamientos y preferencias solo se guardan en este navegador y dispositivo. Borrar los datos del sitio elimina todo. Guarda el archivo en un lugar seguro. La copia no se envía al servidor.|Games, accounts, practice and preferences stay in this browser on this device. Clearing site data erases everything. Keep the file safe. Backups are never uploaded.')+'</p><div class="row"><button id="saveData">'+t('Exportar backup JSON|Exportar copia JSON|Export JSON backup')+'</button><button id="loadData">'+t('Restaurar backup|Restaurar copia|Restore backup')+'</button><input type="file" hidden id="backupFile" accept=".json,application/json"><button id="mergeData">'+t('Juntar ou escolher o que restaurar|Unir o elegir qué restaurar|Merge or choose what to restore|Объединить или выбрать, что восстановить')+'</button><input type="file" hidden id="mergeFile" accept=".json,application/json"></div><label class="row"><input type="checkbox" id="copyLock"> <span>'+t('Proteger o arquivo com senha|Proteger el archivo con contraseña|Protect the file with a password|Защитить файл паролем')+'</span></label><div id="copyNew" hidden><label>'+t('Senha do arquivo|Contraseña del archivo|File password|Пароль файла')+' <input type="password" autocomplete="new-password" minlength="8" maxlength="200"></label><p class="mut">'+t('Sem a senha não há como recuperar o arquivo. Ela não fica guardada no site.|Sin la contraseña no hay forma de recuperar el archivo. El sitio no la guarda.|Without the password the file cannot be recovered. The site does not store it.|Без пароля файл не восстановить. Сайт его не хранит.')+'</p></div><label class="row" id="backupBooksRow" hidden><input type="checkbox" id="backupBooks"><span></span></label><p id="backupStatus" aria-live="polite"></p><div id="backupInfo"></div><button id="eraseData">'+eraseTitle()+'</button>'+
 installPanel()+'</section>'}
 function audioBase64(buffer){
 let bytes=new Uint8Array(buffer),parts=[]
@@ -58,7 +58,7 @@ try{await exportBackup(true);say('')}
 catch{try{await exportBackup(false);say(t('Os livros não couberam no arquivo; o resto foi exportado.|Los libros no cupieron en el archivo; el resto se exportó.|The books did not fit in the file; everything else was exported.|Книги не поместились в файл; остальное сохранено.'))}
 catch{say(t('Não consegui gerar o arquivo. Seus dados continuam aqui; tente de novo.|No pude crear el archivo. Tus datos siguen aquí; inténtalo de nuevo.|Could not create the file. Your data is still here; try again.|Не удалось создать файл. Данные на месте, попробуйте ещё раз.'))}}
 b.disabled=false}}
-async function exportBackup(books=!!$('#backupBooks')?.checked){
+async function backupText(books,images){
 let d=await db
 let payload=await new Promise((ok,no)=>{
 let tx=d.transaction(backupStores,'readonly'),stores={}
@@ -69,13 +69,19 @@ tx.onabort=()=>no(tx.error)
 tx.oncomplete=()=>ok({local:localPrefs(),stores})})
 for(let [k,v] of payload.stores.meta)if(k.startsWith('sound:'))v.data=audioBase64(v.data)
 if(books===true)payload.livros=await booksDump()
-if($('#backupImgs')?.checked)payload.imagens=await imgDump()
+if(images)payload.imagens=await imgDump()
 let file={type:'pawchess-backup',format:1,version:C.version,date:new Date().toISOString(),payload,sha256:await backupHash(payload)}
-download(JSON.stringify(file),APP_NAME+'-backup-'+dayKey()+'.json')
+return {text:JSON.stringify(file),payload}}
+async function exportBackup(books=!!$('#backupBooks')?.checked){
+let lock=$('#copyLock')?.checked,pass=lock?$('#copyNew input').value:''
+if(lock&&pass.length<8){let e=Error('curta');e.say=t('A senha precisa de pelo menos 8 caracteres.|La contraseña necesita al menos 8 caracteres.|The password needs at least 8 characters.|Пароль должен быть не короче 8 символов.');throw e}
+let {text:text_,payload}=await backupText(books===true,!!$('#backupImgs')?.checked)
+download(lock?await copySeal(text_,pass):text_,APP_NAME+'-backup-'+(lock?'cifrado-':'')+dayKey()+'.json');if(!oldAddress())copyMark();if($('#copyNew input'))$('#copyNew input').value=''
 let n=payload.stores.history?.length||0,books_=payload.livros,m=!books_?0:Array.isArray(books_)?books_.length:(books_.livros||books_.books||Object.values(books_)[0]||[]).length||0
 let text=t('Backup gerado: |Copia creada: |Backup created: |Копия создана: ')+new Date().toLocaleString(locale(),{dateStyle:'short',timeStyle:'short'})+' · '+n+' '+(n===1?t('partida|partida|game|партия'):t('partidas|partidas|games|партий'))+' · '+(books===true?m+' '+(m===1?t('livro incluído|libro incluido|book included|книга включена'):t('livros incluídos|libros incluidos|books included|книг включено')):t('livros não incluídos|libros no incluidos|books not included|без книг'))
 for(let x of document.querySelectorAll('.backupDone'))x.remove()
-for(let id of ['saveData','movedSave'])$('#'+id)?.insertAdjacentHTML('afterend','<p class="backupDone" role="status">✓ '+text+'</p>')}
+for(let id of ['saveData','movedSave'])$('#'+id)?.insertAdjacentHTML('afterend','<p class="backupDone" role="status">✓ '+text+'</p>')
+backupInfo()}
 function requireData(ok){if(!ok)throw Error('backup')}
 function validateEntry(store,key,v){
 requireData(typeof key==='string'&&v&&typeof v==='object'&&!Array.isArray(v))
@@ -141,6 +147,8 @@ for(let [k,v] of p.stores[name]||[])store.put(v,k)}
 setLocalPrefs(p.local)
 }catch{tx.abort()}})}
 async function restoreBackup(file){
+// Arquivo com senha abre pelo outro caminho, que pede a senha.
+if(file.size<COPY.max&&/^\{"type":"chesstelier-backup-cifrado"/.test(await file.slice(0,60).text()))return copyChoose(file)
 let p=await parseBackup(file)
 if(!confirm(t('Substituir todos os dados do Chesstelier neste navegador? A sessão atual será fechada. Partidas no backup: |¿Reemplazar todos los datos de Chesstelier de este navegador? Se cerrará la sesión actual. Partidas en la copia: |Replace all Chesstelier data in this browser? This closes the current session. Games in backup: ')+p.stores.history.length))return
 entrance()
@@ -156,7 +164,7 @@ let status=$('#backupStatus')
 status.textContent=t('Preparando…|Preparando…|Preparing…')
 for(let e of document.querySelectorAll('.localData button'))e.disabled=true
 try{await run();status.textContent=''}
-catch{status.textContent=t('Operação não concluída. Confira o arquivo e o espaço livre.|Operación incompleta. Revisa el archivo y el espacio disponible.|Operation failed. Check the file and available space.')}
+catch(e){status.textContent=e?.say||t('Operação não concluída. Confira o arquivo e o espaço livre.|Operación incompleta. Revisa el archivo y el espacio disponible.|Operation failed. Check the file and available space.')}
 finally{managingData=false;for(let e of document.querySelectorAll('.localData button'))e.disabled=false}}
 $('#settings').addEventListener('change',e=>{
 if(e.target.id!=='backupFile')return

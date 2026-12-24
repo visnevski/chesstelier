@@ -83,7 +83,7 @@ async function eraseData(){
 if(!confirm(t('Apagar todas as partidas, contas, treinos, sons e preferências deste navegador? Não dá para desfazer.|¿Borrar todas las partidas, cuentas, entrenamientos, sonidos y preferencias de este navegador? Es irreversible.|Erase all games, accounts, practice, sounds and preferences from this browser? This cannot be undone.')))return
 entrance()
 await liDrop();await replaceData({local:{},stores:Object.fromEntries(backupStores.map(name=>[name,[]]))})
-await booksRestore({livros:[],partes:[],cartoes:[]}).catch(()=>{});await aiErase().catch(()=>{});await imgErase().catch(()=>{})
+await booksRestore({livros:[],partes:[],cartoes:[]}).catch(()=>{});await aiErase().catch(()=>{});await imgErase().catch(()=>{});await folderDb(s=>s.delete('dir')).catch(()=>{})
 if(window.caches){await caches.delete('paw-engine').catch(()=>{});await caches.delete(PZ_CACHE).catch(()=>{});await caches.delete('paw-pacotes').catch(()=>{});await caches.delete('paw-clube-1').catch(()=>{})}
 location.replace(location.pathname)}
 document.addEventListener('click',e=>{

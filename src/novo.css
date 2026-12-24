@@ -989,3 +989,5 @@ square.estrela{background:center/64% no-repeat url("data:image/svg+xml,%3Csvg xm
 nav #playSpeed{white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:480px){nav #playSpeed{font-size:14px!important}nav:not(.tocando) #playSpeed,nav.tocando #nextKey{display:none}}
 body.rev nav{gap:0!important}
 #footbeta .aboutPage{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:13px 0}
+
+.copyPanel{border:1px solid var(--line);padding:14px;margin:12px 0;display:grid;gap:12px}.copyPanel h4{margin:0}.copyPanel fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}.copyPanel legend{font-weight:700;margin-bottom:4px}.copyPanel fieldset label{display:flex;align-items:center;gap:9px;min-height:40px}.copyPanel p{margin:0}.copyPanel input[type=password],#copyNew input{display:block;width:100%;max-width:320px;margin-top:6px}#copyNew{margin:8px 0 14px}.copyLate{font-weight:700}.copyPanel [hidden],#copyNew[hidden]{display:none}

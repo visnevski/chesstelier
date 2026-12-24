@@ -14,6 +14,7 @@ import {suspeita,glifos,grades,aprende,mapaDe,decifraGrade,sabe,MAPAS} from './l
 import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
+import {mergeAny,mergeStore} from './copia-regras.js'
 import {readMove} from './cegas-lance.js'
 import {LILA} from './licoes-lila.js'
 import {LESSONS,TRAIL,starGame,starsFor,LEVEL_START,tierOf,DIAG,JUDGE,diagResult,diagArea} from './licoes.js'

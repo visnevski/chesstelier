@@ -145,7 +145,7 @@ if(imgdrop)await imgLine,imgDrop(imgdrop==='casas'?['light','dark']:imgdrop==='p
 
 // ---------- Backup: só entra se a pessoa marcar
 function offerImages(){
-let row=$('#backupBooksRow');$('#backupImgsRow')?.remove();if(!row||!imgs.size)return
+backupInfo();let row=$('#backupBooksRow');$('#backupImgsRow')?.remove();if(!row||!imgs.size)return
 row.insertAdjacentHTML('afterend','<label id="backupImgsRow"><input type="checkbox" id="backupImgs"><span>'+t('Incluir minhas imagens|Incluir mis imágenes|Include my images|Добавить мои изображения')+' ('+imgSize([...imgs.keys()])+')</span></label>')}
 async function imgDump(){let o={},keys=await imgTx('readonly',s=>s.getAllKeys()),vals=await imgTx('readonly',s=>s.getAll());keys.forEach((k,i)=>o[k]={type:vals[i].type,data:audioBase64(vals[i].data)});return o}
 function validImages(o){

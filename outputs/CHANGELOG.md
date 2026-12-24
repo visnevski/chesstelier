@@ -1,5 +1,18 @@
 # Mudanças
 
+## 7.92.0-beta (24/12/2026) — Backup que junta, escolhe e protege
+
+- Juntar um backup com o que já existe, sem duplicar: vale o registro mais novo e, na dúvida, a pessoa escolhe. Juntar o mesmo arquivo duas vezes não muda nada.
+- Restaurar só partidas, treinos, preferências, livros ou imagens. Trocar o que existe pede confirmação.
+- Senha opcional no arquivo (AES-GCM, chave derivada com PBKDF2). A senha não é guardada: sem ela, o arquivo não abre.
+- Cópia automática, uma vez por dia, numa pasta escolhida, nos navegadores que permitem. Nos outros, a tela mostra a data do último backup e avisa quando passa de 30 dias.
+- Arquivo cortado, alterado ou de versão mais nova é recusado com explicação, sem mexer nos dados. O botão Restaurar continua igual.
+- Testes novos: work/fase9/copia92.mjs e copia92.cjs.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais; a escolha da pasta, que o navegador só abre com um clique de verdade.
+
+[Publicada e verificada](https://50c9e5bb.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.91.0-beta (24/12/2026) — Registro único de aprendizado
 
 - Cada tentativa de treino guarda também a posição, a fase da partida (quando dá para saber) e a nota da pessoa nos Problemas naquele dia.

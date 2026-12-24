@@ -48,6 +48,10 @@ return null}
 function follow(fen,seq,n=8){let c=new Chess(fen),out=[];for(let u of seq.slice(0,n)){try{out.push(c.move(u))}catch{break}}return out}
 // material ganho por quem moveu ao longo da linha, sem parar no meio de uma troca
 function balance(list,color){let net=0,settled=0;for(let m of list){net+=(m.color===color?1:-1)*(worth(m.captured)+(m.promotion?worth(m.promotion)-1:0));if(!m.captured)settled=net}return list.length<8?net:settled}
+// A captura do rival a partir da qual a conta não volta mais ao zero; trocas que se pagam ficam de fora.
+function losingTake(list,color){if(list.length>8)while(list.at(-1)?.captured)list=list.slice(0,-1);let net=0,hit=null;for(let [i,m] of list.entries()){let was=net;net+=(m.color===color?1:-1)*(worth(m.captured)+(m.promotion?worth(m.promotion)-1:0));if(m.color!==color&&m.captured&&was>=0&&net<0)hit={m,i};else if(net>=0)hit=null}return hit}
+// Lances com número: 10.h3 Ch6 11.Dxh5; quando começa nas pretas, 9…Cg4.
+const numbered=list=>list.map((m,i)=>{let n=m.before.split(' ')[5];return (m.color==='w'?n+'.':i?'':n+'…')+formatMove(m)}).join(' ')
 const homeSq={n:{w:['b1','g1'],b:['b8','g8']},b:{w:['c1','f1'],b:['c8','f8']}}
 const undeveloped=(c,color)=>['n','b'].flatMap(x=>homeSq[x][color].filter(s=>{let p=c.get(s);return p&&p.type===x&&p.color===color}).map(square=>({type:x,square})))
 const castled=(m)=>m.isKingsideCastle()||m.isQueensideCastle()
@@ -125,8 +129,8 @@ if(r&&forks.length>1&&(could-played>=1||forks.some(p=>p.type==='k')))return {k:'
 if(top&&could-played>=1){
 if(top.captured&&!(m.captured&&m.to===top.to)&&balance(best,m.color)>0)return {k:'missed',s:secret?t('deixa passar uma captura com vantagem|deja pasar una captura con ventaja|misses a winning capture'):t('deixa de capturar |deja de capturar |misses the capture of ')+noun(top.captured)+onSq(top.to)}
 if(forkTargets(top).length>1)return {k:'fork',s:t('deixa passar um ataque duplo|deja pasar un ataque doble|misses a double attack')}
-let lost=replies.filter(x=>x.color===enemy&&x.captured).sort((x,y)=>worth(y.captured)-worth(x.captured))[0]
-if(lost&&played<0)return {k:'loses',s:t('perde material em poucos lances: |pierde material en pocas jugadas: |loses material in a few moves: ')+formatMove(lost)+t(' captura | captura | takes ')+noun(lost.captured)}
+let lost=played<0?losingTake([m,...replies],m.color):null
+if(lost)return {k:'loses',s:lost.i===1?t('perde material: |pierde material: |loses material: |теряет материал: ')+formatMove(lost.m)+t(' captura | captura | takes | берёт: ')+noun(lost.m.captured):t('perde material nesta sequência: |pierde material en esta secuencia: |loses material in this line: |теряет материал в этом варианте: ')+numbered([m,...replies].slice(1,lost.i+1))+t(', que captura |, que captura |, which takes |, взятие: ')+noun(lost.m.captured)}
 if(could>0)return {k:'missed',s:t('deixa passar uma sequência que ganhava material|deja pasar una secuencia que ganaba material|misses a sequence that won material')}}
 let opening=!endgame(m.before)&&+m.before.split(' ')[5]<=12,rights=f=>f.split(' ')[2].replace(m.color==='w'?/[kq]/g:/[KQ]/g,'')
 if('kr'.includes(m.piece)&&!castled(m)&&!endgame(m.before)&&/[kq]/i.test(rights(m.before))&&!/[kq]/i.test(rights(m.after)))return {k:'castle',s:t('perde o direito ao roque e deixa o rei no centro|pierde el derecho al enroque y deja el rey en el centro|gives up castling and leaves the king in the center')}

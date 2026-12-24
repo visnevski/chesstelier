@@ -66,8 +66,11 @@ document.addEventListener('pointermove',e=>{
 if(lightAt||e.pointerType!=='mouse'||!home||calm())return
 lightAt=requestAnimationFrame(()=>{lightAt=0;let box=$('#capa'),pawn=box?.querySelector('.peao');if(!pawn)return
 let c=box.getBoundingClientRect(),p=pawn.getBoundingClientRect();if(e.clientY>c.bottom+80||!p.width)return
-let side=clamp((p.left+p.width/2-e.clientX)/c.width,-1,1),up=clamp((p.bottom-e.clientY)/p.height,0,1.2)
-box.style.setProperty('--skew',(-side*62).toFixed(1)+'deg');box.style.setProperty('--long',(1.02-up*.42).toFixed(3));box.style.setProperty('--lx',((e.clientX-c.left)/c.width*100).toFixed(1)+'%');box.style.setProperty('--ly',((e.clientY-c.top)/c.height*100).toFixed(1)+'%')})})
+let side=clamp((p.left+p.width/2-e.clientX)/c.width,-1,1),up=clamp((p.bottom-e.clientY)/p.height,0,1.2),lean=-side*62
+// Com a luz de frente, a sombra ainda sai de trás do peão: nunca menos de 28 graus.
+// Vai para a esquerda, onde há espaço.
+if(Math.abs(lean)<28)lean=28
+box.style.setProperty('--skew',lean.toFixed(1)+'deg');box.style.setProperty('--long',(1.02-up*.42).toFixed(3));box.style.setProperty('--lx',((e.clientX-c.left)/c.width*100).toFixed(1)+'%');box.style.setProperty('--ly',((e.clientY-c.top)/c.height*100).toFixed(1)+'%')})})
 function storyHero(s){
 let go=s.ply?t('Rever o lance |Revisar la jugada |Review move |Смотреть ход ')+s.no:t('Rever a partida|Revisar la partida|Review the game|Смотреть партию')
 return '<div id="capa" data-kind="'+s.kind+'"><h1>'+s.title+'</h1><p class="lead">'+s.lead+'</p><div class="acts"><button class="main cta" data-history="'+s.row+'" data-ply="'+s.ply+'">'+go+'</button><button class="sublinha" data-home="partidas">'+t('Trazer outra partida|Traer otra partida|Bring another game|Добавить другую партию')+'</button><button class="sublinha" data-quick="last">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div>'+pawnArt()+'</div>'}

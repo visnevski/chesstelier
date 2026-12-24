@@ -1,6 +1,6 @@
 // ---------- Sons novos, voz do Pibble e sons do usuário. Nada é baixado: tudo é sintetizado aqui ou vem do aparelho.
 const soundKinds=['move','capture','check','castle','promotion','end','brilliant','blunder','bark']
-const soundTitles=()=>t('Lance,Captura,Xeque,Roque,Promoção,Fim da partida,Brilhante,Capivarada,Latido de vitória|Jugada,Captura,Jaque,Enroque,Coronación,Fin de la partida,Brillante,Error grave,Ladrido de victoria|Move,Capture,Check,Castling,Promotion,Game over,Brilliant,Blunder,Victory bark').split(',')
+const soundTitles=()=>t('Lance,Captura,Xeque,Roque,Promoção,Fim da partida,Brilhante,Capivarada,Som de vitória|Jugada,Captura,Jaque,Enroque,Coronación,Fin de la partida,Brillante,Error grave,Sonido de victoria|Move,Capture,Check,Castling,Promotion,Game over,Brilliant,Blunder,Victory sound|Ход,Взятие,Шах,Рокировка,Превращение,Конец партии,Блестящий,Зевок,Звук победы').split(',')
 let ownSounds={},ownNames={},blocked=false,blockedTold=false,voiceReady=false,voiceGesture=false,speechPlace='',utterance=null,celebrated=''
 // batida curta de madeira: modos de vibração fixos, sem deslizar a frequência
 function knock(delay=0,weight=1,pitch=1){

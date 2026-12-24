@@ -30,8 +30,8 @@ document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 if(b.dataset.lang){let picked=$('#langPick').open;if(picked)$('#langPick').close();setLang(+b.dataset.lang);if(picked)autoGuide()}
 if(b.id==='langBarClose'){langBarOpen=false;keep('paw.langBar','1');langLabels();placeGuide()}
-if(b.id==='guideHome'){$('#details').close();if(!home)entrance();closePage();startGuide('home',true)}
-if(b.id==='guideGame'){$('#details').close();startGuide('game',true)}})
+if(b.id==='guideHome'){$('#over').close();$('#details').close();if(!home)entrance();closePage();startGuide('home',true)}
+if(b.id==='guideGame'){$('#over').close();$('#details').close();startGuide('game',true)}})
 
 // ---------- Guias: balão não modal que aponta para os elementos reais
 const GUIDES={

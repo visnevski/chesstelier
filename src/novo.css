@@ -890,7 +890,7 @@ body[data-minhas] .cg-wrap piece{background-size:contain;background-position:cen
 .summary .stat.names b{min-width:0}.summary .stat.names .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .summary .stat>span:first-child .provTag{margin-left:6px}
 #graph{margin-top:18px!important}#graph i.sl{z-index:1}
-#analysisStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#analysisStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:880px){#analysisStatus{white-space:normal}}
 @media(min-width:881px){.rev .who2{display:flex;align-items:center;gap:12px}.rev .who2>div:first-child{flex:0 1 auto}.rev .who2>:not(:first-child){flex:none}}
 /* 7.64: dica do dia e conversa geral */
 #dica{margin:26px 0;padding:18px 0;border-block:1px solid var(--line)}#dica .margem{margin:0}#dicaActs{gap:10px;margin-top:14px}#dicaActs:empty{display:none}#dicaActs button{flex:0 1 auto!important;white-space:normal;text-align:left}#dicaActs .aiWait,#dicaActs .bkAlert{flex-basis:100%;margin:0}.tipTag{display:block;margin-bottom:4px}
@@ -962,3 +962,13 @@ square.estrela{background:center/64% no-repeat url("data:image/svg+xml,%3Csvg xm
 @media(min-width:1024px){#capa.novo .famosos{max-width:min(600px,58%)}}
 #begActs [data-begpromo]{scroll-margin-bottom:110px}.bkLink{margin:12px 0;max-width:560px}.bkLink[hidden]{display:none}.bkLink label{display:block;margin-bottom:6px}.bkLink .row{display:flex;gap:8px;flex-wrap:nowrap}.bkLink input{flex:1 1 auto;min-width:0;font-size:16px}.bkLink p{margin:8px 0 0}
 @media(max-width:880px){.soPC{display:none!important}}
+/* QA da 7.80.0: a página rola, nunca uma caixa dentro dela */
+#details.asPage,#settings.asPage{overflow:visible}.dg{overflow:clip}#over{max-height:85vh;overflow:auto;width:min(94%,620px)}#over h4{margin:20px 0 8px;font-size:14px;font-weight:700}#over p{line-height:1.5;color:var(--mut)}
+@media(max-width:620px){body:not(.home) header .mark{display:block;width:32px;height:32px}body:not(.home) header .wordmark{display:none}}
+.dgBarRow{display:flex;gap:10px;align-items:center;margin:0 0 18px}.dgBarRow #dgBar{flex:1;min-width:0;margin:0}.dgNow{align-items:center;gap:8px 14px;margin:0 0 10px}
+.quizAt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 0 100%!important}.quizAt b{flex:1 1 auto;white-space:nowrap}.quizAt button{flex:0 1 auto;width:auto!important;margin:0}
+.quizList{list-style:none;padding:0;margin:14px 0}.quizList button{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;text-align:left;justify-content:flex-start;margin:0 0 6px}.quizList i{font-style:normal;width:1em}
+.setNav{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:14px 0;border:0}.setNav button{flex:0 1 auto;padding:9px 14px;min-height:40px}#settings section{scroll-margin-top:72px}
+@media(max-width:620px){.rev.rev #nota{flex:0 1 auto;min-width:0}.rev.rev #nota:not(:has(small:empty)){flex-wrap:wrap;justify-content:flex-end}#content #coach>div,.lance{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:880px){.quizAt{position:fixed;left:0;right:0;bottom:calc(var(--dockH,0px)/var(--zoom,1));z-index:29;padding:9px 14px!important;background:var(--canvas);border-top:1px solid var(--rule,var(--line))}#coach{scroll-margin-bottom:150px}body:has(.quizAt) footer{padding-bottom:84px}}
+@media(min-width:881px){#plan:has(>#capa,#capa){overflow-x:clip}}

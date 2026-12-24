@@ -7,7 +7,9 @@ let m=String(tc||'').match(/^(\d+)(?:\+(\d+))?$/);if(!m)return /\//.test(tc||'')
 let s=+m[1]+40*(+m[2]||0);return s<180?'bullet':s<600?'blitz':'rapid'}
 const speedName=k=>({bullet:'Bullet',blitz:'Blitz',rapid:t('Rápida|Rápida|Rapid'),daily:t('Diária|Diaria|Daily'),other:t('Outro|Otro|Other')})[k]
 const tcText=tc=>{let m=String(tc||'').match(/^(\d+)(?:\+(\d+))?$/);return m?comma(+(m[1]/60).toFixed(1))+'+'+(m[2]||0):tc&&tc!=='-'?tc:'—'}
-const outcomeName=k=>({w:t('Vitória|Victoria|Win'),d:t('Empate|Tablas|Draw'),l:t('Derrota|Derrota|Loss'),'*':t('Em aberto|Sin terminar|Unfinished')})[k]
+const outcomeName=k=>({w:t('Vitória|Victoria|Win'),d:t('Empate|Tablas|Draw'),l:t('Derrota|Derrota|Loss'),x:t('Cancelada|Cancelada|Aborted|Отменена'),'*':t('Sem resultado|Sin resultado|No result|Без результата')})[k]
+// Chess.com e Lichess só entregam partida encerrada: sem resultado, ela foi cancelada (código “aborted”) e não conta no placar.
+const openKind=(res,pgn)=>res==='*'&&/(?:chess\.com|lichess\.org)\//i.test(tagsOf(pgn).Link||tagsOf(pgn).Site||'')?'x':res
 const winsLetter=()=>t('V|V|W'),drawsLetter=()=>t('E|T|D'),lossLetter=()=>t('D|D|L')
 function remoteRow(pgn,h,white){
 let r=h.Result,when=Date.parse((h.UTCDate||h.Date||'').replaceAll('.','-')+'T'+(h.UTCTime||'12:00:00')+'Z')||0

@@ -60,7 +60,7 @@ if(group?.folder)meta.push('▸ '+group.folder)
 if(group?.tags.length)meta.push(group.tags.map(x=>'#'+x).join(' '))
 let more=proView?[g.when&&d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}),f.op.slice(0,3),g.side&&g.elo2&&t('seu rating |tu rating |your rating ')+g.elo2,g.side&&foe!=null&&t('adversário |rival |opponent ')+foe.toFixed(1)+'%'].filter(Boolean):[]
 let name=g.side?'<i class="dotSide '+g.side+'" title="'+colorWord(g.side)+'"></i><b>'+esc(g.opp||'—')+'</b>'+(g.elo?' <small>'+esc(g.elo)+'</small>':''):'<b>'+esc(g.both)+'</b>'
-return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(g.result)+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
+return '<div class="gm r-'+(g.side&&g.result!=='*'?g.result:'n')+'"><button class="gmMain" '+g.attr+'><span class="gmFace" aria-hidden="true">'+esc((g.side?g.opp:g.both)?.[0]?.toUpperCase()||'?')+'</span><span class="gmText"><span class="gmName">'+name+'</span><small>'+(g.side?'<b>'+outcomeName(openKind(g.result,g.pgn))+'</b> · ':'')+esc(meta.join(' · '))+'</small>'+(more.length?'<small>'+esc(more.join(' · '))+'</small>':'')+'</span>'+right+'</button>'+(g.row?'<button class="gmMore" data-more="'+g.at+'" aria-label="'+t('Opções da partida|Opciones de la partida|Game options')+'">⋯</button>':'')+'</div>'}
 const filtered=list=>{
 let words=plain($('#foe')?.value.trim()||'').split(/\s+/).filter(Boolean),r=$('#rate')?.value,o=$('#outcome')?.value,color=$('#gameColor')?.value,folder=$('#gameFolder')?.value,mistake=$('#myMistake')?.value
 let start=$('#fromGame')?.value,end=$('#toGame')?.value,warning=$('#dateWarning')
@@ -89,10 +89,10 @@ function dayList(list){
 if(!list.length)return ''
 let exportLabel=t('Exportar PGN|Exportar PGN|Export PGN|Экспорт PGN')
 let out='<button data-export-games>'+exportLabel+' ('+list.length+')</button>',day='',keyOf=g=>g.when?new Date(g.when).toDateString():'?',score={},today=new Date().toDateString(),yesterday=new Date(Date.now()-864e5).toDateString()
-for(let g of list)if(g.side&&g.result!=='*'){let s=score[keyOf(g)]??={w:0,d:0,l:0};s[g.result]++}
+for(let g of list)if(g.side){let k=openKind(g.result,g.pgn);if(k==='*')continue;let s=score[keyOf(g)]??={w:0,d:0,l:0,x:0};s[k]++}
 for(let g of list.slice(0,shownGames)){
 let key=keyOf(g),s=score[key]
-if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'—')+'</span>'+(s?'<b>'+s.w+winsLetter()+' '+s.l+lossLetter()+' '+s.d+drawsLetter()+'</b>':'')+'</h3>'}
+if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'—')+'</span>'+(s?'<b>'+s.w+winsLetter()+' '+s.l+lossLetter()+' '+s.d+drawsLetter()+(s.x?' · '+s.x+' '+(s.x===1?t('cancelada|cancelada|aborted|отменена'):t('canceladas|canceladas|aborted|отменено')):'')+'</b>':'')+'</h3>'}
 out+=gameRow(g)}
 if(list.length>shownGames)out+='<button id="moreGames">'+t('Mostrar mais|Mostrar más|Show more')+' ('+(list.length-shownGames)+')</button>'
 return out}

@@ -1,6 +1,6 @@
 // ---------- Pibble com vida: falas do dia, estados vazios, espera, carinho e confete. Tudo respeita "Animações".
 const pupSays=(k,text,more='')=>(custom.pibble===false||fischerCoach()&&!fiSpeaks(text)?'<div class="pupSays">':'<div class="pupSays">'+dog(k,true))+'<p>'+text+'</p>'+more+'</div>'
-const pupWait=text=>pupSays(12,text||t('Farejando…|Olfateando…|Sniffing around…'))
+const pupWait=text=>pupSays(12,text||t('Carregando…|Cargando…|Loading…|Загрузка…'))
 // A fala muda com o que a pessoa fez por último, com a hora e com o dia.
 function pupLine(done){return tone('hi')+dayLine(done)}
 function dayLine(done){

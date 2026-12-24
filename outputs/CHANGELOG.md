@@ -1,5 +1,30 @@
 # Mudanças
 
+## 7.81.0-beta (23/12/2026) — Correções do QA profundo da 7.80.0
+
+Graves
+- Diagnóstico: quem respondia "Não sei" ou "Pular" na primeira pergunta não via o resultado; os botões da última pergunta pareciam mortos e reabrir ficava em "Farejando…". Agora o resultado salvo abre na hora, com progresso real, botão de parar ou cancelar e mensagem quando algo falha.
+- Explicação "perde material": mostra a sequência inteira até a captura que decide, com o número dos lances, e ignora trocas que se pagam.
+- Ajuda (?): abre por cima e não refaz mais a página. Exercícios do Fischer e os outros treinos continuam onde estavam.
+- Partida cancelada pelo Chess.com ou Lichess aparece como "Cancelada", e o placar do dia avisa quantas foram. Ela não tem vencedor, por isso não entra em vitória, empate ou derrota.
+
+Telas estreitas
+- Fim da rolagem dentro de rolagem nas páginas; botão "Nova partida" inteiro a 500 px; sem rolagem lateral na análise.
+
+Outros
+- Tempo restante da análise só aparece quando há base para estimar; textos longos usam duas linhas.
+- Fischer com 2785 também na lista do Parceiro de clube; "Som de vitória" e "Carregando…"; "Обычный" e "Что нового" em russo; rótulo do tabuleiro acompanha o idioma; singular no calendário do Caderno; um só botão de sair nos exercícios; a sombra do peão não some mais com a luz de frente.
+
+Novo
+- Rever meus erros: "Erro 1 de 5", saída sempre à vista e resumo no fim.
+- Começar revisão: vai ao primeiro momento importante, com "Próximo".
+- Diagnóstico: abre no último resultado, com "Atualizar" separado no topo.
+- Ajustes: atalhos para Contas, Dados, Som, Aparência e Motor.
+
+Sem mudança em limiares, fórmulas de precisão, calibração nem nas 5 notas.
+
+[Publicada e verificada](https://6bb3a5a2.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.80.0-beta (23/12/2026) — Tamanho do tabuleiro nas Configurações
 
 - Configurações, Aparência: "Tabuleiro da análise", Grande ou Menor, nos 4 idiomas. É a mesma preferência do botão embaixo do tabuleiro, que continua: mudar em um lugar muda no outro. Só aparece no computador, como o botão.

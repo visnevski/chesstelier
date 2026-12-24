@@ -1,5 +1,19 @@
 # Mudanças
 
+## 7.88.0-beta (24/12/2026) — Reprodução automática na análise
+
+- Botão de tocar e pausar junto das setas: a partida passa sozinha, na análise e no tabuleiro livre.
+- Velocidades de 0,5, 1 e 2 segundos por lance. O padrão é 1 segundo e a escolha fica guardada. No celular, o botão de velocidade aparece enquanto a partida toca, no lugar de "Próxima virada".
+- Para sozinha no último lance, ao usar setas, lista de lances ou gráfico, ao abrir ajuda ou outra janela, ao sair da tela e com a aba em segundo plano. Tocar no fim recomeça do início.
+- O som de cada lance é o mesmo do avanço manual e respeita o mudo.
+- A barra de espaço toca e pausa. Os botões têm rótulo para leitor de tela em português, espanhol, inglês e russo.
+- O "Reproduzir a partida" do menu "Mais" continua e usa a mesma velocidade.
+- A barra de setas perdeu um vão entre os botões.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://83b48566.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.87.0-beta (24/12/2026) — Licenças e código aberto
 
 - Configurações ganhou a seção "Licenças e código aberto", em português, espanhol, inglês e russo: o Chesstelier é GPL-3.0, com link para o repositório oficial, o código da versão no ar, o texto da licença e o zip.

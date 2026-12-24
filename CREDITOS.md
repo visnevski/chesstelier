@@ -11,7 +11,7 @@ O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chessteli
 | chess.js 1.4.0 | Jeff Hlywa | BSD-2-Clause | <https://github.com/jhlywa/chess.js> |
 | pdf.js 6.5.438 (leitura de PDF, com OpenJPEG, PDFium JBIG2 e qcms) | Mozilla e colaboradores | Apache-2.0 (módulos: BSD, Apache-2.0, MIT; textos em `leitor/wasm/`). Modificado: `getTextContent` também devolve o texto fora da página | <https://github.com/mozilla/pdf.js> |
 | chess-diagram-net (leitor de diagramas, `src/leitor/diagrama/`, sem alterações) | regard2462 | AGPL-3.0-or-later (`src/leitor/diagrama/LICENSE`) | <https://github.com/regard2462/chess-diagram-net> |
-| Fontes do pdf.js · pdf.js fonts: Liberation, Foxit | Red Hat; Foxit e autores do PDFium | SIL OFL 1.1; BSD-3-Clause | `leitor/fontes/` |
+| Fontes do pdf.js · pdf.js fonts: Liberation, Foxit | Red Hat; Foxit e autores do PDFium | GPL-2.0 com exceção para fontes · with font exception; BSD-3-Clause | `leitor/fontes/` |
 | Aberturas · Openings (`src/*.tsv`) | Lichess chess-openings | CC0-1.0 | <https://github.com/lichess-org/chess-openings> |
 | Peças · Pieces: Cburnett | Colin M. L. Burnett | GPL-2.0-or-later | Chessground |
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |
@@ -19,9 +19,11 @@ O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chessteli
 | Peças · Pieces: Cartilha, Livro, Gravura, Pincel, Diagrama, Facetada, Bloco, Traço | Vários · Various | Ver · See [THIRD_PARTY.md](THIRD_PARTY.md) | `src/pecas/` |
 | Fontes · Fonts: Archivo, Inter, Newsreader, Nunito, Lora, Source Sans 3, Manrope, Literata, Noto Serif, Atkinson Hyperlegible | Autores de cada fonte · Their authors | SIL OFL 1.1 | [Fontsource](https://github.com/fontsource/fontsource) |
 | Treinadores · Entrenadores · Coaches: Pibble, Farofa, Mingau, Íris, Nilo | Chesstelier | GPL-3.0 | Desenhos originais em SVG · Dibujos originales · Original drawings (`src/elenco.js`, `src/app.js`) |
-| Sons · Sounds | Chesstelier | GPL-3.0 | `src/som.js`, `src/app.js` |
+| Sons Madeira e Clássico · Wood and Classic sounds | Chesstelier | GPL-3.0 | `src/som.js`, `src/app.js` |
 
-Os sons são sintetizados no navegador; não há arquivos de áudio. A voz é a do aparelho. · Sounds are synthesized in the browser; there are no audio files. The voice is the device's own.
+Esses dois pacotes são sintetizados no navegador; os do Lichess são arquivos, ver abaixo. A voz é a do aparelho. · Those two packs are synthesized in the browser; the Lichess ones are files, see below. The voice is the device's own.
+
+Repositório oficial · Official repository: <https://github.com/visnevski/chesstelier>. A mesma lista aparece no site, em Configurações, Licenças e código aberto.
 
 Chesstelier não é afiliado ao Chess.com nem ao Lichess. · Chesstelier is not affiliated with Chess.com or Lichess.
 

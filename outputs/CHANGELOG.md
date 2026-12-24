@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.87.0-beta (24/12/2026) — Licenças e código aberto
+
+- Configurações ganhou a seção "Licenças e código aberto", em português, espanhol, inglês e russo: o Chesstelier é GPL-3.0, com link para o repositório oficial, o código da versão no ar, o texto da licença e o zip.
+- Lista única do que vem de outros autores, com autor, licença e link: motor e redes, problemas, aberturas, peças, sons, fontes, imagens e bibliotecas. O que não é código aberto ou não tem licença clara aparece num grupo à parte.
+- A lista antiga de "Sobre e licenças" saiu de lá e virou um botão para a seção nova.
+- Correção: a fonte Liberation, do leitor de PDF, é GPL-2.0 com exceção para fontes, e não SIL OFL como estava no CREDITOS.md.
+- O repositório mudou de endereço: https://github.com/visnevski/chesstelier
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://9bc357e8.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.86.0-beta (24/12/2026) — Todos os problemas do Lichess
 
 - Problemas: a base inteira do Lichess (CC0), 6.217.718 problemas. Antes eram 460.787. Cada um está num pacote só, fora os repetidos da faixa fácil por abertura, que já existiam.

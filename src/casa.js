@@ -50,6 +50,7 @@ function markMenu(){
 document.body.classList.toggle('onPage',!!spot)
 let now=areaOf(spot||(home?homeTab==='plano'?'inicio':'partidas':lesson||drill||match?.solta||match?.bot==='fischer'?'treinar':'partidas'))
 for(let b of document.querySelectorAll('#menu [data-go],#dock [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===now)
+mxMenu()
 $('#settingsOpen').toggleAttribute('aria-current',now==='config')}
 function setMotion(on){keep('paw.still',on?'0':'1');document.body.classList.toggle('still',!on);cg.set({animation:{enabled:!calm()}})}
 document.body.classList.toggle('still',kept('paw.still')==='1')
@@ -84,6 +85,7 @@ if(!home)return closePage()
 if(!document.querySelector('dialog[open]'))arrive(spot)})
 
 function arrive(k){
+requestAnimationFrame(()=>{if(spot===k||k==='inicio'||k==='partidas')mxEnter($('#details').open?$('#details'):document.body)})
 wanted=''
 // Uma janela aberta por cima fecha ao mudar de lugar.
 let over=$('#details');if(over.open&&!over.classList.contains('asPage')){let s=spot;spot='';over.close();spot=s}

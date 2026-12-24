@@ -15,6 +15,7 @@ import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
 import {mergeAny,mergeStore} from './copia-regras.js'
+import {MAPS,posMap} from './mapas-regras.js'
 import {ALL,allMate,cpOf,rankAll,replies} from './todos-regras.js'
 import {readMove} from './cegas-lance.js'
 import {LILA} from './licoes-lila.js'
@@ -1226,7 +1227,7 @@ if((!training&&s)||(training&&attempt?.ready)){
 
 tag=mark(s.k);let col=m.to.charCodeAt(0)-97,row=8-Number(m.to[1])
 $('#badge').style.cssText='left:'+((flip?7-col:col)+.94)*12.5+'%;top:'+((flip?7-row:row)+.06)*12.5+'%'}
-drawRanks();html('#badge',tag)
+drawRanks();html('#badge',tag);mxMark()
 
 if($('#chartTitle .mint'))$('#chartTitle .mint').textContent=fmt(x)
 drawScore(training||hide()?null:x)
@@ -1252,7 +1253,7 @@ let run=''
 function finish(){if(run)paths+='<path fill="var(--graphFill,#dde5ef)" d="'+run+' V100Z"/>';run=''}
 game.forEach((p,i)=>{if(v(p)==null){finish();return}run+=(run?' L'+X(i)+' ':'M'+X(i)+' 100 V')+Y(p)});finish()
 html('#graph','<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="background:var(--graphBg,#39424f)">'+paths+'<path stroke="var(--graphLine,#8792a2)" stroke-dasharray="6 5" d="M0 50H1000"/><path class="now" stroke="var(--red,var(--mint))" stroke-width="4" d="M'+X(idx)+' 0v100"/></svg>'+(hide()||graphMarks(w)?'':stats.map((s,i)=>s?graphShown.has(i)?'<i class="sl" style="left:clamp(11px,'+X(i)/10+'%,calc(100% - 11px))">'+mark(s.k)+'</i>':'<i style="left:'+X(i)/10+'%;top:'+Math.max(6,Math.min(94,Y(game[i])))+'%;background:'+colors[s.k]+'"></i>':'').join(''))+'<output hidden></output>')
-html('#chartTitle','<small>'+t('Claro: vantagem das brancas|Claro: ventaja de las blancas|Light: White is ahead|Светлое: перевес белых')+'</small><div class="sp"></div><small>'+Math.ceil(moves.length/2)+t(' lances| jugadas| moves')+'</small>')}
+html('#chartTitle','<small>'+t('Claro: vantagem das brancas|Claro: ventaja de las blancas|Light: White is ahead|Светлое: перевес белых')+'</small><div class="sp"></div><small>'+Math.ceil(moves.length/2)+t(' lances| jugadas| moves')+'</small>');mxReport()}
 function paint(jump=false){if(home||!game.length)return;if(racing()||raceSettling){stats=computeStats();return}let lastPup=$('#dog');document.body.classList.toggle('sparring',!!match);document.body.classList.toggle('comBarra',!!match?.treino)
 if(verifying){settle();if(deepDone&&!training&&!match){conclude();return}}
 stats=computeStats();errors=stats.filter(s=>s&&me&&game[s.i].m.color==me&&(s.k>=7||C.includeInaccuracy&&s.k==6)).map(s=>s.i)
@@ -1269,7 +1270,7 @@ html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'
 document.body.classList.toggle('provisional',scanning)
 let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small id="analysisStatus" role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
 html('#content',tab?progress+'<div class="list"><div class="scroll">'+(tab==1?summary():insights()+'<div id="times"><h4>'+t('Uso do tempo|Uso del tiempo|Time usage')+'</h4><p style="padding:0 15px" class="mut">'+(timed?t('Tempo gasto · vermelho indica apuro de tempo|Tiempo usado · rojo indica apuro de tiempo|Time spent · red means time trouble'):noClock())+'</p>'+turns(true)+'</div>')+'</div></div>':
-'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'<button id="allMoves">'+allTitle()+'</button></div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
+'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'<button id="allMoves">'+allTitle()+'</button><button id="mapOpen">'+mapTitle()+'</button></div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
 if(!tab)coach()
 if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida|Datos de la partida|Game facts')+'</h4>'+gameInfo())
 $('.scroll').scrollTop=old

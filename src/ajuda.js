@@ -16,7 +16,7 @@ if(home)return homeTab==='plano'?'inicio':'partidas'
 return match?'partida':'analise'}
 function hereHelp(){
 let k=hereKey(),name=spot&&PLACES()[spot]?.[1];if(!HERE[k])k='inicio'
-return '<section id="hereHelp" data-here="'+k+'"><h4>'+t('Nesta tela|En esta pantalla|On this screen|На этом экране')+(name?' · '+name:'')+'</h4><ul class="plain">'+t(HERE[k]).split(';').map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'}
+return '<section id="hereHelp" data-here="'+k+'"><h4>'+t('Nesta tela|En esta pantalla|On this screen|На этом экране')+(name?' · '+name:'')+'</h4><ul class="plain">'+t(HERE[k]).split(/;(?! )/).map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'}
 const helpFold=(title,body,open)=>'<details class="helpFold"'+(open?' open':'')+'><summary>'+title+'</summary>'+body+'</details>'
 // ---------- Trocar o idioma vale para as outras abas abertas. Com exercício ou partida em curso, espera a próxima página.
 let langNext=null

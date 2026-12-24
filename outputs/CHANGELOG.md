@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.97.0-beta (24/12/2026) — Animações, mapas do tabuleiro e visual de Treinar
+
+- Animações: telas e cartões entram com suavidade, setas e gráfico se desenham, e os treinos respondem a acerto e erro. "Reduzir movimento" desliga tudo.
+- Botão "Mapas do tabuleiro" na análise e no tabuleiro livre, com 12 camadas, até duas por vez, texto e explicação de como cada uma é contada. Peça cravada só conta na linha da cravada. A ameaça é conferida pelo motor.
+- Treinar: ícone próprio por item e seta ao passar o mouse ou focar.
+- Início: o lance da manchete aparece num tabuleiro pequeno, com seta e a peça se movendo uma vez.
+- Caderno vazio: um botão principal em destaque.
+- Ajuda: frases com ponto e vírgula não são mais cortadas em dois itens.
+- Reúne as versões internas 7.95.0 e 7.96.0. A 7.94.0 (uso sem internet) foi descartada e não saiu.
+- Testes novos: mexe95.cjs, mapas97.mjs, mapas97.cjs e visual98.cjs.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://3dc33ebc.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.93.0-beta (24/12/2026) — Todos os lances da posição
 
 - Botão "Todos os lances" na análise, no tabuleiro livre e no laboratório: cada lance legal avaliado e ordenado, com a perda contra o melhor, a linha principal, os equivalentes, o lance único e os erros.

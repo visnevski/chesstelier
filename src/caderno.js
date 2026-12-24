@@ -103,7 +103,7 @@ sheet('caderno',bookName(),pupWait());await new Promise(r=>setTimeout(r,30));awa
 let games=notebook=myGames();noteShown=-1;bookSpeed=''
 if(away('caderno'))return
 let local='<p class="mut">'+t('Calculado só com as suas partidas analisadas neste navegador. Nada é enviado.|Calculado solo con tus partidas analizadas en este navegador. No se envía nada.|Built only from your games analyzed in this browser. Nothing is sent.')+'</p>'
-if(!games.length)return sheet('caderno',bookName(),local+pupSays(5,t('O Caderno começa com a sua primeira partida analisada.|El Cuaderno empieza con tu primera partida analizada.|The Notebook starts with your first analyzed game.'))+'<p><button data-go="diagnostico">'+dgTitle()+'</button></p>'+leftOut()+accountHelp())
+if(!games.length)return sheet('caderno',bookName(),local+pupSays(5,t('O Caderno começa com a sua primeira partida analisada.|El Cuaderno empieza con tu primera partida analizada.|The Notebook starts with your first analyzed game.'))+'<p><button class="main" data-go="diagnostico">'+dgTitle()+'</button></p>'+leftOut()+accountHelp())
 let avg=a=>a.reduce((x,y)=>x+y,0)/a.length,score=l=>['w','d','l'].map((k,i)=>l.filter(g=>g.res===k).length+[winsLetter,drawsLetter,lossLetter][i]()).join(' ')
 let names=phaseNames(),sum=(p,k)=>games.reduce((s,g)=>s+g.errs[p][k],0),moves=p=>games.reduce((s,g)=>s+g.count[p],0)
 let rate=p=>moves(p)?100*(sum(p,1)+sum(p,2)+sum(p,3))/moves(p):0,worst=[0,1,2].sort((a,b)=>rate(b)-rate(a))[0]

@@ -46,6 +46,7 @@ let rows=a.moves.map(m=>({color:m.color,k:names.indexOf(m.classification),before
 let foe=side?tags[side==='w'?'Black':'White']:'',acc=out.acc[side==='b'?1:0],n=Math.ceil(rows.length/2),pct=v=>Math.round(v)+'%'
 if(at){
 let m=a.moves[at.ply-1],p=plyName(r,at.ply),k=rows[at.ply-1].k;out.no=p.no;out.k=k;out.move=p.no+p.dots+letterMove(m.san)
+try{let c=new Chess(tags.FEN||undefined);for(let y of a.moves.slice(0,at.ply-1))c.move(y.san);let mv=c.move(m.san);out.fig={from:mv.from,to:mv.to,rows:c.fen().split(' ')[0],flip:side==='b'}}catch{}
 let best;try{let u=m.bestLines?.[0]?.uci?.[0];if(at.own&&u){let c=new Chess(tags.FEN||undefined);for(let y of a.moves.slice(0,at.ply-1))c.move(y.san);let b=c.move(u);if(b.san!==m.san)best=p.no+p.dots+letterMove(b.san)}}catch{}
 let whose=!side?colorWord(rows[at.ply-1].color):at.own?'':t('do adversário|del rival|your opponent’s move|ход соперника'),of=!side?t('a chance de vitória de quem jogou caiu de |la probabilidad de victoria de quien jugó bajó de |winning chances for the side that moved dropped from |шансы на победу у сделавшего ход упали с '):at.own?t('a sua chance de vitória caiu de |tu probabilidad de victoria bajó de |your winning chances dropped from |ваши шансы на победу упали с '):t('a chance de vitória do adversário caiu de |la probabilidad de victoria del rival bajó de |your opponent’s winning chances dropped from |шансы соперника на победу упали с ')
 out.lead=out.move+(whose?', '+whose:'')+' ('+labels()[k]+'): '+of+pct(at.a)+t(' para | a | to | до ')+pct(at.b)+'.'+(best&&side?' '+t('Melhor era |Lo mejor era |Better was |Лучше было ')+best+'.':'')
@@ -72,9 +73,21 @@ let side=clamp((p.left+p.width/2-e.clientX)/c.width,-1,1),up=clamp((p.bottom-e.c
 if(Math.abs(lean)<28)lean=28
 box.style.setProperty('--skew',lean.toFixed(1)+'deg');box.style.setProperty('--long',(1.02-up*.42).toFixed(3));box.style.setProperty('--lx',((e.clientX-c.left)/c.width*100).toFixed(1)+'%');box.style.setProperty('--ly',((e.clientY-c.top)/c.height*100).toFixed(1)+'%')})})
 function storyHero(s){
+setTimeout(capaPlay)
 let go=s.ply?t('Rever o lance |Revisar la jugada |Review move |Смотреть ход ')+s.no:t('Rever a partida|Revisar la partida|Review the game|Смотреть партию')
-return '<div id="capa" data-kind="'+s.kind+'"><h1>'+s.title+'</h1><p class="lead">'+s.lead+'</p><div class="acts"><button class="main cta" data-history="'+s.row+'" data-ply="'+s.ply+'">'+go+'</button><button class="sublinha" data-home="partidas">'+t('Trazer outra partida|Traer otra partida|Bring another game|Добавить другую партию')+'</button><button class="sublinha" data-quick="last">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div>'+pawnArt()+'</div>'}
+return '<div id="capa" data-kind="'+s.kind+'"><h1>'+s.title+'</h1><p class="lead">'+s.lead+'</p><div class="acts"><button class="main cta" data-history="'+s.row+'" data-ply="'+s.ply+'">'+go+'</button><button class="sublinha" data-home="partidas">'+t('Trazer outra partida|Traer otra partida|Bring another game|Добавить другую партию')+'</button><button class="sublinha" data-quick="last">'+t('Analisar a última|Analizar la última|Analyze latest')+'</button></div>'+capaFig(s)+pawnArt()+'</div>'}
 let heroFrom=''
+// O lance da manchete num tabuleiro pequeno: a peça sai da casa de origem uma vez, com a seta marcando o caminho.
+function capaFig(s){
+let g=s.fig;if(!g)return ''
+let xy=q=>{let x='abcdefgh'.indexOf(q[0]),y=8-+q[1];return g.flip?[7-x,7-y]:[x,y]},[a,b]=xy(g.from),[c,d]=xy(g.to),L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,px=v=>(v*10).toFixed(1),ex=c+.5-ux*.12,ey=d+.5-uy*.12,bx=ex-ux*.42,by=ey-uy*.42
+return '<div id="capaFig" data-dx="'+(a-c)+'" data-dy="'+(b-d)+'" data-x="'+c+'" data-y="'+d+'">'+miniBoard(g.flip?[...g.rows].reverse().join(''):g.rows,t('Tabuleiro com o lance |Tablero con la jugada |Board showing the move |Доска с ходом ')+s.move.replace(/<[^>]+>/g,'')).split('<small>')[0]+'<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="'+a*10+'" y="'+b*10+'" width="10" height="10"/><rect x="'+c*10+'" y="'+d*10+'" width="10" height="10"/><path class="l" d="M'+px(a+.5)+' '+px(b+.5)+'L'+px(bx)+' '+px(by)+'"/><path class="p" d="M'+px(ex)+' '+px(ey)+'L'+px(bx-uy*.24)+' '+px(by+ux*.24)+'L'+px(bx+uy*.24)+' '+px(by-ux*.24)+'z"/></svg></div>'}
+let capaSeen=''
+function capaPlay(){
+let e=$('#capaFig'),k=e&&e.innerHTML;if(!e||!e.offsetParent||capaSeen===k)return
+capaSeen=k;let {dx,dy,x,y}=e.dataset,p=[...e.querySelectorAll('piece')].find(q=>q.style.left===x*12.5+'%'&&q.style.top===y*12.5+'%')
+mx(p,[{transform:'translate('+dx*100+'%,'+dy*100+'%)'},{transform:'translate('+dx*100+'%,'+dy*100+'%)',offset:.35},{transform:'none'}],1100)
+mx(e.querySelector('svg'),[{opacity:0},{opacity:0,offset:.4},{opacity:1}],1100)}
 function newHero(){
 heroFrom=heroFrom||activeSite
 return '<div id="capa" class="novo"><h1>'+t('Reveja a<br>sua partida|Revisa<br>tu partida|Review<br>your game|Разберите<br>свою партию')+'</h1><p class="lead">'+t('Cole uma partida ou busque pelo seu nick. O Stockfish mostra onde ela virou, e você treina a partir daí.|Pega una partida o búscala por tu usuario. Stockfish muestra dónde giró, y entrenas a partir de ahí.|Paste a game or search by username. Stockfish shows where it turned, and you practice from there.|Вставьте партию или найдите её по нику. Stockfish покажет перелом, и вы начнёте тренировку с него.')+'</p><div class="heroFrom" role="group">'+[['cc','Chess.com'],['li','Lichess'],['pgn','PGN']].map(([k,n])=>'<button data-hero="'+k+'" aria-pressed="'+(heroFrom===k)+'">'+n+'</button>').join('')+'</div><form id="heroForm"><input id="heroNick" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" placeholder="'+t('Seu nick|Tu usuario|Your username|Ваш ник')+'" value="'+esc(heroFrom==='pgn'?'':nick(heroFrom))+'"><button class="main">'+t('Buscar|Buscar|Find')+'</button></form><div id="heroFamous">'+famousRow(heroFrom)+'</div><button class="sublinha" data-go="iniciante">'+t('Estou começando no xadrez|Estoy empezando en el ajedrez|I am new to chess|Я только начинаю')+'</button>'+pawnArt()+'</div>'}
@@ -144,7 +157,7 @@ let go=(k,n,then)=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'
 return '<div class="metas"><h3>'+t('O que você quer melhorar?|¿Qué quieres mejorar?|What do you want to improve?|Что хотите улучшить?')+'</h3><div class="row wrap">'+go('prevenir',t('Parar de perder peças|Dejar de perder piezas|Stop losing pieces|Не терять фигуры'))+go('problemas',t('Ver mais táticas|Ver más táctica|See more tactics|Видеть тактику'),'[data-pz=nivel]')+go('pensar',t('Calcular melhor|Calcular mejor|Calculate better|Лучше считать'),'[data-th=lab]')+go('aberturas',t('Sair bem da abertura|Salir bien de la apertura|Get out of the opening well|Хорошо разыгрывать дебют'))+go('finais',t('Ganhar finais|Ganar finales|Win endgames|Выигрывать эндшпиль'))+go('iniciante',t('Começar do zero|Empezar de cero|Start from scratch|Начать с нуля'))+'</div><label>'+t('Ou escolha um tema de problema|O elige un tema de problema|Or pick a puzzle theme|Или выберите тему задач')+' <select id="themeGo"><option value="">—</option>'+Object.entries(T).map(([k,x])=>'<option value="'+k+'">'+x[0]+'</option>').join('')+'</select></label><button id="themeRun" data-go="problemas" hidden></button>'+'</div>'}
 document.addEventListener('change',e=>{if(e.target.id!=='themeGo'||!e.target.value)return;let b=$('#themeRun');b.dataset.then='[data-pztheme='+e.target.value+']';b.click()})
 function trainIndex(){
-let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'><b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'</button>'
+let place=k=>{let [,n,w]=PLACES()[k];return [k,n,w]},row=([k,n,w,then])=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'>'+trainIcon(k,then)+'<b>'+n+'</b>'+(w?'<small>'+w+'</small>':'')+'<i class="vai" aria-hidden="true">→</i></button>'
 let groups=[
 [t('Dos seus erros|De tus errores|From your mistakes|Из ваших ошибок'),place('quintal'),place('defesa'),place('prevenir'),place('pensar'),
 ['pensar',t('Laboratório de cálculo|Laboratorio de cálculo|Calculation lab|Лаборатория расчёта'),t('Calcule a linha inteira sem mexer as peças|Calcula la línea entera sin mover las piezas|Calculate the whole line without moving the pieces|Рассчитайте весь вариант, не двигая фигур'),'[data-th=lab]'],
@@ -160,7 +173,7 @@ let groups=[
 [t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],
 [t('Jogar|Jugar|Play|Играть'),place('clube'),place('desafios')],
 [t('Base|Base|Basics|Основы'),place('visao'),place('cegas'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
-return srCard()+trainGoals()+'<div class="places indice">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
+return srCard()+trainGoals()+'<div class="places indice comIcone">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
 // goRun muda a cada saída: um atalho antigo não abre nada na visita seguinte à mesma página.
 let goAfter=null,goRun=0
 function followStep(k){

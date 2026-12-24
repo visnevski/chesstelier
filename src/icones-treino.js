@@ -1,0 +1,33 @@
+// Ícones próprios da tela Treinar, em traço, 24 × 24. Um desenho por item, para achar pela forma e não só pelo texto.
+const TRAIN_ICONS={
+quintal:'M4 11 12 4l8 7M6 10v10h12V10M12 20v-4m-2.5-3a2.5 2.5 0 1 1 5 0c0 1.5-2.5 1.6-2.5 3',
+defesa:'M12 3 4 6v6c0 4.5 3.3 7.6 8 9 4.7-1.4 8-4.5 8-9V6zM8.5 12l2.5 2.5 4.5-5',
+prevenir:'M12 3 2.5 20h19zM12 10v4.5M12 17.4v.1',
+pensar:'M9.5 20h5M10 17c0-2.6-3.5-3.6-3.5-7.6a5.5 5.5 0 0 1 11 0c0 4-3.5 5-3.5 7.6z',
+lab:'M4 18 9 9l4 5 7-10M20 9V4h-5',
+nota:'M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z',
+minha:'M5 3h10l4 4v14H5zM8.5 12.5h7M8.5 16.5h5M8.5 8.5H11',
+modos:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10.5V14l2.5 1.5M9.5 3h5M12 3v4',
+dia:'M4 6h16v14H4zM4 10.5h16M8 3.5V7M16 3.5V7M12 13v4.5M10.5 14l1.5-1',
+temas:'M4 4h7v7H4zM13 13h7v7h-7zM16.5 4l3.5 3.5-3.5 3.5L13 7.500zM7.500 13.200a3.400 3.400 0 1 0 0 6.800 3.400 3.400 0 0 0 0-6.800z',
+nivel:'M4 20h4v-5H4zM10 20h4V10h-4zM16 20h4V4h-4z',
+rever:'M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4 4v4.500h4.500M12 8v4.300l3 1.700',
+aberturas:'M12 6C9.500 4.300 6.500 4 3 4.500v14c3.500-.5 6.500-.2 9 1.500 2.500-1.700 5.500-2 9-1.500v-14C17.500 4 14.500 4.300 12 6zM12 6v14',
+armadilhas:'M3 13h18M5 13a7 7 0 0 1 14 0M5 13l2 3 2-3 2 3 2-3 2 3 2-3 2 3M12 6V3',
+rival:'M11 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 15.500 21 20.500M11 8.500a1.700 1.700 0 1 0 0 3.400M8.300 14.500c.6-1.700 4.800-1.700 5.400 0',
+repertorio:'M6 4v16M6 8h6l3-3h4M6 14h6l3 3h4M12 14l3-2h4',
+explorar:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.500 8.500l-2 5-5 2 2-5z',
+finais:'M12 3v4M10 5h4M12 7c-4 0-6.500 2.300-6.500 5 0 2 1.300 3.500 2.500 5h8c1.200-1.500 2.500-3 2.500-5 0-2.700-2.500-5-6.500-5zM7 20.500h10',
+mates:'M4 8l4 4 4-7 4 7 4-4-2 10H6zM6 21h12',
+historicas:'M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H4c0 3 1 4.500 3.300 5M17 5.500h3c0 3-1 4.500-3.300 5M12 14v4M8.500 20.500h7',
+fischer:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.500 21c0-4 3-6.500 7.500-6.500s7.500 2.500 7.500 6.500M12 14.500l-1.500 2 1.500 4.500 1.500-4.500z',
+clube:'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2.500 19c0-3.500 2.200-5.500 5.500-5.500s5.500 2 5.500 5.500M16.500 6.500a2.500 2.500 0 1 1 0 5M16 14c3.300 0 5.500 1.800 5.500 5',
+desafios:'M6 21V4M6 5h12l-2.500 4 2.500 4H6',
+visao:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+cegas:'M3 10c2.500 3.500 5.500 5 9 5s6.500-1.500 9-5M12 15v3.500M6.500 13.500 5 16.500M17.500 13.500l1.500 3',
+iniciante:'M12 21v-9M12 13c0-4-2.500-6-7-6 0 4 2.500 6 7 6zM12 10.500c0-3.500 2.300-5.500 6.500-5.500 0 3.700-2.300 5.500-6.500 5.500z',
+diag:'M4.500 16a8 8 0 1 1 15 0M12 14l4-4.500M12 13.200a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM6 20h12',
+casas:'M4 4h16v16H4zM4 12h16M12 4v16M5.500 7.500 7.500 5.500M13.500 18.500l5-5',
+memoria:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6'}
+const trainKey=(k,then='')=>/=lab/.test(then)?'lab':/=nota/.test(then)?'nota':/thMine/.test(then)?'minha':/=dia\]/.test(then)?'dia':/=nivel/.test(then)?'nivel':/=rever/.test(then)?'rever':/rep=/.test(then)?'repertorio':/openExplore/.test(then)?'explorar':/=diag/.test(then)?'diag':/memory/.test(then)?'memoria':k==='problemas'?'temas':k
+const trainIcon=(k,then)=>'<svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(TRAIN_ICONS[trainKey(k,then)]||TRAIN_ICONS.casas)+'"/></svg>'

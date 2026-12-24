@@ -25,7 +25,7 @@ function logTry(source,item,ok,ms,theme,fen){
 let at=Date.now(),src=TRY_SOURCES.includes(source)?source:'outro',v={src,item:String(item??'').slice(0,300),ok:!!ok,ms:Number.isFinite(ms)?Math.max(0,Math.min(Math.round(ms),36e5)):null,theme:THEMES.includes(theme)?theme:'outro',at,day:dayKey(at),v:2}
 // O mesmo clique contado duas vezes (toque duplo, tela redesenhada) vira um registro só.
 let same=[src,v.item,v.ok].join();if(lastTry?.same===same&&Math.abs(at-lastTry.at)<400)return Promise.resolve()
-lastTry={same,at}
+lastTry={same,at};mxTry(!!ok)
 if(!fenId(fen))fen=itemFen(src,v.item);let pos=fenId(fen);if(pos){v.fen=pos;let ph=fenPhase(fen);if(ph!==null)v.ph=ph}
 if(pz?.n)v.rt=Math.round(pz.r)
 return storage('attempts',at.toString(36)+'.'+Math.random().toString(36).slice(2,8),v).catch?.(()=>{})}

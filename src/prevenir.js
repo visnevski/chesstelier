@@ -58,7 +58,7 @@ prReveal()}
 const prPunish=()=>{let c=new Chess(pr.x.after),out=[];for(let u of pr.x.line)out.push(formatMove(c.move(uciMove(u))));return out.join(' ')}
 function prReveal(){
 let p=pr,x=p.x,ok=p.right&&p.whyRight!==false;p.step='over';let first=srFirst(p);if(ok&&first)p.ok++
-let theme=x.why[0]==='mate'?'mateIgnorado':x.why[0]||'outro';if(first){p.log.push({ok,theme:x.why[0]||''});logTry('prevenir',x.id,ok,window.performance.now()-p.since,theme)}
+let theme=x.why[0]==='mate'?'mateIgnorado':x.why[0]||'outro';if(first){p.log.push({ok,theme:x.why[0]||''});logTry('prevenir',x.id,ok,window.performance.now()-p.since,theme,x.fen)}
 let cost=x.safe?'':x.mate?t('A punição é mate: |El castigo es mate: |The punishment is mate: |Наказание: мат: '):t('A punição: |El castigo: |The punishment: |Наказание: ')
 html('#begMsg','<b>'+(ok?'✓ '+t('Isso!|¡Eso es!|Yes!|Верно!'):p.right?t('Perigoso, sim, mas por outro motivo.|Peligrosa, sí, pero por otro motivo.|Dangerous, yes, but for another reason.|Опасен, да, но по другой причине.'):x.safe?t('Era seguro.|Era segura.|It was safe.|Ход был безопасен.'):t('Era perigoso.|Era peligrosa.|It was dangerous.|Ход был опасен.'))+'</b> '+(x.safe?t('Depois dele, o adversário não ganha nada importante.|Después de ella, el rival no gana nada importante.|After it, the opponent wins nothing important.|После него соперник не выигрывает ничего важного.'):cost+prPunish()+(x.mate?'':'. '+t('Perda em pontos de peça: |Pérdida en puntos de pieza: |Loss in piece points: |Потеря в очках фигур: ')+x.gain)+(x.why.length?'. '+x.why.map(prReason).join(', '):'')+'.'))
 $('#begMsg').className=ok?'ok':'no'
@@ -90,7 +90,6 @@ if(d.pr==='sol'&&pr.step==='over')return prSolution()
 if(d.pr==='mais'&&pr.step==='over'){pr.at++;if(pr.at<SAFE.round)return prNext();return prEnd()}})
 // Fraquezas: acerto nos treinos dos últimos 30 dias, por tema.
 async function tryRates(){
-let since=dayKey(Date.now()-30*864e5),out={};let d=await db;if(!d)return out
-let all=await new Promise(ok=>{let r=d.transaction('attempts').objectStore('attempts').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>ok([])})
-for(let x of all){if(x.day<since)continue;let k=/^mate/.test(x.theme)?'mate':x.theme,r=out[k]??=[0,0];r[1]++;if(x.ok)r[0]++}
+let since=dayKey(Date.now()-30*864e5),out={}
+for(let x of await learnAll()){if(x.day<since)continue;let k=/^mate/.test(x.theme)?'mate':x.theme,r=out[k]??=[0,0];r[1]++;if(x.ok)r[0]++}
 return out}

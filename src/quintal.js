@@ -117,7 +117,7 @@ if(drill.res[drill.at])return // refazer não conta duas vezes
 drill.res[drill.at]={ok}
 if(!repeat){drill.done++;drill.ms+=drill.spent;if(ok)drill.ok++
 logDay(d=>{(d.answers??=[]).push({played,id:card.id,key:card.id.slice(0,card.id.lastIndexOf(':')),side:card.color});d.drills=(d.drills||0)+1;d.right=(d.right||0)+(ok?1:0)})
-logTry('quintal',card.id,ok,drill.spent,tryTheme(card))
+logTry('quintal',card.id,ok,drill.spent,tryTheme(card),card.fen)
 if(drill.kind!=='lap'){schedule1(card.id,ok);saveYard()
 if(!ok){drill.again.add(drill.list.length);drill.list.push(card)}}}
 srYardSave()}

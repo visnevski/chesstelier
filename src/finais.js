@@ -62,7 +62,7 @@ let j=await tablebase(c.fen()),u=j?.moves?.[0]?.uci;if(!u)try{u=(await askEngine
 if(en===p&&!away('finais')&&u&&!p.busy&&p.c.fen()===was)endDraw(undefined,[u])}
 function endFinish(ok,last){
 let p=en,id=p.e[0],clean=p.slips===0,x=ends.done[id]??={box:0,n:0,ok:false,due:''};p.over=true;p.busy=false;endDraw(last)
-x.n++;x.ok=true;x.box=clean?Math.min(YARD.steps.length,x.box+1):Math.max(1,x.box);x.due=addDays(dayKey(),YARD.steps[x.box-1]);endsSave();logTry('finais',id,clean,window.performance.now()-p.since,p.e[1]===3?'peoes':'final')
+x.n++;x.ok=true;x.box=clean?Math.min(YARD.steps.length,x.box+1):Math.max(1,x.box);x.due=addDays(dayKey(),YARD.steps[x.box-1]);endsSave();logTry('finais',id,clean,window.performance.now()-p.since,p.e[1]===3?'peoes':'final',p.e[2])
 let i=ENDS.indexOf(p.e),next=ENDS[i+1]
 html('#begMsg','<b>✓ '+(p.e[3]==='d'?t('Empate garantido!|¡Tablas aseguradas!|Draw secured!|Ничья удержана!'):t('Final ganho!|¡Final ganado!|Ending won!|Эндшпиль выигран!'))+'</b> '+(clean?t('Sem nenhum tropeço.|Sin ningún tropiezo.|Without a single slip.|Без единой ошибки.'):t('Tropeços: |Tropiezos: |Slips: |Ошибок: ')+p.slips+'.')+(p.approx?' '+endNote(''):''));$('#begMsg').className='ok'
 html('#begActs',(next?'<button class="main" data-end="'+next[0]+'">'+nextWord()+'</button>':'')+'<button data-en="zerar">'+t('Jogar de novo|Jugar otra vez|Play again|Сыграть ещё')+'</button>');$('#begActs button').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}

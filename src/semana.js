@@ -22,7 +22,7 @@ const wkCount=(k,tries,from)=>k==='dias'?wkFacts(tries,[],{from,to:addDays(from,
 function wkIdeas(k,tries){
 let start=wkDay(),n=0;for(let i=1;i<=4;i++){let a=addDays(start,-7*i),b=addDays(a,6);n+=k==='partidas'?historyRows.filter(r=>r.time&&wkIn(dayKey(r.time),a,b)).length:wkCount(k,tries.filter(v=>v.day<=b),a)}
 let pace=n/4,min={dias:[2,3,5],problemas:[10,20,40],partidas:[1,3,5],livros:[5,10,20]}[k],top=k==='dias'?7:500,l=pace<min[0]?min:[pace,pace*1.25,pace*1.6].map((x,i)=>Math.max(i+1,Math.ceil(x)));l=l.map(x=>Math.min(top,x));for(let i=1;i<3;i++)if(l[i]<=l[i-1])l[i]=Math.min(top,l[i-1]+1);return {pace,list:[...new Set(l)]}}
-async function wkTries(){return (await storage('attempts')||[]).filter(tryOk)}
+const wkTries=()=>learnAll()
 // Desafio: 20 problemas do tema que mais aparece nos seus erros. Fica fixo até domingo.
 async function wkChallenge(x,tries,games){
 if(x.ch?.w===wkDay())return x.ch

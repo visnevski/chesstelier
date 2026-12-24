@@ -52,7 +52,7 @@ let p=df;if(!p||p.busy||p.over)return;p.slips++;let was=p.c.fen(),u;try{u=(await
 if(df===p&&!away('defesa')&&u&&!p.busy&&p.c.fen()===was)dfDraw(undefined,[u])}
 function dfFinish(last){
 let p=df,clean=p.slips===0,all=defDone(),x=all[p.x.id]||{n:0,ok:false};p.over=true;p.busy=false;dfDraw(last)
-all[p.x.id]={n:x.n+1,ok:true,clean:x.clean||clean};let ids=Object.keys(all);for(let k of ids.slice(0,Math.max(0,ids.length-400)))delete all[k];keep('paw.defesa',JSON.stringify(all));logTry('defesa',p.x.id,clean,window.performance.now()-p.since,'outro')
+all[p.x.id]={n:x.n+1,ok:true,clean:x.clean||clean};let ids=Object.keys(all);for(let k of ids.slice(0,Math.max(0,ids.length-400)))delete all[k];keep('paw.defesa',JSON.stringify(all));logTry('defesa',p.x.id,clean,window.performance.now()-p.since,'outro',p.x.fen)
 let l=defSpots.filter(y=>y.mode===p.x.mode),next=l.find(y=>!all[y.id]?.ok)
 html('#begMsg','<b>✓ '+t('Objetivo cumprido!|¡Objetivo cumplido!|Goal reached!|Цель достигнута!')+'</b> '+(clean?t('Sem nenhum tropeço.|Sin ningún tropiezo.|Without a single slip.|Без единой ошибки.'):t('Tropeços: |Tropiezos: |Slips: |Ошибок: ')+p.slips+'.')+' '+t('Na partida você jogou |En la partida jugaste |In the game you played |В партии вы сыграли ')+formatMove(p.x.san,p.x.side)+'.');$('#begMsg').className='ok'
 html('#begActs',(next?'<button class="main" data-def="'+esc(next.id)+'">'+nextWord()+'</button>':'')+'<button data-df="zerar">'+t('Jogar de novo|Jugar otra vez|Play again|Сыграть ещё')+'</button><button data-history="'+p.x.row+'" data-ply="'+p.x.ply+'">'+t('Ver na partida|Ver en la partida|See it in the game|Открыть в партии')+'</button>')}

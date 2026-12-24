@@ -56,7 +56,7 @@ function mdEnd(ok,late=false){
 let p=md;p.over=true;p.n++;ok?p.ok++:p.miss++;if(p.mode==='cegas'||p.o.each||p.o.race&&p.n>=p.o.round)clearInterval(mdTick);if(p.o.race){p.split.push(Math.round(mdTotal(p)));mdRace(p)}
 let q=p.q,best=new Chess(q.fen),shown=[];pzMark(q,ok);q.line.forEach((u,i)=>{let m=best.move(uciMove(u));if(i)shown.push(formatMove(m))})
 if(!ok)pz.due[q.id]??={q,box:0,due:addDays(dayKey(),1)};pzSeen(q.id);let ids=Object.keys(pz.due);if(ids.length>400)delete pz.due[ids[0]];pzSave()
-logTry('modos',(late?'tempo:':'')+p.mode+':'+q.id,ok,window.performance.now()-p.since,pzTry(q.th));logDay(d=>{d.puz=[...new Set([...d.puz||[],q.id])]})
+logTry('modos',(late?'tempo:':'')+p.mode+':'+q.id,ok,window.performance.now()-p.since,pzTry(q.th),q.fen);logDay(d=>{d.puz=[...new Set([...d.puz||[],q.id])]})
 mdHide(false);mdHead();p.list.push([q.id,ok]);mdDraw();html('#begMsg',(late?t('Tempo esgotado. |Se acabó el tiempo. |Time is up. |Время вышло. '):'')+(ok?'✓ '+t('Isso. |Eso es. |Yes. |Верно. '):t('A solução é |La solución es |The solution is |Решение: '))+shown.join(' ')+(p.o.race?'.'+mdPace(p):''));$('#begMsg').className=ok?'ok':'no'
 // Contra o relógio segue sozinho; nos outros, a pessoa lê a solução antes de seguir.
 if(p.o.secs||p.o.race&&p.n<p.o.round){html('#begActs','');return void setTimeout(()=>{if(md===p&&!away('modos'))mdNext()},ok?250:1100)}

@@ -141,7 +141,7 @@ if(pq.first!==null)return
 pq.first=ok
 let {q,mode}=pq,ms=window.performance.now()-pq.since;pq.tally.n++;if(ok)pq.tally.ok++
 // Posições das partidas de um rival não entram na nota, nos acertos nem na revisão dos problemas.
-if(mode==='rival'){logTry('problemas','rival:'+q.id,ok,ms,pzTry(q.th));return pzTop()}
+if(mode==='rival'){logTry('problemas','rival:'+q.id,ok,ms,pzTry(q.th),q.fen);return pzTop()}
 pz.n++;pzMark(q,ok);if(ok)pz.ok++
 if(mode==='nivel'){let old=Math.round(pz.r);Object.assign(pz,rate(pz,q.rt,ok));pq.change=Math.round(pz.r)-old;pzLog()}
 if(pzCosts(mode)){hearts(pz,dayKey());pq.heart=beat(pz,ok)}
@@ -150,7 +150,7 @@ pzSeen(q.id)
 let d=pz.due[q.id];if(!ok)pz.due[q.id]={q,box:0,due:addDays(dayKey(),1)};else if(d&&mode==='rever'&&d.due<=dayKey()){d.box++;if(d.box>YARD.steps.length)delete pz.due[q.id];else d.due=addDays(dayKey(),YARD.steps[d.box-1])}
 let ids=Object.keys(pz.due);if(ids.length>400)delete pz.due[ids[0]]
 for(let k of Object.keys(pz.daily).sort().slice(0,-400))delete pz.daily[k]
-pz.now=null;pzSave();logTry('problemas',q.id,ok,ms,pzTry(q.th));pzTop()}
+pz.now=null;pzSave();logTry('problemas',q.id,ok,ms,pzTry(q.th),q.fen);pzTop()}
 function pzFinish(solved,note=''){
 pzCount(solved);pq.over=true;pq.busy=false;let good=pq.first,T=PZ_THEMES()[pq.q.th]
 if(pq.touched)logDay(d=>{d.puz=[...new Set([...d.puz||[],pq.q.id])];if(pq.mode==='dia')d.daily=true},pq.day)

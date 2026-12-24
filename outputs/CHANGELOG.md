@@ -1,5 +1,17 @@
 # Mudanças
 
+## 7.91.0-beta (24/12/2026) — Registro único de aprendizado
+
+- Cada tentativa de treino guarda também a posição, a fase da partida (quando dá para saber) e a nota da pessoa nos Problemas naquele dia.
+- Treze habilidades numa lista só. O registro antigo não é regravado: o que falta nele é deduzido na leitura, e backups antigos continuam abrindo.
+- Uma leitura única para evolução, semana e fraquezas. Registros com data no futuro (relógio adiantado) ficam guardados, mas não entram nas contas; clique duplo não conta duas vezes.
+- Apagar os dados agora também apaga os pacotes de conteúdo baixados.
+- Testes novos: work/fase9/registro91.mjs e registro91.cjs (10 mil registros).
+
+Sem mudança em limiares, fórmulas de precisão, calibração nem nas 5 notas. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://d1916018.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.90.0-beta (24/12/2026) — Página mais leve e pacotes sob demanda
 
 - A página principal foi de 2,81 MB para 1,30 MB comprimidos. Em um celular simulado (4 Mbps, processador 4 vezes mais lento), a abertura caiu de 19,0 s para 13,4 s (mediana de 3).

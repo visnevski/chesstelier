@@ -15,7 +15,7 @@ function wkFacts(tries,games,{from,to,old}){
 let mine=games.filter(g=>wkIn(dayKey(g.when),from,to)),past=games.filter(g=>wkIn(dayKey(g.when),old,addDays(from,-1))),avg=l=>l.length?l.reduce((s,g)=>s+g.acc,0)/l.length:null,list=tries.filter(v=>wkIn(v.day,from,to)),before=tries.filter(v=>wkIn(v.day,addDays(from,-28),addDays(from,-1))),log=diary()
 let days=new Set(list.map(v=>v.day));for(let k in log)if(wkIn(k,from,to)&&dayCount(log[k])>0)days.add(k)
 let rate=(l,k)=>{let x=l.filter(v=>wkTheme(v)===k);return x.length>=5?100*x.filter(v=>v.ok).length/x.length:null}
-let moved=['pendurada','garfo','cravada','mate'].map(k=>{let a=rate(list,k),b=rate(before,k);return {k,d:a==null||b==null?0:Math.round(a-b)}}).sort((a,b)=>b.d-a.d),sorted=[...mine].sort((a,b)=>b.acc-a.acc)
+let moved=['pendurada','garfo','cravada','espeto','descoberto','mate'].map(k=>{let a=rate(list,k),b=rate(before,k);return {k,d:a==null||b==null?0:Math.round(a-b)}}).sort((a,b)=>b.d-a.d),sorted=[...mine].sort((a,b)=>b.acc-a.acc)
 return {games:mine,acc:avg(mine),was:avg(past),best:sorted[0],worst:sorted.length>1?sorted.at(-1):null,tries:list.length,puz:list.filter(wkPuz).length,days:days.size,up:moved[0].d>0?moved[0]:null,down:moved.at(-1).d<0?moved.at(-1):null}}
 const wkCount=(k,tries,from)=>k==='dias'?wkFacts(tries,[],{from,to:addDays(from,6),old:from}).days:k==='problemas'?tries.filter(v=>v.day>=from&&wkPuz(v)).length:k==='livros'?tries.filter(v=>v.day>=from&&v.src==='livro').length:historyRows.filter(r=>r.time&&dayKey(r.time)>=from).length
 // Três sugestões a partir do ritmo real das 4 semanas anteriores.

@@ -70,7 +70,7 @@ function dgAreas(){
 let sum=Object.fromEntries(DG_AREAS.map(k=>[k,{k,w:0,list:[]}]));for(let c of dgCards()){let a=sum[dgAreaOf(c)];a.w+=c.loss;a.list.push(c)}
 let timed=dg.games.some(g=>g.timed);return Object.values(sum).filter(a=>a.k!=='relogio'||timed).map(a=>({...a,w:100*a.w/dg.games.length})).sort((a,b)=>b.w-a.w)}
 function dgThemes(){
-let rows=[['matePerdido',t('mate que você deixou passar|mate que dejaste pasar|mate you missed|упущенный мат'),'mate','missed'],['mateSofrido',t('mate que você permitiu|mate que permitiste|mate you allowed|допущенный мат'),'mate','fell'],['pendurada',weakName('pendurada'),'pendurada'],['garfo',weakName('garfo'),'garfo'],['cravada',weakName('cravada'),'cravada']],all=dgCards().map(c=>[c,dgKind(c)])
+let rows=[['matePerdido',t('mate que você deixou passar|mate que dejaste pasar|mate you missed|упущенный мат'),'mate','missed'],['mateSofrido',t('mate que você permitiu|mate que permitiste|mate you allowed|допущенный мат'),'mate','fell'],['pendurada',weakName('pendurada'),'pendurada'],['garfo',weakName('garfo'),'garfo'],['cravada',weakName('cravada'),'cravada'],['espeto',weakName('espeto'),'espeto'],['descoberto',weakName('descoberto'),'descoberto']],all=dgCards().map(c=>[c,dgKind(c)])
 return rows.map(([k,name,th,side])=>({k,name:capital(name),th,side,list:all.filter(([c,w])=>w?.theme===th&&(!side||w.side===side)).map(x=>x[0])}))}
 function dgOpenings(){let by=new Map();for(let g of dg.games)if(g.op){let k=g.side+g.op,x=by.get(k)||{side:g.side,op:g.op,w:0,d:0,l:0,list:[]};x[g.res]++;x.list.push(g);by.set(k,x)}return [...by.values()].sort((a,b)=>b.list.length-a.list.length).slice(0,4)}
 const dgScore=x=>Math.round(100*(x.w+x.d/2)/(x.w+x.d+x.l))

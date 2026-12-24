@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.85.0-beta (24/12/2026) — Espeto e ataque descoberto
+
+- Dois temas novos reconhecidos nos erros: espeto e ataque descoberto. Aparecem em Fraquezas, Diagnóstico, livros, Lance seguro? e "Onde o rival erra", com botão de treino.
+- Medidos na metade reservada dos problemas do Lichess, nunca usada no ajuste: espeto acha 94,7% e acerta 99,7% das vezes em que diz; descoberto, 99,7% e 91,6%. A meta é 85%.
+- Fraquezas: mostra há quantas partidas um tipo de erro não aparece, a partir de 5.
+- O detector de temas não entra na classificação dos lances nem nas notas.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração.
+
+[Publicada e verificada](https://b0469d93.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.84.0-beta (24/12/2026) — Onde o rival erra
 
 - Preparar contra um rival: "Ler as partidas do rival" lê as 10 mais recentes com o Stockfish, no próprio aparelho, e mostra os erros graves por fase e por tipo de golpe. É uma leitura rápida e a tela diz isso.

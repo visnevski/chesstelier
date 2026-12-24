@@ -11,7 +11,7 @@ return games}
 // Fatos em inglês, como nas outras tarefas da IA. Nada de nome, data ou endereço de partida.
 async function talkFacts(){
 let games=await tipGames(),out=[];if(!games.length)return ['The user has no analyzed games in the app yet']
-let {all,list}=weakRows(games),rates=await tryRates().catch(()=>({})),names={pendurada:'hanging piece',garfo:'fork or double attack',cravada:'pin',mate:'checkmate'},acc=games.reduce((s,g)=>s+g.acc,0)/games.length
+let {all,list}=weakRows(games),rates=await tryRates().catch(()=>({})),names={pendurada:'hanging piece',garfo:'fork or double attack',cravada:'pin',espeto:'skewer',descoberto:'discovered attack',mate:'checkmate'},acc=games.reduce((s,g)=>s+g.acc,0)/games.length
 out.push('Analyzed games of the user: '+games.length+', estimated accuracy '+Math.round(acc)+'%, serious mistakes '+all)
 for(let r of list)out.push('Theme "'+names[r.k]+'" in serious mistakes: '+r.list.length+' (allowed '+r.fell+', missed '+r.missed+')'+(r.trend==null?'':r.trend<0?', going down':r.trend>0?', going up':', steady'))
 for(let k in rates)if(names[k])out.push('Puzzles on '+names[k]+' in 30 days: '+rates[k][0]+' solved of '+rates[k][1])
@@ -26,6 +26,8 @@ const tipAdvice=k=>({
 pendurada:t('Antes de soltar a peça, veja se tudo o que é seu está defendido, inclusive o que ela defendia.|Antes de soltar la pieza, mira si todo lo tuyo está defendido, incluso lo que ella defendía.|Before you let go of a piece, check that everything of yours is defended, including what it was guarding.|Прежде чем отпустить фигуру, проверьте, всё ли ваше защищено, в том числе то, что защищала она.'),
 garfo:t('Procure casas de onde uma peça só ataca duas. Olhe primeiro os saltos do cavalo.|Busca casillas desde donde una sola pieza ataca dos. Mira primero los saltos del caballo.|Look for squares where one piece hits two. Check knight jumps first.|Ищите поля, откуда одна фигура бьёт две. Сначала смотрите прыжки коня.'),
 cravada:t('Veja o que está na mesma linha do seu rei e da sua dama antes de mover.|Mira qué está en la misma línea que tu rey y tu dama antes de mover.|Before moving, look at what stands on the same line as your king and queen.|Перед ходом посмотрите, что стоит на одной линии с вашим королём и ферзём.'),
+espeto:t('Quando seu rei ou sua dama for atacado, veja o que fica atrás na mesma linha.|Cuando ataquen a tu rey o a tu dama, mira qué queda detrás en la misma línea.|When your king or queen is attacked, look at what stands behind it on the same line.|Когда атакуют короля или ферзя, посмотрите, что стоит за ним на той же линии.'),
+descoberto:t('Quando uma peça sai, veja qual linha ela abriu para a que estava atrás.|Cuando una pieza se aparta, mira qué línea abrió para la que estaba detrás.|When a piece moves, check which line it opened for the one behind it.|Когда фигура уходит, посмотрите, какую линию она открыла для стоящей сзади.'),
 mate:t('Em todo lance, olhe os xeques possíveis dos dois lados antes de escolher.|En cada jugada, mira los jaques posibles de ambos lados antes de elegir.|On every move, look at the checks available to both sides before you choose.|На каждом ходу просматривайте шахи обеих сторон, прежде чем выбрать.')})[k]
 function tipOf(games){
 let {games:n,list}=weakRows(games),top=list.filter(r=>r.list.length>=Math.max(1,list[0].list.length/2)).slice(0,3);if(!top.length)return null

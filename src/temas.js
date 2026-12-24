@@ -7,6 +7,8 @@ const at=(x,y)=>x>=0&&x<8&&y>=0&&y<8?FILES[x]+(y+1):null,xy=s=>[FILES.indexOf(s[
 const flip=c=>c==='w'?'b':'w'
 const STEP={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};STEP.q=[...STEP.b,...STEP.r]
 const JUMP=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]
+// Casas entre duas da mesma linha ou diagonal.
+function between(a,b){let [x,y]=xy(a),[u,v]=xy(b),dx=u-x,dy=v-y;if(dx&&dy&&Math.abs(dx)!==Math.abs(dy)||!dx&&!dy)return [];let out=[];for(let k=1,n=Math.max(Math.abs(dx),Math.abs(dy));k<n;k++)out.push(at(x+Math.sign(dx)*k,y+Math.sign(dy)*k));return out}
 // Peças inimigas que a peça desta casa alcança.
 function reach(c,sq){
 let p=c.get(sq),[x,y]=xy(sq),out=[],see=s=>{let q=s&&c.get(s);if(q&&q.color!==p.color)out.push({sq:s,...q})}
@@ -84,9 +86,13 @@ let took=steps[i+1]?.m.to===s.m.to&&steps[i+1].m,sold=took&&later[0].m.to===took
 if(t.length>1&&(took?sold:won))out.add('garfo')}
 // Espeto: a peça da frente vale mais e sai; a de trás cai para a mesma peça.
 let r=steps[i+1],z=steps[i+2]
-if(r&&z&&z.m.captured)for(let q of rays(c,s.m.to))if(q.back.type!=='p'&&VAL[q.front.type]>VAL[q.back.type]&&r.m.from===q.front.sq&&z.m.from===s.m.to&&z.m.to===q.back.sq)out.add('espeto')}
+if(r&&z&&z.m.captured)for(let q of rays(c,s.m.to))if(q.back.type!=='p'&&VAL[q.front.type]>VAL[q.back.type]&&r.m.from===q.front.sq&&z.m.from===s.m.to&&z.m.to===q.back.sq&&(VAL[q.back.type]>VAL[z.m.piece]||!guarded(new Chess(r.after),q.back.sq,foe)))out.add('espeto')
+// Descoberto: um lance tira a peça da frente de outra, e a linha captura (ou dá xeque) com a que ficou aberta.
+if(!s.m.san.startsWith('O-O')){let open=(a,b)=>between(a,b).includes(s.m.from),k=c.inCheck()&&c.findPiece({type:'k',color:foe})[0]
+if(k&&c.attackers(k,me).some(x=>x!==s.m.to&&open(x,k)))out.add('descoberto')
+if(r&&z?.m.captured&&z.m.from!==s.m.to&&z.m.to!==s.m.to&&!(r.m.captured&&r.m.to===z.m.to)&&open(z.m.from,z.m.to))out.add('descoberto')}}
 // Cravada: muitos sinais fracos somados por um modelo pequeno.
 if(pinScore(pinSigns(steps,me))>=PIN_CUT)out.add('cravada')
 return out}
 // Temas medidos com os problemas do Lichess (CC0), na metade nunca usada no ajuste: só entra na tela quem passou de 85% nos dois sentidos.
-export const PROVADOS=['mate','garfo','pendurada','cravada']
+export const PROVADOS=['mate','garfo','pendurada','cravada','espeto','descoberto']

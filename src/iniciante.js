@@ -202,6 +202,11 @@ if(d.beg==='voltar'){leaveForHome();return arrive('iniciante')}
 if(d.beg==='pular'&&begAt){begAt.slips++;if(begAt.star)begStarDraw([],undefined,true);return begDone('',1)}
 begLesson(d.beg)})
 // Convite no início para quem ainda não tem partidas; dá para dispensar para sempre. O menu continua com a aba.
+// Só sugere com dado de sobra: rating até 600 e precisão média abaixo de 65% nas últimas 5 partidas ou mais.
+function begLow(){
+if(!historyRows.length)return false
+let l=myGames().filter(g=>g.elo&&g.acc!=null).slice(-10);return l.length>=5&&l.at(-1).elo<=600&&l.reduce((a,g)=>a+g.acc,0)/l.length<65}
 function begInvite(){
-$('#begCall')?.remove();if(homeTab==='plano'||kept('paw.beg')||!$('#homeTabs')||accounts.size)return
-$('#homeTabs').insertAdjacentHTML('afterend','<aside id="begCall" class="row"><span>'+t('Começando no xadrez?|¿Empiezas en el ajedrez?|New to chess?|Только начинаете?')+'</span><button data-go="iniciante">'+begCall()+'</button><button id="begHide" aria-label="'+t('Não mostrar mais|No mostrar más|Don’t show again|Больше не показывать')+'">×</button></aside>')}
+$('#begCall')?.remove();if(homeTab==='plano'||kept('paw.beg')||!$('#homeTabs'))return
+let low=accounts.size?begLow():false;if(accounts.size&&!low)return
+$('#homeTabs').insertAdjacentHTML('afterend','<aside id="begCall" class="row"><span>'+(low?t('Quer firmar a base? As lições são curtas.|¿Quieres afianzar la base? Las lecciones son cortas.|Want firmer basics? The lessons are short.|Хотите укрепить основы? Уроки короткие.'):t('Começando no xadrez?|¿Empiezas en el ajedrez?|New to chess?|Только начинаете?'))+'</span><button data-go="iniciante">'+(low?PLACES().iniciante[1]:begCall())+'</button><button id="begHide" aria-label="'+t('Não mostrar mais|No mostrar más|Don’t show again|Больше не показывать')+'">×</button></aside>')}

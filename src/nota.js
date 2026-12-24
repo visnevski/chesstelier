@@ -16,7 +16,7 @@ export function choose(list,r,seen,rnd=Math.random){
 let fresh=list.filter(x=>!seen.has(x.id)),aim=r+(rnd()-.5)*160
 return fresh.sort((a,b)=>Math.abs(a.rt-aim)-Math.abs(b.rt-aim))[Math.floor(rnd()*Math.min(8,fresh.length))]||null}
 // Uma linha por problema: "id,fen,lances colados,nota". Promoção em maiúscula, para não confundir com a coluna b.
-export function readPack(text){return text.split('\n').filter(Boolean).map(l=>{let [id,fen,mv,rt]=l.trim().split(',');return {id,fen:fen+' 0 1',line:mv.match(/[a-h][1-8][a-h][1-8][QRBN]?/g).map(u=>u.toLowerCase()),rt:+rt}})}
+export function readPack(text){return text.split('\n').filter(Boolean).map(l=>{let [id,fen,mv,rt,th]=l.trim().split(',');return {id,fen:fen+' 0 1',line:mv.match(/[a-h][1-8][a-h][1-8][QRBN]?/g).map(u=>u.toLowerCase()),rt:+rt,...(th?{th}:{})}})}
 // Sequência: dias cumpridos seguidos. Uma falha de um dia a cada 7 fica congelada: não apaga nem conta.
 export function daysRun(on,today,shift){
 let day=today,n=0,ice=[];if(!on(day))day=shift(day,-1)

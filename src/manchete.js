@@ -156,7 +156,7 @@ let groups=[
 ['problemas',t('Revisar os que errei|Repasar los que fallé|Review the ones I missed|Повторить ошибки'),'','[data-pz=rever]']],
 [t('Aberturas|Aperturas|Openings'),place('aberturas'),place('armadilhas'),place('rival'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
 ['aberturas',t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по дебютам'),t('Onde você sai da teoria|Dónde sales de la teoría|Where you leave theory|Где вы выходите из теории'),'#openExplore']],
-[t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates'),['mates',t('Finais de peões|Finales de peones|Pawn endings|Пешечные окончания'),'','#pawnLessons']],
+[t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates')],
 [t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],
 [t('Jogar|Jugar|Play|Играть'),place('clube'),place('desafios')],
 [t('Base|Base|Basics|Основы'),place('visao'),place('cegas'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]

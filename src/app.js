@@ -22,6 +22,7 @@ import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertor
 import {ENDS,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
 import {CALC,readLine,rateFirst,missedReply} from './calculo.js'
 import {SAFE,verdict,mixRound} from './seguro.js'
+import PZ_OPEN from './abertura-problemas.json'
 import {PZ,rate,bandOf,hearts,beat,dayItem,choose,readPack,daysRun} from './nota.js'
 import {IA_LIMITES,iaDados,iaPedido,iaResposta,iaModelo,iaTexto} from './ia-regras.js'
 const $=s=>document.querySelector(s),html=(s,v)=>$(s).innerHTML=v,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -608,7 +609,7 @@ const cur=()=>branch.at(-1)||game[idx],v=p=>p?.lines[0]?.v,fmt=x=>x==null?'…':
 function savedReview(){try{let n=+localStorage.getItem('paw.review');return C.reviewOptions.includes(n)?n:0}catch{return 0}}
 function preferredReview(){return savedReview()||(weak?C.reviewOptions[0]:C.reviewDepth)}
 function keepReview(n){try{localStorage.setItem('paw.review',n)}catch{}}
-function weakTip(){return weak&&!savedReview()&&review===C.reviewOptions[0]&&!match?'<div id="weakTip"><span>'+t('Este aparelho começou no Rápido para poupar recursos. A análise pode ser menos precisa.|Este dispositivo empezó en Rápido para ahorrar recursos. El análisis puede ser menos preciso.|Quick review saves resources on this device but may be less accurate.')+'</span><button data-preset="'+C.reviewDepth+'">'+t('Usar Padrão|Usar Estándar|Use Standard')+'</button><button data-preset="'+C.reviewOptions[0]+'">'+t('Manter Rápido|Mantener Rápido|Keep Quick')+'</button></div>':''}
+function weakTip(){return weak&&!savedReview()&&review===C.reviewOptions[0]&&!match?'<div id="weakTip"><span>'+t('Análise rápida, menos precisa.|Análisis rápido, menos preciso.|Quick, less accurate analysis.|Быстрый, менее точный анализ.')+'</span><button data-preset="'+C.reviewDepth+'">'+t('Usar Padrão|Usar Estándar|Use Standard')+'</button><button data-preset="'+C.reviewOptions[0]+'">'+t('Manter Rápido|Mantener Rápido|Keep Quick')+'</button></div>':''}
 let full=isolated&&!liteOnly,review=preferredReview(),extra=null,failed=false,pool=[],version=0,scanning=true,pass=1,completed=0,elapsed=0,started=0,attempt=null,me=null,arrowMode=1,hover=-1,liveJob=null,gameKey='',fallback=false
 const visible=p=>extra?.owner===p&&extra.lines.length?extra:p
 const SCHEMA_VERSION=3
@@ -748,7 +749,7 @@ let ready=prepareEngine();ready.catch(()=>{})
 if(saved){game.forEach((p,i)=>put(p,saved.base[i]));verified={};for(let [i,res] of Object.entries(saved.deep))verified[i]={...game[i],...res};chosen=new Set(saved.ids);return finish()}
 for(let [d,n] of [[C.previewDepth,1],[review,2]]){
 if(n>1){engineLoading=true;schedule();await ready;if(token!=version)return;engineLoading=false}
-pass=n;pace={nodes:0,count:0,first:0,t0:0,doubts:n>1?[...doubts().values()]:[]}
+pass=n;pace={nodes:0,count:0,first:0,t0:0,own:{},doubts:n>1?[...doubts()]:[]}
 let lite=full&&n===1,indices=game.map((p,i)=>i)
 let data={},todo=[],copies=new Map(),writes=[]
 let hits=await readPositions(indices.map(i=>game[i]),d,n,lite)
@@ -765,7 +766,7 @@ while(todo.length){
 let i=todo.shift(),p=game[i],res=await compute(w,p,d,n,1,token)
 if(token!=version)throw Error('cancel')
 pace.nodes+=res.nodes||0;if(!pace.count++){pace.first=pace.nodes;pace.t0=window.performance.now()}
-for(let j of copies.get(p.fen)){data[j]=res;if(n===1)put(game[j],res);completed++}
+for(let j of copies.get(p.fen)){data[j]=res;pace.own[j]=res.nodes;if(n===1)put(game[j],res);completed++}
 if(n===1)writes.push([key(p,d,n,lite),res]);else storage('positions',key(p,d,n,lite),res)
 if(n===1)schedule();else progressOnly()}}))
 if(token!=version)return
@@ -773,7 +774,7 @@ if(writes.length)db.then(database=>{if(database){let store=database.transaction(
 if(lite)clearPool()
 game.forEach((p,i)=>put(p,data[i]))}
 await usable(token)}
-let passFrom=0,pace={nodes:0,count:0,first:0,t0:0,doubts:[]}
+let passFrom=0,pace={nodes:0,count:0,first:0,t0:0,own:{},doubts:[]}
 // quanto a mais uma posição custa na conferência, por número de linhas pedido
 const deepCost=n=>[0,.55,1.5,2.1][n]*1.42**(C.verifyDepth[review]-review)
 // lances que vão para a conferência e quantas linhas cada um pede
@@ -784,11 +785,12 @@ let i=s.i;need(i,1);need(i-1,s.brill[1]?3:2)
 if(i>=2&&(s.k===9||ss[i-1]?.peLoss>=C.miss))need(i-2,1)}
 return m}
 // Segundos até o fim, com a conferência. A velocidade conta a partir da primeira posição pronta, sem o tempo de ligar o motor.
+// Posição já vista nesta passada usa o próprio custo: em 7 partidas, o real ficou entre 0,65 e 1,26 do previsto, contra 0,52 a 2,11 pela média.
 // 1,35: medido, a conferência costuma passar da conta simples.
 function secondsLeft(){
 let sec=(window.performance.now()-pace.t0)/1000,rate=(pace.nodes-pace.first)/sec,avg=pace.nodes/pace.count
 if(pace.count<Math.max(5,(game.length-passFrom)*.4)||!(rate>0))return 0
-let l=pace.doubts.map(n=>avg*deepCost(n)),deep=l.length?Math.max(l.reduce((a,b)=>a+b,0),Math.max(...l)*Math.min(l.length,workerLimit()))*1.35:0
+let l=pace.doubts.map(([i,n])=>(pace.own[i]||avg)*deepCost(n)),deep=l.length?Math.max(l.reduce((a,b)=>a+b,0),Math.max(...l)*Math.min(l.length,workerLimit()))*1.35:0
 return ((game.length-completed)*avg+deep)/rate}
 // a partir daqui a tela já vale: a verificação profunda só refina os lances escolhidos
 async function usable(token){
@@ -1160,7 +1162,7 @@ t('Após erro do rival ≥ |Tras error del rival ≥ |After an opponent mistake 
 // over: janela só de leitura, por cima de tudo. A página ou o treino de baixo fica como estava.
 function detail(title,body,over){html(over?'#over':'#details','<div class="row"><strong class="sp">'+title+'</strong><button id="dismiss" aria-label="'+t('Fechar|Cerrar|Close|Закрыть')+'">×</button></div>'+body);if(!over)return showDetail();let el=$('#over');if(!el.open)el.showModal();el.scrollTop=0}
 function help(){
-detail(t('Como funciona|Cómo funciona|How it works'),guideButtons()+'<h4>'+t('Onde fica cada coisa|Dónde está cada cosa|Where everything is')+'</h4>'+placeList(Object.keys(PLACES()))+tips()+'<h4>'+t('Classes de lance|Clases de jugada|Move categories')+'</h4><p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>',true)}
+detail(t('Como funciona|Cómo funciona|How it works'),hereHelp()+guideButtons()+helpFold(t('Onde fica cada coisa|Dónde está cada cosa|Where everything is'),placeList(Object.keys(PLACES())))+tips()+helpFold(t('Classes de lance|Clases de jugada|Move categories'),'<p>'+t('A perda compara os pontos esperados antes e depois do lance, levando em conta o rating. A precisão estimada usa a nota de cada classe.|La pérdida compara los puntos esperados antes y después, según el rating. La precisión estimada usa la nota de cada clase.|Loss compares expected points before and after a move, adjusted for rating. Estimated accuracy uses each category score.')+'</p>'+rules().map((s,k)=>'<div class="row">'+mark(k)+'<b>'+labels()[k]+' · '+C.classScore[k]+'</b></div><p>'+s+'</p>').join('')+'<p>'+t('Quando a mesma pessoa comete erros ou capivaradas em turnos seguidos, a partir do segundo deslize a nota de cada lance recebe |Si la misma persona comete errores o errores graves en turnos consecutivos, desde el segundo fallo se añaden |When a player makes mistakes or blunders on consecutive turns, each move from the second slip onward gets ')+C.streakBonus+t(' pontos extras para reduzir a penalização repetida.| puntos a cada nota para reducir la penalización repetida.| extra points to limit repeated penalties.')+'</p>',hereKey()==='analise'),true)}
 function why(g){
 if(!g)return
 let pct=x=>decN((x*100),1)+'%',flags={0:[g.brill,t('Perda pequena;Sacrifício real;Posição saudável;Sem alternativa esmagadora;Condição de final|Pérdida pequeña;Sacrificio real;Posición sana;Sin alternativa decisiva;Condición de final|Small loss;Real sacrifice;Sound position;No crushing alternative;Endgame condition')],1:[g.great,t('Posição em disputa;Lance único ou recuperação|Posición disputada;Jugada única o recuperación|Undecided position;Unique move or recovery')],9:[g.miss,t('Erro anterior;Vantagem clara;Perda suficiente;Vantagem desperdiçada|Error anterior;Ventaja clara;Pérdida suficiente;Ventaja perdida|Previous mistake;Clear advantage;Sufficient loss;Advantage missed')]}[g.k]

@@ -27,7 +27,7 @@ let out=new Map()
 for(let g of myGames()){cardsOf(g);for(let c of g.cards)out.set(c.id,c)}
 return out}
 async function loadYard(){
-historyRows.length||await historyList();yardCards=harvest()
+historyRows.length||await historyList();await linesOnce();yardCards=harvest()
 if(!yard){let x=null;try{x=await metaStore('readonly',s=>s.get('treino'))}catch{}
 yard=x&&x.cards?x:{cards:{},lap:null}}
 if(yard.lap?.ids.some(id=>!yardCards.has(id)))yard.lap=null
@@ -36,7 +36,9 @@ const saveYard=()=>metaStore('readwrite',s=>s.put(yard,'treino')).catch(()=>{})
 const serious=()=>[...yardCards.values()].filter(c=>c.k>=7)
 function roundCards(today=dayKey()){
 let all=serious(),due=all.filter(c=>yard.cards[c.id]?.due<=today).sort((a,b)=>yard.cards[a.id].due<yard.cards[b.id].due?-1:1)
-let quota=Math.max(0,YARD.fresh-all.filter(c=>yard.cards[c.id]?.first===today).length),fresh=all.filter(c=>!yard.cards[c.id]).sort((a,b)=>b.when-a.when||b.loss-a.loss).slice(0,quota)
+let quota=Math.max(0,YARD.fresh-all.filter(c=>yard.cards[c.id]?.first===today).length),fresh=all.filter(c=>!yard.cards[c.id]).sort((a,b)=>b.when-a.when||b.loss-a.loss)
+// Erros nas aberturas favoritas ainda sem medalha entram antes, em até metade das vagas novas.
+let fav=fresh.filter(c=>{let k=favKey(c.color,c.op);return lineProgress.fav?.[k]&&!lineProgress.medals?.[k]}).slice(0,Math.floor(quota/2));fresh=[...fav,...fresh.filter(c=>!fav.includes(c))].slice(0,quota)
 return {due:due.length,fresh:fresh.length,list:[...due,...fresh].slice(0,YARD.round)}}
 // acerto afasta a próxima revisão; erro traz a posição de volta no dia seguinte
 function schedule1(id,ok,today=dayKey()){

@@ -52,7 +52,7 @@ function gameRow(g){
 let f=pgnFacts(g.pgn),[w,b]=accOf(g.row),mine=g.side==='b'?b:w,foe=g.side==='b'?w:b,d=new Date(g.when),op=f.op.replace(/^[A-E]\d\d · /,''),right
 if(!g.row)right='<span class="gmGo">'+t('Analisar|Analizar|Analyze')+'</span>'
 else if(g.row.analyses?.[g.row.review]?.partial)right='<span class="gmAcc half"><b>'+(g.side&&mine!=null?decN(mine,1)+'%':w!=null?decN(w,1)+' / '+decN(b,1):'—')+'</b><i>'+t('conferência interrompida|verificación interrumpida|check interrupted|проверка прервана')+'</i><i class="go">'+t('Continuar|Continuar|Continue|Продолжить')+' ›</i></span>'
-else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+decN(mine,1)+'%</b><i class="'+k+'">'+n+'</i></span>'}
+else if(g.side&&mine!=null){let [k,n]=levelOf(mine);right='<span class="gmAcc"><b>'+decN(mine,1)+'%</b><i class="'+k+'" data-lv="'+k+'" title="'+levelSays(k)+'">'+n+'</i></span>'}
 else right='<span class="gmAcc"><b>'+(w!=null?decN(w,1)+' / '+decN(b,1):'—')+'</b><i>'+t('analisada|analizada|analyzed')+'</i></span>'
 let meta=[paceText(g),f.moves+t(' lances| jugadas| moves'),op&&translateOpening(op)].filter(Boolean)
 let group=g.row&&gameFolder(g.pgn)
@@ -85,6 +85,10 @@ return words.every(word=>terms.includes(word))
 })
 let sign=$('#sortGame')?.value==='asc'?1:-1
 return found.sort((a,b)=>!a.when||!b.when?Number(!!b.when)-Number(!!a.when):sign*(a.when-b.when))}
+// Placar do dia por extenso; o que é zero não aparece.
+function dayScore(s){
+let one=(n,a,b,ru)=>n?lang===3?ru+' '+n:n+' '+t(n===1?a:b):''
+return [one(s.w,'vitória|victoria|win','vitórias|victorias|wins','победы'),one(s.l,'derrota|derrota|loss','derrotas|derrotas|losses','поражения'),one(s.d,'empate|tablas|draw','empates|tablas|draws','ничьи')].filter(Boolean).join(' · ')}
 function dayList(list){
 if(!list.length)return ''
 let exportLabel=t('Exportar PGN|Exportar PGN|Export PGN|Экспорт PGN')
@@ -92,7 +96,7 @@ let out='<button data-export-games>'+exportLabel+' ('+list.length+')</button>',d
 for(let g of list)if(g.side){let k=openKind(g.result,g.pgn);if(k==='*')continue;let s=score[keyOf(g)]??={w:0,d:0,l:0,x:0};s[k]++}
 for(let g of list.slice(0,shownGames)){
 let key=keyOf(g),s=score[key]
-if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'—')+'</span>'+(s?'<b>'+s.w+winsLetter()+' '+s.l+lossLetter()+' '+s.d+drawsLetter()+(s.x?' · '+s.x+' '+(s.x===1?t('cancelada|cancelada|aborted|отменена'):t('canceladas|canceladas|aborted|отменено')):'')+'</b>':'')+'</h3>'}
+if(key!==day){day=key;out+='<h3 class="day"><span>'+(key===today?t('Hoje|Hoy|Today'):key===yesterday?t('Ontem|Ayer|Yesterday'):g.when?new Date(g.when).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'—')+'</span>'+(s?'<b>'+dayScore(s)+(s.x?(s.w+s.l+s.d?' · ':'')+s.x+' '+(s.x===1?t('cancelada|cancelada|aborted|отменена'):t('canceladas|canceladas|aborted|отменено')):'')+'</b>':'')+'</h3>'}
 out+=gameRow(g)}
 if(list.length>shownGames)out+='<button id="moreGames">'+t('Mostrar mais|Mostrar más|Show more')+' ('+(list.length-shownGames)+')</button>'
 return out}

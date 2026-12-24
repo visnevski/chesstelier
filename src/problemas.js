@@ -19,9 +19,20 @@ promocao:[t('Promoção|Promoción|Promotion|Превращение'),t('Um peã
 torres:[t('Final de torres|Final de torres|Rook ending|Ладейный эндшпиль'),t('Torre ativa e rei perto dos peões costumam decidir.|Torre activa y rey cerca de los peones suelen decidir.|An active rook and a king near the pawns often decide.|Активная ладья и король рядом с пешками часто решают.')],
 peoes:[t('Final de peões|Final de peones|Pawn ending|Пешечный эндшпиль'),t('Conte os lances e use o rei. Um tempo decide.|Cuenta las jugadas y usa el rey. Un tiempo decide.|Count the moves and use your king. One tempo decides.|Считайте ходы и ведите короля. Решает один темп.')],
 final:[t('Outros finais|Otros finales|Other endings|Другие окончания'),t('Com poucas peças, cada casa conta. Procure lances que ganham tempo.|Con pocas piezas, cada casilla cuenta. Busca jugadas que ganen tiempo.|With few pieces every square counts. Look for moves that gain time.|Когда фигур мало, важно каждое поле. Ищите ходы с выигрышем темпа.')]})
-const pzTry=k=>/^mate/.test(k)?'matePerdido':['pendurada','garfo','cravada'].includes(k)?k:['torres','peoes','final'].includes(k)?'final':'outro'
+const pzTry=k=>/^mate/.test(k)?'matePerdido':['pendurada','garfo','cravada','espeto','descoberto','desvio','sacrificio','defesa','promocao'].includes(k)?k:['torres','peoes','final'].includes(k)?'final':'outro'
 const pzStartWord=()=>t('Começar|Empezar|Start'),pzReviewWord=()=>t('Rever erros|Repasar errores|Review mistakes|Повторить ошибки')
 const pzNoHearts=()=>t('As vidas de hoje acabaram, mas você pode continuar. A nota e a chama seguem contando.|Se acabaron las vidas de hoy, pero puedes seguir. La nota y la llama siguen contando.|You are out of hearts today, but you can keep going. Your rating and streak still count.|Жизни на сегодня закончились, но можно продолжать. Рейтинг и серия по-прежнему считаются.')
+// Problemas por abertura: pacotes ab0 a ab39, na ordem fixa de abertura-problemas.json. Posições até o lance 20 de partidas daquela abertura.
+const opOf=k=>/^ab\d+$/.test(k||'')?PZ_OPEN[k.slice(2)]?.[0]:''
+const opAlias={'Russian Game':"Petrov's Defense",'Englund Gambit Complex':'Englund Gambit','Englund Gambit Declined':'Englund Gambit'}
+const opPack=fam=>{let i=PZ_OPEN.findIndex(x=>x[0]===(opAlias[fam]||fam));return i<0?'':'ab'+i}
+// As três aberturas que mais aparecem nas partidas da pessoa, só entre as que têm problemas.
+function pzMyOpenings(){
+let n={};for(let g of myGames()){let k=opPack(g.op);if(k)n[k]=(n[k]||0)+1}
+return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,3)}
+function pzOpenRow(){
+let mine=pzMyOpenings(),names=PZ_OPEN.map((x,i)=>['ab'+i,translateOpening(x[0])]).sort((a,b)=>a[1].localeCompare(b[1],locale()))
+return '<section id="pzOpen"><h4>'+t('Por abertura|Por apertura|By opening|По дебюту')+'</h4><p class="mut">'+t('Golpes de partidas reais que começaram assim, até o lance 20.|Golpes de partidas reales que empezaron así, hasta la jugada 20.|Tactics from real games that began this way, up to move 20.|Удары из реальных партий с этим началом, до 20-го хода.')+'</p>'+(mine.length?'<div class="pzThemes">'+mine.map(([k,n])=>'<button data-pztheme="'+k+'">'+esc(translateOpening(opOf(k)))+'<small>'+t('nas suas partidas: |en tus partidas: |in your games: |в ваших партиях: ')+n+'</small></button>').join('')+'</div>':'')+'<div class="row wrap"><label for="pzOpenPick">'+t('Escolher a abertura|Elegir la apertura|Pick an opening|Выбрать дебют')+'</label><select id="pzOpenPick">'+names.map(([k,n])=>'<option value="'+k+'"'+(k===mine[0]?.[0]?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><button data-pz="abertura">'+pzStartWord()+'</button></div></section>'}
 let pz=null,pq=null,pzCg=null,pzRun=0
 const pzFresh=()=>({v:1,r:null,rd:PZ.rd,n:0,ok:0,h:PZ.hearts,run:0,day:'',seen:[],due:{},daily:{},now:null})
 const pzItem=q=>!!q&&/^\w{5}$/.test(q.id)&&/^[\w\/ -]{15,90}$/.test(q.fen)&&Array.isArray(q.line)&&q.line.every(u=>/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))&&Number.isFinite(q.rt)&&/^\w{3,12}$/.test(q.th)
@@ -37,11 +48,12 @@ const pzSave=()=>metaStore('readwrite',s=>s.put(pz,'problemas')).catch(()=>{})
 async function pzPack(name){
 let url=PZ_URL+name+'.txt',box=null;try{box=await caches.open(PZ_CACHE)}catch{}
 let r=await box?.match(url);if(!r){r=await fetch(url);if(!r.ok)throw Error('pacote');await box?.put(url,r.clone()).catch(()=>{})}
-let th=name.split('-')[0];return readPack(await r.text()).map(x=>({...x,th}))}
+let th=name.split('-')[0];return readPack(await r.text()).map(x=>({th,...x}))}
 // Sorteio num tema e faixa: primeiro os blocos já guardados, depois até dois novos. Só responde null quando a pessoa já viu tudo dali.
 async function pzFrom(theme,b,r,seen){
-let base=theme+'-'+b,have=new Set((await pzCached(theme)).filter(k=>k===base||k.startsWith(base+'-'))),mix=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
-let all=Array.from({length:PZ_BLOCKS[theme]?.[b]||1},(_,i)=>i?base+'-'+i:base),spare=[],lost=null,net=0
+let base=theme+'-'+b;if(opOf(theme)&&!PZ_OPEN[theme.slice(2)][1].includes(b))return null
+let have=new Set((await pzCached(theme)).filter(k=>k===base||k.startsWith(base+'-'))),mix=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
+let all=Array.from({length:PZ_BLOCKS[theme]?.[b]||1},(_,i)=>i||opOf(theme)?base+'-'+(i||1):base),spare=[],lost=null,net=0
 for(let k of [...mix(all.filter(k=>have.has(k))),...mix(all.filter(k=>!have.has(k)))]){
 if(!have.has(k)&&spare.length&&net++>1)break
 let l;try{l=(await pzPack(k)).filter(x=>!seen.has(x.id))}catch(e){lost=e;break}
@@ -70,7 +82,7 @@ const pzRate=()=>Math.round(pz.r)+(pz.rd>110?' ?':'')
 const pzCosts=mode=>mode==='nivel'||mode==='tema'
 function pzDrop(){pzRun++;pzCg?.destroy?.();pzCg=null}
 async function openPuzzles(){
-pzDrop();pq=null;closeBookEngine();sheet('problemas',pzTitle(),pupWait());if(!historyRows.length)await historyList();await pzLoad();if(away('problemas')||pq)return
+pzDrop();pq=null;closeBookEngine();sheet('problemas',pzTitle(),pupWait());if(!historyRows.length)await historyList();await pzLoad();await loadYard();if(away('problemas')||pq)return
 let T=PZ_THEMES(),did=pz.daily[dayKey()],due=pzDue()
 let mine=weakRows(myGames()).list.map(r=>r.k==='mate'?(bandOf(pz.r)<2?'mate1':'mate2'):r.k).filter(k=>T[k]).slice(0,3),chips=l=>'<div class="pzThemes">'+l.map(k=>'<button data-pztheme="'+k+'">'+T[k][0]+(pz.th?.[k]?'<small>'+pz.th[k][1]+' / '+pz.th[k][0]+'</small><i style="--v:'+Math.round(100*pz.th[k][1]/pz.th[k][0])+'%"></i>':'')+'</button>').join('')+'</div>'
 sheet('problemas',pzTitle(),'<div class="pzHome"><div class="pzTop"><div><small>'+t('Sua nota aqui|Tu nota aquí|Your puzzle rating|Ваш рейтинг задач')+'</small><b>'+pzRate()+'</b></div><div><small>'+t('Vidas|Vidas|Hearts|Жизни')+'</small>'+heartRow()+'</div><div><small>'+t('Resolvidos|Resueltos|Solved|Решено')+'</small><b>'+pz.ok+' / '+pz.n+'</b></div></div>'+
@@ -81,7 +93,7 @@ sheet('problemas',pzTitle(),'<div class="pzHome"><div class="pzTop"><div><small>
 (pz.h?'':'<p class="pzOut">'+pzNoHearts()+'</p>')+
 (mine.length?'<h4>'+t('Parecidos com os seus erros|Parecidos a tus errores|Similar to your mistakes|Похожие на ваши ошибки')+'</h4>'+chips(mine):'')+
 '<h4>'+t('Escolher o tema|Elegir el tema|Pick a theme|Выбрать тему')+'</h4>'+chips(Object.keys(T))+(Object.keys(pz.th||{}).length?'<p class="mut"><small>'+t('Em cada tema: certos na primeira tentativa / feitos.|En cada tema: acertados al primer intento / hechos.|For each theme: solved on the first try / attempted.|В каждой теме: решено с первой попытки / всего.')+'</small></p>':'')+
-'<p class="mut">'+'440.492'.replace('.',['.','.',',',' '][lang])+t(' problemas reais, do banco aberto do | problemas reales, de la base abierta de | real puzzles, from the open database of | реальных задач из открытой базы ')+'<a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a>.</p>'+
+pzOpenRow()+paperRow()+'<p class="mut">'+'460.787'.replace('.',['.','.',',',' '][lang])+t(' problemas reais, do banco aberto do | problemas reales, de la base abierta de | real puzzles, from the open database of | реальных задач из открытой базы ')+'<a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">Lichess</a>.</p>'+
 '<details class="how"><summary>'+t('Como funcionam as vidas e a nota|Cómo funcionan las vidas y la nota|How hearts and rating work|Как работают жизни и рейтинг')+'</summary><p>'+t('Sem vidas, você continua fazendo problemas normalmente.|Sin vidas, sigues haciendo problemas con normalidad.|With no hearts left, you can still solve puzzles as usual.|Без жизней задачи можно решать как обычно.')+'</p><p>'+t('O ? ao lado da nota some quando ela fica firme. São 5 vidas por dia. Errar, usar a dica ou ver a solução tira uma; 3 acertos seguidos devolvem uma. As vidas só valem nesta aba. O problema errado volta para revisão no dia seguinte e depois em intervalos maiores. Os problemas vêm do banco público do Lichess (CC0).|El ? junto a la nota desaparece cuando se estabiliza. Hay 5 vidas al día. Fallar, usar la pista o ver la solución quita una; 3 aciertos seguidos devuelven una. Las vidas solo valen en esta pestaña. El problema fallado vuelve al día siguiente y luego en intervalos mayores. Los problemas vienen de la base pública de Lichess (CC0).|The ? next to your rating goes away once it settles. You get 5 hearts a day. A miss, a hint or showing the solution costs one; 3 in a row gives one back. Hearts only apply to this tab. A missed puzzle returns the next day, then at longer intervals. Puzzles come from the public Lichess database (CC0).|Знак ? рядом с рейтингом исчезает, когда он устоится. В день даётся 5 жизней. Ошибка, подсказка или показ решения отнимает одну; 3 верных подряд возвращают одну. Жизни действуют только в этом разделе. Нерешённая задача вернётся на следующий день, затем через большие промежутки. Задачи взяты из открытой базы Lichess (CC0).')+'</p></details></div>')}
 let pzAsk=null
 // Sem vidas: um aviso por dia, e depois segue normalmente.
@@ -101,7 +113,7 @@ let c=new Chess(q.fen),me=c.turn()==='w'?'b':'w'
 Object.assign(pq,{q,c,me,i:0,first:null,over:false,busy:true,since:window.performance.now(),promo:null,hint:0,day:dayKey(),touched:false,last:undefined,heart:0,change:0})
 sheet('problemas',pzTitle(),'<div class="pzPlay"><div class="pzCg" aria-label="'+t('Tabuleiro do problema|Tablero del problema|Puzzle board|Доска с задачей')+'"></div><div class="pzSide"><div class="pzBar"><button data-pz="casa">'+backWord()+'</button><span id="pzHearts"></span><b id="pzRating"></b></div><h3>'+colorWord(me)+t(' jogam| juegan| to move| ходят')+'</h3><p id="pzMsg" role="status"></p><div id="pzPromo" class="row"></div><div id="pzActs" class="row"></div></div></div>')
 pzCg=Chessground($('.pzCg'),{animation:{enabled:!calm(),duration:210}});pzDraw()
-pzSay((pq.note?pq.note+' ':'')+t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.|Найдите лучший ход.'));pzTop();pzActs()
+pzSay((opOf(theme)?translateOpening(opOf(theme))+'. ':'')+(pq.note?pq.note+' ':'')+t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.|Найдите лучший ход.'));pzTop();pzActs()
 setTimeout(()=>{if(run!==pzRun)return;pzMove(q.line[0]);pq.i=1;pq.busy=false;pzDraw()},calm()?0:450)}
 const pzSay=(x,k='')=>{let e=$('#pzMsg');if(e){e.textContent=x;e.className=k}}
 function pzTop(){html('#pzHearts',pzCosts(pq.mode)?heartRow():'');if(pq.heart<0&&!calm()){let h=document.querySelectorAll('#pzHearts svg')[pz.h];if(h&&!pq.broke){pq.broke=pq.q;h.classList.add('broke');h.innerHTML='<path d="M12 20.500C5 15 2.500 11.500 2.500 8A5 5 0 0 1 12 6.500L10 10.500L13.500 13L11.500 16Z"/><path d="M12 20.500C19 15 21.500 11.500 21.500 8A5 5 0 0 0 12 6.500L10 10.500L13.500 13L11.500 16Z"/>'}}else pq.broke=null;$('#pzRating').textContent=pq.mode==='nivel'?pzRate():''}
@@ -166,10 +178,12 @@ sheet('problemas',pzTitle(),'<div class="drillEnd">'+(custom.pibble===false?'':d
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 let d=b.dataset
+if(d.oppz){visit('problemas');return void pzLoad().then(()=>pzStart('tema',d.oppz))}
 if(d.pztheme)return pzStart('tema',d.pztheme)
 if(d.pzpromo&&pq?.promo){let u=pq.promo+d.pzpromo;pq.promo=null;return pzTryMove(u)}
 if(!d.pz)return
 if(d.pz==='casa')return openPuzzles()
+if(d.pz==='abertura')return pzStart('tema',$('#pzOpenPick').value)
 if(d.pz==='volta')return pz?.now?pzStart(pz.now.mode,pz.now.theme,pz.now.q):openPuzzles()
 if(d.pz==='segue')return pzAsk?pzStart(...pzAsk):openPuzzles()
 if(d.pz==='errei')return pzStart('rever','todos')

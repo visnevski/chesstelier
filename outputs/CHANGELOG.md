@@ -1,5 +1,25 @@
 # Mudanças
 
+## 7.83.0-beta (24/12/2026) — Problemas por abertura, folha para imprimir e ajuda por tela
+
+- Problemas por abertura: 24.780 posições reais (Lichess, CC0; 20.295 inéditas no site) de 40 aberturas, até o lance 20. As que você mais joga vêm primeiro, e cada página de abertura tem o botão "Problemas desta abertura". Os pacotes só baixam quando pedidos.
+- Folha para imprimir: 12 posições, 6 por página, com respostas em página separada. Dos seus erros, por tema ou por abertura. Também salva em PDF.
+- Ajuda (?): começa pela tela em que você está. "Onde fica cada coisa" e "Classes de lance" ficaram recolhidas.
+- Teste final do repertório: três forças de motor na partida. A medalha tem o mesmo critério nas três.
+- Aberturas favoritas sem medalha: os erros nelas entram antes no Quintal, em até metade das vagas novas do dia.
+- Medalhas de abertura aparecem também junto das conquistas, em Sua semana.
+- Idioma: trocar em uma aba muda as outras. Com exercício ou partida em curso, espera você sair dali.
+- Partidas: placar do dia por extenso, e o toque em "difícil", "mediana", "firme" ou "afiada" explica a faixa de precisão.
+- Treinar: "Mate em um e finais de peões" virou uma entrada só; as lições de peões continuam lá dentro.
+- Aviso de análise rápida em uma linha.
+- Quem tem rating até 600 e precisão média abaixo de 65% em pelo menos 5 partidas vê uma sugestão das lições, que some para sempre no ×.
+- Registro de treino: espeto, descoberto, desvio, sacrifício, defesa e promoção têm tema próprio, em vez de "outro".
+- Tempo restante da análise: usa o custo de cada posição já vista. Em 7 partidas, o real ficou entre 0,65 e 1,26 do previsto (antes, 0,52 a 2,11).
+
+Sem mudança em limiares, fórmulas de precisão nem calibração.
+
+[Publicada e verificada](https://5e3a8cb9.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.82.0-beta (24/12/2026) — Tempo da análise e correções do QA na 7.81.0
 
 - Tempo restante da análise: conta a conferência final, mede a velocidade sem o tempo de ligar o motor e só aparece com base suficiente. Durante a conferência aparece quantas posições faltam, no lugar de um palpite de tempo.

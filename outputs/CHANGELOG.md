@@ -1,5 +1,16 @@
 # Mudanças
 
+## 7.84.0-beta (24/12/2026) — Onde o rival erra
+
+- Preparar contra um rival: "Ler as partidas do rival" lê as 10 mais recentes com o Stockfish, no próprio aparelho, e mostra os erros graves por fase e por tipo de golpe. É uma leitura rápida e a tela diz isso.
+- "Treinar castigar estes erros": até 12 posições reais, logo depois do erro do rival. Outro lance vale quando o motor dá praticamente o mesmo resultado. Não muda a sua nota nem os números dos Problemas.
+- O resultado fica guardado junto do rival, só neste aparelho.
+- Novidades: algumas versões têm o botão "Experimentar".
+
+Sem mudança em limiares, fórmulas de precisão nem calibração.
+
+[Publicada e verificada](https://141c414c.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.83.0-beta (24/12/2026) — Problemas por abertura, folha para imprimir e ajuda por tela
 
 - Problemas por abertura: 24.780 posições reais (Lichess, CC0; 20.295 inéditas no site) de 40 aberturas, até o lance 20. As que você mais joga vêm primeiro, e cada página de abertura tem o botão "Problemas desta abertura". Os pacotes só baixam quando pedidos.

@@ -25,14 +25,15 @@ o.fail=()=>end(no)(Error('engine'))
 o.on=s=>{let m=s.match(/^info .*?\bdepth (\d+).*? score (cp|mate) (-?\d+)\b(?! (?:upper|lower)bound).*? pv (.+)/);if(m)best={d:+m[1],v:sign*(m[2]==='cp'?Math.max(-C.cpLimit*8,Math.min(C.cpLimit*8,+m[3])):Math.sign(+m[3]||-1)*(C.mateBase-Math.abs(+m[3]))),seq:m[4].trim().split(/\s+/).slice(0,10)};else if(s.startsWith('bestmove'))best?end(ok)(best):end(no)(Error('empty'))}
 o.w.postMessage('position fen '+fen);o.w.postMessage('go depth '+depth)})}
 // A análise aberta na tela e a partida contra o motor têm prioridade: o diagnóstico espera.
-const dgWait=async run=>{while(run===dgRun&&(scanning||verifying&&!home||match?.thinking))await pause(400)}
-async function dgGame(pgn,pool,run){
-let tags=tagsOf(pgn),head=dgHead(pgn,dg.u,dg.site);if(!head)return null
+const dgWait=async live=>{while(live()&&(scanning||verifying&&!home||match?.thinking))await pause(400)}
+// who e live: o Preparar rival usa a mesma leitura, com o seu próprio andamento.
+async function dgGame(pgn,pool,run,who=dg,live=()=>run===dgRun,part=x=>{dgWork.part=x;dgTick()}){
+let tags=tagsOf(pgn),head=dgHead(pgn,who.u,who.site);if(!head)return null
 let c=new Chess();c.loadPgn(pgn.replace(/\{[^}]*\}/g,' '));let ms=c.history({verbose:true}),side=head.s,sign=side==='w'?1:-1,elo=head.elo,clocks=dgClocks(pgn);if(ms.length<4)return null
 let fens=[ms[0].before,...ms.map(m=>m.after)],seq='',left=0;for(let [i,m] of ms.slice(0,C.bookPlies).entries()){seq+=(i?' ':'')+m.san;if(!prefixes.has(seq))break;left=i+1}
 let ev=Array(fens.length),todo=fens.map((f,i)=>i).filter(i=>i>=Math.max(0,left-1)),n=todo.length,done=0
 let over=new Chess(fens.at(-1)).isGameOver();if(over){let mate=ms.at(-1).san.endsWith('#');ev[fens.length-1]={d:99,v:mate?(ms.length%2?1:-1)*C.mateBase:0,seq:[]};todo=todo.filter(i=>i<fens.length-1)}
-let each=async(list,depth,step)=>{await Promise.all(pool.map(async o=>{while(list.length){let i=list.shift();await dgWait(run);if(run!==dgRun)throw Error('cancel');ev[i]=await dgGo(o,fens[i],depth);if(run!==dgRun)throw Error('cancel');if(step){done++;dgWork.part=.85*done/n;dgTick()}}}))}
+let each=async(list,depth,step)=>{await Promise.all(pool.map(async o=>{while(list.length){let i=list.shift();await dgWait(live);if(!live())throw Error('cancel');ev[i]=await dgGo(o,fens[i],depth);if(!live())throw Error('cancel');if(step){done++;part(.85*done/n)}}}))}
 await each(todo,DG.depth,true)
 let loss=i=>chance(ev[i].v*sign,elo)-chance(ev[i+1].v*sign,elo),mine=ms.map((m,i)=>i).filter(i=>ms[i].color===side&&ev[i]&&ev[i+1])
 // Só o que parece erro é conferido mais fundo, antes de contar.

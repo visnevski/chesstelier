@@ -66,6 +66,7 @@ const pzSeen=id=>{if(!pz.seen.includes(id)){pz.seen.push(id);if(pz.seen.length>6
 async function pzCached(theme){try{let keys=await (await caches.open(PZ_CACHE)).keys();return keys.map(k=>k.url.split('/').at(-1).replace('.txt','')).filter(k=>k!=='dia'&&(!theme||k.startsWith(theme+'-')))}catch{return []}}
 async function pzPick(mode,theme){
 if(mode==='dia'){let l=await pzPack('dia');return l[dayItem(dayKey(),l.length)]}
+if(mode==='rival')return rvDrill.find(q=>!pq.used.has(q.id))||null
 if(mode==='rever')return Object.values(pz.due).filter(x=>(theme==='todos'||x.due<=dayKey())&&!pq.used.has(x.q.id)).sort((a,b)=>a.due<b.due?-1:1)[0]?.q||null
 let seen=new Set([...pz.seen,...pq.used]),b=bandOf(pz.r),lost=null
 let names=theme?[b,b-1,b+1,b-2,b+2,b-3,b+3,b-4,b+4].filter(x=>x>=0&&x<5).map(x=>theme+'-'+x):Object.keys(PZ_THEMES()).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]+'-'+b)
@@ -108,12 +109,12 @@ let q=ready
 try{q||=await pzPick(mode,theme)}catch{if(run===pzRun&&!away('problemas'))sheet('problemas',pzTitle(),pupSays(4,t('Sem internet e nenhum pacote guardado deste tema. Conecte uma vez e ele fica no aparelho.|Sin internet y sin paquete guardado de este tema. Conéctate una vez y quedará en el dispositivo.|No internet and no saved pack for this theme. Connect once and it stays on your device.|Нет интернета, и пакет этой темы не сохранён. Подключитесь один раз, и он останется на устройстве.'))+'<button data-pz="casa">'+backWord()+'</button>');return}
 if(run!==pzRun||away('problemas'))return
 if(!q)return pzEnd()
-pq.used.add(q.id);pzSeen(q.id);pz.now=pzCosts(mode)?{mode,theme,q}:null;pzSave()
+pq.used.add(q.id);if(mode!=='rival')pzSeen(q.id);pz.now=pzCosts(mode)?{mode,theme,q}:null;pzSave()
 let c=new Chess(q.fen),me=c.turn()==='w'?'b':'w'
 Object.assign(pq,{q,c,me,i:0,first:null,over:false,busy:true,since:window.performance.now(),promo:null,hint:0,day:dayKey(),touched:false,last:undefined,heart:0,change:0})
 sheet('problemas',pzTitle(),'<div class="pzPlay"><div class="pzCg" aria-label="'+t('Tabuleiro do problema|Tablero del problema|Puzzle board|Доска с задачей')+'"></div><div class="pzSide"><div class="pzBar"><button data-pz="casa">'+backWord()+'</button><span id="pzHearts"></span><b id="pzRating"></b></div><h3>'+colorWord(me)+t(' jogam| juegan| to move| ходят')+'</h3><p id="pzMsg" role="status"></p><div id="pzPromo" class="row"></div><div id="pzActs" class="row"></div></div></div>')
 pzCg=Chessground($('.pzCg'),{animation:{enabled:!calm(),duration:210}});pzDraw()
-pzSay((opOf(theme)?translateOpening(opOf(theme))+'. ':'')+(pq.note?pq.note+' ':'')+t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.|Найдите лучший ход.'));pzTop();pzActs()
+pzSay((mode==='rival'?t('O rival acabou de errar aqui. |El rival acaba de fallar aquí. |Your opponent just slipped here. |Соперник только что ошибся. '):'')+(opOf(theme)?translateOpening(opOf(theme))+'. ':'')+(pq.note?pq.note+' ':'')+t('Ache o melhor lance.|Encuentra la mejor jugada.|Find the best move.|Найдите лучший ход.'));pzTop();pzActs()
 setTimeout(()=>{if(run!==pzRun)return;pzMove(q.line[0]);pq.i=1;pq.busy=false;pzDraw()},calm()?0:450)}
 const pzSay=(x,k='')=>{let e=$('#pzMsg');if(e){e.textContent=x;e.className=k}}
 function pzTop(){html('#pzHearts',pzCosts(pq.mode)?heartRow():'');if(pq.heart<0&&!calm()){let h=document.querySelectorAll('#pzHearts svg')[pz.h];if(h&&!pq.broke){pq.broke=pq.q;h.classList.add('broke');h.innerHTML='<path d="M12 20.500C5 15 2.500 11.500 2.500 8A5 5 0 0 1 12 6.500L10 10.500L13.500 13L11.500 16Z"/><path d="M12 20.500C19 15 21.500 11.500 21.500 8A5 5 0 0 0 12 6.500L10 10.500L13.500 13L11.500 16Z"/>'}}else pq.broke=null;$('#pzRating').textContent=pq.mode==='nivel'?pzRate():''}
@@ -132,7 +133,10 @@ pzTryMove(a+b)}
 function pzCount(ok){
 if(pq.first!==null)return
 pq.first=ok
-let {q,mode}=pq,ms=window.performance.now()-pq.since;pz.n++;pzMark(q,ok);pq.tally.n++;if(ok){pz.ok++;pq.tally.ok++}
+let {q,mode}=pq,ms=window.performance.now()-pq.since;pq.tally.n++;if(ok)pq.tally.ok++
+// Posições das partidas de um rival não entram na nota, nos acertos nem na revisão dos problemas.
+if(mode==='rival'){logTry('problemas','rival:'+q.id,ok,ms,pzTry(q.th));return pzTop()}
+pz.n++;pzMark(q,ok);if(ok)pz.ok++
 if(mode==='nivel'){let old=Math.round(pz.r);Object.assign(pz,rate(pz,q.rt,ok));pq.change=Math.round(pz.r)-old;pzLog()}
 if(pzCosts(mode)){hearts(pz,dayKey());pq.heart=beat(pz,ok)}
 if(mode==='dia'&&pz.daily[pq.day]===undefined)pz.daily[pq.day]=ok
@@ -144,7 +148,7 @@ pz.now=null;pzSave();logTry('problemas',q.id,ok,ms,pzTry(q.th));pzTop()}
 function pzFinish(solved,note=''){
 pzCount(solved);pq.over=true;pq.busy=false;let good=pq.first,T=PZ_THEMES()[pq.q.th]
 if(pq.touched)logDay(d=>{d.puz=[...new Set([...d.puz||[],pq.q.id])];if(pq.mode==='dia')d.daily=true},pq.day)
-html('#pzMsg','<b>'+(good?'✓ '+t('Resolvido!|¡Resuelto!|Solved!|Решено!'):t('Fica para rever.|Queda para repasar.|Saved for review.|Повторим позже.'))+'</b>'+(pq.mode==='nivel'?' <span class="pzDelta">'+(pq.change>=0?'+':'−')+Math.abs(pq.change)+'</span>':'')+(note?' '+note:'')+(pq.heart>0?' '+t('Você ganhou uma vida.|Ganaste una vida.|You got a heart back.|Вы вернули жизнь.'):'')+(T?'<span class="pzWhy"><b>'+T[0]+'.</b> '+T[1]+'</span>':'')+'<small>'+t('Nível do problema: |Nivel del problema: |Puzzle level: |Уровень задачи: ')+pq.q.rt+'</small>')
+html('#pzMsg','<b>'+(good?'✓ '+t('Resolvido!|¡Resuelto!|Solved!|Решено!'):t('Fica para rever.|Queda para repasar.|Saved for review.|Повторим позже.'))+'</b>'+(pq.mode==='nivel'?' <span class="pzDelta">'+(pq.change>=0?'+':'−')+Math.abs(pq.change)+'</span>':'')+(note?' '+note:'')+(pq.heart>0?' '+t('Você ganhou uma vida.|Ganaste una vida.|You got a heart back.|Вы вернули жизнь.'):'')+(T?'<span class="pzWhy"><b>'+T[0]+'.</b> '+T[1]+'</span>':'')+(pq.mode==='rival'?'':'<small>'+t('Nível do problema: |Nivel del problema: |Puzzle level: |Уровень задачи: ')+pq.q.rt+'</small>'))
 $('#pzMsg').className=good?'ok':'';html('#pzPromo','');pzDraw();pzActs();playOn(pzCg,pq.c.fen(),$('#pzActs'));let go=$('#pzActs .main');go?.focus({preventScroll:true});go?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});dayParty();drawStreak()}
 async function pzTryMove(u){
 let run=pzRun,want=pq.q.line[pq.i],c=pq.c;pq.touched=true;pq.busy=true;html('#pzPromo','')

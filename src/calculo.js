@@ -25,3 +25,26 @@ if(gap<=CALC.good||worth(first)>=300&&!(root.mate>0))return 'boa'
 return gap>=CALC.proof?'perde':'boa'}
 // Defesa esquecida: a resposta escrita vale bem menos, para o adversário, que a melhor.
 export const missedReply=(best,given)=>worth(best)-worth(given)>=CALC.slip
+// ---------- Etapa do pensamento que falhou. lines: [{uci:[lances],grade,miss,endLv}]; endLv e níveis vão de 0 (pretas muito melhor) a 4.
+export const STAGES=['resposta','ordem','candidato','cedo','final','ameaca','avaliacao','confianca','ilegal']
+export function thoughtGaps({lines,goodFirst,best=[],lv=null,view=null,view2=null,sure=null,threat=null,saw=null,illegal=0}){
+let out=[],ok=lines.some(l=>l.grade==='forte'&&!l.miss),main=lines.find(l=>l.grade==='forte')||lines[0]
+if(lines.some(l=>l.miss))out.push('resposta')
+if(lines.length&&!lines.some(l=>goodFirst.includes(l.uci[0]))){
+// Mesma ideia, ordem trocada: o melhor lance aparece mais adiante na própria variante.
+if(lines.some(l=>l.uci.some((u,i)=>i>0&&i%2===0&&goodFirst.includes(u))))out.push('ordem');else out.push('candidato')}
+if(main&&!main.miss&&main.grade==='perde'&&main.uci.length<3&&best.length>=3)out.push('cedo')
+if(view2!=null&&main?.endLv!=null&&!main.miss&&Math.abs(view2-main.endLv)>=2)out.push(main.uci.length<3&&!out.includes('cedo')?'cedo':'final')
+if(threat&&saw!=null&&saw!==threat)out.push('ameaca')
+if(view!=null&&lv!=null&&Math.abs(view-lv)>=2)out.push('avaliacao')
+if(sure===2&&!ok||sure===0&&ok)out.push('confianca')
+if(illegal>0)out.push('ilegal')
+return {ok,gaps:STAGES.filter(s=>out.includes(s))}}
+// Posição calma: vários lances equivalentes, nenhum deles captura, xeque nem promoção, e as duas buscas concordam.
+export function calmSpot(fen,shallow,deep){
+if(deep.length<3||deep.some(x=>x.mate!=null)||!shallow.length)return false
+let near=deep.filter(x=>worth(deep[0])-worth(x)<=60),c=new Chess(fen);if(near.length<3||Math.abs(worth(deep[0]))>200)return false
+if(!deep.some(x=>x.pv[0]===shallow[0].pv[0]&&worth(deep[0])-worth(x)<=CALC.near))return false
+return !c.inCheck()&&near.every(x=>{let m=c.moves({verbose:true}).find(m=>m.lan===x.pv[0]);return m&&!m.captured&&!m.promotion&&!/[+#]/.test(m.san)})}
+// Posição de defesa: passar a vez custaria caro, e ainda existe lance que segura.
+export const defendSpot=(now,pass)=>!!now&&!!pass&&worth(now)+worth(pass)>=200&&worth(now)>=-150&&worth(now)<=250

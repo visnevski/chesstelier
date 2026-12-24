@@ -15,6 +15,7 @@ import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
 import {mergeAny,mergeStore} from './copia-regras.js'
+import {targets,squareFacts,standing,gainTier} from './casa-regras.js'
 import {MAPS,posMap} from './mapas-regras.js'
 import {ALL,allMate,cpOf,rankAll,replies} from './todos-regras.js'
 import {readMove} from './cegas-lance.js'
@@ -23,7 +24,7 @@ import {LESSONS,TRAIL,starGame,starsFor,LEVEL_START,tierOf,DIAG,JUDGE,diagResult
 import {THINK,IDEAS,FACTORS,factors,ideasOf,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
 import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertorio-regras.js'
 import {ENDS,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
-import {CALC,readLine,rateFirst,missedReply} from './calculo.js'
+import {CALC,readLine,rateFirst,missedReply,thoughtGaps,calmSpot,defendSpot,toEnglish} from './calculo.js'
 import {SAFE,verdict,mixRound} from './seguro.js'
 import PZ_OPEN from './abertura-problemas.json'
 import {PZ,rate,bandOf,hearts,beat,dayItem,choose,readPack,daysRun} from './nota.js'
@@ -1270,7 +1271,7 @@ html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'
 document.body.classList.toggle('provisional',scanning)
 let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small id="analysisStatus" role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
 html('#content',tab?progress+'<div class="list"><div class="scroll">'+(tab==1?summary():insights()+'<div id="times"><h4>'+t('Uso do tempo|Uso del tiempo|Time usage')+'</h4><p style="padding:0 15px" class="mut">'+(timed?t('Tempo gasto · vermelho indica apuro de tempo|Tiempo usado · rojo indica apuro de tiempo|Time spent · red means time trouble'):noClock())+'</p>'+turns(true)+'</div>')+'</div></div>':
-'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'<button id="allMoves">'+allTitle()+'</button><button id="mapOpen">'+mapTitle()+'</button></div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
+'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'<button id="allMoves">'+allTitle()+'</button><button id="mapOpen">'+mapTitle()+'</button><button id="idealOpen">'+idTitle()+'</button></div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
 if(!tab)coach()
 if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida|Datos de la partida|Game facts')+'</h4>'+gameInfo())
 $('.scroll').scrollTop=old

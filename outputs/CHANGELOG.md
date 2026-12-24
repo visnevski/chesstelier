@@ -1,5 +1,25 @@
 # Mudanças
 
+## 7.99.0-beta (24/12/2026) — Casa ideal da peça e laboratório de cálculo
+
+- Botão "Casa ideal da peça" na análise e no tabuleiro livre: mapa de calor com o ganho ou a perda, em peões, se a peça já estivesse em cada casa vazia.
+- Cada casa diz se é lance legal, se existe caminho ou se é só hipótese. Casa sem caminho nunca aparece como plano.
+- "Testar contra o motor" joga a manobra com o adversário respondendo o melhor, e diz se compensa.
+- Modo "Responder antes de ver": pior peça, casa ideal, caminho e defesa do adversário.
+- Posições impossíveis não vão ao motor.
+- Início: tabuleiro da manchete menor e longe do título; a sombra do peão não é mais cortada na borda.
+- Bateria: 140 de 145 em carga; os 5 restantes (livre, nav iPhone, repertório, tocar88, análise) passaram sozinhos.
+- Testes novos: work/fase9/casa100.mjs e casa100.cjs.
+- Três tipos de posição: ataque e tática, defesa e posição calma. Defesa e calma são conferidas pelo motor antes de aparecer.
+- Sem tempo, 1 minuto ou 3 minutos por posição. O relógio continua de onde parou.
+- Passos opcionais: quem está melhor, ameaça do adversário, avaliação no fim da variante e certeza. O que ficar em branco não conta contra.
+- A correção diz a etapa que falhou: resposta do adversário, ordem, candidatos, parou cedo, avaliação, ameaça, confiança ou lance ilegal. Lance equivalente ao melhor nunca é reprovado.
+- Testes novos: work/fase9/pensamento110.mjs e pensamento110.cjs.
+
+Sem mudança em limiares de classificação, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://6f7af714.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.97.0-beta (24/12/2026) — Animações, mapas do tabuleiro e visual de Treinar
 
 - Animações: telas e cartões entram com suavidade, setas e gráfico se desenham, e os treinos respondem a acerto e erro. "Reduzir movimento" desliga tudo.

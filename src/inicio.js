@@ -103,7 +103,7 @@ return list}
 function showList(){
 if(!remote.length)return html('#results',pupSays(13,t('Busque pelo seu nick para ver as partidas aqui.|Busca por tu usuario para ver las partidas aquí.|Search your username to see games here.')))
 let list=recentMatches()
-html('#results',(recentAt?'<small class="mut">'+t('Atualizado |Actualizado |Updated ')+new Date(recentAt).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small>':'')+(dayList(list)||none()))}
+html('#results',(recentAt?'<small class="mut">'+t('Atualizado |Actualizado |Updated ')+new Date(recentAt).toLocaleString(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small>'+(remote.length&&!recentKept(activeSite,nick(activeSite))?'<small class="mut" id="onlyLooking">'+t('Você está só vendo este jogador: a lista some ao recarregar.|Solo estás mirando a este jugador: la lista desaparece al recargar.|You are just watching this player: the list goes away on reload.|Вы просто смотрите этого игрока: после перезагрузки список исчезнет.')+'</small>':''):'')+(dayList(list)||none()))}
 function historyHtml(){
 if(!historyRows.length)return '<p class="mut">'+t('Nenhuma partida analisada ainda.|Aún no hay partidas analizadas.|No analyzed games yet.')+'</p>'
 return dayList(historyMatches())||none()}

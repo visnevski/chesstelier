@@ -8,9 +8,11 @@ const fiNotice=()=>'<p class="fiNotice mut"><small>'+t('Homenagem não oficial. 
 const fiSpeaks=text=>!/(^|[^\p{L}])(eu|yo|I|я|meus?|minhas?|mis?|my|мои|мой|vamos|bora|let’s)(?=[^\p{L}]|$)/iu.test(String(text).replace(/<[^>]*>/g,' '))
 const firstSentence=x=>{let m=String(x).match(/^.*?[\p{L})%»”][.!?](?=\s|$)/u);return m?m[0]:x}
 // Comentário curto e objetivo: o que o lance fez com a posição e qual era o melhor. Só números e lances do motor.
+// A ideia do lance de abertura: só o que as regras mostram (ocupa o centro, desenvolve, roca).
+function fiIdea(m){try{return capital(purposes(m)[0].s)+'.'}catch{return ''}}
 function fischerAdvice(g,m,a,b,best,reason,shown){
 if(m.san.includes('#'))return t('Xeque-mate.|Jaque mate.|Checkmate.|Мат.')
-if(g.k==5)return t('Lance de teoria: |Jugada de teoría: |Theory move: |Теоретический ход: ')+openingName()+'.'
+if(g.k==5)return t('Lance de teoria: |Jugada de teoría: |Theory move: |Теоретический ход: ')+(m.line?openingName(m)+'. ':'')+fiIdea(m)
 let sign=m.color==='w'?1:-1,x=a?.lines[0]?.v,y=b?.lines[0]?.v,to=b?.end?null:y,pct=v=>Math.round(win(sign*v)),say=best?formatMove(best):''
 let odds=x!=null&&to!=null?t('Chance de vitória: |Probabilidad de victoria: |Winning chances: |Шансы на победу: ')+pct(x)+'% → '+pct(to)+'%. ':''
 // Sem elogio na frente: fica só o que o lance fez.

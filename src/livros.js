@@ -138,7 +138,7 @@ made===1?openBook(last):shelf()}
 const studyId=x=>x.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?lichess\.org\/study\/(?:embed\/)?)?([A-Za-z0-9]{8})(?:[\/?#].*)?$/)?.[1]
 async function studyByLink(){
 let id=studyId($('#bkLink').value),msg=(x,k='')=>{let e=$('#bkLinkMsg');if(e){e.textContent=x;e.className=k}},go=$('[data-bk=baixarEstudo]'),me=bk
-if(!id)return msg(t('Cole o link de um estudo, como lichess.org/study/ seguido de 8 letras.|Pega el enlace de un estudio, como lichess.org/study/ seguido de 8 letras.|Paste a study link, such as lichess.org/study/ followed by 8 letters.|Вставьте ссылку на студию: lichess.org/study/ и 8 символов.'),'no')
+if(!id)return msg(t('Cole o link de um estudo, como lichess.org/study/ seguido de 8 letras ou números.|Pega el enlace de un estudio, como lichess.org/study/ seguido de 8 letras o números.|Paste a study link, such as lichess.org/study/ followed by 8 letters or numbers.|Вставьте ссылку на студию: lichess.org/study/ и 8 символов.'),'no')
 go.disabled=true;msg(t('Baixando…|Descargando…|Downloading…|Загрузка…'));let off=new AbortController,clock=setTimeout(()=>off.abort(),30000)
 try{
 let r=await fetch('https://lichess.org/api/study/'+id+'.pgn?clocks=false',{signal:off.signal,credentials:'omit',referrerPolicy:'no-referrer'})

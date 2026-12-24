@@ -149,7 +149,7 @@ let groups=[
 [t('Dos seus erros|De tus errores|From your mistakes|Из ваших ошибок'),place('quintal'),place('defesa'),place('prevenir'),place('pensar'),
 ['pensar',t('Laboratório de cálculo|Laboratorio de cálculo|Calculation lab|Лаборатория расчёта'),t('Calcule a linha inteira sem mexer as peças|Calcula la línea entera sin mover las piezas|Calculate the whole line without moving the pieces|Рассчитайте весь вариант, не двигая фигур'),'[data-th=lab]'],
 ['pensar',t('Quem está melhor?|¿Quién está mejor?|Who is better?|У кого лучше?'),t('Julgue a posição antes do motor|Juzga la posición antes que el motor|Judge the position before the engine does|Оцените позицию раньше движка'),'[data-th=nota]'],
-['pensar',t('Minha análise de uma partida|Mi análisis de una partida|My own game analysis|Мой разбор партии'),t('O motor fica calado até você responder|El motor calla hasta que respondas|The engine stays quiet until you answer|Движок молчит, пока вы не ответите')]],
+['pensar',t('Minha análise de uma partida|Mi análisis de una partida|My own game analysis|Мой разбор партии'),t('O motor fica calado até você responder|El motor calla hasta que respondas|The engine stays quiet until you answer|Движок молчит, пока вы не ответите'),'#thMine']],
 [pzTitle(),place('modos'),['problemas',t('Problema do dia|Problema del día|Puzzle of the day|Задача дня'),t('Um por dia, sem gastar vida|Uno al día, sin gastar vidas|One a day, no heart spent|Одна в день, без потери жизни'),'[data-pz=dia]'],
 ['problemas',t('Quinze temas|Quince temas|Fifteen themes|Пятнадцать тем'),t('Mate, garfo, cravada, finais e outros|Mate, doble, clavada, finales y otros|Mates, forks, pins, endgames and more|Мат, вилка, связка, эндшпиль и другие')],
 ['problemas',t('Subir de nível|Subir de nivel|Level up|Рост уровня'),t('Com nota própria e cinco vidas por dia|Con nota propia y cinco vidas al día|With its own rating and five hearts a day|Со своим рейтингом и пятью жизнями в день'),'[data-pz=nivel]'],
@@ -166,5 +166,7 @@ let goAfter=null,goRun=0
 function followStep(k){
 if(goAfter?.[0]!==k)return
 let [,q]=goAfter,run=goRun,end=Date.now()+6000;goAfter=null
-let look=()=>{if(run!==goRun||k==='livre'?!free:spot!==k)return;let b=$(q);if(b&&!b.disabled)return pressIt(b);if(Date.now()<end)setTimeout(look,60)};look()}
+let look=()=>{if(run!==goRun||k==='livre'?!free:spot!==k)return;let b=$(q);if(b&&b.tagName!=='BUTTON')return showStep(b);if(b&&!b.disabled)return pressIt(b);if(b&&Date.now()>end-5400)return showStep(b.closest('.step')||b);if(Date.now()<end)setTimeout(look,60)};look()}
+// Seção sem nada para abrir: a página para nela, com o foco.
+function showStep(el){el.scrollIntoView({block:'start'});el.tabIndex=-1;el.focus({preventScroll:true})}
 const boardLinks=()=>'<div class="tools3">'+[['livre',freeTitle()],['livre',t('Jogar contra o motor|Jugar contra el motor|Play the engine'),'#playHere'],['editor',editTitle()],['noticias',nwTitle()]].map(([k,n,then])=>'<button class="sublinha" data-go="'+k+'"'+(then?' data-then="'+then+'"':'')+'>'+n+'</button>').join('')+'</div>'

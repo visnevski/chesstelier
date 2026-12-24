@@ -14,9 +14,13 @@ const winsLetter=()=>t('V|V|W'),drawsLetter=()=>t('E|T|D'),lossLetter=()=>t('D|D
 function remoteRow(pgn,h,white){
 let r=h.Result,when=Date.parse((h.UTCDate||h.Date||'').replaceAll('.','-')+'T'+(h.UTCTime||'12:00:00')+'Z')||0
 return {pgn,opp:white?h.Black:h.White,elo:(white?h.BlackElo:h.WhiteElo)||'',side:white?'w':'b',result:r==='1/2-1/2'?'d':r==='*'||!r?'*':(r==='1-0')===white?'w':'l',speed:speedOf(h.TimeControl),rate:h.TimeControl,when}}
+// Fica guardada a lista da própria conta, ou a que já estava guardada para o mesmo nick.
+function recentKept(site,u){
+let own=ownNicks(site);if(!(own.length&&!own.includes(u)||accounts.get(accountKey(site,u))==='no'))return true
+try{return JSON.parse(localStorage.getItem('paw.recent.'+site))?.u===u}catch{return false}}
 function keepRecent(site,u){recentAt=Date.now()
 // Buscar outra pessoa não apaga a lista guardada da própria conta.
-let own=ownNicks(site);if(own.length&&!own.includes(u)||accounts.get(accountKey(site,u))==='no')return
+if(!recentKept(site,u))return
 try{localStorage.setItem('paw.recent.'+site,JSON.stringify({u,at:recentAt,rows:remote.slice(0,60)}))}catch{}}
 function storedRecent(){
 remote=[];recentAt=0

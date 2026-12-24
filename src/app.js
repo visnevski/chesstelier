@@ -598,7 +598,7 @@ m.hasClock=now!=null||emt!=null
 m.spent=emt??(now!=null&&prev[a]!=null?Math.max(0,+(prev[a]+inc-now).toFixed(3)):null)
 if(now==null&&emt!=null&&prev[a]!=null)now=Math.max(0,prev[a]+inc-emt)
 m.low=now!=null&&base!=null&&now<base*C.lowClockFraction;prev[a]=now;m.times={...prev}
-if(standardStart&&i<C.bookPlies){seq+=(i?' ':'')+m.san;if(prefixes.has(seq))limit=i+1;if(eco[seq])op=eco[seq]}
+if(standardStart&&i<C.bookPlies){seq+=(i?' ':'')+m.san;if(prefixes.has(seq))limit=i+1;if(eco[seq])op=eco[seq];m.line=op}
 arr.push(point(c,m,i+1<hist.length))})
 extra=null;cycle=null;original=src;timed=hist.some(m=>m.hasClock);example=isDemo||!!famousNext;game=arr;moves=hist;h=headers;if((!h.Result||h.Result==='*')&&hist.at(-1)?.san.endsWith('#'))h.Result=hist.at(-1).color==='w'?'1-0':'0-1';book=limit;opening=[h.ECO,h.Opening].filter(Boolean).join(' · ');if(!h.Opening&&op)opening=op
 cancelLookup();home=false;endFree();markPlace();document.body.classList.remove('home');rawAcc=recordMeta.get(histID(original))||null;expanded=false;tab=1;me=chosenSide||null;savedRecord=item;if(!item)review=preferredReview();famousTake();legacy=!!item&&!item.analyses?.[review]?.moves?.length;flip=me=='b';begin();if(openAt)tab=0;else autoGuide();go(openAt);openAt=0;cg.redrawAll();window.scrollTo(0,0)}
@@ -748,7 +748,7 @@ let ready=prepareEngine();ready.catch(()=>{})
 if(saved){game.forEach((p,i)=>put(p,saved.base[i]));verified={};for(let [i,res] of Object.entries(saved.deep))verified[i]={...game[i],...res};chosen=new Set(saved.ids);return finish()}
 for(let [d,n] of [[C.previewDepth,1],[review,2]]){
 if(n>1){engineLoading=true;schedule();await ready;if(token!=version)return;engineLoading=false}
-pass=n;passStart=window.performance.now()
+pass=n;pace={nodes:0,count:0,first:0,t0:0,doubts:n>1?[...doubts().values()]:[]}
 let lite=full&&n===1,indices=game.map((p,i)=>i)
 let data={},todo=[],copies=new Map(),writes=[]
 let hits=await readPositions(indices.map(i=>game[i]),d,n,lite)
@@ -764,6 +764,7 @@ await Promise.all(pool.slice(0,size).map(async w=>{
 while(todo.length){
 let i=todo.shift(),p=game[i],res=await compute(w,p,d,n,1,token)
 if(token!=version)throw Error('cancel')
+pace.nodes+=res.nodes||0;if(!pace.count++){pace.first=pace.nodes;pace.t0=window.performance.now()}
 for(let j of copies.get(p.fen)){data[j]=res;if(n===1)put(game[j],res);completed++}
 if(n===1)writes.push([key(p,d,n,lite),res]);else storage('positions',key(p,d,n,lite),res)
 if(n===1)schedule();else progressOnly()}}))
@@ -772,13 +773,27 @@ if(writes.length)db.then(database=>{if(database){let store=database.transaction(
 if(lite)clearPool()
 game.forEach((p,i)=>put(p,data[i]))}
 await usable(token)}
-let passStart=0,passFrom=0
+let passFrom=0,pace={nodes:0,count:0,first:0,t0:0,doubts:[]}
+// quanto a mais uma posição custa na conferência, por número de linhas pedido
+const deepCost=n=>[0,.55,1.5,2.1][n]*1.42**(C.verifyDepth[review]-review)
+// lances que vão para a conferência e quantas linhas cada um pede
+function doubts(ss=computeStats()){
+let m=new Map(),need=(i,n)=>m.set(i,Math.max(n,m.get(i)||0))
+for(let s of ss)if(s&&C.verifyClasses.includes(s.k)){
+let i=s.i;need(i,1);need(i-1,s.brill[1]?3:2)
+if(i>=2&&(s.k===9||ss[i-1]?.peLoss>=C.miss))need(i-2,1)}
+return m}
+// Segundos até o fim, com a conferência. A velocidade conta a partir da primeira posição pronta, sem o tempo de ligar o motor.
+// 1,35: medido, a conferência costuma passar da conta simples.
+function secondsLeft(){
+let sec=(window.performance.now()-pace.t0)/1000,rate=(pace.nodes-pace.first)/sec,avg=pace.nodes/pace.count
+if(pace.count<Math.max(5,(game.length-passFrom)*.4)||!(rate>0))return 0
+let l=pace.doubts.map(n=>avg*deepCost(n)),deep=l.length?Math.max(l.reduce((a,b)=>a+b,0),Math.max(...l)*Math.min(l.length,workerLimit()))*1.35:0
+return ((game.length-completed)*avg+deep)/rate}
 // a partir daqui a tela já vale: a verificação profunda só refina os lances escolhidos
 async function usable(token){
-let ss=computeStats(),need=(i,n)=>plan.set(i,Math.max(n,plan.get(i)||0))
-for(let s of ss)if(s&&C.verifyClasses.includes(s.k)){
-let i=s.i;chosen.add(i);need(i,1);need(i-1,s.brill[1]?3:2)
-if(i>=2&&(s.k===9||ss[i-1]?.peLoss>=C.miss))need(i-2,1)}
+let ss=computeStats();plan=doubts(ss)
+for(let s of ss)if(s&&C.verifyClasses.includes(s.k))chosen.add(s.i)
 for(let i of plan.keys())pendingDeep.add(i)
 firstLook={k:ss.map(s=>s?.k),acc:['w','b'].map(c=>percentOf(ss.filter(s=>s&&game[s.i].m.color===c)))}
 scanning=false;verifying=true;completed=game.length;readyTime=(window.performance.now()-started)/1000
@@ -796,13 +811,13 @@ if(token!=version)return
 let keep=(g,res)=>{for(let i of g.ids)deepBuffer.set(i,res)}
 todo=todo.filter((g,k)=>{if(hits[k])keep(g,hits[k]);return !hits[k]})
 // esforço previsto em nós, corrigido com o que já terminou
-for(let g of todo)g.cost=Math.max(2000,(game[g.i].nodes||20000)*[0,.55,1.5,2.1][g.n]*1.42**(d-review))
+for(let g of todo)g.cost=Math.max(2000,(game[g.i].nodes||20000)*deepCost(g.n))
 todo.sort((a,b)=>b.cost-a.cost)
 let total=todo.reduce((x,g)=>x+g.cost,0),spent=0,guess=0,finished=0,size=Math.min(todo.length,workerLimit()),running=new Map(),t0=window.performance.now()
 let measure=()=>{
 let k=finished>1?spent/guess:1,run=[...running].map(([w,g])=>({n:w.nodes||0,left:Math.max(g.cost*k-(w.nodes||0),g.cost*k*.12)})),queued=todo.reduce((x,g)=>x+g.cost,0)*k
-let done=spent+run.reduce((x,r)=>x+r.n,0),left=queued+run.reduce((x,r)=>x+r.left,0),sec=(window.performance.now()-t0)/1000,rate=done/sec
-effort={sure:finished>1&&done/(done+left||1)>=.3,over:!todo.length&&[...running].some(([w,g])=>w.nodes>=g.cost*k),done:Math.max(done,effort?.token===token?effort.done/effort.total*(done+left):0),total:done+left||1,eta:sec>1.5&&rate?Math.max(left/rate,Math.max(0,...run.map(r=>r.left))*size/rate):0,token}}
+let done=spent+run.reduce((x,r)=>x+r.n,0),left=queued+run.reduce((x,r)=>x+r.left,0)
+effort={rest:todo.length+running.size,done:Math.max(done,effort?.token===token?effort.done/effort.total*(done+left):0),total:done+left||1,token}}
 let clock=setInterval(()=>{if(token!==version||!verifying||deepDone)return clearInterval(clock);measure();progressOnly()},1000)
 refresh()
 while(pool.length<size)createWorker()
@@ -889,12 +904,12 @@ a.thinking=false;playTurn(result.lines[0].seq[0])}
 catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
-let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?match.bot==='clube'?t('Não deu para carregar este nível. Confira a internet e toque em Nova partida.|No se pudo cargar este nivel. Revisa la conexión y toca Nueva partida.|This level could not be loaded. Check your connection and tap New game.|Не удалось загрузить уровень. Проверьте интернет и нажмите «Новая партия».'):t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
+let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?match.bot==='clube'?t('Não deu para carregar este nível. Confira a internet e toque em Jogar outra.|No se pudo cargar este nivel. Revisa la conexión y toca Jugar otra.|This level could not be loaded. Check your connection and tap Play another.|Не удалось загрузить уровень. Проверьте интернет и нажмите «Сыграть ещё».'):t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
 html('.tabs','<b style="padding:16px">'+(match.alvo?t('Desafio |Desafío |Challenge |Испытание ')+(DS.findIndex(x=>x.id===match.alvo)+1)+' · '+t(dsBy(match.alvo).n):match.bot==='clube'?clbName(match.level)+' · '+clbShow(match.level):match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
 if((over||match.resigned)&&match.trilha){match.trilha=false;match.trilhaFim=true;begGameOver()}
 html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'||match.bot==='clube'&&clbOf(match.level).livro&&fischerOn()?'fischer':'')+'<div><strong>'+(match.alvo&&!match.problem?dsMessage(match):msg)+'</strong>'+(match.alvo&&!last?'<p>'+dsGoal(dsBy(match.alvo))+'</p>':'')+(last?describe(last):'')+(match.treino&&!over?'<p id="clbFell" class="clbFell" role="status" '+(match.fell?'':'hidden')+'>'+(match.fell?clbFellText():'')+'</p>':'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
-html('.bottom',bookReturn()+(match.trilhaFim?'<button class="main" data-beg="voltar">'+t('Continuar a trilha|Seguir el camino|Continue the path|Продолжить путь')+'</button>':'')+(match.alvo?dsNext(match):'')+(over?'':clbBarButton())+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Nova partida|Nueva partida|New game|Новая партия')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
+html('.bottom',bookReturn()+(match.trilhaFim?'<button class="main" data-beg="voltar">'+t('Continuar a trilha|Seguir el camino|Continue the path|Продолжить путь')+'</button>':'')+(match.alvo?dsNext(match):'')+(over?'':clbBarButton())+(over?'':'<button id="resign" '+(match.moves.length?'':'disabled')+'>'+t('Desistir|Rendirse|Resign|Сдаться')+'</button>')+'<button id="again">'+t('Jogar outra|Jugar otra|Play another|Сыграть ещё')+'</button>'+(match.moves.length>1?'<button id="analyzeMatch" class="'+(over?'main':'')+'">'+t('Analisar esta partida|Analizar esta partida|Analyze this game|Анализировать партию')+'</button>':'')+'<button class="'+(over&&match.moves.length>1?'':'main')+'" id="leaveMatch">'+(free?t('Sair da partida|Salir de la partida|Leave the game|Выйти из партии'):t('Voltar à revisão|Volver a la revisión|Return to review'))+'</button>')
 html('footer','');html('#badge','');cg.setAutoShapes([])
 for(let el of document.querySelectorAll('.clock'))el.textContent='—'}
 function resignMatch(){
@@ -977,14 +992,15 @@ if(failed)return friendly('wasm')
 if(verifying){
 if(deepDone)return t('Conferência pronta. Ela aparece quando você sair do treino.|Verificación lista. Aparecerá al salir del entrenamiento.|Check finished. It will show when you leave practice.')
 if(liveJob&&pool.length===1)return t('Resultado pronto · conferência em pausa enquanto você explora|Resultado listo · verificación en pausa mientras exploras|Result ready · check paused while you explore')
-let eta=effort?.sure&&!effort.over?approx(effort.eta):''
-return t('Resultado pronto · refinando dúvidas|Resultado listo · afinando dudas|Result ready · refining doubts|Результат готов · уточняем спорное')+(eta?' · '+eta:'')}
+// Uma posição difícil sozinha pode dobrar o tempo: aqui vale o número exato do que falta, não um palpite.
+let n=effort?.rest
+return t('Resultado pronto · refinando dúvidas|Resultado listo · afinando dudas|Result ready · refining doubts|Результат готов · уточняем спорное')+(n?' · '+(n>1?t('faltam |faltan ||осталось ')+n+t('|| left|'):t('falta 1|falta 1|1 left|осталось 1')):'')}
 if(unverified)return t('Resultado disponível sem a conferência final|Resultado disponible sin la verificación final|Result available without the final check')
 if(!scanning)return t('Análise concluída em |Análisis completado en |Analysis completed in ')+decN(elapsed,1)+' s'
 if(downloading())return downloadText()
 if(engineLoading&&pass==1)return t('Resultado provisório pronto · carregando o motor completo|Resultado provisional listo · cargando el motor completo|Provisional result ready · loading the full engine')
-let did=completed-passFrom,left=did>=Math.max(4,workerLimit()*2)?(window.performance.now()-passStart)/1000/did*(game.length-completed):0
-return (pass==1?t('Prévia · notas provisórias|Vista previa · notas provisionales|Preview · provisional scores|Предпросмотр · оценки предварительные'):t('Analisando · notas provisórias|Analizando · notas provisionales|Analyzing · provisional scores|Анализ · оценки предварительные'))+(pass>1&&approx(left)?' · '+approx(left):'')}
+let eta=pass>1?approx(secondsLeft()):''
+return (pass==1?t('Prévia · notas provisórias|Vista previa · notas provisionales|Preview · provisional scores|Предпросмотр · оценки предварительные'):t('Analisando · notas provisórias|Analizando · notas provisionales|Analyzing · provisional scores|Анализ · оценки предварительные'))+(eta?' · '+eta:'')}
 let queued=false
 function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;if(scanning&&pass>1)progressOnly();else paint()},160)}}
 function san(p,line){let c=new Chess(p.fen),a=[];for(let u of line.slice(0,9)){try{a.push(c.move(u).san)}catch{break}}return a}
@@ -1126,10 +1142,11 @@ const openings=[
 ['Scandinavian Defense','Defesa Escandinava','Defensa escandinava'],['Caro-Kann Defense','Defesa Caro-Kann','Defensa Caro-Kann'],['Ruy Lopez','Abertura Espanhola','Apertura española'],['London System','Sistema Londres','Sistema Londres'],
 ['Four Knights Game','Abertura dos Quatro Cavalos','Apertura de los cuatro caballos'],['Scotch Game','Abertura Escocesa','Apertura escocesa'],['Vienna Game','Abertura Vienense','Apertura vienesa'],['Pirc Defense','Defesa Pirc','Defensa Pirc'],['Dutch Defense','Defesa Holandesa','Defensa holandesa'],
 ["Queen's Gambit Declined","Gambito da Dama Recusado","Gambito de dama declinado"],["Queen's Gambit Accepted","Gambito da Dama Aceito","Gambito de dama aceptado"],["Queen's Gambit","Gambito da Dama","Gambito de dama"],["King's Gambit","Gambito do Rei","Gambito de rey"],["King's Indian Defense","Defesa Índia do Rei","Defensa india de rey"],["King's Pawn Game","Abertura do Peão do Rei","Apertura de peón de rey"],["Queen's Pawn Game","Abertura do Peão da Dama","Apertura de peón de dama"]]
-function openingName(){
-let text=opening||t('Abertura desconhecida|Apertura desconocida|Unknown opening')
+// Com um lance, vale o nome que a abertura já tinha ali: 1.e4 sozinho ainda não é Siciliana.
+function openingName(m){
+let text=(m?m.line:opening)||t('Abertura desconhecida|Apertura desconocida|Unknown opening')
 let code=text.match(/^[A-E]\d\d · /)?.[0]||''
-return esc(opening?code+translateOpening(text.slice(code.length)):text)}
+return esc(m||opening?code+translateOpening(text.slice(code.length)):text)}
 function rules(){
 let pct=x=>comma(+(x*100).toFixed(2))+'%',range=(a,b)=>pct(a)+' – '+pct(b)
 return [
@@ -1158,7 +1175,7 @@ const lineKey=()=>(visible(cur())?.lines?.[0]?.seq||[]).slice(0,3).join(' ')
 function adviceText(g,m,a,b,secret){
 let rival=me&&m.color!==me,hit=g.trade.hit
 if(m.san.includes('#'))return t('Xeque-mate. A partida terminou.|Jaque mate. La partida terminó.|Checkmate. The game is over.')
-if(g.k==5)return openingName()+'. '+(teach(g,m,a,b,secret,null,shownLine(m))||(/Sicilian/.test(opening)?t('As pretas disputam o centro pela coluna c.|Las negras luchan por el centro desde la columna c.|Black contests the center from the c-file.'):t('Este lance segue a teoria da abertura.|Esta jugada sigue la teoría de apertura.|This follows opening theory.')))
+if(g.k==5)return (m.line?openingName(m)+'. ':'')+(teach(g,m,a,b,secret,null,shownLine(m))||(m.san==='c5'&&/Sicilian/.test(m.line)?t('As pretas disputam o centro pela coluna c.|Las negras luchan por el centro desde la columna c.|Black contests the center from the c-file.'):t('Este lance segue a teoria da abertura.|Esta jugada sigue la teoría de apertura.|This follows opening theory.')))
 let lesson=a&&b?teach(g,m,a,b,secret,branch.length>1?branch.at(-2).m:branch.length?game[idx].m:game[idx-1]?.m,shownLine(m)):'';if(lesson)return lesson
 if(g.k==0)return t('O sacrifício de material mantém uma boa posição.|El sacrificio de material mantiene una buena posición.|The material sacrifice preserves a good position.')
 if(g.k==1)return g.unique?t('Só este lance se destaca das alternativas.|Solo esta jugada destaca entre las alternativas.|This is the only move that stands out.'):t('O lance aproveita o erro anterior e muda o equilíbrio.|La jugada aprovecha el error anterior y cambia el equilibrio.|This exploits the last mistake and shifts the balance.')

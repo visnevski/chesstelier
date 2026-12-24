@@ -972,3 +972,5 @@ square.estrela{background:center/64% no-repeat url("data:image/svg+xml,%3Csvg xm
 @media(max-width:620px){.rev.rev #nota{flex:0 1 auto;min-width:0}.rev.rev #nota:not(:has(small:empty)){flex-wrap:wrap;justify-content:flex-end}#content #coach>div,.lance{min-width:0;overflow-wrap:anywhere}}
 @media(max-width:880px){.quizAt{position:fixed;left:0;right:0;bottom:calc(var(--dockH,0px)/var(--zoom,1));z-index:29;padding:9px 14px!important;background:var(--canvas);border-top:1px solid var(--rule,var(--line))}#coach{scroll-margin-bottom:150px}body:has(.quizAt) footer{padding-bottom:84px}}
 @media(min-width:881px){#plan:has(>#capa,#capa){overflow-x:clip}}
+/* No celular a página já rola: a lista de lances vai inteira. */
+@media(max-width:880px){#content .list:has(.turn):not(:has(#times)) .scroll,.rev .list:has(.turn) .scroll{max-height:none;overflow:visible;scroll-snap-type:none}}

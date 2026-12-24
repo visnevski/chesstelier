@@ -1,5 +1,20 @@
 # Mudanças
 
+## 7.82.0-beta (24/12/2026) — Tempo da análise e correções do QA na 7.81.0
+
+- Tempo restante da análise: conta a conferência final, mede a velocidade sem o tempo de ligar o motor e só aparece com base suficiente. Durante a conferência aparece quantas posições faltam, no lugar de um palpite de tempo.
+- Partidas: buscar de novo o mesmo jogador atualiza a lista guardada, mesmo com "só estou vendo". Quando a lista ou o diagnóstico de outra pessoa não fica salvo, a tela avisa.
+- Análise no celular: a lista de lances rola com a página, sem rolagem dentro de rolagem; as setas continuam à vista.
+- Datas: Treinar usa o mesmo dia local de Partidas.
+- Explicação dos lances de abertura: usa o nome que a abertura tinha naquele lance (1.e4 não é mais "Siciliana") e diz a ideia do lance.
+- "Minha análise de uma partida" e "Revisar os que errei" abrem na seção certa.
+- Contra o bot: o botão de baixo agora é "Jogar outra", para não repetir "Nova partida".
+- Livros: o ID do estudo tem 8 letras ou números.
+
+Sem mudança em limiares, fórmulas de precisão nem calibração.
+
+[Publicada e verificada](https://2bc837b5.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.81.0-beta (23/12/2026) — Correções do QA profundo da 7.80.0
 
 Graves

@@ -17,7 +17,7 @@ const clbTrain=()=>kept('paw.clubeBarra')==='1'
 async function clubMove(a,token){
 let c=a.c,x=clbOf(a.level),start=window.performance.now(),u,legal=c.moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||''))
 if(legal.length===1)u=legal[0]
-else if(x.net){let net=await clbLoad(x.net),l=clbMoves(net,[...c.history({verbose:true}).map(m=>m.before),c.fen()].slice(-9),legal);let st=a.estilo;if(st==='aberturas')u=clbBookMove(c);if(!u&&CLB_STYLES[st])u=clbStyled(clbRows(c,l,x),x,st);if(!u){if(x.guarda)l=clbGuard(c,l,x,Chess);u=clbTemper(l,x)}}
+else if(x.net){let net=await clbLoad(x.net),l=clbMoves(net,[...c.history({verbose:true}).map(m=>m.before),c.fen()].slice(-9),legal);let st=a.estilo;if(st==='aberturas')u=clbBookMove(c);if(st==='rival')u=rvBookMove(c);if(!u&&CLB_STYLES[st])u=clbStyled(clbRows(c,l,x),x,st);if(!u){if(x.guarda)l=clbGuard(c,l,x,Chess);u=clbTemper(l,x)}}
 else{u=x.livro&&fischerOn()?fischerBookMove(c):null
 if(!u){let w=pool[0]||createWorker();await w.ready;if(match!==a)return null
 w.postMessage('setoption name Skill Level value '+C.skillMax);w.postMessage('setoption name UCI_LimitStrength value '+!!x.elo);if(x.elo)w.postMessage('setoption name UCI_Elo value '+x.elo)

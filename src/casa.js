@@ -16,6 +16,7 @@ iniciante:['flag',begTitle(),t('Lições curtas do zero e teste de nível|Leccio
 prevenir:['shield',prTitle(),t('Decida se um lance perde algo antes de jogar|Decide si una jugada pierde algo antes de jugarla|Decide whether a move loses something before playing it|Решите, теряет ли ход что-то, до того как сыграть'),'prevent'],
 pensar:['mind',thTitle(),t('Partida real, quem está melhor? e a sua análise sem motor|Partida real, ¿quién está mejor? y tu análisis sin motor|Real game, who is better? and your own analysis without an engine|Как в партии, у кого лучше и свой разбор без движка'),'think'],
 rival:['flag',rvTitle(),t('As aberturas dele e o que treinar, pelo nick público|Sus aperturas y qué entrenar, por su nombre público|Their openings and what to practice, from a public username|Его дебюты и что тренировать, по открытому нику'),'rivalGo'],
+trilhas:['list',tlTitle(),t('Cinco níveis, com o próximo passo para você|Cinco niveles, con tu próximo paso|Five levels, with your next step|Пять уровней и ваш следующий шаг')],
 modos:['clock',mdTitle(),t('Corrida, sem errar, tempo por problema e às cegas|Carrera, sin fallar, tiempo por problema y a ciegas|Race, no misses, time per puzzle and blindfold|Гонка, без ошибок, время на задачу и вслепую'),'modosGo'],
 noticias:['flag',nwTitle(),t('Torneios ao vivo, resultados e partidas para analisar|Torneos en vivo, resultados y partidas para analizar|Live tournaments, results and games to analyze|Турниры, результаты и партии для разбора')],
 diagnostico:['bulb',dgTitle(),t('Suas últimas 15 partidas, o que pesa mais e por onde começar|Tus últimas 15 partidas, qué pesa más y por dónde empezar|Your last 15 games, what weighs most and where to start|Последние 15 партий: что важнее и с чего начать')],
@@ -27,7 +28,7 @@ cegas:['mind',blTitle(),t('Partida e aberturas sem ver as peças, por texto ou v
 defesa:['shield',defTitle(),t('Converta, sobreviva e resista nas suas próprias posições|Convierte, sobrevive y resiste en tus propias posiciones|Convert, survive and resist in your own positions|Реализация, спасение и защита в ваших позициях'),'defesaGo'],
 armadilhas:['flag',trapTitle(),t('Treze armadilhas, para aplicar e para evitar|Trece trampas, para aplicar y para evitar|Thirteen traps, to set and to avoid|Тринадцать ловушек: поставить и избежать'),'armadilhasGo'],
 historicas:['book',histTitle(),t('41 partidas famosas para assistir ou adivinhar|41 partidas famosas para ver o adivinar|41 famous games to watch or guess|41 знаменитая партия: смотреть или угадывать'),'historicasGo'],
-visao:['bulb',visTitle(),t('Capturas e xeques à vista, contra o relógio|Capturas y jaques a la vista, contrarreloj|Spot captures and checks, against the clock|Взятия и шахи, на время'),'visaoGo'],
+visao:['bulb',visTitle(),t('Capturas, xeques, ameaças, peças sem defesa e memória|Capturas, jaques, amenazas, piezas sin defensa y memoria|Captures, checks, threats, undefended pieces and memory|Взятия, шахи, угрозы, фигуры без защиты и память'),'visaoGo'],
 clube:['board',clubName(),t('Vinte níveis, do 100 ao 4000, com modo treino|Veinte niveles, del 100 al 4000, con modo entrenamiento|Twenty levels, from 100 to 4000, with a training mode|Двадцать уровней, от 100 до 4000, с режимом тренировки'),'clubeGo'],
 desafios:['flag',dsTitle(),t('Onze níveis: o motor com menos peças ou com regras|Once niveles: el motor con menos piezas o con reglas|Eleven levels: the engine with fewer pieces or with rules|Одиннадцать уровней: движок с меньшим числом фигур или с ограничениями'),'desafiosGo'],
 fischer:['crown',fiTitle(),t('Lances de partidas reais, aberturas dele e um bot de |Jugadas de partidas reales, sus aperturas y un bot de |Moves from real games, his openings and a bot rated |Ходы из реальных партий, его дебюты и бот силой ')+FI_ELO,'fischerGo'],
@@ -119,6 +120,7 @@ if(k==='curso')openCourse()
 if(k==='estudo')openStudy()
 if(k==='diagnostico')openCheckup()
 if(k==='noticias')openNews()
+if(k==='trilhas')openPaths()
 if(k==='modos')openModes()
 if(k==='rival')openRival()
 if(k==='armadilhas')openTraps()
@@ -152,7 +154,7 @@ const newsKey='paw.news'
 function newsDot(){document.body.classList.toggle('hasNews',kept(newsKey)!==NEWS[0][0])}
 if(!kept(newsKey)&&!kept('paw.guide.home')&&!kept('paw.days'))keep(newsKey,NEWS[0][0])
 // "Experimentar" leva à novidade mais útil da versão. Só para lugares que existem.
-const NEWS_GO={'8.06-beta':'modos','8.05-beta':'livros','8.04-beta':'editor','8.03-beta':'curso','8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
+const NEWS_GO={'8.07-beta':'trilhas','8.06-beta':'modos','8.05-beta':'livros','8.04-beta':'editor','8.03-beta':'curso','8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
 const newsTry=v=>NEWS_GO[v]?'<button class="sublinha" data-go="'+NEWS_GO[v]+'">'+t('Experimentar: |Probar: |Try it: |Попробовать: ')+PLACES()[NEWS_GO[v]][1]+'</button>':''
 function showNews(){
 let at=NEWS.findIndex(x=>x[0]===kept(newsKey))

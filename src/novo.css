@@ -1036,3 +1036,7 @@ dialog#details:has(#mapa){width:min(1000px,94vw);max-width:none}.mapWrap{display
 .rev.rev.grande:not(.maisLinhas)[data-aba="0"] #lines:has(.pv:only-child) .pv>*{flex:none}
 .rev.rev.grande:not(.maisLinhas)[data-aba="0"] #engine:has(.pv:only-child) #moreLines{position:absolute;right:0;bottom:4px;margin:0}}
 .cyTable{width:100%;border-collapse:collapse;margin:8px 0 14px}.cyTable th,.cyTable td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;font-weight:400}.cyTable thead th{color:var(--mut);font-size:13px}.cyTable td:last-child{white-space:nowrap}
+.memHand{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;max-width:360px}.memHand button{min-width:44px;min-height:44px;padding:3px;display:grid;place-items:center;background:var(--field)}.memHand button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}.memHand .mini,.memHand .mini piece{width:34px;height:34px;display:block}.memHand .mini piece{position:static;background-size:cover}#memForm{width:100%;align-items:center}
+@media(max-width:880px){.pzSide:has(.memHand){display:flex;flex-direction:column}.pzSide:has(.memHand)>#begActs{order:-1;margin:8px 0}}
+.tlLevels button{display:grid;gap:2px;text-align:left}.tlRow small{display:block}.tlRow .tlState{margin-top:4px;color:var(--ink)}
+.modes button[aria-pressed=true],.modes button[aria-pressed=true]:hover{background:var(--ink)!important;color:var(--canvas)!important}.modes button[aria-pressed=true] small{color:inherit}

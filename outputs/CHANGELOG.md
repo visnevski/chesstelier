@@ -1,5 +1,16 @@
 # Mudanças
 
+## 8.07-beta (25/12/2026) — Trilhas, visão e memória, livro do rival
+
+- Treinar, Trilhas por nível: cinco níveis. O modo guiado mostra 3 próximos passos, escolhidos pelo desempenho em cada habilidade; "Ver tudo" mostra o nível inteiro. Dá para trocar o nível e marcar o que já domina.
+- Visão tática: "O que o adversário ameaça capturar?", "Que peças dele estão sem defesa?" e Remontar a posição (olhar, esconder e pôr as peças de volta, por toque ou digitando a casa).
+- Preparar contra um rival: linhas que ele mais repete, por cor e ritmo, e o que ele joga que o seu repertório não cobre. O parceiro de clube pode seguir as aberturas dele; depois joga como gente do nível escolhido, não como o rival. Só partidas públicas.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: memoria160 (gabaritos conferidos em 750 posições por cálculo independente), livrorival161, rivalbot161, trilhas162 (todos os passos abrem). Bateria completa: 176 de 177; o repertorio estourou o tempo com a máquina cheia e passou isolado.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://0a2b2e2e.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.06-beta (25/12/2026) — Ciclos de problemas e repertório por link
 
 - Treinar, Modos de tática, Ciclos: conjunto fixo de 20, 50 ou 100 problemas (por tema, por abertura das suas partidas ou os que você errou), em 3, 5 ou 7 ciclos. Mostra acerto e tempo de cada ciclo, refaz os errados e marca uma revisão 14 dias depois do último.

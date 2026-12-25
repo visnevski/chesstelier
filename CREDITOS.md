@@ -13,6 +13,7 @@ O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chessteli
 | chess-diagram-net (leitor de diagramas, `src/leitor/diagrama/`, sem alterações) | regard2462 | AGPL-3.0-or-later (`src/leitor/diagrama/LICENSE`) | <https://github.com/regard2462/chess-diagram-net> |
 | Fontes do pdf.js · pdf.js fonts: Liberation, Foxit | Red Hat; Foxit e autores do PDFium | GPL-2.0 com exceção para fontes · with font exception; BSD-3-Clause | `leitor/fontes/` |
 | Livro · Book: Chess Fundamentals, 1921, partes I e II (`src/pacotes/capablanca1.json` e `src/pacotes/capablanca.json`; notação dos lances convertida, posições da parte I lidas dos diagramas e conferidas; alguns exemplos ficaram de fora) | José Raúl Capablanca (1888–1942) | Domínio público · Public domain | <https://www.gutenberg.org/ebooks/33870> |
+| Livro · Book: The Blue Book of Chess, 1910 (`src/pacotes/bluebook.json`; só as 85 partidas ilustrativas com as notas; nome da abertura dado pela base do Lichess; lances conferidos) | Howard Staunton (1810–1874) e editores anônimos · and anonymous editors | Domínio público · Public domain | <https://www.gutenberg.org/ebooks/16377> |
 | Aberturas · Openings (`src/*.tsv`) | Lichess chess-openings | CC0-1.0 | <https://github.com/lichess-org/chess-openings> |
 | Peças · Pieces: Cburnett | Colin M. L. Burnett | GPL-2.0-or-later | Chessground |
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |

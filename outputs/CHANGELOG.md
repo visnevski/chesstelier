@@ -1,5 +1,27 @@
 # Mudanças
 
+## 8.22-beta (25/12/2026) — Repertórios prontos
+
+- Em Aberturas, Meu repertório, Criar e editar: quatro repertórios para adicionar com um toque. Brancas com 1. e4 ou com o Londres; pretas com Caro-Kann e Eslava, ou com 1... e5 e o Gambito da Dama Recusado.
+- São 117 linhas com variantes secundárias e 450 decisões do lado de quem estuda, conferidas no Stockfish. Nas medições em profundidade 16, nenhuma perde mais de 0,6 peão em relação ao lance preferido do motor.
+- Depois de adicionado, é um repertório comum: dá para editar, treinar e exportar.
+- Sem revisão de um jogador titulado. A tela continua mostrando as lacunas que cada um deixa.
+- CREDITOS.md lista os serviços externos e o que cada um recebe.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: prontos179. Bateria completa: 195 de 195.
+- Não testado: iPhone, Android e Safari reais.
+
+## 8.21-beta (25/12/2026) — Segunda obra na Biblioteca
+
+- The Blue Book of Chess (1910, Howard Staunton e editores anônimos), em domínio público: 85 partidas ilustrativas, com 280 notas em inglês e o nome da abertura tirado dos lances. Só baixa quando alguém abre.
+- Todos os lances foram conferidos. Quatro partidas começam com uma peça ou um peão a menos, como no livro.
+- As análises de abertura do livro não entraram: são de 1910 e estão superadas.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: bluebook178, biblioteca156. Mesma bateria da 8.22.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://a78bdd20.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.20-beta (25/12/2026) — Partidas reais no curso de estratégia
 
 - 23 módulos ganharam um exercício final sem ajuda, tirado de partida real do acervo. O lance do mestre foi conferido no Stockfish.

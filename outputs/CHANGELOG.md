@@ -1,5 +1,16 @@
 # Mudanças
 
+## 8.16-beta (25/12/2026) — Parte I do livro do Capablanca e três aberturas
+
+- Biblioteca: parte I de Chess Fundamentals (1921, domínio público), 67 capítulos com texto, lances e variantes. As posições vêm dos diagramas do livro, lidas pelo leitor do site e conferidas uma a uma. Só entrou o que roda legalmente. Ficaram de fora os exemplos 32, 63, 64 e 66 e um trecho do 59.
+- Cursos de abertura: Inglesa, Gambito Vienense e Petrov. São 15, em beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Testes novos: 3.000 partidas analisadas (abre em até 2,7 s, maior travada 0,4 s, memória estável em 60 trocas de tela) e o site no Firefox (telas e análise com motor).
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: parte1-175, volume173, firefox174, biblioteca156, curso150. Bateria completa: 188 de 191; clube, repertorio e rapido4 falharam com a máquina carregada e passaram isolados.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://caa85e43.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.15-beta (25/12/2026) — Curso de estratégia com 31 módulos
 
 - Curso de estratégia: Iniciativa, Manobras, Transformar uma vantagem e Escolher o plano em posição calma, com posições de partidas históricas do acervo e busca do tema nas suas partidas. São 31 módulos. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.

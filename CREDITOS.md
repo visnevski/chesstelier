@@ -12,7 +12,7 @@ O Chesstelier é software livre sob a [GNU GPL versão 3](LICENSE). · Chessteli
 | pdf.js 6.5.438 (leitura de PDF, com OpenJPEG, PDFium JBIG2 e qcms) | Mozilla e colaboradores | Apache-2.0 (módulos: BSD, Apache-2.0, MIT; textos em `leitor/wasm/`). Modificado: `getTextContent` também devolve o texto fora da página | <https://github.com/mozilla/pdf.js> |
 | chess-diagram-net (leitor de diagramas, `src/leitor/diagrama/`, sem alterações) | regard2462 | AGPL-3.0-or-later (`src/leitor/diagrama/LICENSE`) | <https://github.com/regard2462/chess-diagram-net> |
 | Fontes do pdf.js · pdf.js fonts: Liberation, Foxit | Red Hat; Foxit e autores do PDFium | GPL-2.0 com exceção para fontes · with font exception; BSD-3-Clause | `leitor/fontes/` |
-| Livro · Book: Chess Fundamentals, 1921, parte II (`src/pacotes/capablanca.json`; notação dos lances convertida) | José Raúl Capablanca (1888–1942) | Domínio público · Public domain | <https://www.gutenberg.org/ebooks/33870> |
+| Livro · Book: Chess Fundamentals, 1921, partes I e II (`src/pacotes/capablanca1.json` e `src/pacotes/capablanca.json`; notação dos lances convertida, posições da parte I lidas dos diagramas e conferidas; alguns exemplos ficaram de fora) | José Raúl Capablanca (1888–1942) | Domínio público · Public domain | <https://www.gutenberg.org/ebooks/33870> |
 | Aberturas · Openings (`src/*.tsv`) | Lichess chess-openings | CC0-1.0 | <https://github.com/lichess-org/chess-openings> |
 | Peças · Pieces: Cburnett | Colin M. L. Burnett | GPL-2.0-or-later | Chessground |
 | Peças · Pieces: Chessnut (`src/[wb]?.svg`) | Alexis Luengas | Apache-2.0 (`src/apache-2.0.txt`) | <https://github.com/LexLuengas/chessnut-pieces> |

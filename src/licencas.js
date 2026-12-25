@@ -12,6 +12,7 @@ return [
 [t('Problemas, aberturas e exercícios|Problemas, aperturas y ejercicios|Puzzles, openings and exercises|Задачи, дебюты и упражнения'),[
 [t('Banco de problemas|Base de problemas|Puzzle database|База задач'),'Lichess','CC0-1.0','https://database.lichess.org/#puzzles'],
 ['chess-openings','Lichess','CC0-1.0',GH+'lichess-org/chess-openings'],
+['Chess Fundamentals (1921)','José Raúl Capablanca','Public domain','https://www.gutenberg.org/ebooks/33870'],
 [t('Exercícios de estrelas (posições)|Ejercicios de estrellas (posiciones)|Star exercises (positions)|Упражнения со звёздами (позиции)'),by+'lila','AGPL-3.0'+later,GH+'lichess-org/lila/tree/master/ui/learn']]],
 [t('Peças|Piezas|Pieces|Фигуры'),[
 ['Cburnett','Colin M. L. Burnett','GPL-2.0'+later,GH+'lichess-org/chessground'],

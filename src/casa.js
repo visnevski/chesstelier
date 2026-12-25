@@ -152,11 +152,13 @@ const newsKey='paw.news'
 function newsDot(){document.body.classList.toggle('hasNews',kept(newsKey)!==NEWS[0][0])}
 if(!kept(newsKey)&&!kept('paw.guide.home')&&!kept('paw.days'))keep(newsKey,NEWS[0][0])
 // "Experimentar" leva à novidade mais útil da versão. Só para lugares que existem.
-const NEWS_GO={'8.04-beta':'editor','8.03-beta':'curso','8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
+const NEWS_GO={'8.05-beta':'livros','8.04-beta':'editor','8.03-beta':'curso','8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
 const newsTry=v=>NEWS_GO[v]?'<button class="sublinha" data-go="'+NEWS_GO[v]+'">'+t('Experimentar: |Probar: |Try it: |Попробовать: ')+PLACES()[NEWS_GO[v]][1]+'</button>':''
 function showNews(){
 let at=NEWS.findIndex(x=>x[0]===kept(newsKey))
-sheet('novidades',newsTitle(),NEWS.map(([v,date,...items],i)=>'<section class="news"><h3>'+v.replace('-',' ')+' <small>'+new Date(date+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long'})+'</small>'+(at<0||i<at?' <b class="newTag">'+t('novo|nuevo|new')+'</b>':'')+'</h3><ul class="plain">'+items.map(x=>'<li>'+t(x)+'</li>').join('')+'</ul>'+newsTry(v)+'</section>').join(''))
+let row=([v,date,...items],i)=>'<section class="news"><h3>'+v.replace('-',' ')+' <small>'+new Date(date+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long'})+'</small>'+(at<0||i<at?' <b class="newTag">'+t('novo|nuevo|new')+'</b>':'')+'</h3><ul class="plain">'+items.map(x=>'<li>'+t(x)+'</li>').join('')+'</ul>'+newsTry(v)+'</section>'
+sheet('novidades',newsTitle(),NEWS.map(row).join('')+'<div id="newsOld"><button id="newsMore">'+t('Ver versões anteriores|Ver versiones anteriores|Show earlier versions|Показать прошлые версии')+' ('+NEWS_OLD+')</button></div>')
+$('#newsMore').onclick=()=>packInto('novidades','#newsOld',x=>html('#newsOld',x.itens.map(r=>row(r,1e4)).join('')))
 keep(newsKey,NEWS[0][0]);newsDot()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&spot&&!guide&&!document.querySelector('dialog[open]:not(.asPage)')){e.preventDefault();arrive('inicio')}},true)
 

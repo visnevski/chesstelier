@@ -1,5 +1,18 @@
 # Mudanças
 
+## 8.05-beta (25/12/2026) — Biblioteca, primeiro livro
+
+- Livros, Biblioteca: Chess Fundamentals (Capablanca, 1921), parte II, com 14 partidas comentadas pelo autor. Abre no leitor com tabuleiro, treino e marcadores, e só é baixado quando alguém abre.
+- Domínio público: publicado em 1921, autor morto em 1942. Texto do Project Gutenberg, registrado em CREDITOS.md e na tela de licenças.
+- Os lances foram convertidos da notação antiga e cada partida é legal do começo ao fim. Em duas havia mais de uma leitura possível de um lance, decidida pelo próprio texto do livro. Três erros de digitação da fonte foram corrigidos.
+- Os comentários continuam no inglês original e na notação antiga; a tela avisa.
+- Novidades: as 25 versões mais novas vêm na página; as anteriores são baixadas pelo botão "Ver versões anteriores". A página inicial ficou com 3,93 MB (antes, 4,00 MB).
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: biblioteca156 (4 idiomas e larguras, sem rede e sem duplicar). Bateria completa: 162 de 168. pensar, registro91, explica130, tocar88 e tela83 passaram depois, isolados. carga90 falhou de verdade (a página passou 987 bytes do teto de 4 MB) e foi corrigido. Depois da correção foram repetidos carga90, novidades157, rival84, redesenho, ru e caminhos-novos, sem nova bateria completa.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://7d454827.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.04-beta (25/12/2026) — Posição por print, linhas de 0 a 5 e cursos próprios
 
 Esta versão inclui a 8.03, que não foi publicada sozinha.

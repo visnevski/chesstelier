@@ -1035,3 +1035,4 @@ dialog#details:has(#mapa){width:min(1000px,94vw);max-width:none}.mapWrap{display
 .rev.rev.grande:not(.maisLinhas)[data-aba="0"] #lines:has(.pv:only-child) .pv{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;margin-right:112px}
 .rev.rev.grande:not(.maisLinhas)[data-aba="0"] #lines:has(.pv:only-child) .pv>*{flex:none}
 .rev.rev.grande:not(.maisLinhas)[data-aba="0"] #engine:has(.pv:only-child) #moreLines{position:absolute;right:0;bottom:4px;margin:0}}
+.cyTable{width:100%;border-collapse:collapse;margin:8px 0 14px}.cyTable th,.cyTable td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;font-weight:400}.cyTable thead th{color:var(--mut);font-size:13px}.cyTable td:last-child{white-space:nowrap}

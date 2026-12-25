@@ -1,5 +1,18 @@
 # Mudanças
 
+## 8.06-beta (25/12/2026) — Ciclos de problemas e repertório por link
+
+- Treinar, Modos de tática, Ciclos: conjunto fixo de 20, 50 ou 100 problemas (por tema, por abertura das suas partidas ou os que você errou), em 3, 5 ou 7 ciclos. Mostra acerto e tempo de cada ciclo, refaz os errados e marca uma revisão 14 dias depois do último.
+- Prova: 6 inéditos do mesmo tema com nota e material parecidos, 3 do conjunto com as cores trocadas e 3 de outros temas, sem avisar qual é qual. O resultado separa memória e padrão. Sem internet pode vir menor.
+- Não gasta vidas nem muda a nota. Dá para sair no meio e continuar depois. Entra no backup.
+- Repertório por link: os lances e comentários vão dentro do endereço, sem servidor. Quem abre vê antes de guardar. Progresso e partidas não vão.
+- /sobre atualizada com a biblioteca, a posição por imagem, os ciclos e os links.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: ciclos159 (regras em 1.980 problemas; tela em 4 idiomas e larguras), replink158. Bateria completa: 164 de 172. Sete passaram depois, isolados; o oitavo (tempo) contava 7 modos de tática e foi atualizado para 8, por causa dos Ciclos.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://194b9285.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.05-beta (25/12/2026) — Biblioteca, primeiro livro
 
 - Livros, Biblioteca: Chess Fundamentals (Capablanca, 1921), parte II, com 14 partidas comentadas pelo autor. Abre no leitor com tabuleiro, treino e marcadores, e só é baixado quando alguém abre.

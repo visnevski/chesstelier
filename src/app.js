@@ -26,6 +26,7 @@ import {LESSONS,TRAIL,starGame,starsFor,LEVEL_START,tierOf,DIAG,JUDGE,diagResult
 import {THINK,IDEAS,FACTORS,factors,ideasOf,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
 import {MR,MR_MARKS,mrNode,mrKey,mrAt,mrCount,mrLines,mrAdd,mrOk,mrUnique,mrRead,mrWrite,mrGraph,mrTranspositions,mrCompare,mrGaps,mmNext,mmQueue} from './meurep-regras.js'
 import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertorio-regras.js'
+import {CY,cyMirror,cyMen,cyNear,cyShuffle,cyLegal,cyNew,cyStart,cyNext,cyAnswer,cyClose,cyOk,cyUnique} from './ciclos-regras.js'
 import {MC,mcText,mcItem,mcRead,mcWrite,mcOk,mcUnique,mcFromPgn,mcPack,mcUnpack} from './meucurso-regras.js'
 import {COURSE,COURSE_OPEN} from './curso-dados.js'
 import {ENDS,ENDS_ONLY,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
@@ -1435,6 +1436,7 @@ for(let event of ['dragover','dragleave','drop'])$('#drop').addEventListener(eve
 /*NOVO*/
 $('#version').textContent='v'+C.version.replace('-beta','');language();entrance(new URLSearchParams(location.search).get('game'));if(langUnknown)pickLang()
 {let m=/^#curso=([\w-]*)$/.exec(location.hash);if(m&&!MUDOU){history.replaceState(null,'',location.pathname+location.search);mcFromLink(m[1])}}
+{let m=/^#rep=([\w-]*)$/.exec(location.hash);if(m&&!MUDOU){history.replaceState(null,'',location.pathname+location.search);mrFromLink(m[1])}}
 
 
 

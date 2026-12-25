@@ -1,5 +1,16 @@
 # Mudanças
 
+## 8.12-beta (25/12/2026) — Quatro módulos de estratégia
+
+- Curso de estratégia: Bispo contra cavalo, Diagonais importantes, Defender uma posição difícil e O princípio das duas fraquezas, com busca do tema nas suas partidas. São 24 módulos. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- O empate do bispo da cor errada é teoria conhecida; o motor na profundidade usada ainda mostra vantagem, então essa resposta não vem dele.
+- As aulas do curso agora são baixadas só ao abrir a primeira. O site abre com cerca de 122 mil caracteres a menos.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164, planos168, pacotecurso170. Bateria completa: 185 de 185.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://aea82a34.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.11-beta (25/12/2026) — Quatro módulos de estratégia e três cursos de abertura
 
 - Cursos de abertura: Espanhola (brancas), Eslava e Índia do Rei (pretas), 14 a 15 lances cada, com a ideia de cada lance, perguntas de plano e as suas partidas que saíram da linha. São 9 no total. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.

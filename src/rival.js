@@ -48,7 +48,7 @@ let w=weakOf(c),k=w.theme==='outro'?'':w.theme;if(k)th[k]=(th[k]||0)+1
 ph[c.end?2:c.ply<=NOTES.opening*2?0:1]++
 let mine=c.color==='w'?-1:1,id=rvId(c.fen+c.san),m;if(!c.reply?.[0]||mine*c.after<RV_ERR.gain||ids.has(id))continue
 try{m=new Chess(c.fen).move(c.san)}catch{continue}
-ids.add(id);drill.push({id,fen:c.fen,line:[m.lan,c.reply[0]],rt:1500,th:w.side==='fell'?({mate:'mate2',pendurada:'pendurada',garfo:'garfo',cravada:'cravada',espeto:'espeto',descoberto:'descoberto'})[k]||'rival':'rival',loss:c.loss})}
+ids.add(id);drill.push({id,fen:c.fen,line:[m.lan,c.reply[0]],rt:1500,th:w.side==='fell'?({mate:'mate2',pendurada:'pendurada',garfo:'garfo',cravada:'cravada',espeto:'espeto',descoberto:'descoberto',atracao:'sacrificio'})[k]||'rival':'rival',loss:c.loss})}
 drill.sort((a,b)=>b.loss-a.loss);return {games:games.length,ph,th,drill:drill.slice(0,RV_ERR.drill).map(({loss,...q})=>q)}}
 async function rvErrors(x){
 let run=++rvRun,live=()=>run===rvRun&&!away('rival'),say=s=>{let e=$('#rvErrMsg');if(e)e.textContent=s},pool=null,games=[]

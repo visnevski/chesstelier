@@ -140,6 +140,7 @@ let gender=masculine(head)?'m':'f'
 return [head,...rest.join(', ').split(', ').filter(Boolean).map(x=>translatePart(x,gender)[0])].join(', ')}
 
 // ---------- Dados extras do resumo. Só leem os resultados prontos: nenhuma nota é recalculada aqui.
+const estSay=()=>t('estimativa, pode errar por 300 pontos|estimación, puede fallar por 300 puntos|estimate, can be off by 300 points|оценка, ошибка может достигать 300 пунктов')
 const ask=(k,label)=>'<button class="ask" data-ask="'+k+'" aria-label="'+label+'" title="'+label+'">?</button>'
 const moveLabel=m=>m.before.split(' ')[5]+(m.color==='b'?'...':'.')+formatMove(m)
 const jumpTo=s=>s?'<button class="jump" data-moment="'+s.i+'">'+markAt(s.i)+' '+moveLabel(game[s.i].m)+'</button>':'—'

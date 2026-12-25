@@ -1,6 +1,6 @@
 // ---------- Registro único de tentativas de treino: o que foi treinado, acerto, tempo, tema e dia. Só neste aparelho.
 // Todo treino grava aqui e todo resumo lê por learnAll(): ninguém cria registro paralelo.
-const THEMES=['pendurada','garfo','cravada','mateIgnorado','matePerdido','troca','desenvolvimento','reiExposto','peoes','final','espeto','descoberto','desvio','sacrificio','defesa','promocao','outro']
+const THEMES=['pendurada','garfo','cravada','mateIgnorado','matePerdido','troca','desenvolvimento','reiExposto','peoes','final','espeto','descoberto','desvio','sacrificio','defesa','promocao','atracao','outro']
 // Motivos que o Quintal já calcula, traduzidos para a taxonomia única. Na dúvida, "outro": nunca inventa tema.
 const themeOfCause={hang:'pendurada',guardGone:'pendurada',fork:'garfo',mate:'mateIgnorado',missedMate:'matePerdido',trade:'troca',castle:'reiExposto',shield:'reiExposto'}
 const TRY_SOURCES=['quintal','aberturas','livro','ciclo','casas','mates','problemas','iniciante','prevenir','pensar','finais','fischer','visao','historicas','defesa','armadilhas','cegas','modos']

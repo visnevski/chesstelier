@@ -72,7 +72,7 @@ text(APP_NAME,36,62,36,P.mint);text(localDate(h)+' · '+tcText(h.TimeControl),w-
 let z=['w','b'].map(c=>stats.filter(s=>s&&game[s.i].m.color===c)),plain=document.createElement('textarea'),un=s=>{plain.innerHTML=s;return plain.value}
 ;['w','b'].forEach((c,i)=>{let cx=[290,910][i]
 text((h[c==='w'?'White':'Black']||colorWord(c))+(rating(c)?' ('+rating(c)+')':''),cx,140,27,P.ink,'center',700,470)
-text(comma(percentOf(z[i])),cx,205,56,P.mint,'center',800);text(t('precisão estimada|precisión estimada|estimated accuracy')+' · rating ≈ '+(z[i].length?performance(z[i],c):'—'),cx,238,18,P.mut,'center',500)})
+text(comma(percentOf(z[i])),cx,205,56,P.mint,'center',800);text(t('precisão estimada|precisión estimada|estimated accuracy')+' · rating ≈ '+(z[i].length?performance(z[i],c):'—'),cx,232,18,P.mut,'center',500);if(z[i].length)text(estSay(),cx,252,14,P.mut,'center',500,470)})
 text(h.Result||'*',w/2,238,36,P.ink,'center',800);text(un(openingName()),w/2,276,20,P.mut,'center',500,1000)
 let gx=70,gy=298,gw=w-140,gh=110,at=i=>gx+gw*i/moves.length,yy=p=>gy+gh*(1-win(v(p))/100)
 x.save();x.beginPath();x.roundRect(gx,gy,gw,gh,12);x.clip();x.fillStyle=P.graphBg;x.fillRect(gx,gy,gw,gh);x.fillStyle=P.graphFill;x.beginPath();x.moveTo(gx,gy+gh)

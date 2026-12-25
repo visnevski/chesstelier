@@ -150,7 +150,7 @@ if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPan
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
 const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','clube','desafios','visao','historicas','defesa','armadilhas','cegas','modos','rival']
-const areaOf=k=>trainPlaces.includes(k)||k==='treinar'?'treinar':['elo','diagnostico'].includes(k)?'caderno':k==='novidades'?'config':['livre','editor','noticias'].includes(k)?'partidas':k
+const areaOf=k=>trainPlaces.includes(k)||['treinar','estudo'].includes(k)?'treinar':['elo','diagnostico','habilidades'].includes(k)?'caderno':k==='novidades'?'config':['livre','editor','noticias'].includes(k)?'partidas':k
 // Entrada por objetivo e por tema, antes do índice completo.
 function trainGoals(){
 let go=(k,n,then)=>'<button data-go="'+k+'"'+(then?" data-then='"+then+"'":'')+'>'+n+'</button>',T=PZ_THEMES()
@@ -173,7 +173,7 @@ let groups=[
 [t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],
 [t('Jogar|Jugar|Play|Играть'),place('clube'),place('desafios')],
 [t('Base|Base|Basics|Основы'),place('visao'),place('cegas'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]
-return srCard()+trainGoals()+'<div class="places indice comIcone">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
+return srCard()+'<section class="stCard"><button class="main" data-go="estudo">'+stTitle()+'</button><p>'+PLACES().estudo[2]+'</p></section>'+trainGoals()+'<div class="places indice comIcone">'+groups.map(([n,...l])=>'<section><h3>'+n+'</h3><div>'+l.map(row).join('')+'</div></section>').join('')+'</div>'}
 // goRun muda a cada saída: um atalho antigo não abre nada na visita seguinte à mesma página.
 let goAfter=null,goRun=0
 function followStep(k){

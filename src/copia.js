@@ -1,7 +1,7 @@
 // ---------- Cópia de segurança: juntar com o que já existe, escolher o que restaurar, senha opcional, pasta automática e lembrete.
 const COPY={rounds:600000,remind:30,max:4e8}
 // Preferências do aparelho (tema, som, idioma) não se misturam; progresso guardado no localStorage, sim.
-const PROGRESS=['paw.days','paw.hist','paw.defesa','paw.armadilhas','paw.desafios','paw.semana','paw.accounts','paw.fiSeen','paw.cegas']
+const PROGRESS=['paw.days','paw.hist','paw.defesa','paw.armadilhas','paw.desafios','paw.semana','paw.estudo','paw.accounts','paw.fiSeen','paw.cegas']
 const copyParts=()=>({partidas:t('Partidas e análises|Partidas y análisis|Games and analyses|Партии и анализ'),treinos:t('Treinos e progresso|Entrenamientos y progreso|Practice and progress|Тренировки и прогресс'),ajustes:t('Preferências|Preferencias|Preferences|Настройки'),livros:t('Livros|Libros|Books|Книги'),imagens:t('Imagens|Imágenes|Images|Изображения')})
 const bytes64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 async function copyKey(pass,salt,rounds=COPY.rounds){

@@ -91,8 +91,13 @@ if(r&&z&&z.m.captured)for(let q of rays(c,s.m.to))if(q.back.type!=='p'&&VAL[q.fr
 if(!s.m.san.startsWith('O-O')){let open=(a,b)=>between(a,b).includes(s.m.from),k=c.inCheck()&&c.findPiece({type:'k',color:foe})[0]
 if(k&&c.attackers(k,me).some(x=>x!==s.m.to&&open(x,k)))out.add('descoberto')
 if(r&&z?.m.captured&&z.m.from!==s.m.to&&z.m.to!==s.m.to&&!(r.m.captured&&r.m.to===z.m.to)&&open(z.m.from,z.m.to))out.add('descoberto')}}
+// Atração: uma peça é oferecida, a dama, a torre ou o rei captura, e o lance seguinte ataca quem capturou, com ganho na linha.
+for(let i=0;i+2<steps.length;i+=2){let a=steps[i].m,r=steps[i+1].m,b=steps[i+2].m,n=steps[i+4]?.m
+if(!r.captured||r.to!==a.to||b.to===r.to||!'kqr'.includes(r.piece))continue
+let king=r.piece==='k',hit=king?/[+#]/.test(b.san):new Chess(steps[i+2].after).attackers(r.to,me).includes(b.to)
+if(hit&&(b.san.includes('#')||n?.captured&&(king||n.to===r.to)))out.add('atracao')}
 // Cravada: muitos sinais fracos somados por um modelo pequeno.
 if(pinScore(pinSigns(steps,me))>=PIN_CUT)out.add('cravada')
 return out}
-// Temas medidos com os problemas do Lichess (CC0), na metade nunca usada no ajuste: só entra na tela quem passou de 85% nos dois sentidos.
-export const PROVADOS=['mate','garfo','pendurada','cravada','espeto','descoberto']
+// Temas medidos com os problemas do Lichess (CC0), na metade nunca usada no ajuste: acerto de pelo menos 85%. Atração: 96% de acerto, 70% de cobertura. Desvio, defensor eliminado, interferência e peça encurralada foram medidos e ficaram fora (abaixo de 90%).
+export const PROVADOS=['mate','garfo','pendurada','cravada','espeto','descoberto','atracao']

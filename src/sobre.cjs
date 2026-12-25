@@ -18,7 +18,7 @@ let used=new Set(),place=k=>{used.add(k);let [,n,w]=places[k];return [k,n,w]}
 let groups=run('return ['+grab(manchete,/let groups=\[([\s\S]*?)\]\nreturn srCard/,'os grupos de treino')+']',[...names,'place'],[...vals,place]).map(([n,...l])=>[n,l.map(x=>[x[1],x[2]])])
 groups.find(g=>g[0]===places.problemas[1])[1].unshift(place('problemas').slice(1))
 let row=k=>place(k).slice(1),area=(k,list)=>[...row(k),list.map(row)]
-let areas=[area('inicio',['diagnostico','semana']),area('partidas',['livre','editor','noticias']),[...row('treinar'),[]],area('livros',[]),area('caderno',['elo']),[t('Em todas as telas|En todas las pantallas|On every screen|На всех экранах'),'',[row('config'),row('novidades')]]]
+let areas=[area('inicio',['estudo','diagnostico','semana']),area('partidas',['livre','editor','noticias']),[...row('treinar'),[]],area('livros',[]),area('caderno',['habilidades','elo']),[t('Em todas as telas|En todas las pantallas|On every screen|На всех экранах'),'',[row('config'),row('novidades')]]]
 let left=Object.keys(places).filter(k=>!used.has(k));if(left.length)throw Error('Página sobre: função sem lugar: '+left.join(', '))
 let les=run(plain('licoes.js')+'\nreturn {n:TRAIL.flatMap(x=>x[1]).length,trilha:TRAIL.length}'),json=f=>JSON.parse(read(f)),conf=read('config')
 return {t,groups,areas,labels:run('return '+grab(read('app.js'),/labelSets=(\(.*?\)\.split\('\|'\)\.map\(x=>x\.split\(','\)\))/,'as classificações'),['RU'],[RU])[L],

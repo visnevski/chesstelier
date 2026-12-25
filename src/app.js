@@ -15,6 +15,8 @@ import {linhasDe,desvio,encaixa,limpaTitulo} from './leitor/livro.js'
 import {RU,RU_PIECES,ruForm,openingRu} from './ru.js'
 import {motifs,PROVADOS} from './temas.js'
 import {mergeAny,mergeStore} from './copia-regras.js'
+import {ST_MIN,ST_ACTS,ST_GOALS,stLevel,stScore,stSession,stDays,stAhead,stStuck} from './estudo-regras.js'
+import {HB,habRate,habSide,habChange,habBetween,habKept,habRecur} from './habilidades-regras.js'
 import {targets,squareFacts,standing,gainTier} from './casa-regras.js'
 import {MAPS,posMap} from './mapas-regras.js'
 import {ALL,allMate,cpOf,rankAll,replies} from './todos-regras.js'
@@ -216,7 +218,7 @@ return '<div class="summary"><div id="coach">'+dog()+'<div>'+gameIntro()+'</div>
 row(t('Jogadores|Jugadores|Players')+provTag(),(_,c)=>{let x=playerFace(c);return (x?'<span class="avatar '+(c==='w'?'whiteA':'')+'">'+x+'</span>':'')+'<span class="cut" title="'+name(c).replace(/<[^>]*>/g,'').replaceAll('"','&quot;')+'">'+name(c)+'</span>'},'names')+
 row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Lichess':t('estimada|estimada|est.'))+')'+ask('accuracy',t('Como ler a precisão|Cómo leer la precisión|How to read accuracy')),z=>(scanning&&z.length?'≈ ':'')+comma(percentOf(z)),'accuracy')+row(t('Precisão|Precisión|Accuracy')+' ('+(method=='lichess'?'Chess.com':'Lichess')+')',z=>z.length?decN(methods[method=='lichess'?'chesscom':'lichess'](z),1)+'%':'—')+
 row(t('CPL médio|CPL medio|Average CPL')+ask('cpl',t('O que é o CPL|Qué es el CPL|What CPL means')),z=>z.length?decN((z.reduce((a,s)=>a+s.acpl,0)/z.length),1):'—')+
-row(t('Rating da partida (estimativa)|Rating estimado|Est. game rating'),(z,c)=>z.length?(scanning?'≈ ':'')+performance(z,c):'—','rating')+
+row('<span class="estRow">'+t('Rating da partida|Rating de la partida|Game rating|Рейтинг партии')+'<small>'+estSay()+'</small></span>',(z,c)=>z.length?(scanning?'≈ ':'')+performance(z,c):'—','rating')+
 order.filter(i=>expanded||stats.some(s=>s?.k===i)).map(i=>row('<span class="row">'+mark(i)+labels()[i]+'</span>',(z,c)=>countCell(z,c,i),'classRow').replace('class="stat classRow"','class="stat classRow" style="--rowTint:'+colors[i]+'"')).join('')+
 '<button id="expand">'+(expanded?'⌃ '+t('Recolher|Contraer|Collapse'):'⌄ '+t('Todas as categorias|Todas las categorías|All categories'))+'</button>'+
 t('Abertura,Meio-jogo,Final|Apertura,Medio juego,Final|Opening,Middlegame,Endgame').split(',').map((l,i)=>row(l,z=>{let x=z.filter(s=>s.phase==i),icon=phaseIcon(x);return x.length?'<span class="phaseScore">'+(icon==='—'?'':icon)+comma(percentOf(x,true))+'</span>':'—'},'phaseRow')).join('')+checkChanges()+summaryExtras(groups)+extras()+'</div>'}

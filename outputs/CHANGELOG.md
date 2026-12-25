@@ -1,5 +1,27 @@
 # Mudanças
 
+## 7.100.0-beta (24/12/2026) — Plano de estudo, habilidades e correção em Insights
+
+- Corrigido: na aba Insights a barra voltava sozinha para a tabela de tempos e não deixava subir. O alinhamento das linhas da aba Lances valia ali por engano.
+- Plano de estudo em Treinar: tempo por dia, dias por semana, objetivo e nível. Monta hoje, os próximos dias e 4 semanas; explica cada tarefa e deixa trocar, tirar, devolver e marcar como feita.
+- O plano muda com os pontos fracos, com o que ficou sem treino e com partidas novas. Dia perdido não acumula tarefa.
+- Tela nova no Caderno: pontos fortes, pontos fracos e por onde começar, com partidas e treinos lado a lado.
+- Todo número mostra acertos, oportunidades, faixa de incerteza e confiança, e abre as posições que o formaram.
+- Com menos de 12 oportunidades ou de 3 partidas, a tela diz "sem dados" em vez de dar número.
+- Semana, mês e 3 meses, comparados com o período anterior; diz quando a mudança pode ser acaso.
+- Erros que se repetem, o que ficou na memória e tempo de treino.
+- O que o site ainda não sabe medir aparece listado, sem número.
+- Tema novo em Fraquezas: atração (peça oferecida para puxar a dama, a torre ou o rei). Medido na metade reservada dos problemas do Lichess: acerta 97% das vezes em que diz e acha 72% dos casos.
+- Desvio, defensor eliminado, interferência e peça encurralada também foram medidos e ficaram fora, por acertarem menos de 90%.
+- Rating da partida: "estimativa, pode errar por 300 pontos". Ajuda: analisar de novo com o motor completo pode mudar a classe de um lance no limite.
+- As cinco notas do Caderno, os limiares, a precisão e a calibração não mudaram.
+- Bateria: 149 de 152 em carga; repertório, rolagem111 e tela83 passaram sozinhos.
+- Testes novos: work/fase9/habil100.mjs, habil100.cjs e rating100.cjs atracao110.mjs rolagem111.cjs, estudo120.mjs e estudo120.cjs.
+
+Sem mudança em limiares de classificação, fórmulas de precisão nem calibração. **Não testado:** iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://d6fc3ef3.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.: chesstelier.pages.dev e pawchess.pages.dev.
+
 ## 7.99.0-beta (24/12/2026) — Casa ideal da peça e laboratório de cálculo
 
 - Botão "Casa ideal da peça" na análise e no tabuleiro livre: mapa de calor com o ganho ou a perda, em peões, se a peça já estivesse em cada casa vazia.

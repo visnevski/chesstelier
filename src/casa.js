@@ -33,7 +33,7 @@ fischer:['crown',fiTitle(),t('Lances de partidas reais, aberturas dele e um bot 
 finais:['crown',endTitle(),t('Do mate de dama a Lucena, jogados até o fim|Del mate de dama a Lucena, jugados hasta el fin|From the queen mate to Lucena, played to the finish|От мата ферзём до Лусены, до самого конца'),'endings'],
 problemas:['bulb',pzTitle(),t('Problema do dia, temas e subir de nível, com vidas|Problema del día, temas y subir de nivel, con vidas|Puzzle of the day, themes and leveling up, with hearts|Задача дня, темы и рост уровня, с жизнями'),'puzzles'],
 quintal:['paw',yardName(),t('Posições dos seus próprios erros, com revisão em dias|Posiciones de tus propios errores, con repaso en días|Positions from your own mistakes, reviewed over days'),'yard'],
-aberturas:['book',openingsTitle(),t('O que você mais joga, onde sai da teoria e linhas para praticar|Lo que más juegas, dónde sales de la teoría y líneas para practicar|What you play most, where you leave theory, and lines to practice'),'openings'],
+aberturas:['book',openingsTitle(),t('O que você mais joga, linhas para praticar e o seu próprio repertório, com PGN|Lo que más juegas, líneas para practicar y tu propio repertorio, con PGN|What you play most, lines to practice and your own repertoire, with PGN|Что вы играете чаще, варианты для тренировки и свой репертуар с PGN'),'openings'],
 livros:['shelf',booksTitle(),t('Livros em PDF, estudos e cursos, com tabuleiro ao lado e exercícios|Libros en PDF, estudios y cursos, con tablero al lado y ejercicios|PDF books, studies and courses, with a board beside the text and exercises'),'books'],
 livre:['board',freeTitle(),t('Jogue pelos dois lados com o motor, ou cole FEN e PGN|Juega con ambos bandos con el motor, o pega FEN y PGN|Play both sides with the engine, or paste FEN and PGN'),'freeBoard'],
 elo:['calc',eloTitle(),t('Variação por partida e desempenho em torneios|Variación por partida y rendimiento en torneos|Rating change and tournament performance|Изменение рейтинга и результат турнира'),'eloTool'],
@@ -150,11 +150,11 @@ const newsKey='paw.news'
 function newsDot(){document.body.classList.toggle('hasNews',kept(newsKey)!==NEWS[0][0])}
 if(!kept(newsKey)&&!kept('paw.guide.home')&&!kept('paw.days'))keep(newsKey,NEWS[0][0])
 // "Experimentar" leva à novidade mais útil da versão. Só para lugares que existem.
-const NEWS_GO={'7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
+const NEWS_GO={'8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
 const newsTry=v=>NEWS_GO[v]?'<button class="sublinha" data-go="'+NEWS_GO[v]+'">'+t('Experimentar: |Probar: |Try it: |Попробовать: ')+PLACES()[NEWS_GO[v]][1]+'</button>':''
 function showNews(){
 let at=NEWS.findIndex(x=>x[0]===kept(newsKey))
-sheet('novidades',newsTitle(),NEWS.map(([v,date,...items],i)=>'<section class="news"><h3>'+v.replace('-beta','')+' <small>'+new Date(date+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long'})+'</small>'+(at<0||i<at?' <b class="newTag">'+t('novo|nuevo|new')+'</b>':'')+'</h3><ul class="plain">'+items.map(x=>'<li>'+t(x)+'</li>').join('')+'</ul>'+newsTry(v)+'</section>').join(''))
+sheet('novidades',newsTitle(),NEWS.map(([v,date,...items],i)=>'<section class="news"><h3>'+v.replace('-',' ')+' <small>'+new Date(date+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long'})+'</small>'+(at<0||i<at?' <b class="newTag">'+t('novo|nuevo|new')+'</b>':'')+'</h3><ul class="plain">'+items.map(x=>'<li>'+t(x)+'</li>').join('')+'</ul>'+newsTry(v)+'</section>').join(''))
 keep(newsKey,NEWS[0][0]);newsDot()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&spot&&!guide&&!document.querySelector('dialog[open]:not(.asPage)')){e.preventDefault();arrive('inicio')}},true)
 

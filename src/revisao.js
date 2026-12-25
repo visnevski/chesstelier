@@ -15,17 +15,17 @@ function quizEnd(){
 let {list,res}=quizRun,ok=list.filter(i=>res[i]).length,miss=list.filter(i=>!res[i]);go(idx)
 detail(t('Resumo do treino|Resumen del entrenamiento|Practice summary|Итог тренировки'),'<p><b>'+ok+t(' de | de | of | из ')+list.length+'</b> '+t('na primeira tentativa.|al primer intento.|on the first try.|с первой попытки.')+'</p><ul class="quizList">'+list.map(i=>'<li><button data-quizgo="'+i+'"><i aria-hidden="true">'+(res[i]?'✓':'✗')+'</i><b>'+moveNumber(i)+'</b><small>'+(res[i]?t('você achou um lance bom|encontraste una buena jugada|you found a good move|вы нашли хороший ход'):t('rever com calma|repasar con calma|worth another look|стоит повторить'))+'</small></button></li>').join('')+'</ul><div class="row wrap">'+(miss.length&&miss.length<list.length?'<button class="main" data-quizrun="'+miss.join()+'">'+t('Repetir só os que faltaram|Repetir solo los que faltaron|Repeat the missed ones|Повторить пропущенные')+'</button>':'')+'<button data-quizrun="'+list.join()+'">'+t('Repetir todos|Repetir todos|Repeat all|Повторить все')+'</button><button data-dismiss="1">'+t('Voltar à partida|Volver a la partida|Back to the game|К партии')+'</button></div>')}
 
-// ---------- Começar revisão: passa pelos momentos que decidiram a partida, na ordem em que aconteceram.
+// ---------- Começar revisão: abre no começo da partida e passa pelos momentos que decidiram a partida, na ordem em que aconteceram.
 let tour=null
 const tourKeys=()=>stats.filter(s=>s&&C.verifyClasses.includes(s.k)&&(focusSide===2||!me||(game[s.i].m.color===me)===(focusSide===0))).map(s=>s.i)
 function startTour(){
-let l=tourKeys();tour=l.length?{list:l,at:0,of:original}:null;tab=0;go(l[0]||0);talk();tourSee()}
+let l=tourKeys();tour=l.length?{list:l,at:-1,of:original}:null;tab=0;go(0);talk();tourSee()}
 // No celular, o comentário do lance fica logo acima da barra fixa.
 function tourSee(){if(tour&&innerWidth<=880)$('#coach')?.scrollIntoView({block:'end',behavior:calm()?'auto':'smooth'})}
 function tourBar(){
 if(!tour||tour.of!==original||tab||training||drill||match||free||lesson)return ''
 barLift();let last=tour.at===tour.list.length-1
-return '<div class="quizAt tourAt"><b>'+t('Momento |Momento |Moment |Момент ')+(tour.at+1)+t(' de | de | of | из ')+tour.list.length+'</b>'+(last?'':'<button id="tourQuit">'+t('Sair da revisão|Salir de la revisión|End review|Завершить')+'</button>')+'<button class="main" id="tourNext">'+(last?t('Concluir|Terminar|Finish'):nextWord())+'</button></div>'}
+return '<div class="quizAt tourAt"><b>'+(tour.at<0?t('Começo da partida · momentos: |Comienzo de la partida · momentos: |Start of the game · moments: |Начало партии · моментов: ')+tour.list.length:t('Momento |Momento |Moment |Момент ')+(tour.at+1)+t(' de | de | of | из ')+tour.list.length)+'</b>'+(last?'':'<button id="tourQuit">'+t('Sair da revisão|Salir de la revisión|End review|Завершить')+'</button>')+'<button class="main" id="tourNext">'+(last?t('Concluir|Terminar|Finish'):nextWord())+'</button></div>'}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return
 if(b.dataset.quizgo){$('#details').close();tab=0;return go(+b.dataset.quizgo)}

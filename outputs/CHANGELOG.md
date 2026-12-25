@@ -1,5 +1,22 @@
 # Mudanças
 
+## 8.00-beta (24/12/2026) — Repertório próprio, "Por quê?" completo e capa sem tabuleiro
+
+- A numeração passa a ser 8.00, 8.01, 8.02 e assim por diante, sempre beta.
+- Corrigido: "Começar revisão" abria no primeiro lance marcante. Agora abre no começo da partida, e "Próximo" leva aos momentos.
+- Capa do Início sem o tabuleiro pequeno, só com a frase, em letra maior.
+- "Por quê?" na análise: o que aconteceu, por que é bom ou ruim, ameaça criada, ignorada ou evitada, conceito, alternativa, resposta do rival, o que muda e a lição. Tabuleiro com seta, quatro níveis de explicação, leitura em voz alta e "E se fosse outro lance?".
+- Cada frase sai de algo conferido no tabuleiro ou na linha do motor. O que é leitura de posição vem marcado como interpretação, e sem causa clara o texto diz isso.
+- Repertório próprio em Aberturas: criar e editar linhas principais e secundárias, comentários, avaliações e favoritas; importar PGN com variantes ou estudo público do Lichess; exportar PGN; começar das próprias partidas.
+- Compara o plano com as partidas: onde você saiu, respostas que faltam, linhas esquecidas, mesma posição por outra ordem e o que fazer quando a teoria acaba.
+- Treino por posição: revisão espaçada, linhas inteiras, transposições, respostas inesperadas julgadas pelo motor, para que serve o lance, prova e jogar a partir da linha. O progresso das linhas antigas não muda.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes novos: explica130.cjs, explica130t.cjs, meurep131.mjs e meurep131.cjs. Bateria: 153 de 159 na primeira rodada; os 6 restantes passaram depois, sozinhos (4 tinham erro no próprio teste e não rodavam, 1 comparava o número da versão de outro jeito, 1 falhou com a máquina cheia).
+- Aberto: num teste longo, com 4 telas no mesmo Chrome, a aba às vezes fecha. Acontece também com a 7.100.0; no Edge não aconteceu, e cada tela passou separada. Causa ainda não encontrada.
+- Não testado: iPhone, Android e Safari reais; importação de estudo do Lichess pela rede.
+
+[Publicada e verificada](https://725880cb.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 7.100.0-beta (24/12/2026) — Plano de estudo, habilidades e correção em Insights
 
 - Corrigido: na aba Insights a barra voltava sozinha para a tabela de tempos e não deixava subir. O alinhamento das linhas da aba Lances valia ali por engano.

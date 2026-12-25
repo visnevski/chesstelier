@@ -94,6 +94,7 @@ if(store==='games')requireData(Array.isArray(v.base)&&Array.isArray(v.ids)&&v.de
 if(store==='positions')requireData(Array.isArray(v.lines))
 if(store==='attempts')requireData(tryOk(v))
 if(store==='meta'&&key==='aberturas')requireData(linesOk(v))
+if(store==='meta'&&key==='meurep')requireData(mrOk(v))
 if(store==='meta'&&key==='finais')requireData(endsOk(v))
 if(store==='meta'&&key==='calculo')requireData(labOk(v))
 if(store==='meta'&&key==='minhas')requireData(mineOk(v))

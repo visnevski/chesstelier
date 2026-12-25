@@ -27,3 +27,14 @@ export function habRecur(games){
 let out=new Map()
 for(let g of games)for(let [t,list] of Object.entries(g.themes)){let x=out.get(t)||{t,games:0,list:[]};x.games++;x.list.push(...list);out.set(t,x)}
 return [...out.values()].filter(x=>x.games>1).sort((a,b)=>b.games-a.games||b.list.length-a.list.length)}
+// O treino está ajudando? Só exercícios nunca vistos antes, e o que voltou depois de uma semana parado.
+// spans: [início de agora, fim de agora, início de antes, fim de antes], em dias AAAA-MM-DD.
+export function habProof(tries,[from,to,old,end]){
+let seen=new Set(),last=new Map(),fresh=[],back=[],days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)
+for(let x of [...tries].sort((a,b)=>a.at-b.at)){let k=x.src+'|'+x.item,o=last.get(k)
+if(!seen.has(k)){seen.add(k);fresh.push({...x,key:k})}
+if(o?.ok&&days(o.day,x.day)>=7)back.push({...x,key:k})
+last.set(k,x)}
+let two=l=>{let now=habRate(habBetween(l,from,to),3),was=habRate(habBetween(l,old,end),3);return {now,was,diff:habChange(now,was)}}
+let mid=(a,b)=>{let l=habBetween(fresh,a,b).filter(x=>x.src==='problemas'&&x.ok&&x.ms>0).map(x=>x.ms).sort((x,y)=>x-y);return {n:l.length,ms:l.length<HB.min?null:l[Math.floor(l.length/2)]}}
+return {fresh:two(fresh),back:two(back),time:{now:mid(from,to),was:mid(old,end)}}}

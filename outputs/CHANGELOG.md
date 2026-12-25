@@ -1,5 +1,15 @@
 # Mudanças
 
+## 8.13-beta (25/12/2026) — Três cursos de abertura e "O treino está ajudando?"
+
+- Cursos de abertura: Escocesa (brancas), Escandinava e Nimzoíndia (pretas), 14 a 15 lances cada, com a ideia de cada lance, perguntas de plano e as suas partidas que saíram da linha. São 12. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Evolução nos treinos: "O treino está ajudando?" compara 28 dias com os 28 anteriores em exercícios inéditos, em exercícios revistos depois de 7 dias ou mais e no tempo dos Problemas. Só diz que melhorou ou piorou quando a diferença passa da incerteza.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, planos168, aprende171, evolucao. Bateria completa: 186 de 186.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://e50bccb9.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.12-beta (25/12/2026) — Quatro módulos de estratégia
 
 - Curso de estratégia: Bispo contra cavalo, Diagonais importantes, Defender uma posição difícil e O princípio das duas fraquezas, com busca do tema nas suas partidas. São 24 módulos. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.

@@ -1,5 +1,15 @@
 # Mudanças
 
+## 8.10-beta (25/12/2026) — Curso com 16 módulos
+
+- Curso de estratégia: 4 módulos novos (material e desequilíbrios; cavalos fortes e fracos; segurança do rei; rupturas de peões), com busca do tema nas suas partidas. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Habilidades: "O que estudar para melhorar" liga até dois pontos fracos ao módulo do curso, à partida-modelo, ao livro da biblioteca e aos exercícios.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164, habil100. Bateria completa: 184 de 184.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://d17b5bc0.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.09-beta (25/12/2026) — Curso com 12 módulos e Escolher o plano
 
 - Corrigido: ao reabrir uma partida já analisada, um erro fazia o site descartar o resultado salvo e refazer tudo no motor Lite. No teste, reabrir caiu de cerca de 50 s para 1 s.

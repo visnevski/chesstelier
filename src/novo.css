@@ -1042,3 +1042,4 @@ dialog#details:has(#mapa){width:min(1000px,94vw);max-width:none}.mapWrap{display
 .modes button[aria-pressed=true],.modes button[aria-pressed=true]:hover{background:var(--ink)!important;color:var(--canvas)!important}.modes button[aria-pressed=true] small{color:inherit}
 #fundo video{position:absolute;inset:0;width:100%;height:100%}.bgSafe{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 li .stIn{display:inline;width:auto;margin:0;vertical-align:baseline}
+.hab .habRow.habFix{display:block}.hab .habFix>.row{gap:8px;justify-content:flex-start;margin:10px 0 0}.habFix button{text-align:left}

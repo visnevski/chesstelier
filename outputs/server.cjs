@@ -49,8 +49,8 @@ if(!fs.existsSync(f))return fail(204)
 r.writeHead(200,{'Content-Type':'audio/mpeg','Cache-Control':'no-cache'})
 const stream=fs.createReadStream(f);stream.on('error',()=>r.destroy());stream.pipe(r);return}
 const path=q.url.split('?')[0];let f=path==='/'?'index.html':path.slice(1)
-if(!['index.html','stockfish-19.js','stockfish-19.wasm','openings.json'].includes(f)&&!/^leitor\/(?:[\w-]+\/)?[\w-][\w.-]*$/.test(f)||!fs.existsSync(f))return fail(404)
-r.writeHead(200,{'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Content-Type':f.endsWith('wasm')?'application/wasm':/js$/.test(f)?'text/javascript':f.endsWith('json')?'application/json':f.startsWith('leitor/')?'application/octet-stream':'text/html;charset=utf-8'})
+if(!['index.html','stockfish-19.js','stockfish-19.wasm','openings.json'].includes(f)&&!/^leitor\/(?:[\w-]+\/)?[\w-][\w.-]*$/.test(f)&&!/^fontes\/[\w-]+\.woff2$/.test(f)||!fs.existsSync(f))return fail(404)
+r.writeHead(200,{'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Content-Type':f.endsWith('wasm')?'application/wasm':/js$/.test(f)?'text/javascript':f.endsWith('json')?'application/json':f.endsWith('woff2')?'font/woff2':f.startsWith('leitor/')?'application/octet-stream':'text/html;charset=utf-8'})
 fs.createReadStream(f).pipe(r)})
 server.listen(process.argv.includes('--test')?0:17419,'127.0.0.1',()=>{let url='http://127.0.0.1:'+server.address().port;console.log(url);if(process.argv.length===2)execFile('explorer.exe',[url])})
 

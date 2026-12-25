@@ -3,9 +3,14 @@ const exLevels=()=>t('Iniciante,Intermediário,Avançado,Especialista|Principian
 const exLevel=()=>{let k=kept('paw.nivelExpl'),r=rating(me||cur().m?.color)||C.ratingBase;return EX_LEVEL.includes(k)?+k:r<C.beginner?0:r<1700?1:2}
 const exAsk=(k,bad)=>({que:t('O que aconteceu?|¿Qué pasó?|What happened?|Что произошло?'),porque:bad?t('Por que é ruim?|¿Por qué es mala?|Why is it bad?|Почему это плохо?'):t('Por que é bom?|¿Por qué es buena?|Why is it good?|Почему это хорошо?'),criou:t('Que ameaça criou?|¿Qué amenaza creó?|What threat did it make?|Какую угрозу создал?'),ignorou:t('Que ameaça ignorou?|¿Qué amenaza ignoró?|What threat did it ignore?|Какую угрозу пропустил?'),evitou:t('Que ameaça evitou?|¿Qué amenaza evitó?|What threat did it stop?|Какую угрозу устранил?'),conceito:t('Qual é o conceito?|¿Cuál es el concepto?|What is the concept?|Какая тема?'),alternativa:t('O que considerar no lugar?|¿Qué considerar en su lugar?|What else to consider?|Что рассмотреть вместо?'),resposta:t('Qual é a resposta do rival?|¿Cuál es la respuesta rival?|What is the best reply?|Как ответит соперник?'),muda:t('O que muda na posição?|¿Qué cambia en la posición?|What changes?|Что меняется?'),licao:t('O que levar daqui?|¿Qué aprender de esto?|What to take away?|Какой вывод?'),fundo:t('Quão difícil era a escolha?|¿Qué tan difícil era la elección?|How hard was the choice?|Насколько трудным был выбор?')})[k]
 let ex=null
+// Ao reabrir uma partida, o motor refina de novo. Até terminar, valem os números já salvos: os mesmos do Início e do Resumo.
+function exKept(g,i){
+let a=(scanning||verifying)&&savedRecord?.analyses?.[review],m=a&&!a.partial&&a.moves?.[i-1];if(!m||m.san!==game[i]?.m?.san)return g
+let x=savedMove(m,a.rating);return x.a==null?g:{...g,before:x.a/100,after:x.b/100}}
 function explainNow(g){
 let p=cur(),m=p.m,at=branch.length;if(!m||training||drill||hide())return ''
 try{let [a,b]=at?[p.parentEval,p]:pair(idx),prev=at>1?branch.at(-2).m:at?game[idx].m:game[idx-1]?.m;if(!a||!b)return ''
+if(!at)g=exKept(g,idx)
 ex={g,rows:explainMove(g,m,a,b,prev||null),bad:g.k>=6,view:0,step:1,flip:m.color==='b'}}catch{return ''}
 return '<div id="exBox">'+exDraw()+'</div>'}
 const exShown=()=>ex.rows.filter(x=>x.level<=exLevel())

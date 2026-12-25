@@ -24,8 +24,9 @@ queen:t('Cavalos e bispos primeiro, dama depois.|Caballos y alfiles primero, dam
 twice:t('Na abertura, tire uma peça nova a cada lance.|En la apertura, saca una pieza nueva en cada jugada.|In the opening, bring out a new piece with each move.|В дебюте каждым ходом выводите новую фигуру.'),
 edge:t('Na abertura, dispute o centro antes das laterais.|En la apertura, disputa el centro antes que los flancos.|In the opening, fight for the center before the wings.|В дебюте боритесь за центр, а не за края.'),
 draw:t('Com vantagem, antes de jogar veja se o rival ainda tem lance.|Con ventaja, antes de jugar mira si el rival aún tiene jugada.|When ahead, check that your opponent still has a move.|С перевесом проверяйте, есть ли у соперника ход.')})
-// A mesma chance de vitória que o resto da análise mostra.
-const exPct=x=>Math.round(win(x))+'%'
+// A mesma chance que o Início, o Resumo e a classificação usam: pesa o rating de quem jogou.
+const exPct=(x,c)=>Math.round(100*pe(x,c))+'%'
+const exNum=p=>Math.round(100*p)+'%'
 const exFrames=(fen,list)=>[{fen},...list.map(m=>({fen:m.after,from:m.from,to:m.to,cap:formatMove(m)}))]
 // Tudo o que dá para afirmar sobre um lance. Cada linha: k, texto, lance conferido e o que mostrar no tabuleiro.
 function explainMove(g,m,a,b,previous=null){
@@ -35,7 +36,7 @@ let cap=capital,own=exFrames(m.before,[m])
 add('que',0,bad?shiftText(g,m):cap(joined(doing))+'.',own)
 // Por quê
 if(bad)add('porque',0,why?t('O lance |La jugada |The move |Ход ')+formatMove(m)+' '+why.s+'.':t('Não há uma causa tática clara: nada é capturado à força nas linhas do motor. A diferença é de posição.|No hay una causa táctica clara: nada se captura a la fuerza en las líneas del motor. La diferencia es de posición.|There is no clear tactical cause: nothing is won by force in the engine lines. The difference is positional.|Явной тактической причины нет: в линиях движка ничего не теряется силой. Разница позиционная.'),exFrames(m.after,reply.slice(0,3)),!why||['castle','shield','queen','twice','edge'].includes(why.k))
-else add('porque',0,g.k===5?t('É um lance conhecido desta abertura.|Es una jugada conocida de esta apertura.|It is a known move in this opening.|Это известный ход этого дебюта.'):g.rank===1?t('É a primeira escolha do motor|Es la primera elección del motor|It is the engine’s first choice|Это первый выбор движка')+(g.unique?t(', e as outras são bem piores.|, y las demás son bastante peores.|, and the others are clearly worse.|, остальные заметно хуже.'):'.'):t('A chance de vitória quase não muda: |La probabilidad de victoria casi no cambia: |Winning chances barely change: |Шансы на победу почти не меняются: ')+exPct(g.x)+' → '+exPct(g.y)+'.',own)
+else add('porque',0,g.k===5?t('É um lance conhecido desta abertura.|Es una jugada conocida de esta apertura.|It is a known move in this opening.|Это известный ход этого дебюта.'):g.rank===1?t('É a primeira escolha do motor|Es la primera elección del motor|It is the engine’s first choice|Это первый выбор движка')+(g.unique?t(', e as outras são bem piores.|, y las demás son bastante peores.|, and the others are clearly worse.|, остальные заметно хуже.'):'.'):t('A chance de vitória quase não muda: |La probabilidad de victoria casi no cambia: |Winning chances barely change: |Шансы на победу почти не меняются: ')+exNum(g.before)+' → '+exNum(g.after)+'.',own)
 // Ameaças: iguais por fora, conferidas com lances legais
 let mine=exThreats(m.after,m.color),mineOld=exThreats(m.before,m.color),his=exThreats(m.before,enemy),hisNew=exThreats(m.after,enemy)
 let made=mine.find(x=>!mineOld.some(y=>exSame(x,y)));if(made&&!m.san.includes('#'))add('criou',1,t('Agora ameaça |Ahora amenaza |It now threatens |Теперь угрожает ')+exSay(made)+'.',exFrames(turned(m.after,m.color),[made.m]))
@@ -48,8 +49,8 @@ let theme=null,side='';try{if(bad){let w=weakOf({fen:m.before,san:m.san,color:m.
 let idea=exIdea()[bad?why?.k:doing.find(x=>exIdea()[x.k])?.k]
 if(theme)add('conceito',1,weakName(theme)+(side==='fell'?t(' (o lance permitiu)| (la jugada lo permitió)| (the move allowed it)| (ход это допустил)'):side==='missed'?t(' (a chance passou)| (la ocasión pasó)| (the chance was missed)| (шанс упущен)'):'')+'.');else if(idea)add('conceito',1,cap(idea)+'.',null,true)
 // Alternativa e resposta
-if(top&&top.lan!==m.lan)add('alternativa',0,formatMove(top)+', '+t('que |que |which |который ')+joined(purposes(top,a.lines[0].seq.slice(1),previous))+'. '+t('Chance de vitória: |Probabilidad de victoria: |Winning chances: |Шансы на победу: ')+exPct(g.x)+t(', contra |, frente a |, against |, против ')+exPct(g.y)+t(' do lance jogado.| de la jugada hecha.| for the move played.| у сделанного хода.'),exFrames(m.before,best.slice(0,5)))
-else if(top&&a.lines[1]?.seq.length){let two=follow(m.before,a.lines[1].seq),s=m.color==='w'?1:-1,x=s*a.lines[1].v;if(two[0])add('alternativa',2,t('A segunda opção do motor é |La segunda opción del motor es |The engine’s second choice is |Второй вариант движка: ')+formatMove(two[0])+' ('+exPct(x)+t(', contra |, frente a |, against |, против ')+exPct(g.x)+').',exFrames(m.before,two.slice(0,5)))}
+if(top&&top.lan!==m.lan)add('alternativa',0,formatMove(top)+', '+t('que |que |which |который ')+joined(purposes(top,a.lines[0].seq.slice(1),previous))+'. '+t('Chance de vitória: |Probabilidad de victoria: |Winning chances: |Шансы на победу: ')+exNum(g.before)+t(', contra |, frente a |, against |, против ')+exNum(g.after)+t(' do lance jogado.| de la jugada hecha.| for the move played.| у сделанного хода.'),exFrames(m.before,best.slice(0,5)))
+else if(top&&a.lines[1]?.seq.length){let two=follow(m.before,a.lines[1].seq),s=m.color==='w'?1:-1,x=s*a.lines[1].v;if(two[0])add('alternativa',2,t('A segunda opção do motor é |La segunda opción del motor es |The engine’s second choice is |Второй вариант движка: ')+formatMove(two[0])+' ('+exPct(x,m.color)+t(', contra |, frente a |, against |, против ')+exNum(g.before)+').',exFrames(m.before,two.slice(0,5)))}
 if(r)add('resposta',1,formatMove(r)+', '+t('que |que |which |который ')+joined(purposes(r,b.lines[0].seq.slice(1),m))+'.',exFrames(m.after,reply.slice(0,5)))
 // O que muda: só contas
 let facts=[],full=[m,...reply],net=full.length<8&&full.at(-1).captured?0:balance(full,m.color),rights=f=>f.split(' ')[2].replace(m.color==='w'?/[^KQ]/g:/[^kq]/g,''),queens=f=>/q/i.test(f.split(' ')[0])

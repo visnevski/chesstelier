@@ -3,13 +3,13 @@ const prTitle=()=>t('Lance seguro?|¿Jugada segura?|Is it safe?|Безопасе
 const prReason=k=>k==='mate'?t('Leva mate|Recibe mate|Gets mated|Получает мат'):weakName(k)
 const PR_PACKS=['pendurada','garfo','cravada','mate1','mate2']
 let pr=null,prRun=0
-function prDrop(){prRun++;pr=null;begDrop()}
+function prDrop(){prRun++;pr=null;pf=null;begDrop()}
 async function openPrevent(){
 prDrop();let run=prRun;sheet('prevenir',prTitle(),pupWait());await loadYard();await pzLoad();if(away('prevenir')||run!==prRun)return
 let own=serious().length
 sheet('prevenir',prTitle(),'<div class="pzHome">'+pupSays(13,t('Eu mostro um lance. Você diz se ele é seguro ou se perde alguma coisa.|Yo muestro una jugada. Tú dices si es segura o si pierde algo.|I show you a move. You tell me if it is safe or loses something.|Я показываю ход. Вы решаете, безопасен он или что-то теряет.'))+
 '<p>'+(own?t('Parte das posições vem dos seus próprios erros: |Parte de las posiciones viene de tus propios errores: |Some positions come from your own mistakes: |Часть позиций взята из ваших ошибок: ')+own:t('Sem erros seus guardados ainda, as posições vêm do banco de problemas.|Aún sin errores tuyos guardados, las posiciones vienen de la base de problemas.|With no mistakes of yours saved yet, positions come from the puzzle set.|Ваших ошибок пока нет, поэтому позиции берутся из базы задач.'))+'</p>'+
-'<button class="main big" data-pr="ir">'+pzStartWord()+' · '+SAFE.round+t(' posições| posiciones| positions| позиций')+'</button><p class="mut">'+t('Pergunte sempre: que xeque, captura ou ameaça o adversário ganha depois deste lance? O motor confere cada posição antes de ela aparecer.|Pregunta siempre: ¿qué jaque, captura o amenaza gana el rival después de esta jugada? El motor comprueba cada posición antes de mostrarla.|Always ask: what check, capture or threat does this move give the opponent? The engine verifies every position before you see it.|Всегда спрашивайте: какой шах, взятие или угрозу получит соперник после этого хода? Движок проверяет каждую позицию до показа.')+'</p></div>')}
+'<button class="main big" data-pr="ir">'+pzStartWord()+' · '+SAFE.round+t(' posições| posiciones| positions| позиций')+'</button><p class="mut">'+t('Pergunte sempre: que xeque, captura ou ameaça o adversário ganha depois deste lance? O motor confere cada posição antes de ela aparecer.|Pregunta siempre: ¿qué jaque, captura o amenaza gana el rival después de esta jugada? El motor comprueba cada posición antes de mostrarla.|Always ask: what check, capture or threat does this move give the opponent? The engine verifies every position before you see it.|Всегда спрашивайте: какой шах, взятие или угрозу получит соперник после этого хода? Движок проверяет каждую позицию до показа.')+'</p>'+pfCard()+'</div>')}
 const prShuffle=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 async function prPack(p,theme){
 let b=bandOf(pz.r),lost

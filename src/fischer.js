@@ -13,7 +13,7 @@ function fiIdea(m){try{return capital(purposes(m)[0].s)+'.'}catch{return ''}}
 function fischerAdvice(g,m,a,b,best,reason,shown){
 if(m.san.includes('#'))return t('Xeque-mate.|Jaque mate.|Checkmate.|Мат.')
 if(g.k==5)return t('Lance de teoria: |Jugada de teoría: |Theory move: |Теоретический ход: ')+(m.line?openingName(m)+'. ':'')+fiIdea(m)
-let sign=m.color==='w'?1:-1,x=a?.lines[0]?.v,y=b?.lines[0]?.v,to=b?.end?null:y,pct=v=>Math.round(win(sign*v)),say=best?formatMove(best):''
+let sign=m.color==='w'?1:-1,x=a?.lines[0]?.v,y=b?.lines[0]?.v,to=b?.end?null:y,pct=v=>Math.round(100*pe(sign*v,m.color)),say=best?formatMove(best):''
 let odds=x!=null&&to!=null?t('Chance de vitória: |Probabilidad de victoria: |Winning chances: |Шансы на победу: ')+pct(x)+'% → '+pct(to)+'%. ':''
 // Sem elogio na frente: fica só o que o lance fez.
 let why=firstSentence(reason.split(' '+preferWord())[0].split(' '+lineWord())[0])+' ',seq=a?.lines[0]?.seq||[],secretly=!best&&g.rank!==1,fault=null;if(g.k>=6)try{fault=cause(g,m,a,b,secretly)}catch{}

@@ -1,5 +1,31 @@
 # Mudanças
 
+## 8.09-beta (25/12/2026) — Curso com 12 módulos e Escolher o plano
+
+- Corrigido: ao reabrir uma partida já analisada, um erro fazia o site descartar o resultado salvo e refazer tudo no motor Lite. No teste, reabrir caiu de cerca de 50 s para 1 s.
+- Curso de estratégia: 4 módulos novos (peões dobrados; peão atrasado e casas fracas; maioria de peões; quando trocar peças), com partida-modelo e busca do tema nas suas partidas. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Modo novo, "Escolher o plano": 6 perguntas de plano e ruptura dos cursos de abertura, começando pelas aberturas que você joga.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164, planos168, reabrir169. Bateria completa: 184 testes; 182 passaram direto, `rapido4` pegou as fontes que faltavam no servidor local (corrigido e repetido) e `achar164` passou isolado.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://5d5adbdd.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
+## 8.08-beta (25/12/2026) — Fundo em vídeo, uso do processador e impedir o plano do adversário
+
+- Treinar, Prevenir: "Impedir o plano dele". Primeiro você joga o que o adversário quer, depois o lance que impede. Posições reais da base do Lichess (CC0); a ameaça e as respostas aceitas foram conferidas com o Stockfish antes de publicar.
+- Curso de estratégia: 4 módulos novos (postos avançados; bispo bom e ruim; colunas abertas e sétima fileira; peão passado), com busca do tema nas suas partidas. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Mesmo lance, mesmo número: o painel do lance usa a mesma chance de vitória do Início e do Resumo (antes ignorava o rating e mostrava valores provisórios ao reabrir a partida).
+- Plano de estudo: motivo sem contradição, semanas com o total e "outros", metas com o botão na mesma linha.
+- Fundo próprio: desfoque começa em 0 (quem já tinha foto mantém 12), "Proteger a leitura" pode ser desligada, botão "Voltar ao padrão" e desfoque também para fotos das casas.
+- Fundo com GIF, MP4 ou WebM de até 50 MB: só no aparelho, sem som, em pausa com a aba escondida, com "menos movimento" e enquanto o motor analisa. Medido no PC: 151 quadros por segundo com e sem o vídeo, com ou sem desfoque. Fica fora do backup.
+- Uso do processador: Leve, Equilibrado (novo padrão) e Máximo, ou um número à mão. Mesma partida, PC de 16 núcleos: 27 s, 15 s e 16 s; o Máximo abre 12 motores e quase não ganha tempo.
+- Revisão: profundidades 22 e 25 no computador, com aviso. O padrão continua 14. Mesma partida no Equilibrado: 14 em 14 s, 18 em 56 s, 22 em 74 s e 25 em 217 s.
+- Página 157 mil caracteres menor: Nunito e Lora agora só são baixadas por quem escolhe essas fontes.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: decisivo, cpu167, fundo166, profilaxia165, achar164, fontes163, curso150.
+- Não testado: iPhone, Android e Safari reais.
+
 ## 8.07-beta (25/12/2026) — Trilhas, visão e memória, livro do rival
 
 - Treinar, Trilhas por nível: cinco níveis. O modo guiado mostra 3 próximos passos, escolhidos pelo desempenho em cada habilidade; "Ver tudo" mostra o nível inteiro. Dá para trocar o nível e marcar o que já domina.

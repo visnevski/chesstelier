@@ -1,5 +1,14 @@
 # Mudanças
 
+## 8.24-beta (25/12/2026) — Mais quatro módulos com partida real
+
+- Bispos, trocas, peões dobrados e peão atrasado ganharam o exercício final de partida real que faltava, com partidas de Carlsen e dos dois livros da Biblioteca. São 28 dos 31 módulos; avaliar, pior peça e peão isolado já tinham 7 ou 8 passos próprios.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164. Bateria completa: 196 de 196.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://7ecf919f.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.23-beta (25/12/2026) — Quem é quem
 
 - Em Partidas históricas: 30 fichas curtas de campeões e autores, em 4 idiomas, com datas, títulos e o que observar nas partidas. 25 delas levam às partidas de cada jogador no acervo.

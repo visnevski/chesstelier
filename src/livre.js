@@ -103,7 +103,7 @@ movable:{free:true,color:tool?undefined:'both',dests:undefined,events:{after:edi
 events:{change:editorChanged,select:sq=>{if(!editing?.tool)return
 let now=cg.state.pieces.get(sq),put=editing.tool==='x'?undefined:{color:side(editing.tool<'a'?'w':'b'),role:roleOf[editing.tool.toLowerCase()]}
 if(put&&now&&now.role===put.role&&now.color===put.color)put=undefined
-cg.setPieces(new Map([[sq,put]]));editorChanged()}}});cg.setAutoShapes([])}
+cg.setPieces(new Map([[sq,put]]));editorChanged()}}});cg.setAutoShapes(shotShapes())}
 function editorChanged(){if(!editing)return;editing.rows=cg.getFen();editorStatus()}
 function editorStatus(){
 let fen=editFen(),problem=positionProblem(fen);if(!$('#editStatus'))return
@@ -112,11 +112,12 @@ for(let b of document.querySelectorAll('[data-castle]')){let on=fen.split(' ')[2
 function editorView(){
 let btn=(tool,body,label)=>'<button data-tool="'+tool+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(editing.tool===tool)+'" class="'+(editing.tool===tool?'on':'')+'">'+body+'</button>'
 html('.tabs','<b class="sp">'+editTitle()+'</b>')
-html('#content','<div id="editor">'+(editing.livro?.img?'<figure class="bkCrop"><img src="'+editing.livro.img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"></figure>':'')+'<p>'+t('Arraste as peças, ou escolha uma na lista e toque nas casas. Tocar de novo na mesma casa remove. Arrastar para fora também.|Arrastra las piezas, o elige una de la lista y toca las casillas. Tocar otra vez la misma casilla la quita. Arrastrar fuera también.|Drag pieces, or pick one from the list and tap squares. Tap the same square again to remove it. Dragging off the board removes it too.')+'</p>'+
+html('#content','<div id="editor">'+(editing.livro?'':shotBox())+(editing.livro?.img?'<figure class="bkCrop"><img src="'+editing.livro.img+'" alt="'+t('Diagrama na página do livro|Diagrama en la página del libro|Diagram on the book page')+'"></figure>':'')+'<p>'+t('Arraste as peças, ou escolha uma na lista e toque nas casas. Tocar de novo na mesma casa remove. Arrastar para fora também.|Arrastra las piezas, o elige una de la lista y toca las casillas. Tocar otra vez la misma casilla la quita. Arrastrar fuera también.|Drag pieces, or pick one from the list and tap squares. Tap the same square again to remove it. Dragging off the board removes it too.')+'</p>'+
 ['w','b'].map(c=>'<div class="palette">'+editPieces.map(p=>btn(c==='w'?p:p.toLowerCase(),'<span class="cg-wrap mini"><piece class="'+side(c)+' '+roleOf[p.toLowerCase()]+'"></piece></span>',pieceWord(p.toLowerCase())+' · '+colorWord(c))).join('')+'</div>').join('')+
 '<div class="row">'+btn('',t('Mover|Mover|Move'),t('Mover peças|Mover piezas|Move pieces'))+btn('x',t('Borracha|Borrador|Eraser'),t('Remover peças|Quitar piezas|Remove pieces'))+'<button id="editStart">'+t('Posição inicial|Posición inicial|Starting position')+'</button><button id="editEmpty">'+t('Só os reis|Solo los reyes|Kings only')+'</button></div>'+
 '<div class="row"><span>'+t('Vez|Turno|To move')+'</span>'+['w','b'].map(c=>'<button data-turn="'+c+'" aria-pressed="'+(editing.turn===c)+'" class="'+(editing.turn===c?'on':'')+'">'+colorWord(c)+'</button>').join('')+'</div><div class="row"><span>'+t('Roque|Enroque|Castling')+'</span>'+[['K','w','O-O'],['Q','w','O-O-O'],['k','b','O-O'],['q','b','O-O-O']].map(([k,c,s])=>'<button data-castle="'+k+'">'+colorWord(c)+' '+s+'</button>').join('')+'</div>'+
 '<label>FEN<input id="editFen" spellcheck="false" autocomplete="off"></label><p id="editStatus" role="status"></p></div>')
+$('#editor')?.insertAdjacentHTML('beforeend',editing.livro?'':'<div class="editLines">'+linePicker()+'<p class="mut">'+t('0 esconde as linhas e a avaliação ao analisar.|0 oculta las líneas y la evaluación al analizar.|0 hides the lines and the evaluation while analyzing.|0 скрывает линии и оценку при анализе.')+'</p></div>')
 drawNav('<button id="editCancel">'+t('Cancelar|Cancelar|Cancel')+'</button><button class="main" id="editDone">'+(editing.livro?t('Usar esta posição|Usar esta posición|Use this position'):t('Analisar posição|Analizar posición|Analyze position'))+'</button><button class="flip" data-nav="5" title="'+flipTitle()+'">'+ico('flip')+'<span>'+t('Virar|Girar|Flip')+'</span></button>')
 html('.bottom','');html('footer','');html('#badge','')
 $('#editFen').onchange=e=>{let x=e.target.value;if(/^([pnbrqk1-8]{1,8}\/){7}[pnbrqk1-8]{1,8}(\s|$)/i.test(x.trim())){let [rows,turn,castle]=tidyFen(x).split(' ');Object.assign(editing,{rows,turn,castle});render()}else editorStatus()}
@@ -135,7 +136,7 @@ if(!editing)return
 if(d.tool!=null){editing.tool=d.tool;render()}
 if(d.turn){editing.turn=d.turn;render()}
 if(d.castle){let k=d.castle,on=editFen().split(' ')[2].includes(k);editing.castle=on?editing.castle.replace(k,''):editing.castle.replace('-','')+k;editorStatus()}
-if(b.id==='editStart'){let [rows,turn,castle]=START.split(' ');Object.assign(editing,{rows,turn,castle});render()}
-if(b.id==='editEmpty'){Object.assign(editing,{rows:'4k3/8/8/8/8/8/8/4K3',castle:'-'});render()}
+if(b.id==='editStart'){let [rows,turn,castle]=START.split(' ');Object.assign(editing,{rows,turn,castle,print:null});render()}
+if(b.id==='editEmpty'){Object.assign(editing,{rows:'4k3/8/8/8/8/8/8/4K3',castle:'-',print:null});render()}
 if(b.id==='editCancel'){if(editing.livro)return doneEditor('');closeEditor();render()}
 if(b.id==='editDone'){let fen=editFen(),view=flip?'b':'w';if(editing.livro){if(!positionProblem(fen))doneEditor(fen)}else if(!positionProblem(fen))openFree({fen,side:view})}})

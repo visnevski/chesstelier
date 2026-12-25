@@ -152,7 +152,7 @@ const newsKey='paw.news'
 function newsDot(){document.body.classList.toggle('hasNews',kept(newsKey)!==NEWS[0][0])}
 if(!kept(newsKey)&&!kept('paw.guide.home')&&!kept('paw.days'))keep(newsKey,NEWS[0][0])
 // "Experimentar" leva à novidade mais útil da versão. Só para lugares que existem.
-const NEWS_GO={'8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
+const NEWS_GO={'8.04-beta':'editor','8.03-beta':'curso','8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
 const newsTry=v=>NEWS_GO[v]?'<button class="sublinha" data-go="'+NEWS_GO[v]+'">'+t('Experimentar: |Probar: |Try it: |Попробовать: ')+PLACES()[NEWS_GO[v]][1]+'</button>':''
 function showNews(){
 let at=NEWS.findIndex(x=>x[0]===kept(newsKey))

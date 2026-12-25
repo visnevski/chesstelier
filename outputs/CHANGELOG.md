@@ -1,5 +1,27 @@
 # Mudanças
 
+## 8.04-beta (25/12/2026) — Posição por print, linhas de 0 a 5 e cursos próprios
+
+Esta versão inclui a 8.03, que não foi publicada sozinha.
+
+- Criar posição por um print: enviar, colar com Ctrl+V ou arrastar a imagem de um tabuleiro, e ele se monta sozinho. A imagem é lida no aparelho e não é enviada. O recorte lido aparece ao lado para conferir, casas em dúvida ficam em amarelo e há um botão para virar 180°.
+- Acerto medido: 14 de 15 imagens geradas pelo Lichess e pelo Chess.com com peças diferentes, e 37 de 48 prints sintéticos com temas, destaques e setas; com as peças clássicas, 23 de 24. Conjuntos muito estilizados erram mais. Vez de jogar e roques não dá para ler no print: a pessoa confere.
+- Linhas do motor de 0 a 5. Com 0, a análise da posição não mostra linha nem avaliação. Dá para escolher já ao montar a posição.
+- Setas separadas das linhas: nenhuma, só a melhor, ou as 2, 3, 4 ou 5 melhores. O motor calcula o que for preciso para as duas. Antes as setas usavam só as linhas visíveis.
+- Correção: ao mudar o tamanho da janela, a análise não refazia a conta de quantas linhas cabem, e a lista de lances ficava espremida.
+- Treinar, Cursos, Meus cursos: criar um curso com passos de texto e exercícios (uma ou mais soluções), ordenar, editar, apagar e estudar.
+- Colar PGN: cada partida com posição inicial vira um exercício.
+- Compartilhar por arquivo ou por link. No link, o curso vai comprimido depois do #, que o navegador não envia a servidor. Só saem nome, autor (se escrito) e passos.
+- Curso recebido é mostrado antes de guardar, com aviso de que foi feito por outra pessoa.
+- Segurança: tudo o que vem de fora é tratado como texto. Arquivo adulterado, lance ilegal, posição inválida, arquivo gigante e link que expande demais são recusados; nenhum HTML ou script do arquivo é executado.
+- Os cursos entram no backup.
+- Correção: juntar duas cópias com muitos repertórios, ou com o mesmo repertório editado nos dois lados, podia esconder a lista ou misturar os dois. Agora ficam todos.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: print154, zero155, meucurso153 e analise. Bateria completa: 165 de 167; repertorio e tela83 caíram com a máquina carregada e passaram depois, isolados. Depois da bateria mudou uma linha em meucurso.js (o link de curso podia ser coberto pela página que ainda carregava); meucurso153 e curso150 foram repetidos, sem nova bateria.
+- Não testado: iPhone, Android e Safari reais; foto de tela tirada com câmera.
+
+[Publicada e verificada](https://47988659.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.02-beta (24/12/2026) — Cursos, finais maiores e linhas do motor à vista
 
 Esta versão inclui a 8.01, que não foi publicada sozinha.

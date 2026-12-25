@@ -53,7 +53,7 @@ begAt={l,i:0,slips:0,bad:0,got:[],since:window.performance.now()};begBoard(t(l[1
 const begDone=(text,stars)=>{let a=begAt;a.over=true;if(a.l[2][a.i][0]!=='t')a.got[a.i]=Math.max(a.got[a.i]||0,stars||starsFor(0,a.bad));begText('#begMsg',text||'','ok');html('#begActs','<button class="main" data-beg="mais">'+(a.i+1<a.l[2].length?nextWord():t('Concluir lição|Terminar lección|Finish lesson|Завершить урок'))+'</button>');if(/^[mp]$/.test(a.l[2][a.i][0]))playOn(begCg,a.c.fen());let go=$('#begActs .main');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
 const begNo=text=>{begAt.slips++;begAt.bad++;begText('#begMsg',text||t('Ainda não. Tente de novo.|Todavía no. Prueba otra vez.|Not yet. Try again.|Пока нет. Попробуйте ещё раз.'),'no')}
 // Os textos guardam os lances em letras inglesas; na tela saem nas letras do idioma, como no resto do site.
-const lesNote=x=>t(x).replace(/(^|[^A-Za-zА-я])([RNBQK])(?=x?[a-h][1-8]|[a-h1-8]x?[a-h][1-8])/g,(_,a,p)=>a+pieceLetters()['RNBQK'.indexOf(p)])
+const lesNote=x=>begAt?.mine?x:t(x).replace(/(^|[^A-Za-zА-я])([RNBQK])(?=x?[a-h][1-8]|[a-h1-8]x?[a-h][1-8])/g,(_,a,p)=>a+pieceLetters()['RNBQK'.indexOf(p)])
 function begStep(){
 let a=begAt,run=++begRun,s=a.l[2][a.i],[k,fen]=s;a.over=false;a.help=0;a.bad=0;a.star=null;begFigure(k==='t'&&s[4]||'');begCg.set({highlight:{custom:new Map()}});$('#begCount').textContent=(a.i+1)+' / '+a.l[2].length;begText('#begMsg','');html('#begActs','')
 if(k==='t'){begText('#begSay',lesNote(s[2]));begDraw({fen,arrows:s[3]?s[3].split(' '):[]});return begDone('')}

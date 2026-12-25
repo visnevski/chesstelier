@@ -30,13 +30,15 @@ begDrop();let run=begRun;sheet('curso',csTitle(),pupWait());await begLoad();if(a
 let done=COURSE.filter(m=>beg.done[m[0]]).length,due=csDue(),next=due[0]||COURSE.find(m=>!beg.done[m[0]])||COURSE_OPEN.find(m=>!beg.done[m[0]])
 let row=(m,i,n)=>{let x=beg.done[m[0]];return '<button class="opRow link" data-curso="abre" data-id="'+m[0]+'"><b>'+(i+1)+'. '+t(m[1])+'</b><span>'+(n?'<em>'+t('nas suas partidas: |en tus partidas: |in your games: |в ваших партиях: ')+n+'</em> · ':'')+(x?starRow(x.s||1)+(x.due<=dayKey()?' · '+t('rever|repasar|review|повторить'):''):m[2].length+t(' passos| pasos| steps| шагов'))+'</span></button>'}
 sheet('curso',csTitle(),'<div class="begHome csHome"><p>'+t('Primeiro a ideia, depois você joga. Cada módulo termina com uma partida-modelo e com as suas próprias partidas.|Primero la idea, luego juegas tú. Cada módulo termina con una partida modelo y con tus propias partidas.|First the idea, then you play. Every module ends with a model game and your own games.|Сначала идея, потом играете вы. В конце каждого модуля образцовая партия и ваши собственные.')+'</p>'+(next?'<button class="main big" data-curso="abre" data-id="'+next[0]+'">'+(due.length?t('Rever: |Repasar: |Review: |Повторить: '):t('Continuar: |Continuar: |Continue: |Продолжить: '))+t(next[1])+'</button>':'')+
-'<h4>'+t('Módulos|Módulos|Modules|Модули')+' · '+done+' / '+COURSE.length+'</h4>'+COURSE.map((m,i)=>row(m,i)).join('')+'<h4>'+t('Cursos de abertura|Cursos de apertura|Opening courses|Дебютные курсы')+' · '+COURSE_OPEN.filter(m=>beg.done[m[0]]).length+' / '+COURSE_OPEN.length+'</h4><div id="csOpen">'+COURSE_OPEN.map((m,i)=>row(m,i)).join('')+'</div>'+'<p class="mut">'+csBeta()+'</p></div>')
+'<h4>'+t('Módulos|Módulos|Modules|Модули')+' · '+done+' / '+COURSE.length+'</h4>'+COURSE.map((m,i)=>row(m,i)).join('')+'<h4>'+t('Cursos de abertura|Cursos de apertura|Opening courses|Дебютные курсы')+' · '+COURSE_OPEN.filter(m=>beg.done[m[0]]).length+' / '+COURSE_OPEN.length+'</h4><div id="csOpen">'+COURSE_OPEN.map((m,i)=>row(m,i)).join('')+'</div>'+'<p class="mut">'+csBeta()+'</p><div id="mcBox"></div></div>')
+mcSection()
 if(!historyRows.length)await historyList();let n=await csPlayed();if(run!==begRun||away('curso')||!$('#csOpen')||!Object.keys(n).length)return
 let top=[...COURSE_OPEN].sort((a,b)=>(n[b[0]]||0)-(n[a[0]]||0)),had=document.activeElement?.closest?.('#csOpen [data-id]')?.dataset.id;html('#csOpen',top.map((m,i)=>row(m,i,n[m[0]])).join(''));if(had)$('#csOpen [data-id="'+had+'"]').focus({preventScroll:true})}
 async function csLesson(id){
 begDrop();await begLoad();let l=csOf(id);if(!l||away('curso'))return
 begAt={l,i:0,slips:0,bad:0,got:[],since:window.performance.now(),course:true};begBoard(t(l[1]),'casa','curso');begStep()}
 async function csFinish(){
+if(begAt.mine)return mcStudied()
 let a=begAt,id=a.l[0],k=a.l[4],[game,ply,why]=a.l[3]||[],ok=a.slips<=1,x=beg.done[id]??={box:0,n:0,due:''},got=a.got.filter(Boolean),stars=got.length?Math.max(1,Math.floor(got.reduce((s,y)=>s+y,0)/got.length)):3
 x.n++;x.s=Math.max(x.s||0,stars);x.box=ok?Math.min(YARD.steps.length,x.box+1):Math.max(1,x.box);x.due=addDays(dayKey(),YARD.steps[x.box-1]);begSave();logTry('curso',id,ok,window.performance.now()-a.since,k==='abre'?'desenvolvimento':'outro')
 begDrop();let run=begRun,n=CS_ALL[CS_ALL.indexOf(a.l)+1]

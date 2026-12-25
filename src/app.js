@@ -24,8 +24,9 @@ import {readMove} from './cegas-lance.js'
 import {LILA} from './licoes-lila.js'
 import {LESSONS,TRAIL,starGame,starsFor,LEVEL_START,tierOf,DIAG,JUDGE,diagResult,diagArea} from './licoes.js'
 import {THINK,IDEAS,FACTORS,factors,ideasOf,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
-import {MR,MR_MARKS,mrNode,mrKey,mrAt,mrCount,mrLines,mrAdd,mrOk,mrRead,mrWrite,mrGraph,mrTranspositions,mrCompare,mrGaps,mmNext,mmQueue} from './meurep-regras.js'
+import {MR,MR_MARKS,mrNode,mrKey,mrAt,mrCount,mrLines,mrAdd,mrOk,mrUnique,mrRead,mrWrite,mrGraph,mrTranspositions,mrCompare,mrGaps,mmNext,mmQueue} from './meurep-regras.js'
 import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertorio-regras.js'
+import {MC,mcText,mcItem,mcRead,mcWrite,mcOk,mcUnique,mcFromPgn,mcPack,mcUnpack} from './meucurso-regras.js'
 import {COURSE,COURSE_OPEN} from './curso-dados.js'
 import {ENDS,ENDS_ONLY,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
 import {CALC,readLine,rateFirst,missedReply,thoughtGaps,calmSpot,defendSpot,toEnglish} from './calculo.js'
@@ -621,7 +622,7 @@ function savedReview(){try{let n=+localStorage.getItem('paw.review');return C.re
 function preferredReview(){return savedReview()||(weak?C.reviewOptions[0]:C.reviewDepth)}
 function keepReview(n){try{localStorage.setItem('paw.review',n)}catch{}}
 function weakTip(){return weak&&!savedReview()&&review===C.reviewOptions[0]&&!match?'<div id="weakTip"><span>'+t('Análise rápida, menos precisa.|Análisis rápido, menos preciso.|Quick, less accurate analysis.|Быстрый, менее точный анализ.')+'</span><button data-preset="'+C.reviewDepth+'">'+t('Usar Padrão|Usar Estándar|Use Standard')+'</button><button data-preset="'+C.reviewOptions[0]+'">'+t('Manter Rápido|Mantener Rápido|Keep Quick')+'</button></div>':''}
-let full=isolated&&!liteOnly,review=preferredReview(),extra=null,failed=false,pool=[],version=0,scanning=true,pass=1,completed=0,elapsed=0,started=0,attempt=null,me=null,arrowMode=1,hover=-1,liveJob=null,gameKey='',fallback=false
+let full=isolated&&!liteOnly,review=preferredReview(),extra=null,failed=false,pool=[],version=0,scanning=true,pass=1,completed=0,elapsed=0,started=0,attempt=null,me=null,arrowMode=(x=>/^[0-5]$/.test(x)?+x:1)((()=>{try{return localStorage.getItem('paw.setas')}catch{}})()),hover=-1,liveJob=null,gameKey='',fallback=false
 const visible=p=>extra?.owner===p&&extra.lines.length?extra:p
 const SCHEMA_VERSION=3
 function migrate(database,from){
@@ -962,7 +963,7 @@ if(b.end)return gradeAttempt()}
 if(needsEngine()){let token=version;prepareEngine().then(()=>{if(free)freeDownload();pump()},e=>recover(e,token));return}
 let owner=cur(),practice=training&&attempt&&!attempt.ready,early=training&&!attempt&&!shown?foresee():null
 if(early)owner=early
-let variant=branch.length&&!training,n=early?3:practice?2:variant?Math.max(2,lines):lines,d=early?early.d:practice?pair(idx+1)[0].d:depth
+let variant=branch.length&&!training,n=early?3:practice?2:variant?Math.max(2,pvWanted()):pvWanted(),d=early?early.d:practice?pair(idx+1)[0].d:depth
 if(liveJob){if(tab!==0||liveJob.owner!==owner||liveJob.n!==n||liveJob.d!==d||!n||training&&!practice&&!early){liveJob.stopped=true;liveJob.w.postMessage('stop')}return}
 if(!n||owner.end||training&&!practice&&!early||tab!==0&&!variant){extra=null;if(variant&&owner.end&&!owner.grade){owner.parentEval=branch.at(-2)||game[idx];if(owner.parentEval.lines.length){owner.grade=assess(owner.parentEval,owner,stats[idx],false,idx+branch.length);paint();feedbackReady(owner,owner.grade.k)}}if(practice&&owner.end)gradeAttempt();return}
 if(extra?.owner===owner&&extra.done&&extra.n===n&&extra.target===d)return
@@ -1104,14 +1105,16 @@ return '<div class="row">'+(i<attempt.p.lines[0].seq.length?'<button id="pause">
 const exploreDepths=[6,8,10,12,14,16,18,20,22,24,26,30,0]
 function setDepth(d){depth=d;extra=null;paint();pump()}
 const lineControls=()=>'<div class="row lineRow">'+depthParts()+'</div>',depthControls=()=>'<div class="row lineRow">'+depthParts()+'</div>'
+// O motor calcula o que for preciso para as linhas e para as setas; cada uma mostra só o que foi escolhido.
+const pvWanted=()=>Math.max(1,lines,arrowMode),blindEval=()=>!!free&&!lines
 function linePicker(){
-return '<div class="nLinhas" role="group" aria-label="'+t('Quantas linhas mostrar|Cuántas líneas mostrar|How many lines to show|Сколько линий показать')+'"><span>'+t('Linhas|Líneas|Lines|Линии')+'</span>'+[1,2,3,4,5].map(n=>'<button aria-pressed="'+(shownLines()===n)+'" data-lines="'+n+'">'+n+'</button>').join('')+'</div>'}
+return '<div class="nLinhas" role="group" aria-label="'+t('Quantas linhas mostrar|Cuántas líneas mostrar|How many lines to show|Сколько линий показать')+'"><span>'+t('Linhas|Líneas|Lines|Линии')+'</span>'+[0,1,2,3,4,5].map(n=>'<button aria-pressed="'+(shownLines()===n)+'" data-lines="'+n+'">'+n+'</button>').join('')+'</div>'}
 function depthParts(){
-return '<label class="inline">'+t('Prof.|Prof.|Depth')+' <select id="exploreDepth">'+exploreDepths.map(d=>'<option value="'+d+'" '+(d==depth?'selected':'')+'>'+(d||'∞')+'</option>').join('')+'</select></label><button id="deeper" '+(scanning||!depth||depth>=30||!lines?'disabled':'')+'>'+t('Analisar mais fundo|Analizar más a fondo|Go deeper')+'</button><label class="inline">'+t('Setas|Flechas|Arrows')+' <select id="arrowMode" style="padding:4px;font-size:12px">'+t('Nenhuma,Só a melhor,Todas as linhas|Ninguna,Solo la mejor,Todas las líneas|None,Best only,All lines').split(',').map((s,i)=>'<option '+(i===arrowMode?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'}
+return '<label class="inline">'+t('Prof.|Prof.|Depth')+' <select id="exploreDepth">'+exploreDepths.map(d=>'<option value="'+d+'" '+(d==depth?'selected':'')+'>'+(d||'∞')+'</option>').join('')+'</select></label><button id="deeper" '+(scanning||!depth||depth>=30?'disabled':'')+'>'+t('Analisar mais fundo|Analizar más a fondo|Go deeper')+'</button><label class="inline">'+t('Setas|Flechas|Arrows')+' <select id="arrowMode" style="padding:4px;font-size:12px">'+t('Nenhuma,Só a melhor,2 melhores,3 melhores,4 melhores,5 melhores|Ninguna,Solo la mejor,2 mejores,3 mejores,4 mejores,5 mejores|None,Best only,Best 2,Best 3,Best 4,Best 5|Нет,Только лучшая,2 лучшие,3 лучшие,4 лучшие,5 лучших').split(',').map((s,i)=>'<option '+(i===arrowMode?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'}
 function drawRanks(){
 let p=visible(cur()),shapes=[]
-if(arrowMode&&!training&&!scanning&&tab===0)p.lines.slice(0,shownLines()).forEach((l,i)=>{let u=l.seq[0]
-if(u&&(arrowMode==2||!i||hover===i))shapes.push({orig:u.slice(0,2),dest:u.slice(2,4),brush:hover===i?'focus':'rank'+i,label:{text:String(i+1)}})})
+if(arrowMode&&!training&&!scanning&&tab===0)p.lines.slice(0,Math.max(arrowMode,shownLines())).forEach((l,i)=>{let u=l.seq[0]
+if(u&&(i<arrowMode||hover===i))shapes.push({orig:u.slice(0,2),dest:u.slice(2,4),brush:hover===i?'focus':'rank'+i,label:{text:String(i+1)}})})
 if(training&&attempt?.square)shapes.push({orig:attempt.square,brush:'red'})
 if(training&&attempt?.ref){let m=cur().m;shapes=[{orig:m.from,dest:m.to,brush:'rank0'}]}
 if(training&&shown&&!attempt){let u=bestMove().lan;if(u)shapes.push({orig:u.slice(0,2),brush:'rank0'},{orig:u.slice(2,4),brush:'rank0'},{orig:u.slice(0,2),dest:u.slice(2,4),brush:'rank0'})}
@@ -1119,7 +1122,7 @@ for(let s of shapes.filter(s=>s.label)){let group=shapes.filter(g=>(g.label||g.n
 if(group.length>1){let x=50+(group.indexOf(s)-(group.length-1)/2)*19
 s.customSvg={center:'dest',html:'<circle cx="'+x+'" cy="18" r="10" fill="'+arrowInk()+'"/><text x="'+x+'" y="24" font-size="17" text-anchor="middle" fill="'+inkFor(arrowInk())+'">'+s.label.text+'</text>'};delete s.label;s.numbered=true}}
 cg.setAutoShapes(shapes)}
-document.addEventListener('change',e=>{if(e.target.id=='exploreDepth')setDepth(+e.target.value);if(e.target.id=='focusSide')focusSide=+e.target.value;if(e.target.id=='arrowMode'){arrowMode=e.target.selectedIndex;drawRanks()}})
+document.addEventListener('change',e=>{if(e.target.id=='exploreDepth')setDepth(+e.target.value);if(e.target.id=='focusSide')focusSide=+e.target.value;if(e.target.id=='arrowMode'){arrowMode=e.target.selectedIndex;keep('paw.setas',arrowMode);extra=null;drawRanks();pump()}})
 document.addEventListener('mouseover',e=>{let row=e.target.closest('.pv'),n=row?+row.dataset.rank:-1;if(n!==hover){hover=n;drawRanks()}})
 
 
@@ -1235,7 +1238,7 @@ $('#badge').style.cssText='left:'+((flip?7-col:col)+.94)*12.5+'%;top:'+((flip?7-
 drawRanks();html('#badge',tag);mxMark()
 
 if($('#chartTitle .mint'))$('#chartTitle .mint').textContent=fmt(x)
-drawScore(training||hide()?null:x)
+drawScore(training||hide()||blindEval()?null:x)
 if(!$('#lines'))return
 $('#d').textContent=failed?t('Falha|Fallo|Failed'):p.end?'':(p.d||0)+'/'+(p.target===0?'∞':p.target||p.d||(scanning?(pass===1?C.previewDepth:review):depth||'∞'))
 html('#lines',training||scanning?'':p.lines.slice(0,shownLines()).filter(l=>l.seq.length).map((l,n)=>'<div class="pv" data-rank="'+n+'"><b>'+(n+1)+'</b><b class="score '+(l.v<0?'neg':'')+'">'+fmt(l.v)+'</b>'+san(p,l.seq).map((m,i)=>'<button data-pv="'+n+','+i+'">'+formatMove(m,(p.fen.includes(' w ')!==(i%2===1))?'w':'b')+'</button>').join('')+'</div>').join(''))
@@ -1431,6 +1434,7 @@ $('#drop').onclick=()=>pressIt($('input[type=file]'))
 for(let event of ['dragover','dragleave','drop'])$('#drop').addEventListener(event,async e=>{e.preventDefault();$('#drop').classList.toggle('over',event=='dragover');if(event=='drop'&&e.dataTransfer.files.length){$('textarea').value=await e.dataTransfer.files[0].text();$('#load').click()}})
 /*NOVO*/
 $('#version').textContent='v'+C.version.replace('-beta','');language();entrance(new URLSearchParams(location.search).get('game'));if(langUnknown)pickLang()
+{let m=/^#curso=([\w-]*)$/.exec(location.hash);if(m&&!MUDOU){history.replaceState(null,'',location.pathname+location.search);mcFromLink(m[1])}}
 
 
 

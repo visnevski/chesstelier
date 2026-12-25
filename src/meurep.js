@@ -1,7 +1,7 @@
 // ---------- Repertórios próprios: criar, editar, importar, comparar com as partidas e memorizar por posição.
 const mrTitle=()=>t('Criar e editar repertório|Crear y editar repertorio|Build and edit repertoire|Создать и править репертуар')
 let mr=null,mrData=null,mrRun=0
-async function mrLoad(){if(!mrData){let x=null;try{x=await metaStore('readonly',s=>s.get('meurep'))}catch{}mrData=mrOk(x)?{cards:{},...x}:{reps:[],cards:{}}}return mrData}
+async function mrLoad(){if(!mrData){let x=null;try{x=await metaStore('readonly',s=>s.get('meurep'))}catch{}mrData=mrOk(x)?mrUnique({cards:{},...x}):{reps:[],cards:{}}}return mrData}
 // Só diz que salvou depois que o navegador confirmou.
 async function mrSave(){try{await metaStore('readwrite',s=>s.put(mrData,'meurep'));return true}catch{toast(t('Não deu para salvar: o espaço do navegador pode estar cheio. Exporte o PGN para não perder.|No se pudo guardar: el espacio del navegador puede estar lleno. Exporta el PGN para no perderlo.|Could not save: browser storage may be full. Export the PGN so you do not lose it.|Не удалось сохранить: возможно, память браузера заполнена. Экспортируйте PGN.'));return false}}
 const mrRep=id=>mrData.reps.find(r=>r.id===id),mrCk=(r,k)=>r.side+'|'+k,mrG=r=>r.id===mr?.gid&&mr.graph||(mr={...mr,gid:r.id,graph:mrGraph(r.tree,r.side)}).graph,mrStale=()=>{if(mr)mr.gid=null}

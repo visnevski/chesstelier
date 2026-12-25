@@ -1,5 +1,16 @@
 # Mudanças
 
+## 8.20-beta (25/12/2026) — Partidas reais no curso de estratégia
+
+- 23 módulos ganharam um exercício final sem ajuda, tirado de partida real do acervo. O lance do mestre foi conferido no Stockfish.
+- Os 6 módulos que não tinham partida-modelo agora têm; são 31 de 31.
+- Os textos seguem em beta, sem revisão de um jogador titulado.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164. Bateria completa: 191 de 193; motorvivo e repertorio falharam com a máquina carregada e passaram isolados.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://258cf5b1.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.19-beta (25/12/2026) — Meio-jogo e erros típicos das aberturas
 
 - Cada um dos 15 cursos de abertura explica o meio-jogo: plano, manobra, melhor peça e peça a melhorar.

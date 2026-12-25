@@ -76,3 +76,15 @@ Torneios, resultados e partidas vêm na hora da API pública de transmissões do
 
 - `src/licoes-lila.js`: posições de 18 temas das lições "Learn" do [lila](https://github.com/lichess-org/lila) (`ui/learn/src/stage`, revisão ab2dba6d0846, 23/12/2026), © os autores do lila, AGPL-3.0 ou posterior. O aviso está no próprio arquivo. Convertidas para o formato do Chesstelier; um exercício ficou de fora porque só se resolve promovendo a cavalo, e os dois sem lance foram retirados.
 - Textos, nomes, ordem, desenho e regra das estrelas são do Chesstelier. Nenhum código, texto ou imagem das lições do Lichess foi copiado.
+
+## Serviços externos · External services
+
+O site funciona sem nenhum deles, menos nas funções da tabela. Nenhum é pago, e todos são chamados pelo navegador só quando a pessoa usa a função. · The site works without any of them, except for the features below. None is paid, and the browser calls them only when the feature is used.
+
+| Serviço · Service | Para quê · Purpose | O que é enviado · What is sent |
+|---|---|---|
+| `api.chess.com` | Buscar partidas públicas · Fetch public games | Nome de usuário · Username |
+| `lichess.org` | Partidas, estudos e transmissões públicas; conta Lichess, se a pessoa conectar · Public games, studies and broadcasts; Lichess account, if connected | Nome de usuário ou código do estudo; com a conta conectada, a chave dela · Username or study code; the account token when connected |
+| `tablebase.lichess.ovh` | Conferir finais com poucas peças · Check endgames with few pieces | A posição · The position |
+| `generativelanguage.googleapis.com` | IA opcional, com a chave da própria pessoa · Optional AI, with the user's own key | O pedido e a chave · The request and the key |
+| `challenges.cloudflare.com` | Verificação do modo de IA compartilhado, hoje desligado · Check for the shared AI mode, currently off | O que o Cloudflare exige · What Cloudflare requires |

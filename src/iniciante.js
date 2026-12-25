@@ -55,12 +55,12 @@ const begNo=text=>{begAt.slips++;begAt.bad++;begText('#begMsg',text||t('Ainda n�
 // Os textos guardam os lances em letras inglesas; na tela saem nas letras do idioma, como no resto do site.
 const lesNote=x=>begAt?.mine?x:t(x).replace(/(^|[^A-Za-zА-я])([RNBQK])(?=x?[a-h][1-8]|[a-h1-8]x?[a-h][1-8])/g,(_,a,p)=>a+pieceLetters()['RNBQK'.indexOf(p)])
 function begStep(){
-let a=begAt,run=++begRun,s=a.l[2][a.i],[k,fen]=s;a.over=false;a.help=0;a.bad=0;a.star=null;begFigure(k==='t'&&s[4]||'');begCg.set({highlight:{custom:new Map()}});$('#begCount').textContent=(a.i+1)+' / '+a.l[2].length;begText('#begMsg','');html('#begActs','')
-if(k==='t'){begText('#begSay',lesNote(s[2]));begDraw({fen,arrows:s[3]?s[3].split(' '):[]});return begDone('')}
+let a=begAt,run=++begRun,s=a.l[2][a.i],[k,fen]=s,own=a.l[5]?.side;a.over=false;a.help=0;a.bad=0;a.star=null;begFigure(k==='t'&&s[4]||'');begCg.set({highlight:{custom:new Map()}});$('#begCount').textContent=(a.i+1)+' / '+a.l[2].length;begText('#begMsg','');html('#begActs','')
+if(k==='t'){begText('#begSay',lesNote(s[2]));begDraw({fen,me:own,arrows:s[3]?s[3].split(' '):[]});return begDone('')}
 if(k==='e')return begStars()
 if(k==='g'){begText('#begSay',t(s[2]));begDraw({fen});return html('#begActs','<button class="main" data-beg="jogar">'+t('Jogar contra o |Jugar contra |Play |Играть: ')+clbName(100)+'</button><button data-beg="pular">'+t('Pular|Saltar|Skip|Пропустить')+'</button>')}
-if(k==='s'){begText('#begSay',lesNote(s[3]));return begDraw({fen,tap:q=>{if(a.over||run!==begRun)return;if(q!==s[2])return begNo(t('Essa é |Esa es |That is |Это ')+q+'. '+t('Tente de novo.|Prueba otra vez.|Try again.|Попробуйте ещё раз.'));begDraw({fen,arrows:[q]});begDone(lesNote(s[4]))}})}
-if(k==='q'){begText('#begSay',lesNote(s[2]));begDraw({fen,me:fen.split(' ')[1]});return html('#begActs',s[3].map((x,i)=>'<button data-begpick="'+i+'">'+lesNote(x)+'</button>').join(''))}
+if(k==='s'){begText('#begSay',lesNote(s[3]));return begDraw({fen,me:own,tap:q=>{if(a.over||run!==begRun)return;if(q!==s[2])return begNo(t('Essa é |Esa es |That is |Это ')+q+'. '+t('Tente de novo.|Prueba otra vez.|Try again.|Попробуйте ещё раз.'));begDraw({fen,me:own,arrows:[q]});begDone(lesNote(s[4]))}})}
+if(k==='q'){begText('#begSay',lesNote(s[2]));begDraw({fen,me:own||fen.split(' ')[1]});return html('#begActs',s[3].map((x,i)=>'<button data-begpick="'+i+'">'+lesNote(x)+'</button>').join(''))}
 let c=a.c=new Chess(fen);a.me=c.turn();begText('#begSay',lesNote(k==='m'?s[3]:s[2]));begHelp()
 begDraw({c,me:a.me,free:true,play:k==='m'?begMove:begPlay})}
 const begHelp=()=>html('#begActs','<button data-beg="dica">'+t('Mostrar o lance|Mostrar la jugada|Show the move|Показать ход')+'</button>'+(begAt.l[2][begAt.i][0]==='p'?'<button data-beg="zerar">'+t('Recomeçar|Reiniciar|Restart|Заново')+'</button><button data-beg="pular">'+t('Pular|Saltar|Skip|Пропустить')+'</button>':''))

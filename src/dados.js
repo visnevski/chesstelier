@@ -58,7 +58,11 @@ try{await exportBackup(true);say('')}
 catch{try{await exportBackup(false);say(t('Os livros não couberam no arquivo; o resto foi exportado.|Los libros no cupieron en el archivo; el resto se exportó.|The books did not fit in the file; everything else was exported.|Книги не поместились в файл; остальное сохранено.'))}
 catch{say(t('Não consegui gerar o arquivo. Seus dados continuam aqui; tente de novo.|No pude crear el archivo. Tus datos siguen aquí; inténtalo de nuevo.|Could not create the file. Your data is still here; try again.|Не удалось создать файл. Данные на месте, попробуйте ещё раз.'))}}
 b.disabled=false}}
-async function backupText(books,images){
+// Com `since`, leva só partidas e tentativas daquele dia em diante; o progresso e os ajustes vão inteiros. Os cálculos do motor ficam de fora.
+function backupSince(stores,since){
+let from=new Date(since+'T00:00:00').getTime();stores.history=stores.history.filter(([,v])=>v.time>=from||Object.values(v.analyses||{}).some(a=>a?.time>=from));stores.attempts=stores.attempts.filter(([,v])=>v.at>=from)
+let keys=new Set(stores.history.map(([,v])=>v.gameKey));stores.games=stores.games.filter(([k])=>keys.has(k));stores.positions=[]}
+async function backupText(books,images,since){
 let d=await db
 let payload=await new Promise((ok,no)=>{
 let tx=d.transaction(backupStores,'readonly'),stores={}
@@ -68,6 +72,7 @@ values.onsuccess=()=>{stores[name]=keys.result.map((k,i)=>[k,values.result[i]])}
 tx.onabort=()=>no(tx.error)
 tx.oncomplete=()=>ok({local:localPrefs(),stores})})
 for(let [k,v] of payload.stores.meta)if(k.startsWith('sound:'))v.data=audioBase64(v.data)
+if(since){backupSince(payload.stores,since);payload.parcial=since}
 if(books===true)payload.livros=await booksDump()
 if(images)payload.imagens=await imgDump()
 let file={type:'pawchess-backup',format:1,version:C.version,date:new Date().toISOString(),payload,sha256:await backupHash(payload)}
@@ -75,8 +80,8 @@ return {text:JSON.stringify(file),payload}}
 async function exportBackup(books=!!$('#backupBooks')?.checked){
 let lock=$('#copyLock')?.checked,pass=lock?$('#copyNew input').value:''
 if(lock&&pass.length<8){let e=Error('curta');e.say=t('A senha precisa de pelo menos 8 caracteres.|La contraseña necesita al menos 8 caracteres.|The password needs at least 8 characters.|Пароль должен быть не короче 8 символов.');throw e}
-let {text:text_,payload}=await backupText(books===true,!!$('#backupImgs')?.checked)
-download(lock?await copySeal(text_,pass):text_,APP_NAME+'-backup-'+(lock?'cifrado-':'')+dayKey()+'.json');if(!oldAddress())copyMark();if($('#copyNew input'))$('#copyNew input').value=''
+let {text:text_,payload}=await backupText(books===true,!!$('#backupImgs')?.checked,$('#backupNew')?.checked?kept('paw.copia'):null)
+download(lock?await copySeal(text_,pass):text_,APP_NAME+'-backup-'+(payload.parcial?'parcial-':'')+(lock?'cifrado-':'')+dayKey()+'.json');if(!oldAddress())copyMark();if($('#copyNew input'))$('#copyNew input').value=''
 let n=payload.stores.history?.length||0,books_=payload.livros,m=!books_?0:Array.isArray(books_)?books_.length:(books_.livros||books_.books||Object.values(books_)[0]||[]).length||0
 let text=t('Backup gerado: |Copia creada: |Backup created: |Копия создана: ')+new Date().toLocaleString(locale(),{dateStyle:'short',timeStyle:'short'})+' · '+n+' '+(n===1?t('partida|partida|game|партия'):t('partidas|partidas|games|партий'))+' · '+(books===true?m+' '+(m===1?t('livro incluído|libro incluido|book included|книга включена'):t('livros incluídos|libros incluidos|books included|книг включено')):t('livros não incluídos|libros no incluidos|books not included|без книг'))
 for(let x of document.querySelectorAll('.backupDone'))x.remove()
@@ -135,6 +140,7 @@ for(let name of backupStores){
 let entries=p.stores[name]??(name==='attempts'?[]:undefined),seen=new Set()
 requireData(Array.isArray(entries))
 for(let [key,v] of entries){requireData(!seen.has(key));seen.add(key);validateEntry(name,key,v)}}
+requireData(p.parcial===undefined||/^\d{4}-\d\d-\d\d$/.test(p.parcial))
 return p}
 // Grava as quatro tabelas na mesma transação. Se faltar espaço, restaura as preferências anteriores.
 async function replaceData(p){
@@ -153,6 +159,8 @@ async function restoreBackup(file){
 // Arquivo com senha abre pelo outro caminho, que pede a senha.
 if(file.size<COPY.max&&/^\{"type":"chesstelier-backup-cifrado"/.test(await file.slice(0,60).text()))return copyChoose(file)
 let p=await parseBackup(file)
+// Cópia parcial nunca substitui: abre o painel, que só deixa juntar.
+if(p.parcial)return copyChoose(file)
 if(!confirm(t('Substituir todos os dados do Chesstelier neste navegador? A sessão atual será fechada. Partidas no backup: |¿Reemplazar todos los datos de Chesstelier de este navegador? Se cerrará la sesión actual. Partidas en la copia: |Replace all Chesstelier data in this browser? This closes the current session. Games in backup: ')+p.stores.history.length))return
 entrance()
 await replaceData(p)

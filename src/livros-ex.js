@@ -213,9 +213,9 @@ let n=me.P.nos[me.k];bookSound(n.san);me.trava=true;bookBoard(n.fen,{last:square
 setTimeout(()=>{if(bk!==me||!bkOpen('treino'))return;me.trava=false;me.k=nx;me.fen=beforeFen(me.P,nx);me.aviso='';me.dica=false;drawBookDrill()},800);return true}
 const solutionBox=P=>{let x=P.ex;return '<p class="bkP"><b>'+(P.motor?t('Linha do motor: |Línea del motor: |Engine line: '):t('Solução do livro: |Solución del libro: |Book solution: '))+'</b>'+lineText(P.fen,P.main.map(k=>P.nos[k].uci),40)+'</p>'+(P.motor?'<p class="mut">'+t('Não consegui ler a solução deste exercício no livro.|No pude leer la solución de este ejercicio en el libro.|The solution of this exercise could not be read from the book.')+'</p>':'')+(x.texto?'<details class="bkPick"><summary>'+t('Texto do autor|Texto del autor|Author’s text')+' · '+pageWord()+ +x.pag+'</summary><p class="bkP">'+esc(x.texto)+'</p></details>':'')}
 function exportEx(tipo){
-let l=bk.l.filter(EX_VIEWS.pronto),nome=bk.b.nome.replace(/[\\/:*?"<>|]/g,'')
+let l=bk.l.filter(x=>EX_VIEWS.pronto(x)||tipo!=='fen'&&x.noteV1&&x.fen&&!positionProblem(x.fen)),nome=bk.b.nome.replace(/[\\/:*?"<>|]/g,'')
 if(tipo==='fen')return download(l.map(x=>x.fen).join('\n')+'\n',nome+'-FEN.txt')
-download(l.map(x=>paraPGN({cab:{Event:bk.b.nome,White:exName(x),Black:'?'},fen:x.fen,nos:x.nos||[]})).join('\n'),nome+'-'+t('exercicios|ejercicios|exercises')+'.pgn')}
+download(l.map(x=>paraPGN({cab:{Event:bk.b.nome,White:exName(x),Black:'?'},fen:x.fen,nos:EX_VIEWS.pronto(x)?x.nos||[]:[],intro:x.noteV1||''})).join('\n'),nome+'-'+t('exercicios|ejercicios|exercises')+'.pgn')}
 Object.assign(BOOK_ACTS,{
 async saveMemo(){
 let me=bk,x=me.x,field=$('.exMemo textarea'),status=$('.exMemo small'),button=$('[data-bk=saveMemo]'),value=field.value

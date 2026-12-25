@@ -1,5 +1,26 @@
 # Mudanças
 
+## 8.19-beta (25/12/2026) — Meio-jogo e erros típicos das aberturas
+
+- Cada um dos 15 cursos de abertura explica o meio-jogo: plano, manobra, melhor peça e peça a melhorar.
+- 13 cursos trazem um erro ou armadilha típica para resolver no tabuleiro, conferidos no Stockfish. Vienense e Petrov já tinham o deles.
+- Correção: nos cursos de pretas o tabuleiro virava no meio da lição; agora as pretas ficam sempre embaixo.
+- Os textos seguem em beta, sem revisão de um jogador titulado.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, varredura172. Bateria completa: 188 de 193; rever, fase4, livre, lento e repertorio falharam com a máquina carregada e passaram isolados.
+- Não testado: iPhone, Android e Safari reais.
+
+## 8.18-beta (25/12/2026) — Prova por capítulo e backup parcial
+
+- Livros: "Prova do capítulo", até 10 posições espalhadas pela partida, uma tentativa, sem dica. Vale também outro lance que o motor avalia igual. O melhor resultado fica no capítulo e o que falhou entra na revisão.
+- Livros em PDF: o PGN dos exercícios leva as suas anotações, inclusive de posições ainda não conferidas.
+- Backup: opção de levar só as partidas e os treinos novos desde a última cópia. Esse arquivo só pode ser juntado, nunca substitui os dados.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: prova176, parcial177, copia92, livros. Publicada junto com a 8.19.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://4907e01f.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.17-beta (25/12/2026) — Final típico das aberturas e treino parado
 
 - Cursos de abertura: cada uma das 15 termina com uma pergunta sobre o que pesa no final típico.

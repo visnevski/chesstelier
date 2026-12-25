@@ -1,6 +1,6 @@
 {
   "name": "chesstelier",
-  "version": "8.22.0-beta",
+  "version": "8.23.0-beta",
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {

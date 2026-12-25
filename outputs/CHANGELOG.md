@@ -1,5 +1,17 @@
 # Mudanças
 
+## 8.23-beta (25/12/2026) — Quem é quem
+
+- Em Partidas históricas: 30 fichas curtas de campeões e autores, em 4 idiomas, com datas, títulos e o que observar nas partidas. 25 delas levam às partidas de cada jogador no acervo.
+- Só baixam ao abrir. Quem desligou o Fischer em Ajustes não vê a ficha dele.
+- Corrigido: dois exercícios do curso diziam "Blue–Kasparov"; agora dizem "Deep Blue–Kasparov".
+- Os anos de reinado de 12 campeões e seis fichas de outros jogadores foram conferidos em fontes na web. O resto das fichas ainda não.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: quem180, curso150. Bateria completa: 195 de 196; em repertorio a página do Chrome caiu uma vez, sem causa provada, e o teste passou 4 vezes depois, 3 delas com a máquina carregada.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://4b3e77cd.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.22-beta (25/12/2026) — Repertórios prontos
 
 - Em Aberturas, Meu repertório, Criar e editar: quatro repertórios para adicionar com um toque. Brancas com 1. e4 ou com o Londres; pretas com Caro-Kann e Eslava, ou com 1... e5 e o Gambito da Dama Recusado.

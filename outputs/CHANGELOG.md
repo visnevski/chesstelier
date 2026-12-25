@@ -1,5 +1,14 @@
 # Mudanças
 
+## 8.15-beta (25/12/2026) — Curso de estratégia com 31 módulos
+
+- Curso de estratégia: Iniciativa, Manobras, Transformar uma vantagem e Escolher o plano em posição calma, com posições de partidas históricas do acervo e busca do tema nas suas partidas. São 31 módulos. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164, varredura172. Bateria completa: 187 de 187.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://a02ca1e8.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.14-beta (25/12/2026) — Três módulos de estratégia com partidas históricas
 
 - Curso de estratégia: Restringir as peças do rival, Ataque posicional e Contra-ataque, com posições de partidas históricas do acervo e busca do tema nas suas partidas. São 27 módulos. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.

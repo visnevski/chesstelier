@@ -1,5 +1,14 @@
 # Mudanças
 
+## 8.14-beta (25/12/2026) — Três módulos de estratégia com partidas históricas
+
+- Curso de estratégia: Restringir as peças do rival, Ataque posicional e Contra-ataque, com posições de partidas históricas do acervo e busca do tema nas suas partidas. São 27 módulos. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, achar164. Bateria completa: 186 testes; 184 passaram direto, `meurep131` passou isolado e `rival84` foi atualizado (dependia de uma novidade antiga) e passou. Varredura nova: 112 telas em 4 idiomas, sem botão sem nome, campo sem rótulo nem rolagem lateral.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://dd029428.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.13-beta (25/12/2026) — Três cursos de abertura e "O treino está ajudando?"
 
 - Cursos de abertura: Escocesa (brancas), Escandinava e Nimzoíndia (pretas), 14 a 15 lances cada, com a ideia de cada lance, perguntas de plano e as suas partidas que saíram da linha. São 12. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.

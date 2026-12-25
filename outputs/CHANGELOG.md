@@ -1,5 +1,15 @@
 # Mudanças
 
+## 8.11-beta (25/12/2026) — Quatro módulos de estratégia e três cursos de abertura
+
+- Cursos de abertura: Espanhola (brancas), Eslava e Índia do Rei (pretas), 14 a 15 lances cada, com a ideia de cada lance, perguntas de plano e as suas partidas que saíram da linha. São 9 no total. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.
+- Curso de estratégia: Desenvolvimento e tempo, O par de bispos, Converter uma vantagem e A passagem para o final. São 20 módulos.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, planos168. Bateria completa: 184 testes; 183 passaram direto e `registro91` (medição de tempo com a máquina ocupada) passou isolado.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://93185570.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.10-beta (25/12/2026) — Curso com 16 módulos
 
 - Curso de estratégia: 4 módulos novos (material e desequilíbrios; cavalos fortes e fracos; segurança do rei; rupturas de peões), com busca do tema nas suas partidas. Beta: conferidos pelo motor, ainda sem revisão de um jogador titulado.

@@ -137,7 +137,7 @@ if(d.qc){coords=+d.qc;$('.board').className='board coord'+coords}
 if(d.board||d.piece||d.qs||d.qc){applyTheme();saveTheme();cg.redrawAll();lookPanel();$('.lookQuick [data-'+(d.board?'board="'+d.board:d.piece?'piece="'+d.piece:d.qs?'qs="'+d.qs:'qc="'+d.qc)+'"]')?.focus()}})
 
 // ---------- Páginas do menu: índice de Treinar e ações que ficam dentro de outra página
-const trainPlaces=['iniciante','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','clube','desafios','visao','historicas','defesa','armadilhas','cegas','modos','rival']
+const trainPlaces=['iniciante','curso','problemas','prevenir','pensar','quintal','aberturas','casas','finais','mates','fischer','clube','desafios','visao','historicas','defesa','armadilhas','cegas','modos','rival']
 const areaOf=k=>trainPlaces.includes(k)||['treinar','estudo'].includes(k)?'treinar':['elo','diagnostico','habilidades'].includes(k)?'caderno':k==='novidades'?'config':['livre','editor','noticias'].includes(k)?'partidas':k
 // Entrada por objetivo e por tema, antes do índice completo.
 function trainGoals(){
@@ -158,6 +158,7 @@ let groups=[
 [t('Aberturas|Aperturas|Openings'),place('aberturas'),place('armadilhas'),place('rival'),['aberturas',t('Meu repertório|Mi repertorio|My repertoire|Мой репертуар'),t('Árvore, favoritas, teste final e medalhas|Árbol, favoritas, prueba final y medallas|Tree, favorites, final test and medals|Дерево, избранное, итоговый тест и медали'),'[data-rep=casa]'],
 ['aberturas',t('Explorar minhas partidas|Explorar mis partidas|Explore my games|Мои партии по дебютам'),t('Onde você sai da teoria|Dónde sales de la teoría|Where you leave theory|Где вы выходите из теории'),'#openExplore']],
 [t('Finais|Finales|Endgames|Эндшпиль'),place('finais'),place('mates')],
+[t('Estratégia|Estrategia|Strategy|Стратегия'),place('curso')],
 [t('Mestres|Maestros|Masters|Мастера'),place('historicas'),...(fischerOn()?[place('fischer')]:[])],
 [t('Jogar|Jugar|Play|Играть'),place('clube'),place('desafios')],
 [t('Base|Base|Basics|Основы'),place('visao'),place('cegas'),place('iniciante'),['iniciante',t('Descobrir o meu nível|Descubrir mi nivel|Find my level|Узнать мой уровень'),'','[data-beg=diag]'],place('casas'),['casas',t('Reconstruir posição|Reconstruir posición|Rebuild a position|Восстановить позицию'),'','#memoryStart']]]

@@ -1,5 +1,26 @@
 # Mudanças
 
+## 8.02-beta (24/12/2026) — Cursos, finais maiores e linhas do motor à vista
+
+Esta versão inclui a 8.01, que não foi publicada sozinha.
+
+- Análise e tabuleiro livre: escolha de 1 a 5 linhas do motor sempre à vista ao lado do Stockfish, e lembrada. Antes ficava dentro de "Mais linhas e opções".
+- Curso de estratégia, primeiro lote: avaliar a posição, melhorar a pior peça, estruturas de peões e peão isolado. Teoria, exemplos de partidas históricas, exercícios, prova, partida-modelo, revisão e posições das partidas de quem joga.
+- Cursos de abertura: Italiana, Londres, Gambito da dama, Siciliana Najdorf, Caro-Kann e Francesa, com a ideia de cada lance. As que a pessoa joga vêm primeiro, com o ponto em que ela saiu da linha.
+- Os textos dos cursos estão em beta: posições conferidas com o motor, sem revisão de jogador titulado.
+- Parceiro de clube, até o nível 1800: estilos agressivo, tático, posicional, defensivo, profilático, de finais, de aberturas e pelo ponto fraco. Medidos em 253 posições no nível 1500: cada um muda o que promete além da margem de erro, sem perder força mensurável (de -17 a +23 centésimos contra o natural). No 1800 a diferença é menor. A força continua sendo estimativa.
+- Correção: na análise, o motor redesenhava o painel no meio de uma rolagem, cortando o movimento ou afastando a lista do fim. Agora ele espera a pessoa parar, e quem está no fim da lista continua no fim.
+- A academia passa de 29 para 73 posições, todas conferidas na tablebase do Lichess: oposição distante, peão de torre, zugzwang, triangulação, peão protegido, tempo de reserva, corrida, ruptura, Vancura, corte do rei, bispos da mesma cor e de cores opostas, bispo errado, cavalos, bispo contra cavalo, damas, xeque perpétuo, peças diferentes, transição e fortalezas.
+- Modos: com ou sem ajuda, prova de 5 finais, "Ganha ou empata?", único lance, finais ainda não dominados e a mesma posição espelhada.
+- Defesa à escolha: perfeita, com falhas ou humana (rede Maia 1500, baixada só se for escolhida).
+- Dos seus jogos: os erros em finais com até 14 peças viram exercício, agrupados pelo tipo, com a lição correspondente e a contagem de depois da lição.
+- O resultado diz quando é da tablebase e quando é avaliação aproximada do motor.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: curso150, linhas151, estilos152, finais.mjs, finais.cjs, finais140 e rolagem111. Bateria completa: 160 de 163; os três restantes (todos93, analise e rolagem111) passaram depois, isolados. O rolagem111 foi corrigido: o ponteiro saía de cima da lista quando ela encolhia.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://2f16d5c0.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.00-beta (24/12/2026) — Repertório próprio, "Por quê?" completo e capa sem tabuleiro
 
 - A numeração passa a ser 8.00, 8.01, 8.02 e assim por diante, sempre beta.

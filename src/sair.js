@@ -7,17 +7,17 @@ addEventListener('beforeunload',e=>{if(!wouldLose())return;saveMatch();e.prevent
 function saveMatch(){
 if(!match)return
 if(!matchLive())return dropMatch()
-let {side,level,bot,alvo,treino,trilha}=match,all=[...game.slice(1,idx+1),...branch].map(p=>p.m.lan),n=match.moves.length
-keep(OPEN_GAME,JSON.stringify({v:1,fen:game[0].fen,base:all.slice(0,-n),moves:all.slice(-n),side,level,bot:bot||'',alvo:alvo||'',treino:!!treino,trilha:!!trilha,at:Date.now()}))}
+let {side,level,bot,alvo,treino,trilha,estilo}=match,all=[...game.slice(1,idx+1),...branch].map(p=>p.m.lan),n=match.moves.length
+keep(OPEN_GAME,JSON.stringify({v:1,fen:game[0].fen,base:all.slice(0,-n),moves:all.slice(-n),side,level,bot:bot||'',alvo:alvo||'',treino:!!treino,trilha:!!trilha,estilo:estilo||'',at:Date.now()}))}
 function dropMatch(){try{localStorage.removeItem(OPEN_GAME)}catch{}}
 function savedMatch(){
 try{let x=JSON.parse(kept(OPEN_GAME));if(x?.v!==1||!Array.isArray(x.moves)||!x.moves.length||!Array.isArray(x.base)||!/^[wb]$/.test(x.side)||Date.now()-x.at>30*864e5)return null
 let c=new Chess(x.fen);for(let u of [...x.base,...x.moves])c.move(uciMove(u));return c.isGameOver()?null:x}catch{return null}}
-const savedMatchName=x=>x.alvo?t('Desafio contra o Stockfish|Desafío contra Stockfish|Stockfish challenge|Испытание со Stockfish'):x.bot==='clube'?clbName(x.level)+' · '+x.level:x.bot==='fischer'?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера'):'Stockfish'
+const savedMatchName=x=>x.alvo?t('Desafio contra o Stockfish|Desafío contra Stockfish|Stockfish challenge|Испытание со Stockfish'):x.bot==='clube'?clbName(x.level)+' · '+x.level+(x.estilo?' · '+clbStyleName(x.estilo):''):x.bot==='fischer'?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера'):'Stockfish'
 function resumeMatch(){
 let x=savedMatch();if(!x)return dropMatch()
 closePage();openFree({fen:x.fen,line:x.base,side:x.side})
-startMatch({side:x.side,level:x.level,bot:x.bot||undefined,alvo:x.alvo||undefined,treino:x.treino,trilha:x.trilha,solta:true,thinking:true})
+startMatch({side:x.side,level:x.level,bot:x.bot||undefined,alvo:x.alvo||undefined,treino:x.treino,trilha:x.trilha,estilo:x.estilo||'',solta:true,thinking:true})
 for(let u of x.moves){let m=match.c.move(uciMove(u));match.moves.push(m);branch.push(point(match.c,m))}
 match.thinking=false;render()}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-aberta]');if(!b)return;if(b.dataset.aberta==='x'){dropMatch();return drawWeek()}resumeMatch()})

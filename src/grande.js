@@ -16,7 +16,11 @@ if(b.id==='bigToggle'){setBig(!bigBoard());$('#bigToggle')?.focus({preventScroll
 if(b.id==='moreLines'){let on=document.body.classList.toggle('maisLinhas');b.setAttribute('aria-expanded',on);b.textContent=moreLinesText()}
 if(b.id==='moreSay'){let on=$('#coach').classList.toggle('inteiro');b.setAttribute('aria-expanded',on);b.textContent=moreText(on)}})
 const moreText=on=>on?t('Ver menos|Ver menos|See less|Свернуть'):t('Ver mais|Ver más|See more|Ещё')
-const moreLinesText=()=>document.body.classList.contains('maisLinhas')?t('Só a primeira linha|Solo la primera línea|First line only|Только первая линия'):t('Mais linhas e opções|Más líneas y opciones|More lines and options|Ещё линии и настройки')
+// Quem nunca escolheu vê uma linha no tabuleiro grande, para caber sem rolar; a escolha fica guardada e vale em toda análise.
+const oneLine=matchMedia('(min-width:881px) and (min-height:761px),(min-width:881px) and (max-aspect-ratio:8/5)')
+const shownLines=()=>!+kept('paw.linhas')&&oneLine.matches&&bigBoard()&&document.body.classList.contains('rev')?Math.min(1,lines):lines
+try{let n=+localStorage.getItem('paw.linhas');if(n>=1&&n<=5)lines=n}catch{}
+const moreLinesText=()=>document.body.classList.contains('maisLinhas')?t('Menos opções|Menos opciones|Fewer options|Меньше настроек'):t('Mais opções|Más opciones|More options|Ещё настройки')
 // O botão da fala só aparece quando ela não cabe.
 function bigTalk(){
 let c=$('#coach'),p=c?.querySelector('p');if(!p||!document.body.classList.contains('rev')||$('#moreSay'))return

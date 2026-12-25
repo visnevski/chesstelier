@@ -20,6 +20,7 @@ modos:['clock',mdTitle(),t('Corrida, sem errar, tempo por problema e às cegas|C
 noticias:['flag',nwTitle(),t('Torneios ao vivo, resultados e partidas para analisar|Torneos en vivo, resultados y partidas para analizar|Live tournaments, results and games to analyze|Турниры, результаты и партии для разбора')],
 diagnostico:['bulb',dgTitle(),t('Suas últimas 15 partidas, o que pesa mais e por onde começar|Tus últimas 15 partidas, qué pesa más y por dónde empezar|Your last 15 games, what weighs most and where to start|Последние 15 партий: что важнее и с чего начать')],
 habilidades:['chart',habTitle(),t('Pontos fortes, fracos e prioridades, com as posições de cada número|Puntos fuertes, débiles y prioridades, con las posiciones de cada número|Strengths, weaknesses and priorities, with the positions behind each number|Сильные и слабые стороны и приоритеты с позициями для каждого числа')],
+curso:['book',csTitle(),t('Planos, peões e seis aberturas, lance a lance|Planes, peones y seis aperturas, jugada a jugada|Plans, pawns and six openings, move by move|Планы, пешки и шесть дебютов, ход за ходом'),'curso'],
 estudo:['chart',stTitle(),t('O que treinar hoje, nesta semana e no mês, no tempo que você tem|Qué entrenar hoy, esta semana y este mes, en el tiempo que tienes|What to practice today, this week and this month, in the time you have|Что тренировать сегодня, на неделе и в месяце за ваше время')],
 semana:['chart',wkTitle(),t('Resumo, meta, desafio e conquistas|Resumen, meta, desafío y logros|Summary, goal, challenge and achievements|Итог, цель, вызов и достижения')],
 cegas:['mind',blTitle(),t('Partida e aberturas sem ver as peças, por texto ou voz|Partida y aperturas sin ver las piezas, por texto o voz|A game and openings without seeing the pieces, by text or voice|Партия и дебюты без фигур на доске, текстом или голосом')],
@@ -114,6 +115,7 @@ if(k==='defesa')openDefense()
 if(k==='cegas')openBlind()
 if(k==='semana')openWeek()
 if(k==='habilidades')openSkills()
+if(k==='curso')openCourse()
 if(k==='estudo')openStudy()
 if(k==='diagnostico')openCheckup()
 if(k==='noticias')openNews()
@@ -150,7 +152,7 @@ const newsKey='paw.news'
 function newsDot(){document.body.classList.toggle('hasNews',kept(newsKey)!==NEWS[0][0])}
 if(!kept(newsKey)&&!kept('paw.guide.home')&&!kept('paw.days'))keep(newsKey,NEWS[0][0])
 // "Experimentar" leva à novidade mais útil da versão. Só para lugares que existem.
-const NEWS_GO={'8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
+const NEWS_GO={'8.02-beta':'curso','8.01-beta':'finais','8.00-beta':'aberturas','7.100.0-beta':'estudo','7.86.0-beta':'problemas','7.85.0-beta':'caderno','7.84.0-beta':'rival','7.83.0-beta':'problemas','7.79.0-beta':'livros','7.77.0-beta':'diagnostico','7.76.0-beta':'iniciante','7.74.0-beta':'desafios','7.72.0-beta':'clube'}
 const newsTry=v=>NEWS_GO[v]?'<button class="sublinha" data-go="'+NEWS_GO[v]+'">'+t('Experimentar: |Probar: |Try it: |Попробовать: ')+PLACES()[NEWS_GO[v]][1]+'</button>':''
 function showNews(){
 let at=NEWS.findIndex(x=>x[0]===kept(newsKey))

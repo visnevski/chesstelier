@@ -26,7 +26,8 @@ import {LESSONS,TRAIL,starGame,starsFor,LEVEL_START,tierOf,DIAG,JUDGE,diagResult
 import {THINK,IDEAS,FACTORS,factors,ideasOf,ideaSet,goodLines,moveOk,levelAt,steady,reasonsFor} from './ideias.js'
 import {MR,MR_MARKS,mrNode,mrKey,mrAt,mrCount,mrLines,mrAdd,mrOk,mrRead,mrWrite,mrGraph,mrTranspositions,mrCompare,mrGaps,mmNext,mmQueue} from './meurep-regras.js'
 import {REP,repTree,repKids,repRate,unseen,pieceSum,testPassed} from './repertorio-regras.js'
-import {ENDS,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
+import {COURSE,COURSE_OPEN} from './curso-dados.js'
+import {ENDS,ENDS_ONLY,END_HOLD,resultAfter,resultOf,keeps} from './finais-lista.js'
 import {CALC,readLine,rateFirst,missedReply,thoughtGaps,calmSpot,defendSpot,toEnglish} from './calculo.js'
 import {SAFE,verdict,mixRound} from './seguro.js'
 import PZ_OPEN from './abertura-problemas.json'
@@ -767,7 +768,7 @@ if(token!=version)return
 indices.forEach((i,k)=>{let p=game[i],res=hits[k]
 if(res){data[i]=res;if(n===1)put(p,res);return}
 if(!copies.has(p.fen)){copies.set(p.fen,[]);todo.push(i)}copies.get(p.fen).push(i)})
-completed=indices.length-todo.reduce((x,i)=>x+copies.get(game[i].fen).length,0);paint()
+completed=indices.length-todo.reduce((x,i)=>x+copies.get(game[i].fen).length,0);calmPaint()
 let size=Math.min(todo.length,workerLimit())
 while(pool.length<size)createWorker(lite)
 passFrom=completed
@@ -809,7 +810,7 @@ for(let s of ss)if(s&&C.verifyClasses.includes(s.k))chosen.add(s.i)
 for(let i of plan.keys())pendingDeep.add(i)
 firstLook={k:ss.map(s=>s?.k),acc:['w','b'].map(c=>percentOf(ss.filter(s=>s&&game[s.i].m.color===c)))}
 scanning=false;verifying=true;completed=game.length;readyTime=(window.performance.now()-started)/1000
-paint();if(!example&&!legacy)saveReview(true)
+calmPaint();if(!example&&!legacy)saveReview(true)
 pump();await verify(token)}
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 function verify(token){return deepScan(token).catch(e=>recover(e,token))}
@@ -862,7 +863,7 @@ let refreshing=null,pressing=false
 addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup','pointercancel','blur'])addEventListener(n,()=>pressing=false,true)
 function refresh(){
 if(refreshing)return
-refreshing=setTimeout(()=>{refreshing=null;if(!verifying||deepDone||training||match)return;if(pressing||$('aside select:focus,aside :focus-visible'))return refresh();paint();keepProgress()},600)}
+refreshing=setTimeout(()=>{refreshing=null;if(!verifying||deepDone||training||match)return;if(pressing||$('aside select:focus,aside :focus-visible'))return refresh();calmPaint();keepProgress()},600)}
 // Guarda o que está na tela durante a conferência, para o histórico não mostrar um valor mais antigo.
 let keptAt=0
 function keepProgress(now){
@@ -878,7 +879,7 @@ function giveBack(w){clearTimeout(w.back);w.back=setTimeout(()=>w.held=false,350
 function finish(){
 scanning=false;if(!verifying)elapsed=(window.performance.now()-started)/1000;verifying=false;completed=game.length
 while(pool.length>1)dispose(pool.pop())
-paint()
+calmPaint()
 if(!example&&!legacy)saveReview(unverified)
 celebrate()
 pump()}
@@ -917,7 +918,7 @@ catch{if(match===a){a.problem=true;paint()}}}
 function matchView(){
 let c=match.c,last=match.moves.at(-1),over=c.isGameOver()
 let msg=match.resigned?t('Você desistiu.|Te rendiste.|You resigned.|Вы сдались.'):match.problem?match.bot==='clube'?t('Não deu para carregar este nível. Confira a internet e toque em Jogar outra.|No se pudo cargar este nivel. Revisa la conexión y toca Jugar otra.|This level could not be loaded. Check your connection and tap Play another.|Не удалось загрузить уровень. Проверьте интернет и нажмите «Сыграть ещё».'):t('Falha do motor|Fallo del motor|Engine error'):over?c.isCheckmate()?t('Xeque-mate|Jaque mate|Checkmate'):t('Empate|Tablas|Draw'):match.side===c.turn()?t('Sua vez|Tu turno|Your turn'):match.bot?t('O bot está pensando…|El bot está pensando…|The bot is thinking…|Бот думает…'):t('Stockfish está pensando…|Stockfish está pensando…|Stockfish is thinking…')
-html('.tabs','<b style="padding:16px">'+(match.alvo?t('Desafio |Desafío |Challenge |Испытание ')+(DS.findIndex(x=>x.id===match.alvo)+1)+' · '+t(dsBy(match.alvo).n):match.bot==='clube'?clbName(match.level)+' · '+clbShow(match.level):match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
+html('.tabs','<b style="padding:16px">'+(match.alvo?t('Desafio |Desafío |Challenge |Испытание ')+(DS.findIndex(x=>x.id===match.alvo)+1)+' · '+t(dsBy(match.alvo).n):match.bot==='clube'?clbName(match.level)+' · '+clbShow(match.level)+(match.estilo?' · '+clbStyleName(match.estilo):''):match.bot?t('Inspirado no Fischer|Inspirado en Fischer|Fischer-inspired|В духе Фишера')+' · '+FI_ELO:'Stockfish 19 · '+t('Nível |Nivel |Level ')+match.level)+'</b>')
 if((over||match.resigned)&&match.trilha){match.trilha=false;match.trilhaFim=true;begGameOver()}
 html('#content','<div id="coach">'+dog(undefined,false,match.bot==='fischer'||match.bot==='clube'&&clbOf(match.level).livro&&fischerOn()?'fischer':'')+'<div><strong>'+(match.alvo&&!match.problem?dsMessage(match):msg)+'</strong>'+(match.alvo&&!last?'<p>'+dsGoal(dsBy(match.alvo))+'</p>':'')+(last?describe(last):'')+(match.treino&&!over?'<p id="clbFell" class="clbFell" role="status" '+(match.fell?'':'hidden')+'>'+(match.fell?clbFellText():'')+'</p>':'')+(over&&!match.resigned?bookVerdict(c):'')+'</div></div><div class="list"><div class="scroll" style="padding:12px;line-height:2">'+match.moves.map(m=>(m.color=='w'?m.before.split(' ')[5]+'. ':'')+formatMove(m)).join(' ')+'</div></div>')
 drawNav('<button data-nav="5" title="'+flipTitle()+'">'+ico('flip')+t('Virar|Girar|Flip')+'</button>')
@@ -932,7 +933,7 @@ $('#resignYes').onclick=()=>{$('#details').close();if(match!==a)return;a.resigne
 // Leva a partida jogada para a análise completa, com o lado e o resultado certos.
 function analyzeMatch(){
 let a=match;if(!a||a.moves.length<2)return
-let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.alvo?'Stockfish 19':a.bot==='clube'?clbName(a.level)+' · '+clbShow(a.level):a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
+let c=a.c,win_=a.resigned?(a.side==='w'?'b':'w'):c.isCheckmate()?(c.turn()==='w'?'b':'w'):null,mine=myName()||t('Você|Tú|You|Вы'),bot=a.alvo?'Stockfish 19':a.bot==='clube'?clbName(a.level)+' · '+clbShow(a.level)+(a.estilo?' · '+clbStyleName(a.estilo):''):a.bot?t('Bot inspirado no Fischer|Bot inspirado en Fischer|Fischer-inspired bot|Бот в духе Фишера'):'Stockfish 19 · '+a.level,now=new Date()
 let set=(k,v)=>c.setHeader?c.setHeader(k,v):c.header(k,v)
 set('Event',a.alvo?DS_EVENT:'Chesstelier');set('Date',dayKey(now).replaceAll('-','.'));set('White',a.side==='w'?mine:bot);set('Black',a.side==='b'?mine:bot);set('Result',win_?win_==='w'?'1-0':'0-1':c.isGameOver()&&!a.held?'1/2-1/2':'*')
 if(a.resigned)set('Termination',(a.side==='w'?'White':'Black')+' resigned')
@@ -981,7 +982,7 @@ let prior=branch.at(-2)||game[idx],before=branch.at(-2)?.grade||stats[idx]
 let brief=async p=>{if(verifying)await borrow(w);if(token!==version)throw Error('cancel');return job.stopped?null:compute(w,p,0,1,full&&!verifying?threads:1,token,null,C.briefMs)}
 let base=options4(prior,owner.m.lan)[0]||await brief(prior),first=base&&!job.stopped?res||await brief(owner):null
 if(token!=version)return
-if(first&&!job.stopped){put(owner,{lines:first.lines,d:first.d});owner.quick=true;gradeVariant(owner,prior,base,before);paint();feedbackReady(owner,owner.grade.k)}}
+if(first&&!job.stopped){put(owner,{lines:first.lines,d:first.d});owner.quick=true;gradeVariant(owner,prior,base,before);calmPaint();feedbackReady(owner,owner.grade.k)}}
 if(variant&&!job.stopped){
 let prior=branch.at(-2)||game[idx],level=d||review,old=prior.d===level&&prior.done?prior:await storage('positions',key(prior,level,n))
 if(!old&&!job.stopped){old=await live(prior,level);if(!job.stopped)storage('positions',key(prior,level,n),old)}
@@ -994,7 +995,7 @@ liveJob=null;giveBack(w)
 if(job.stopped){extra=null;return pump()}
 if(early){foreseen.set(early.fen,res.lines);extra=null;return pump()}
 put(obj,res);keepSeen(obj)
-if(practice){put(owner,res);gradeAttempt()}else{if(branch.length||free){put(owner,res);owner.quick=false;if(owner.parentEval)owner.grade=assess(owner.parentEval,owner,branch.at(-2)?.grade||stats[idx],false,idx+branch.length)}paint();if(owner.grade)feedbackReady(owner,owner.grade.k)}
+if(practice){put(owner,res);gradeAttempt()}else{if(branch.length||free){put(owner,res);owner.quick=false;if(owner.parentEval)owner.grade=assess(owner.parentEval,owner,branch.at(-2)?.grade||stats[idx],false,idx+branch.length)}calmPaint();if(owner.grade)feedbackReady(owner,owner.grade.k)}
 })().catch(e=>recover(e,token))}
 function downloadText(){
 let x=transfer,left=(x.total-x.loaded)/(x.loaded/(window.performance.now()-x.start))/1000,mb=n=>Math.round(n/1e6)
@@ -1014,7 +1015,7 @@ if(engineLoading&&pass==1)return t('Resultado provisório pronto · carregando o
 let eta=pass>1?approx(secondsLeft()):''
 return (pass==1?t('Prévia · notas provisórias|Vista previa · notas provisionales|Preview · provisional scores|Предпросмотр · оценки предварительные'):t('Analisando · notas provisórias|Analizando · notas provisionales|Analyzing · provisional scores|Анализ · оценки предварительные'))+(eta?' · '+eta:'')}
 let queued=false
-function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;if(scanning&&pass>1)progressOnly();else paint()},160)}}
+function schedule(){if(!queued){queued=true;setTimeout(()=>{queued=false;if(scanning&&pass>1)progressOnly();else calmPaint()},160)}}
 function san(p,line){let c=new Chess(p.fen),a=[];for(let u of line.slice(0,9)){try{a.push(c.move(u).san)}catch{break}}return a}
 // Selo do rei deitado na casa de quem perdeu. Vale para todos os tabuleiros: o mate sai da posição; a desistência, dos dados da partida (cg.fall).
 const FALL_SEAL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#E0321C"/><g fill="#fff" transform="rotate(-14 12 12)"><path d="M2.900 10.900h1.700V9h2.100v1.900h2v2.200h-2V15H4.600v-1.900H2.900z"/><path d="M16.200 8.700 11.400 6.100C8 4.700 6.700 8.300 8.700 12c-2 3.700-.7 7.300 2.700 5.900l4.800-2.600z"/><rect x="17.100" y="6.700" width="3" height="10.600" rx="1"/></g></svg>'
@@ -1102,14 +1103,14 @@ return '<div class="row">'+(i<attempt.p.lines[0].seq.length?'<button id="pause">
 
 const exploreDepths=[6,8,10,12,14,16,18,20,22,24,26,30,0]
 function setDepth(d){depth=d;extra=null;paint();pump()}
-const lineControls=()=>'<div class="row lineRow">'+linePicker()+depthParts()+'</div>',depthControls=()=>'<div class="row lineRow">'+depthParts()+'</div>'
+const lineControls=()=>'<div class="row lineRow">'+depthParts()+'</div>',depthControls=()=>'<div class="row lineRow">'+depthParts()+'</div>'
 function linePicker(){
-return t('Linhas|Líneas|Lines')+': '+[0,1,2,3,4,5].map(n=>'<button style="padding:3px 6px" class="'+(lines==n?'on':'')+'" data-lines="'+n+'">'+n+'</button>').join('')}
+return '<div class="nLinhas" role="group" aria-label="'+t('Quantas linhas mostrar|Cuántas líneas mostrar|How many lines to show|Сколько линий показать')+'"><span>'+t('Linhas|Líneas|Lines|Линии')+'</span>'+[1,2,3,4,5].map(n=>'<button aria-pressed="'+(shownLines()===n)+'" data-lines="'+n+'">'+n+'</button>').join('')+'</div>'}
 function depthParts(){
 return '<label class="inline">'+t('Prof.|Prof.|Depth')+' <select id="exploreDepth">'+exploreDepths.map(d=>'<option value="'+d+'" '+(d==depth?'selected':'')+'>'+(d||'∞')+'</option>').join('')+'</select></label><button id="deeper" '+(scanning||!depth||depth>=30||!lines?'disabled':'')+'>'+t('Analisar mais fundo|Analizar más a fondo|Go deeper')+'</button><label class="inline">'+t('Setas|Flechas|Arrows')+' <select id="arrowMode" style="padding:4px;font-size:12px">'+t('Nenhuma,Só a melhor,Todas as linhas|Ninguna,Solo la mejor,Todas las líneas|None,Best only,All lines').split(',').map((s,i)=>'<option '+(i===arrowMode?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'}
 function drawRanks(){
 let p=visible(cur()),shapes=[]
-if(arrowMode&&!training&&!scanning&&tab===0)p.lines.slice(0,lines).forEach((l,i)=>{let u=l.seq[0]
+if(arrowMode&&!training&&!scanning&&tab===0)p.lines.slice(0,shownLines()).forEach((l,i)=>{let u=l.seq[0]
 if(u&&(arrowMode==2||!i||hover===i))shapes.push({orig:u.slice(0,2),dest:u.slice(2,4),brush:hover===i?'focus':'rank'+i,label:{text:String(i+1)}})})
 if(training&&attempt?.square)shapes.push({orig:attempt.square,brush:'red'})
 if(training&&attempt?.ref){let m=cur().m;shapes=[{orig:m.from,dest:m.to,brush:'rank0'}]}
@@ -1237,7 +1238,7 @@ if($('#chartTitle .mint'))$('#chartTitle .mint').textContent=fmt(x)
 drawScore(training||hide()?null:x)
 if(!$('#lines'))return
 $('#d').textContent=failed?t('Falha|Fallo|Failed'):p.end?'':(p.d||0)+'/'+(p.target===0?'∞':p.target||p.d||(scanning?(pass===1?C.previewDepth:review):depth||'∞'))
-html('#lines',training||scanning?'':p.lines.slice(0,lines).filter(l=>l.seq.length).map((l,n)=>'<div class="pv" data-rank="'+n+'"><b>'+(n+1)+'</b><b class="score '+(l.v<0?'neg':'')+'">'+fmt(l.v)+'</b>'+san(p,l.seq).map((m,i)=>'<button data-pv="'+n+','+i+'">'+formatMove(m,(p.fen.includes(' w ')!==(i%2===1))?'w':'b')+'</button>').join('')+'</div>').join(''))
+html('#lines',training||scanning?'':p.lines.slice(0,shownLines()).filter(l=>l.seq.length).map((l,n)=>'<div class="pv" data-rank="'+n+'"><b>'+(n+1)+'</b><b class="score '+(l.v<0?'neg':'')+'">'+fmt(l.v)+'</b>'+san(p,l.seq).map((m,i)=>'<button data-pv="'+n+','+i+'">'+formatMove(m,(p.fen.includes(' w ')!==(i%2===1))?'w':'b')+'</button>').join('')+'</div>').join(''))
 }
 function turns(time){
 let out='',max=Math.max(1,...moves.map(m=>m.spent||0))
@@ -1258,10 +1259,21 @@ function finish(){if(run)paths+='<path fill="var(--graphFill,#dde5ef)" d="'+run+
 game.forEach((p,i)=>{if(v(p)==null){finish();return}run+=(run?' L'+X(i)+' ':'M'+X(i)+' 100 V')+Y(p)});finish()
 html('#graph','<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="background:var(--graphBg,#39424f)">'+paths+'<path stroke="var(--graphLine,#8792a2)" stroke-dasharray="6 5" d="M0 50H1000"/><path class="now" stroke="var(--red,var(--mint))" stroke-width="4" d="M'+X(idx)+' 0v100"/></svg>'+(hide()||graphMarks(w)?'':stats.map((s,i)=>s?graphShown.has(i)?'<i class="sl" style="left:clamp(11px,'+X(i)/10+'%,calc(100% - 11px))">'+mark(s.k)+'</i>':'<i style="left:'+X(i)/10+'%;top:'+Math.max(6,Math.min(94,Y(game[i])))+'%;background:'+colors[s.k]+'"></i>':'').join(''))+'<output hidden></output>')
 html('#chartTitle','<small>'+t('Claro: vantagem das brancas|Claro: ventaja de las blancas|Light: White is ahead|Светлое: перевес белых')+'</small><div class="sp"></div><small>'+Math.ceil(moves.length/2)+t(' lances| jugadas| moves')+'</small>');mxReport()}
+// Lista de lances: quem está no fim continua no fim quando o texto do treinador ou as linhas do motor mudam a altura.
+const listAt=new WeakMap(),listH=new WeakMap(),listEnd=e=>!!e&&(listAt.get(e)??false)
+const listSize=new ResizeObserver(l=>{for(let {target:e} of l){listH.set(e,e.clientHeight);if(listAt.get(e))e.scrollTop=e.scrollHeight}})
+function listWatch(e){listH.set(e,e.clientHeight);let left=h=>e.scrollHeight-h-e.scrollTop,see=()=>listAt.set(e,e.scrollTop>0&&(left(e.clientHeight)<3||Math.abs(left(listH.get(e)))<3));see();e.addEventListener('scroll',see,{passive:true});listSize.disconnect();listSize.observe(e)}
+// O motor redesenha o painel sozinho; no meio de uma rolagem isso cortaria o movimento. Ele espera a pessoa parar, até 3 s.
+let rolledAt=-1e4,calmWait=null
+for(let k of ['wheel','touchmove','scroll'])document.addEventListener(k,e=>{if(e.target.closest?.('#content'))rolledAt=window.performance.now()},{capture:true,passive:true})
+function calmPaint(since=window.performance.now()){
+clearTimeout(calmWait);calmWait=null;let now=window.performance.now()
+if(now-rolledAt<300&&now-since<3000){calmWait=setTimeout(calmPaint,120,since);return}
+paint()}
 function paint(jump=false){if(home||!game.length)return;if(racing()||raceSettling){stats=computeStats();return}let lastPup=$('#dog');document.body.classList.toggle('sparring',!!match);document.body.classList.toggle('comBarra',!!match?.treino)
 if(verifying){settle();if(deepDone&&!training&&!match){conclude();return}}
 stats=computeStats();errors=stats.filter(s=>s&&me&&game[s.i].m.color==me&&(s.k>=7||C.includeInaccuracy&&s.k==6)).map(s=>s.i)
-let old=$('.scroll')?.scrollTop||0,pc=scanning?Math.floor(100*completed/game.length):100
+let old=$('.scroll')?.scrollTop||0,wasEnd=listEnd($('.scroll')),pc=scanning?Math.floor(100*completed/game.length):100
 for(let c of ['w','b']){
 let m=game[idx].m,tm=!timed?null:m?.times[c]??(!m&&/^\d+/.test(h.TimeControl)?parseInt(h.TimeControl):null)
 html((c=='w')!=flip?'#botP':'#topP','<div class="avatar '+(c=='w'?'whiteA':'')+'">'+(playerFace(c)||'♟')+'</div><div class="who2"><div><b class="cut">'+name(c)+'</b><small>'+(rating(c)||'')+'</small></div>'+takenBy(c)+' </div><div class="sp"></div><div '+(tm==null?'hidden ':'')+'class="clock '+(tm!=null&&tm<parseInt(h.TimeControl)*C.lowClockFraction?'low':'')+'">'+ico('clock')+clock(tm)+'</div>')}
@@ -1274,17 +1286,20 @@ html('.tabs',[1,0,2].map(i=>'<button data-tab="'+i+'" aria-pressed="'+(tab==i)+'
 document.body.classList.toggle('provisional',scanning)
 let progress='<div id="progress"><div style="width:'+progressValue()+'%"></div></div><small id="analysisStatus" role="status" style="display:block;text-align:center;padding:3px">'+statusText()+'</small>'+(tab===1?weakTip():'')
 html('#content',tab?progress+'<div class="list"><div class="scroll">'+(tab==1?summary():insights()+'<div id="times"><h4>'+t('Uso do tempo|Uso del tiempo|Time usage')+'</h4><p style="padding:0 15px" class="mut">'+(timed?t('Tempo gasto · vermelho indica apuro de tempo|Tiempo usado · rojo indica apuro de tiempo|Time spent · red means time trouble'):noClock())+'</p>'+turns(true)+'</div>')+'</div></div>':
-'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div><button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow">'+linePicker()+'<button id="allMoves">'+allTitle()+'</button><button id="mapOpen">'+mapTitle()+'</button><button id="idealOpen">'+idTitle()+'</button></div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
+'<div id="coach"></div><div id="engine"><div class="row" style="margin-bottom:6px"><i class="dot"></i><b>Stockfish 19.0.2'+(full?'':' Lite')+'</b><small id="d"></small><div class="sp"></div>'+linePicker()+'<button id="gear" aria-label="Stockfish"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>'+'</button></div><div class="row lineRow"><button id="allMoves">'+allTitle()+'</button><button id="mapOpen">'+mapTitle()+'</button><button id="idealOpen">'+idTitle()+'</button></div><div id="lines"></div><button id="moreLines" aria-expanded="'+document.body.classList.contains('maisLinhas')+'">'+moreLinesText()+'</button></div>'+progress+'<div class="row" id="opening">'+ico('book')+'<span class="cut">'+openingName()+'</span>'+(ecoText()?ask('eco',t('Código da abertura|Código de la apertura|Opening code')):'')+'<div class="sp"></div><b>'+esc(gameResult())+'</b></div><div class="list"><div class="scroll">'+(hide()?'':(timed?'':'<p class="mut notice">'+noClock()+'</p>')+turns(false))+'</div></div><div id="branch">'+(branch.length&&!training?'<button data-back="0">↩ '+t('Linha principal|Línea principal|Main line')+'</button>'+branch.map((p,i)=>'<button data-back="'+(i+1)+'">'+formatMove(p.m)+'</button>').join(''):'')+'</div>')
 if(!tab)coach()
 if(tab===2)$('#times').insertAdjacentHTML('beforeend','<h4>'+t('Dados da partida|Datos de la partida|Game facts')+'</h4>'+gameInfo())
-$('.scroll').scrollTop=old
-let on=$('.turn .on');if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paintedTab=tab;if(jump&&on&&!tab)$('.scroll').scrollTop=on.offsetTop-$('.scroll').clientHeight/2+20
+let on=$('.turn .on'),want=tab?paintedTab===tab?old:0:jump&&on?null:old;$('.scroll').scrollTop=old
+if(tab)$('.scroll').scrollTop=paintedTab===tab?old:0;paintedTab=tab;if(jump&&on&&!tab)$('.scroll').scrollTop=on.offsetTop-$('.scroll').clientHeight/2+20
 drawNav([['first',0],['left',1],['right',3],['last',4]].map(([n,i])=>'<button data-nav="'+i+'" title="'+t('Ir para o primeiro lance,Lance anterior,,Próximo lance,Ir para o último lance|Ir a la primera jugada,Jugada anterior,,Jugada siguiente,Ir a la última jugada|Go to the first move,Previous move,,Next move,Go to the last move|К первому ходу,Предыдущий ход,,Следующий ход,К последнему ходу').split(',')[i]+'">'+ico(n)+'</button>'+(i===1?playButtons():'')).join('')+speedButton()+(training?'':'<button id="nextKey">'+t('Próxima virada|Siguiente giro|Next turning point|Следующий перелом')+'</button>'))
 html('.bottom',quizBar()+tourBar()+(tab===1?'<button class="main" id="startReview">'+t('Começar revisão|Empezar revisión|Start review')+'</button>':'')+counter()+(training&&(attempt||shown)?quizButtons():'')+'<button class="main" id="'+(sideMissing()?'askSide':'train')+'" '+(failed||scanning||!sideMissing()&&(!errors.length||training&&attempt&&!attempt.ready)?'disabled':'')+'>'+ico('retry')+(training?shown?quizLast()?t('Ver resumo|Ver resumen|See summary|Итог'):t('Próximo erro|Siguiente error|Next mistake'):t('Revelar resposta|Mostrar respuesta|Reveal answer'):(sideMissing()?t('Escolha seu lado para rever seus erros|Elige tu color para revisar tus errores|Choose your side to review your mistakes|Выберите свой цвет, чтобы разобрать ошибки'):!scanning&&!errors.length?t('Sem erros seus para rever|Sin errores tuyos para revisar|No mistakes of yours to review'):stats[errors[0]]?.k==6?t('Rever imprecisões|Revisar imprecisiones|Review inaccuracies'):t('Rever meus erros|Revisar mis errores|Review my mistakes'))+(errors.length?' ('+errors.length+')':pc==100?'':' · '+pc+'%'))+'</button>')
 if(drill){$('#engine').style.display=drill.answered?'':'none';html('.tabs',drillTop());html('.bottom',drillBar());$('#coach>div')?.insertAdjacentHTML('beforeend','<small class="drillStory">'+drillStory()+'</small>')}
 if(tab) $('.tabs').insertAdjacentHTML('beforeend','<button id="summaryGear" style="flex:0.25" aria-label="Stockfish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>');html('footer',(example&&!famous?t('Demonstração · tempos simulados|Ejemplo · tiempos simulados|Demo · simulated clocks')+' &nbsp; · &nbsp; ':'')+'← → Home End · '+t('Espaço|Espacio|Space|Пробел')+' · F · 1 2 3 · N · R &nbsp; · &nbsp; <button id="about">'+t('Sobre e licenças|Acerca de y licencias|About & licenses')+'</button>')
 famousBar();talk()
-if(lastPup&&$('#dog')?.classList.value===lastPup.classList.value)$('#dog').replaceWith(lastPup);graph();updateLive()}
+if(lastPup&&$('#dog')?.classList.value===lastPup.classList.value)$('#dog').replaceWith(lastPup);graph();updateLive()
+// Avisos e botões podem encolher a lista depois do desenho: a posição volta com a altura final.
+if(want!=null&&$('.scroll')&&Math.abs($('.scroll').scrollTop-want)>1)$('.scroll').scrollTop=want
+if($('.scroll')&&want!=null){if(wasEnd&&want)$('.scroll').scrollTop=1e6;listWatch($('.scroll'))}}
 // Só troca os botões quando mudam: o dedo pode estar em cima deles.
 let navShown=''
 function drawNav(s){if(s!==navShown||!$('nav').children.length){navShown=s;html('nav',s)}playMark()}
@@ -1340,7 +1355,7 @@ if(d.game!=null)importNow(remote[+d.game].pgn,null,remote[+d.game])
 if(b.id=='lastGame')search(true)
 if(b.id=='history')showHistory()
 if(d.history!=null){$('#details').close();let item=historyRows[+d.history];if(item.rawAcc)recordMeta.set(histID(item.pgn),item.rawAcc);review=C.reviewOptions.includes(item.review)?item.review:C.reviewDepth;openAt=+d.ply||0;importNow(item.pgn,item)}
-if(d.lines!=null){lines=+d.lines;extra=null;hover=-1;paint();pump()}
+if(d.lines!=null){lines=+d.lines;keep('paw.linhas',lines);extra=null;hover=-1;paint();pump();$('[data-lines="'+d.lines+'"]')?.focus({preventScroll:true})}
 if(b.id=='quitQuiz'){go(idx);return}
 if(b.id=='nextDrill')return nextDrill()
 if(b.id=='quitDrill')return quitDrill()

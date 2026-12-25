@@ -3,7 +3,7 @@
 const THEMES=['pendurada','garfo','cravada','mateIgnorado','matePerdido','troca','desenvolvimento','reiExposto','peoes','final','espeto','descoberto','desvio','sacrificio','defesa','promocao','atracao','outro']
 // Motivos que o Quintal já calcula, traduzidos para a taxonomia única. Na dúvida, "outro": nunca inventa tema.
 const themeOfCause={hang:'pendurada',guardGone:'pendurada',fork:'garfo',mate:'mateIgnorado',missedMate:'matePerdido',trade:'troca',castle:'reiExposto',shield:'reiExposto'}
-const TRY_SOURCES=['quintal','aberturas','livro','ciclo','casas','mates','problemas','iniciante','prevenir','pensar','finais','fischer','visao','historicas','defesa','armadilhas','cegas','modos']
+const TRY_SOURCES=['quintal','aberturas','livro','ciclo','casas','mates','problemas','iniciante','prevenir','pensar','finais','fischer','visao','historicas','defesa','armadilhas','cegas','modos','curso']
 // Habilidades: lista única, usada pelo diagnóstico, pelo plano e pelas revisões. Cada treino mede uma.
 const SKILLS=['tatica','ameacas','calculo','visualizacao','avaliacao','estrategia','decisao','defesa','conversao','abertura','repertorio','final','regras']
 // Identidade de uma posição: a FEN sem os contadores. É por ela que os módulos se falam.
@@ -16,7 +16,7 @@ if(src==='pensar')return k==='calc'?'calculo':k==='nota'?'avaliacao':k==='minha'
 if(src==='defesa')return /:converta\d*$/.test(item)?'conversao':'defesa'
 if(src==='mates')return 'final'
 if(src==='iniciante')return ['mates','final'].includes(item)?'final':['abertura','brancas','pretas'].includes(item)?'abertura':'regras'
-return {quintal:'tatica',problemas:'tatica',modos:'tatica',prevenir:'ameacas',casas:'visualizacao',cegas:'visualizacao',visao:'visualizacao',aberturas:'repertorio',armadilhas:'abertura',finais:'final',historicas:'decisao',fischer:'decisao'}[src]||''}
+return {quintal:'tatica',problemas:'tatica',modos:'tatica',prevenir:'ameacas',casas:'visualizacao',cegas:'visualizacao',visao:'visualizacao',aberturas:'repertorio',armadilhas:'abertura',finais:'final',curso:'estrategia',historicas:'decisao',fischer:'decisao'}[src]||''}
 // Alguns treinos usam a própria posição como nome do item.
 function itemFen(src,item){let s=item.replace(/^tempo:/,'');return ['historicas','fischer'].includes(src)?s:src==='visao'?s.slice(s.indexOf(':')+1):src==='livro'||src==='ciclo'?s.split('|').pop():''}
 let lastTry=null

@@ -38,3 +38,12 @@ last.set(k,x)}
 let two=l=>{let now=habRate(habBetween(l,from,to),3),was=habRate(habBetween(l,old,end),3);return {now,was,diff:habChange(now,was)}}
 let mid=(a,b)=>{let l=habBetween(fresh,a,b).filter(x=>x.src==='problemas'&&x.ok&&x.ms>0).map(x=>x.ms).sort((x,y)=>x-y);return {n:l.length,ms:l.length<HB.min?null:l[Math.floor(l.length/2)]}}
 return {fresh:two(fresh),back:two(back),time:{now:mid(from,to),was:mid(old,end)}}}
+// Tempo por atividade: o tempo medido no exercício ou, sem ele, a distância até a resposta anterior da mesma atividade, se foi de até 5 minutos.
+export function habTime(tries,from,to){
+let out=new Map(),last=new Map();for(let x of [...tries].sort((a,b)=>a.at-b.at)){let k=x.src==='ciclo'?'livro':x.src,g=x.at-(last.get(k)??-1/0);last.set(k,x.at);if(x.day<from||x.day>to)continue
+let ms=x.ms>0?Math.min(x.ms,6e5):g<=3e5?g:0;out.set(k,(out.get(k)||0)+ms)}return out}
+// Treino parado: respostas suficientes nos dois períodos, taxa abaixo de 80% e praticamente igual. Os Problemas seguem o nível, então vale a nota.
+export const STUCK={n:30,d:3,top:80,rating:20}
+export function habStuck(rows,log,from){
+let out=[];for(let x of rows){if(x.k==='problemas'){let l=(log||[]).filter(v=>v[0]>=from);if(x.n>=STUCK.n&&l.length>=5&&Math.abs(l.at(-1)[1]-l[0][1])<=STUCK.rating)out.push({k:x.k,was:l[0][1],now:l.at(-1)[1],rating:true});continue}
+if(x.n<STUCK.n||x.n0<STUCK.n)continue;let now=Math.round(100*x.ok/x.n),was=Math.round(100*x.ok0/x.n0);if(now<STUCK.top&&Math.abs(now-was)<=STUCK.d)out.push({k:x.k,was,now})}return out}

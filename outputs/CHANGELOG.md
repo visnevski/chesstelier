@@ -1,5 +1,15 @@
 # Mudanças
 
+## 8.17-beta (25/12/2026) — Final típico das aberturas e treino parado
+
+- Cursos de abertura: cada uma das 15 termina com uma pergunta sobre o que pesa no final típico.
+- Caderno: minutos por atividade nos últimos 28 dias (só tempo de resposta) e aviso quando um treino não avança. O aviso exige 30 respostas ou mais em cada período; nos Problemas usa a nota.
+- Limiares, precisão, calibração e as 5 notas não mudaram.
+- Testes: evolucao, aprende171, curso150, varredura172. Bateria completa: 189 de 191; livre e problemas falharam com a máquina carregada e passaram isolados.
+- Não testado: iPhone, Android e Safari reais.
+
+[Publicada e verificada](https://22e93bb9.chesstelier.pages.dev) com HTTP 200, COOP, COEP e versão.
+
 ## 8.16-beta (25/12/2026) — Parte I do livro do Capablanca e três aberturas
 
 - Biblioteca: parte I de Chess Fundamentals (1921, domínio público), 67 capítulos com texto, lances e variantes. As posições vêm dos diagramas do livro, lidas pelo leitor do site e conferidas uma a uma. Só entrou o que roda legalmente. Ficaram de fora os exemplos 32, 63, 64 e 66 e um trecho do 59.

@@ -1043,4 +1043,4 @@ dialog#details:has(#mapa){width:min(1000px,94vw);max-width:none}.mapWrap{display
 #fundo video{position:absolute;inset:0;width:100%;height:100%}.bgSafe{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 li .stIn{display:inline;width:auto;margin:0;vertical-align:baseline}
 .hab .habRow.habFix{display:block}.hab .habFix>.row{gap:8px;justify-content:flex-start;margin:10px 0 0}.habFix button{text-align:left}
-.evoProof{margin-top:22px}.evoRow{padding:10px 0;border-top:1px solid var(--line)}.evoRow small{display:block;color:var(--mut)}.evoRow p{margin:4px 0 0}
+.evoMin{font-style:normal;color:var(--mut);font-size:.86em;text-align:right;min-width:58px}.evoStuck{margin:14px 0;padding:10px 0 2px;border-top:2px solid var(--ink)}.evoStuck p{margin:4px 0 8px}.evoProof{margin-top:22px}.evoRow{padding:10px 0;border-top:1px solid var(--line)}.evoRow small{display:block;color:var(--mut)}.evoRow p{margin:4px 0 0}
